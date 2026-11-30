@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Messschieber-Trainer</title>
+<style>
+/* Ruhiges Werkstatt-Werkzeug für Auszubildende: Messschieber groß gezeichnet, ablesen und einstellen.
+   Farben wie im Lernblatt: Blau #1F4E79, Nullstrich rot, Treffer grün. Läuft offline, keine externen Dateien. */
+:root{color-scheme:light dark;
+ --bg:#eef0f2;--card:#fff;--ink:#15191e;--mut:#56606b;--line:#c9d0d7;
+ --steel:#d9dde2;--steel2:#c3c9d0;--tick:#15191e;--acc:#1F4E79;--red:#c62828;--ok:#1b7a2a;--okbg:#e6f4e8;--badbg:#fdecea}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){
+ --bg:#14181d;--card:#1e242b;--ink:#e9edf1;--mut:#a3adb8;--line:#38424d;
+ --steel:#3a424b;--steel2:#4a535d;--tick:#f1f4f7;--acc:#7fb2e5;--red:#ff7a70;--ok:#7ddc82;--okbg:#1d3322;--badbg:#3a1f1d}}
+:root[data-theme=dark]{--bg:#14181d;--card:#1e242b;--ink:#e9edf1;--mut:#a3adb8;--line:#38424d;
+ --steel:#3a424b;--steel2:#4a535d;--tick:#f1f4f7;--acc:#7fb2e5;--red:#ff7a70;--ok:#7ddc82;--okbg:#1d3322;--badbg:#3a1f1d}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Arial,Helvetica,sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding:24px max(16px,4vw)}
+h1{margin:0;font-size:clamp(26px,4vw,38px);color:var(--acc)}
+.lead{color:var(--mut);margin:4px 0 16px;max-width:65ch}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:14px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;border-radius:0;background:transparent;color:var(--ink);padding:8px 14px;font:inherit;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--acc);color:var(--card);font-weight:bold}
+button.b{border:1px solid var(--acc);background:var(--acc);color:var(--card);border-radius:8px;padding:9px 16px;font:inherit;font-weight:bold;cursor:pointer}
+button.g{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:8px;padding:9px 14px;font:inherit;cursor:pointer}
+.score{margin-left:auto;color:var(--mut)}
+.fig{overflow-x:auto}
+svg{display:block;width:100%;height:auto;min-width:560px}
+.task{font-size:20px;font-weight:bold;margin:4px 0 10px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+input[type=text]{font:inherit;font-size:20px;width:9em;padding:7px 10px;border:2px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+.fb{margin-top:12px;padding:10px 12px;border-radius:8px;display:none}
+.fb.ok{display:block;background:var(--okbg);border-left:5px solid var(--ok)}
+.fb.bad{display:block;background:var(--badbg);border-left:5px solid var(--red)}
+.steps{margin:10px 0 0;padding-left:1.3em;display:none}
+.steps.show{display:block}
+.steps li{margin:4px 0}
+.move{display:flex;flex-wrap:wrap;gap:6px}
+.move button{min-width:64px}
+.help{color:var(--mut);font-size:14px}
+.hidden{display:none!important}
+@media (max-width:640px){.score{margin-left:0;width:100%}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Messschieber-Trainer</h1>
+  <p class="lead">Lies den Messschieber ab oder stelle ein Maß ein. Du bekommst sofort eine Rückmeldung. Mit „Lösungsweg“ siehst du, welche Striche zählen.</p>
+
+  <div class="card bar">
+    <div class="seg" role="group" aria-label="Modus">
+      <button id="mRead" aria-pressed="true">Ablesen</button>
+      <button id="mSet" aria-pressed="false">Einstellen</button>
+    </div>
+    <div class="seg" role="group" aria-label="Nonius">
+      <button id="n20" aria-pressed="true">Nonius 1/20</button>
+      <button id="n10" aria-pressed="false">Nonius 1/10</button>
+    </div>
+    <span class="score" id="score">0 von 0 richtig</span>
+  </div>
+
+  <div class="card">
+    <div class="task" id="task"></div>
+    <div class="fig"><svg id="svg" viewBox="0 0 900 260" role="img" aria-label="Skala des Messschiebers"></svg></div>
+
+    <div id="readUI" class="row" style="margin-top:12px">
+      <label for="inp">Maß in mm:</label>
+      <input type="text" id="inp" inputmode="decimal" autocomplete="off" placeholder="z. B. 12,45">
+      <button class="b" id="check">Prüfen</button>
+      <button class="g" id="sol">Lösungsweg</button>
+      <button class="g" id="next">Neue Aufgabe</button>
+    </div>
+
+    <div id="setUI" class="hidden" style="margin-top:12px">
+      <div class="move" aria-label="Schieber bewegen">
+        <button class="g" data-d="-10">−10 mm</button><button class="g" data-d="-1">−1 mm</button>
+        <button class="g" data-d="-s" id="ms">−0,05</button><button class="g" data-d="s" id="ps">+0,05</button>
+        <button class="g" data-d="1">+1 mm</button><button class="g" data-d="10">+10 mm</button>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <button class="b" id="check2">Prüfen</button>
+        <button class="g" id="sol2">Lösungsweg</button>
+        <button class="g" id="next2">Neue Aufgabe</button>
+      </div>
+      <p class="help">Tipp: Mit den Pfeiltasten ← → bewegst du den Schieber in kleinen Schritten.</p>
+    </div>
+
+    <div class="fb" id="fb"></div>
+    <ol class="steps" id="steps"></ol>
+  </div>
+  <p class="help">Grundbildung Metall · LF 1 · Messschieber-Trainer v1.0 · läuft ohne Internet</p>
+</div>
+
+<script>
+(() => {
+  const PX = 15;              // Pixel je Millimeter
+  const MAIN_TOP = 30, EDGE = 120, VER_BOT = 205;
+  let mode = 'read', div = 20, target = 0, shown = 0, solved = false, right = 0, total = 0, counted = false;
+  const $ = id => document.getElementById(id);
+  const svg = $('svg');
+  const step = () => (div === 20 ? 0.05 : 0.1);
+  const fmt = (v, d) => v.toFixed(d).replace('.', ',');
+  const digits = () => (div === 20 ? 2 : 1);
+  const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+
+  function rnd() {
+    const st = Math.round(1 / step());
+    const mm = 3 + Math.floor(Math.random() * 95);
+    const fr = Math.floor(Math.random() * st);
+    return Math.round((mm + fr * step()) * 100) / 100;
+  }
+
+  function draw(v, showSol) {
+    const ink = css('--tick'), acc = css('--acc'), red = css('--red'), ok = css('--ok');
+    const steel = css('--steel'), steel2 = css('--steel2');
+    const start = Math.max(-6, Math.floor(v) - 10);   // linker Rand in mm
+    const X = mm => (mm - start) * PX;
+    const end = start + 900 / PX;
+    const vLen = div === 20 ? 39 : 9, vStep = vLen / div;
+    const whole = Math.floor(v + 1e-9);
+    const k = Math.round((v - whole) / step());           // deckender Noniusstrich
+    let o = '';
+    // Hauptmaßstab (Schiene)
+    o += `<rect x="0" y="${MAIN_TOP}" width="900" height="${EDGE - MAIN_TOP}" fill="${steel}"/>`;
+    for (let mm = Math.max(0, Math.ceil(start)); mm <= Math.min(150, end); mm++) {
+      const x = X(mm), len = mm % 10 === 0 ? 34 : mm % 5 === 0 ? 24 : 15;
+      const hi = showSol && mm === whole;
+      const hk = showSol && Math.abs(mm - (v + k * vStep)) < 1e-6;
+      const col = hk ? ok : hi ? red : ink, w = hk || hi ? 3.2 : 1.6;
+      o += `<line x1="${x}" y1="${EDGE}" x2="${x}" y2="${EDGE - len}" stroke="${col}" stroke-width="${w}"/>`;
+      if (mm % 10 === 0) o += `<text x="${x}" y="${EDGE - 42}" text-anchor="middle" font-size="20" font-weight="bold" fill="${ink}">${mm / 10}</text>`;
+    }
+    o += `<text x="892" y="${MAIN_TOP + 20}" text-anchor="end" font-size="14" fill="${css('--mut')}">Hauptmaßstab (Zahlen = cm)</text>`;
+    // Nonius (Schieber)
+    const x0 = X(v) - 22, x1 = X(v + vLen) + 22;
+    o += `<rect x="${x0}" y="${EDGE + 1}" width="${x1 - x0}" height="${VER_BOT - EDGE}" rx="6" fill="${steel2}" stroke="${ink}" stroke-width="1"/>`;
+    for (let i = 0; i <= div; i++) {
+      const x = X(v + i * vStep);
+      const num = div === 20 ? i % 2 === 0 : true;
+      const isZero = i === 0, isK = i === k;
+      const col = showSol && isK && k > 0 ? ok : (showSol && isZero ? red : ink);
+      const w = showSol && (isZero || (isK && k > 0)) ? 3.2 : 1.6;
+      o += `<line x1="${x}" y1="${EDGE + 1}" x2="${x}" y2="${EDGE + (num ? 28 : 17)}" stroke="${col}" stroke-width="${w}"/>`;
+      if (num) o += `<text x="${x}" y="${EDGE + 50}" text-anchor="middle" font-size="17" fill="${ink}">${div === 20 ? i / 2 : i}</text>`;
+    }
+    o += `<text x="${x1 - 10}" y="${VER_BOT - 10}" text-anchor="end" font-size="13" fill="${css('--mut')}">Nonius 1/${div}</text>`;
+    if (showSol) {
+      o += `<text x="${X(whole)}" y="${MAIN_TOP + 20}" text-anchor="middle" font-size="16" font-weight="bold" fill="${red}">${whole} mm</text>`;
+      if (k > 0) o += `<text x="${X(v + k * vStep)}" y="${VER_BOT + 40}" text-anchor="middle" font-size="16" font-weight="bold" fill="${ok}">deckt sich: ${fmt(k * step(), 2)} mm</text>`;
+    }
+    svg.setAttribute('viewBox', `0 0 900 ${VER_BOT + 50}`);
+    svg.innerHTML = o;
+  }
+
+  function stepsFor(v) {
+    const whole = Math.floor(v + 1e-9), k = Math.round((v - whole) / step());
+    const frac = k * step();
+    const li = [
+      `<b>Ganze Millimeter:</b> Der rote Nullstrich des Nonius steht hinter dem Strich <b>${whole} mm</b> des Hauptmaßstabs.`,
+      k === 0 ? `<b>Bruchteile:</b> Der Nullstrich deckt sich selbst mit einem Strich. Es kommt nichts dazu: <b>0 mm</b>.`
+        : div === 20
+          ? `<b>Bruchteile:</b> Der grüne Noniusstrich deckt sich genau mit einem Strich oben. Er steht bei ${fmt(k / 2, 1)} auf dem Nonius. Jede Zahl zählt 0,1 mm: ${fmt(k / 2, 1)} · 0,1 mm = <b>${fmt(frac, 2)} mm</b>.`
+          : `<b>Bruchteile:</b> Der grüne Noniusstrich Nr. ${k} deckt sich genau mit einem Strich oben. Jeder Strich zählt 0,1 mm: ${k} · 0,1 mm = <b>${fmt(frac, 1)} mm</b>.`,
+      `<b>Addieren:</b> ${whole} mm + ${fmt(frac, digits())} mm = <b>${fmt(v, digits())} mm</b>.`];
+    return li.map(s => `<li>${s}</li>`).join('');
+  }
+
+  function feedback(okay, html) {
+    const fb = $('fb'); fb.className = 'fb ' + (okay ? 'ok' : 'bad'); fb.innerHTML = html;
+  }
+  function count(okay) {
+    if (!counted) { total++; if (okay) right++; counted = true; }
+    $('score').textContent = `${right} von ${total} richtig`;
+  }
+  function showSteps(v) { $('steps').innerHTML = stepsFor(v); $('steps').classList.add('show'); draw(v, true); }
+
+  function newTask() {
+    target = rnd(); counted = false; solved = false;
+    $('fb').className = 'fb'; $('steps').classList.remove('show');
+    if (mode === 'read') {
+      shown = target;
+      $('task').textContent = 'Welches Maß zeigt der Messschieber?';
+      $('inp').value = ''; draw(shown, false); $('inp').focus();
+    } else {
+      do { shown = rnd(); } while (Math.abs(shown - target) < 3);
+      $('task').textContent = `Stelle ${fmt(target, digits())} mm ein.`;
+      draw(shown, false);
+    }
+  }
+
+  function checkRead() {
+    const raw = $('inp').value.trim().replace(',', '.').replace(/\s*mm$/i, '');
+    const val = parseFloat(raw);
+    if (!raw || isNaN(val)) { feedback(false, 'Gib ein Maß in mm ein, z. B. 12,45.'); return; }
+    const okay = Math.round(val * 100) === Math.round(target * 100);
+    count(okay);
+    if (okay) { feedback(true, `Richtig: <b>${fmt(target, digits())} mm</b>.`); return; }
+    const wT = Math.floor(target + 1e-9), wV = Math.floor(val + 1e-9);
+    const fT = Math.round((target - wT) * 100), fV = Math.round((val - wV) * 100);
+    let hint;
+    if (wV !== wT && fV === fT) hint = 'Die Bruchteile stimmen. Prüfe die <b>ganzen Millimeter</b>: Welcher Strich steht direkt links vom Nullstrich des Nonius?';
+    else if (wV === wT) hint = 'Die ganzen Millimeter stimmen. Prüfe die <b>Bruchteile</b>: Welcher Noniusstrich deckt sich genau mit einem Strich oben?';
+    else if (Math.abs(val - target) > 5) hint = 'Denk daran: Die Zahlen auf dem Hauptmaßstab sind <b>Zentimeter</b>. 3 heißt 30 mm.';
+    else hint = 'Lies zuerst die ganzen Millimeter, dann die Bruchteile am Nonius.';
+    if (div === 20 && Math.round(val * 100) % 5 !== 0) hint += ' Beim Nonius 1/20 endet jedes Maß auf 0 oder 5 in der zweiten Stelle.';
+    feedback(false, 'Noch nicht. ' + hint + ' Versuch es noch einmal oder sieh dir den Lösungsweg an.');
+  }
+
+  function checkSet() {
+    const okay = Math.round(shown * 100) === Math.round(target * 100);
+    count(okay);
+    if (okay) feedback(true, `Richtig eingestellt: <b>${fmt(target, digits())} mm</b>.`);
+    else {
+      const d = Math.round((target - shown) * 100) / 100;
+      feedback(false, `Noch nicht. Der Messschieber zeigt ${fmt(shown, digits())} mm. ` +
+        (Math.abs(d) >= 1 ? 'Stelle zuerst die ganzen Millimeter ein.' : 'Die ganzen Millimeter stimmen fast. Jetzt die Bruchteile mit ±' + fmt(step(), digits()) + '.'));
+    }
+  }
+
+  function move(d) {
+    shown = Math.max(0, Math.min(140, Math.round((shown + d) * 100) / 100));
+    $('fb').className = 'fb'; $('steps').classList.remove('show'); draw(shown, false);
+  }
+
+  function setMode(m) {
+    mode = m; $('mRead').setAttribute('aria-pressed', m === 'read'); $('mSet').setAttribute('aria-pressed', m === 'set');
+    $('readUI').classList.toggle('hidden', m !== 'read'); $('setUI').classList.toggle('hidden', m !== 'set'); newTask();
+  }
+  function setDiv(d) {
+    div = d; $('n20').setAttribute('aria-pressed', d === 20); $('n10').setAttribute('aria-pressed', d === 10);
+    $('ms').textContent = '−' + fmt(step(), digits()); $('ps').textContent = '+' + fmt(step(), digits()); newTask();
+  }
+
+  $('mRead').onclick = () => setMode('read'); $('mSet').onclick = () => setMode('set');
+  $('n20').onclick = () => setDiv(20); $('n10').onclick = () => setDiv(10);
+  $('check').onclick = checkRead; $('check2').onclick = checkSet;
+  $('inp').addEventListener('keydown', e => { if (e.key === 'Enter') checkRead(); });
+  $('sol').onclick = () => { count(false); showSteps(target); };
+  $('sol2').onclick = () => { count(false); shown = target; showSteps(target); };
+  $('next').onclick = newTask; $('next2').onclick = newTask;
+  document.querySelectorAll('.move button').forEach(b => b.onclick = () => {
+    const d = b.dataset.d; move(d === 's' ? step() : d === '-s' ? -step() : parseFloat(d));
+  });
+  document.addEventListener('keydown', e => {
+    if (mode !== 'set') return;
+    if (e.key === 'ArrowRight') { move(step()); e.preventDefault(); }
+    if (e.key === 'ArrowLeft') { move(-step()); e.preventDefault(); }
+  });
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => draw(shown, $('steps').classList.contains('show')));
+  newTask();
+})();
+</script>
+</body>
+</html>
