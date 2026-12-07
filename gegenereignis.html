@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gegenteil-Profi: das Gegenereignis</title>
+<meta name="description" content="Lernspiel Stochastik: Gegenereignis finden, als Menge angeben und mit 1 − P(E) rechnen">
+<style>
+:root{
+  --blue:#1F4E79; --blueL:#BDD7EE; --yel:#B7860B; --yelL:#FFE08A; --grn:#38761D; --grnL:#A9D18E;
+  --or:#B45309; --orL:#FDF1E3; --bg:#F5F7FA; --card:#FFFFFF; --ink:#1d2430; --mut:#5b6573; --bad:#B3261E; --badL:#FCE4E2;
+  --shade:#6AA84F;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:Arial,"Liberation Sans",Helvetica,sans-serif;font-size:17px;line-height:1.4;
+  -webkit-tap-highlight-color:transparent;padding:0 16px calc(24px + env(safe-area-inset-bottom))}
+.wrap{max-width:720px;margin:0 auto}
+header{display:flex;align-items:center;gap:10px;padding:14px 0 8px}
+header .area{font-weight:700;color:var(--blue)}
+header h1{font-size:clamp(17px,4.6vw,22px);margin:0;flex:1;line-height:1.15}
+.pill{background:var(--blue);color:#fff;border-radius:999px;padding:4px 12px;font-weight:700;font-size:15px;white-space:nowrap}
+.card{background:var(--card);border-radius:14px;box-shadow:0 1px 4px rgba(0,0,0,.08);padding:16px;margin:12px 0}
+h2{font-size:19px;margin:0 0 8px;color:var(--blue)}
+p{margin:6px 0}
+.ov{text-decoration:overline}
+.sym{font-family:"Cambria Math","DejaVu Sans","Segoe UI Symbol",sans-serif}
+button{font:inherit;cursor:pointer;border:none;border-radius:12px;min-height:52px;padding:12px 16px;touch-action:manipulation}
+.btn{background:var(--blue);color:#fff;font-weight:700;width:100%;margin-top:10px}
+.btn.sec{background:#e3e8ef;color:var(--ink)}
+.btn:disabled{opacity:.45;cursor:default}
+.levels{display:grid;gap:12px}
+.lvl{display:flex;align-items:center;gap:14px;text-align:left;background:var(--card);border:2px solid #dde3ea;width:100%}
+.lvl .num{flex:0 0 46px;height:46px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:20px;color:#fff}
+.lvl b{display:block;font-size:18px}
+.lvl small{color:var(--mut);font-size:15px}
+.lvl .stars{margin-left:auto;font-size:20px;color:#E0A300;white-space:nowrap}
+.task{font-size:22px;font-weight:700;text-align:center;margin:4px 0 2px}
+.hint{color:var(--mut);font-size:15px;text-align:center}
+svg.venn{width:100%;height:auto;display:block;touch-action:manipulation;user-select:none}
+svg.venn .rg{cursor:pointer;transition:fill .15s}
+svg.venn .lab{font:700 22px Arial,sans-serif;pointer-events:none}
+svg.venn .el{font:700 20px Arial,sans-serif;pointer-events:none;fill:#1F3864}
+.fb{border-radius:12px;padding:12px 14px;margin-top:10px;font-weight:700;display:none}
+.fb.ok{display:block;background:#EAF4EA;color:var(--grn)}
+.fb.no{display:block;background:var(--badL);color:var(--bad)}
+.fb>span{font-weight:400;color:var(--ink);display:block;margin-top:4px}
+.chips{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:10px 0}
+.chip{min-width:64px;background:#fff;border:2px solid #9aa7b5;font-weight:700;font-size:19px}
+.chip.sel{border-color:var(--or);background:var(--orL);box-shadow:0 0 0 3px rgba(180,83,9,.25)}
+.chip.wrong{border-color:var(--bad);background:var(--badL)}
+.chip.right{border-color:var(--grn);background:#EAF4EA}
+.def{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.def div{border-radius:10px;padding:8px 10px;font-size:15px}
+.def .a{background:#E8F1FA;border-left:5px solid var(--blue)}
+.def .b{background:#FFF6D6;border-left:5px solid var(--yel)}
+.opts{display:grid;gap:10px;margin-top:10px}
+.opt{background:#fff;border:2px solid #c9d2dc;font-size:20px;font-weight:700}
+.opt.right{border-color:var(--grn);background:#EAF4EA}
+.opt.wrong{border-color:var(--bad);background:var(--badL)}
+.bar{height:10px;background:#e3e8ef;border-radius:99px;overflow:hidden;margin:6px 0 0}
+.bar i{display:block;height:100%;background:var(--grn);width:0;transition:width .3s}
+.info{background:var(--orL);border-left:5px solid var(--or)}
+.end{text-align:center}
+.end .big{font-size:44px;color:#E0A300;margin:6px 0}
+footer{color:var(--mut);font-size:13px;text-align:center;margin:18px 0 4px}
+footer b{color:var(--blue)}
+@media (min-width:600px){ body{font-size:18px} .opts{grid-template-columns:1fr 1fr} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><span class="area">Stochastik</span><h1>Gegenteil-Profi</h1><span class="pill" id="pts">0 Punkte</span></header>
+  <main id="app"></main>
+  <footer><b>Stochastik</b> · Zufall im Familienzentrum · UE01 Woche 2 · Lernspiel Gegenereignis · v1.0</footer>
+</div>
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+const app = $('#app');
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const OV = x => '<span class="ov">' + x + '</span>';
+let points = 0;
+const store = { get(k, d) { try { const v = localStorage.getItem('gegen_' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+                set(k, v) { try { localStorage.setItem('gegen_' + k, JSON.stringify(v)); } catch (e) {} } };
+function addPts(n) { points += n; $('#pts').textContent = points + ' Punkte'; }
+
+const LEVELS = [
+  { id: 1, t: 'Das Gegenteil finden', d: 'Wählt das richtige Gegenereignis aus.', c: '#1F4E79' },
+  { id: 2, t: 'Gegenereignis als Menge', d: 'Tippt alle Ergebnisse an, die zu ' + OV('E') + ' gehören.', c: '#5B3F8C' },
+  { id: 3, t: 'Rechnen mit 1 − P(E)', d: 'Bestimmt P(' + OV('E') + ') schnell und sicher.', c: '#38761D' }
+];
+function home() {
+  const best = store.get('best', {});
+  app.innerHTML = `<div class="card info"><p><b>So geht's:</b> Drei Stufen mit je 8 Aufgaben. Für jede richtige Antwort im ersten Versuch gibt es 10 Punkte, im zweiten Versuch 5.</p>
+    <p>${OV('E')} (lies „E quer“) ist das <b>Gegenereignis</b>: alle Ergebnisse, die <b>nicht</b> zu E gehören. Es gilt P(${OV('E')}) = 1 − P(E).</p></div>
+    <div class="levels">${LEVELS.map(l => `<button class="lvl" data-l="${l.id}"><span class="num" style="background:${l.c}">${l.id}</span>
+      <span><b>${l.t}</b><small>${l.d}</small></span><span class="stars">${'★'.repeat(best[l.id] || 0)}${'☆'.repeat(3 - (best[l.id] || 0))}</span></button>`).join('')}</div>`;
+  app.querySelectorAll('.lvl').forEach(b => b.onclick = () => startLevel(+b.dataset.l));
+}
+let L = null;
+function startLevel(id) { L = { id, tasks: ({ 1: genL1, 2: genL2, 3: genL3 })[id](), i: 0, score: 0, max: 0 }; next(); }
+function next() {
+  if (L.i >= L.tasks.length) return finish();
+  const task = L.tasks[L.i]; L.tries = 0;
+  app.innerHTML = `<div class="card"><div class="hint">Stufe ${L.id} · Aufgabe ${L.i + 1} von ${L.tasks.length}</div>
+     <div class="bar"><i style="width:${100 * L.i / L.tasks.length}%"></i></div><div id="t"></div></div>
+     <button class="btn sec" id="home">Zur Übersicht</button>`;
+  $('#home').onclick = home; L.max += 10;
+  ({ 1: showChoice, 2: showL2, 3: showChoice })[L.id](task, $('#t'));
+}
+function scoreTry(ok) { L.tries++; if (ok) { const p = L.tries === 1 ? 10 : (L.tries === 2 ? 5 : 0); L.score += p; addPts(p); } }
+function fb(el, ok, title, text) { el.className = 'fb ' + (ok ? 'ok' : 'no'); el.innerHTML = title + (text ? '<span>' + text + '</span>' : ''); }
+function nextBtn(c) { const b = document.createElement('button'); b.className = 'btn'; b.textContent = L.i + 1 < L.tasks.length ? 'Weiter' : 'Auswertung';
+  b.onclick = () => { L.i++; next(); }; c.appendChild(b); b.focus(); }
+function finish() {
+  const r = L.score / L.max, stars = r >= .9 ? 3 : r >= .6 ? 2 : r >= .3 ? 1 : 0;
+  const best = store.get('best', {}); if ((best[L.id] || 0) < stars) { best[L.id] = stars; store.set('best', best); }
+  const msg = stars === 3 ? 'Stark! Ihr habt das sicher drauf.' : stars === 2 ? 'Gut! Ein paar Fehler waren dabei. Spielt die Stufe ruhig noch einmal.' : 'Schaut euch noch einmal den Merkkasten im Wochenblatt an und versucht es dann erneut.';
+  app.innerHTML = `<div class="card end"><h2>Stufe ${L.id} geschafft</h2><div class="big">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>
+    <p><b>${L.score} von ${L.max} Punkten</b></p><p>${msg}</p>
+    <button class="btn" id="again">Noch einmal (neue Aufgaben)</button><button class="btn sec" id="home">Zur Übersicht</button></div>`;
+  $('#again').onclick = () => startLevel(L.id); $('#home').onclick = home;
+}
+/* Auswahlaufgaben (Stufe 1 und 3) */
+function showChoice(task, el) {
+  const list = shuffle([task.r].concat(task.f));
+  el.innerHTML = `<p style="margin-top:10px">${task.q}</p><div class="opts" id="op"></div><div class="fb" id="fb"></div>`;
+  list.forEach(v => {
+    const b = document.createElement('button'); b.className = 'opt'; b.innerHTML = v; b.dataset.ok = v === task.r ? '1' : '';
+    b.onclick = () => {
+      if (b.disabled) return;
+      const ok = b.dataset.ok === '1'; scoreTry(ok);
+      if (ok || L.tries >= 2) {
+        $('#op').querySelectorAll('.opt').forEach(x => { x.disabled = true; if (x.dataset.ok) x.classList.add('right'); });
+        if (!ok) b.classList.add('wrong');
+        fb($('#fb'), ok, ok ? 'Richtig!' : 'Leider nicht.', task.w); nextBtn(el);
+      } else { b.classList.add('wrong'); b.disabled = true; fb($('#fb'), false, 'Noch nicht. Ihr habt einen zweiten Versuch.', 'Tipp: ' + task.t); }
+    };
+    $('#op').appendChild(b);
+  });
+}
+/* Stufe 1: Gegenteil in Worten */
+const T1 = 'Das Gegenereignis enthält alles, was nicht zu E gehört. Keins fehlt, keins doppelt.';
+const L1 = [
+  { q: 'Ein Würfel. E: „eine Sechs“. Was ist ' + OV('E') + '?', r: 'keine Sechs', f: ['eine Eins', 'mindestens eine Sechs', 'eine gerade Zahl'], w: OV('E') + ' = {1; 2; 3; 4; 5}.' },
+  { q: 'Ein Würfel. E: „mindestens 3“. Was ist ' + OV('E') + '?', r: 'höchstens 2', f: ['höchstens 3', 'mindestens 2', 'genau 2'], w: 'Die 3 gehört schon zu E. Also bleibt {1; 2}: „höchstens 2“.' },
+  { q: 'Ein Würfel. E: „höchstens 4“. Was ist ' + OV('E') + '?', r: 'mindestens 5', f: ['mindestens 4', 'höchstens 5', 'genau 5'], w: 'Die 4 gehört schon zu E. Also bleibt {5; 6}: „mindestens 5“.' },
+  { q: 'Ein Würfel. E: „gerade Zahl“. Was ist ' + OV('E') + '?', r: 'ungerade Zahl', f: ['eine Sechs', 'keine Sechs', 'höchstens 3'], w: OV('E') + ' = {1; 3; 5}.' },
+  { q: 'Morgen beim Sommerfest. E: „Es regnet.“ Was ist ' + OV('E') + '?', r: 'Es regnet nicht.', f: ['Die Sonne scheint.', 'Es schneit.', 'Es regnet den ganzen Tag.'], w: '„Die Sonne scheint“ ist zu eng: Es kann auch bewölkt sein, ohne zu regnen.' },
+  { q: 'Ausflug der Kita. E: „Alle 3 Kinder kommen mit.“ Was ist ' + OV('E') + '?', r: 'Mindestens ein Kind kommt nicht mit.', f: ['Kein Kind kommt mit.', 'Genau ein Kind kommt nicht mit.', 'Alle 3 Kinder bleiben zu Hause.'], w: 'Das Gegenteil von „alle“ ist „nicht alle“, also „mindestens einer nicht“.' },
+  { q: 'Zwei Würfel. E: „mindestens eine Sechs“. Was ist ' + OV('E') + '?', r: 'keine Sechs', f: ['genau eine Sechs', 'zwei Sechsen', 'höchstens eine Sechs'], w: '„mindestens einmal“ hat als Gegenereignis immer „keinmal“.' },
+  { q: 'In der Dose liegen rote, blaue und gelbe Kugeln. E: „rote Kugel“. Was ist ' + OV('E') + '?', r: 'blaue oder gelbe Kugel', f: ['blaue Kugel', 'gelbe Kugel', 'keine Kugel'], w: '„nicht rot“: Dazu gehören blau und gelb.' },
+  { q: 'Die Ampel. E: „Grün“. Was ist ' + OV('E') + '?', r: 'Rot, Gelb oder Rot-Gelb', f: ['Rot', 'Gelb', 'Rot oder Gelb'], w: OV('E') + ' besteht aus allen anderen Ampelphasen.' },
+  { q: 'Ein Öffnungstag (Mo bis Fr) wird ausgelost. E: „Dienstag oder Mittwoch“. Was ist ' + OV('E') + '?', r: 'Montag, Donnerstag oder Freitag', f: ['Donnerstag oder Freitag', 'weder Montag noch Freitag', 'Samstag oder Sonntag'], w: 'Ω = {Mo; Di; Mi; Do; Fr}. Ohne Di und Mi bleiben Mo, Do und Fr.' },
+  { q: 'Zwei Münzwürfe. E: „mindestens einmal Kopf“. Was ist ' + OV('E') + '?', r: 'zweimal Zahl', f: ['einmal Zahl', 'zweimal Kopf', 'höchstens einmal Kopf'], w: '„keinmal Kopf“ heißt: beide Würfe zeigen Zahl.' },
+  { q: 'Zwei Würfel. E: „Pasch“ (zwei gleiche Augenzahlen). Was ist ' + OV('E') + '?', r: 'kein Pasch', f: ['zwei Sechsen', 'zwei verschiedene Sechsen', 'Augensumme ungerade'], w: OV('E') + ' sind die 30 Paare mit zwei verschiedenen Augenzahlen.' }
+];
+function genL1() { return shuffle(L1).slice(0, 8).map(t => Object.assign({ t: T1 }, t)); }
+/* Stufe 2: als Menge antippen */
+const W6 = ['1', '2', '3', '4', '5', '6'], T5 = ['Mo', 'Di', 'Mi', 'Do', 'Fr'], T7 = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
+const L2 = [
+  { o: 'ein Würfel', om: W6, e: '„mindestens 5“', E: ['5', '6'] },
+  { o: 'ein Würfel', om: W6, e: '„gerade Zahl“', E: ['2', '4', '6'] },
+  { o: 'ein Würfel', om: W6, e: '„höchstens 2“', E: ['1', '2'] },
+  { o: 'ein Würfel', om: W6, e: '„mindestens 3“', E: ['3', '4', '5', '6'] },
+  { o: 'ein Würfel', om: W6, e: '„eine Sechs“', E: ['6'] },
+  { o: 'ein Würfel', om: W6, e: '„Primzahl“ (2, 3, 5)', E: ['2', '3', '5'] },
+  { o: 'ein Öffnungstag (Mo bis Fr)', om: T5, e: '„Dienstag oder Mittwoch“', E: ['Di', 'Mi'] },
+  { o: 'ein Tag der ganzen Woche (Mo bis So)', om: T7, e: '„Dienstag oder Mittwoch“', E: ['Di', 'Mi'] },
+  { o: 'ein Tag der ganzen Woche (Mo bis So)', om: T7, e: '„Wochenende“', E: ['Sa', 'So'] },
+  { o: 'ein Öffnungstag (Mo bis Fr)', om: T5, e: '„Schwimmkurs“ (Mo, Di, Mi)', E: ['Mo', 'Di', 'Mi'] }
+];
+function genL2() { return shuffle(L2).slice(0, 8); }
+function showL2(task, el) {
+  const sel = new Set(), bar = task.om.filter(x => !task.E.includes(x));
+  el.innerHTML = `<p class="hint">Zufallsexperiment: ${task.o}</p><p class="task">E: ${task.e}</p>
+    <p class="hint">Tippt alle Ergebnisse an, die zu ${OV('E')} gehören. Nochmal tippen hebt die Auswahl auf.</p>
+    <div class="chips" id="ch"></div><button class="btn" id="chk">Prüfen</button><div class="fb" id="fb"></div>`;
+  const draw = reveal => {
+    $('#ch').innerHTML = task.om.map(x => { let c = sel.has(x) ? ' sel' : '';
+      if (reveal) c = bar.includes(x) ? ' right' : (sel.has(x) ? ' wrong' : '');
+      return `<button class="chip${c}" data-x="${x}">${x}</button>`; }).join('');
+    if (!reveal) $('#ch').querySelectorAll('.chip').forEach(b => b.onclick = () => { const x = b.dataset.x; sel.has(x) ? sel.delete(x) : sel.add(x); draw(); });
+  };
+  draw();
+  const expl = `Ω = {${task.om.join('; ')}}, E = {${task.E.join('; ')}}, also ${OV('E')} = {${bar.join('; ')}}. P(${OV('E')}) = ${bar.length}/${task.om.length}.`;
+  $('#chk').onclick = () => {
+    const ok = sel.size === bar.length && bar.every(x => sel.has(x)); scoreTry(ok);
+    if (ok) { draw(true); fb($('#fb'), true, 'Richtig!', expl); $('#chk').remove(); nextBtn(el); }
+    else if (L.tries >= 2) { draw(true); fb($('#fb'), false, 'So ist es richtig (grün):', expl); $('#chk').remove(); nextBtn(el); }
+    else fb($('#fb'), false, 'Noch nicht ganz. Versucht es noch einmal.', 'Tipp: Schreibt zuerst Ω auf. Streicht dann alles, was zu E gehört. Der Rest ist ' + OV('E') + '.');
+  };
+}
+/* Stufe 3: rechnen */
+const T3 = 'P(' + OV('E') + ') = 1 − P(E). Zählt lieber die kleinere Seite.';
+const L3 = [
+  { q: 'Der Wetterbericht meldet für das Sommerfest: P(Regen) = 40 %. Bestimmt P(kein Regen).', r: '60 %', f: ['40 %', '50 %', '140 %'], w: '100 % − 40 % = 60 %.' },
+  { q: 'Der Bus zum Ausflug kommt mit P = 0,85 pünktlich. Bestimmt P(nicht pünktlich).', r: '0,15', f: ['0,85', '0,25', '1,85'], w: '1 − 0,85 = 0,15.' },
+  { q: 'Am Glücksrad gilt P(rot) = 0,35. Bestimmt P(nicht rot).', r: '0,65', f: ['0,35', '0,75', '0,55'], w: '1 − 0,35 = 0,65.' },
+  { q: 'Ein Würfel. Bestimmt P(mindestens 2).', r: '5/6', f: ['1/6', '4/6', '2/6'], w: 'Gegenereignis: „eine 1“. 1 − 1/6 = 5/6.' },
+  { q: 'Zwei Würfel. Bestimmt P(Augensumme nicht 7). Zur Summe 7 gehören 6 von 36 Paaren.', r: '30/36 = 5/6', f: ['6/36 = 1/6', '7/36', '29/36'], w: '1 − 6/36 = 30/36 = 5/6.' },
+  { q: 'Zwei Würfel. Bestimmt P(Augensumme mindestens 3).', r: '35/36', f: ['33/36', '1/36', '34/36'], w: 'Gegenereignis: Summe 2, nur (1|1). 1 − 1/36 = 35/36.' },
+  { q: 'Zwei Würfel. Bestimmt P(mindestens eine 6).', r: '11/36', f: ['12/36', '25/36', '1/36'], w: '„keine 6“: beide Würfel 1 bis 5, 5 · 5 = 25 Paare. 1 − 25/36 = 11/36.' },
+  { q: 'Zwei Würfel. Bestimmt P(kein Pasch). Es gibt 6 Paschs.', r: '30/36 = 5/6', f: ['6/36', '1/6', '35/36'], w: '1 − 6/36 = 30/36 = 5/6.' },
+  { q: 'Zwei Münzwürfe. Bestimmt P(mindestens einmal Kopf).', r: '3/4', f: ['1/4', '1/2', '2/4'], w: '„keinmal Kopf“ = {ZZ}, 1 von 4. 1 − 1/4 = 3/4.' },
+  { q: 'Drei Münzwürfe. Bestimmt P(mindestens einmal Kopf).', r: '7/8', f: ['1/8', '3/8', '6/8'], w: '„keinmal Kopf“ = {ZZZ}, 1 von 8. 1 − 1/8 = 7/8.' },
+  { q: 'Ein Öffnungstag (Mo bis Fr) wird ausgelost. Bestimmt P(nicht Montag).', r: '4/5', f: ['1/5', '3/5', '5/4'], w: '1 − 1/5 = 4/5.' },
+  { q: 'Ein Tag der ganzen Woche (Mo bis So) wird ausgelost. Bestimmt P(weder Dienstag noch Mittwoch).', r: '5/7', f: ['3/5', '2/7', '5/5'], w: 'Ω hat 7 Tage. 1 − 2/7 = 5/7.' }
+];
+function genL3() { return shuffle(L3).slice(0, 8).map(t => Object.assign({ t: T3 }, t)); }
+home();
+</script>
+</body>
+</html>
