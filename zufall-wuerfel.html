@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Zufall und zwei Würfel</title>
+<meta name="description" content="Lernspiel Stochastik: relative Häufigkeit, Laplace mit dem 36er-Raster, Prognosen">
+<style>
+:root{
+  --blue:#1F4E79; --blueL:#BDD7EE; --yel:#B7860B; --yelL:#FFE08A; --grn:#38761D; --grnL:#A9D18E;
+  --or:#B45309; --orL:#FDF1E3; --bg:#F5F7FA; --card:#FFFFFF; --ink:#1d2430; --mut:#5b6573; --bad:#B3261E; --badL:#FCE4E2;
+  --shade:#6AA84F;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:Arial,"Liberation Sans",Helvetica,sans-serif;font-size:17px;line-height:1.4;
+  -webkit-tap-highlight-color:transparent;padding:0 16px calc(24px + env(safe-area-inset-bottom))}
+.wrap{max-width:720px;margin:0 auto}
+header{display:flex;align-items:center;gap:10px;padding:14px 0 8px}
+header .area{font-weight:700;color:var(--blue)}
+header h1{font-size:clamp(17px,4.6vw,22px);margin:0;flex:1;line-height:1.15}
+.pill{background:var(--blue);color:#fff;border-radius:999px;padding:4px 12px;font-weight:700;font-size:15px;white-space:nowrap}
+.card{background:var(--card);border-radius:14px;box-shadow:0 1px 4px rgba(0,0,0,.08);padding:16px;margin:12px 0}
+h2{font-size:19px;margin:0 0 8px;color:var(--blue)}
+p{margin:6px 0}
+.ov{text-decoration:overline}
+.sym{font-family:"Cambria Math","DejaVu Sans","Segoe UI Symbol",sans-serif}
+button{font:inherit;cursor:pointer;border:none;border-radius:12px;min-height:52px;padding:12px 16px;touch-action:manipulation}
+.btn{background:var(--blue);color:#fff;font-weight:700;width:100%;margin-top:10px}
+.btn.sec{background:#e3e8ef;color:var(--ink)}
+.btn:disabled{opacity:.45;cursor:default}
+.levels{display:grid;gap:12px}
+.lvl{display:flex;align-items:center;gap:14px;text-align:left;background:var(--card);border:2px solid #dde3ea;width:100%}
+.lvl .num{flex:0 0 46px;height:46px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:20px;color:#fff}
+.lvl b{display:block;font-size:18px}
+.lvl small{color:var(--mut);font-size:15px}
+.lvl .stars{margin-left:auto;font-size:20px;color:#E0A300;white-space:nowrap}
+.task{font-size:22px;font-weight:700;text-align:center;margin:4px 0 2px}
+.hint{color:var(--mut);font-size:15px;text-align:center}
+svg.venn{width:100%;height:auto;display:block;touch-action:manipulation;user-select:none}
+svg.venn .rg{cursor:pointer;transition:fill .15s}
+svg.venn .lab{font:700 22px Arial,sans-serif;pointer-events:none}
+svg.venn .el{font:700 20px Arial,sans-serif;pointer-events:none;fill:#1F3864}
+.fb{border-radius:12px;padding:12px 14px;margin-top:10px;font-weight:700;display:none}
+.fb.ok{display:block;background:#EAF4EA;color:var(--grn)}
+.fb.no{display:block;background:var(--badL);color:var(--bad)}
+.fb>span{font-weight:400;color:var(--ink);display:block;margin-top:4px}
+.chips{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:10px 0}
+.chip{min-width:64px;background:#fff;border:2px solid #9aa7b5;font-weight:700;font-size:19px}
+.chip.sel{border-color:var(--or);background:var(--orL);box-shadow:0 0 0 3px rgba(180,83,9,.25)}
+.chip.wrong{border-color:var(--bad);background:var(--badL)}
+.chip.right{border-color:var(--grn);background:#EAF4EA}
+.def{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.def div{border-radius:10px;padding:8px 10px;font-size:15px}
+.def .a{background:#E8F1FA;border-left:5px solid var(--blue)}
+.def .b{background:#FFF6D6;border-left:5px solid var(--yel)}
+.opts{display:grid;gap:10px;margin-top:10px}
+.opt{background:#fff;border:2px solid #c9d2dc;font-size:20px;font-weight:700}
+.opt.right{border-color:var(--grn);background:#EAF4EA}
+.opt.wrong{border-color:var(--bad);background:var(--badL)}
+.bar{height:10px;background:#e3e8ef;border-radius:99px;overflow:hidden;margin:6px 0 0}
+.bar i{display:block;height:100%;background:var(--grn);width:0;transition:width .3s}
+.info{background:var(--orL);border-left:5px solid var(--or)}
+.end{text-align:center}
+.end .big{font-size:44px;color:#E0A300;margin:6px 0}
+footer{color:var(--mut);font-size:13px;text-align:center;margin:18px 0 4px}
+footer b{color:var(--blue)}
+@media (min-width:600px){ body{font-size:18px} .opts{grid-template-columns:1fr 1fr} }
+
+.grid36{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:10px 0;user-select:none}
+.grid36 div{display:grid;place-items:center;height:40px;border-radius:6px;font-weight:700;font-size:15px}
+.grid36 .hb{background:#BDD7EE}.grid36 .hr{background:#F8DCDC}.grid36 .h0{background:#e3e8ef}
+.grid36 button{min-height:40px;height:40px;padding:0;border-radius:6px;background:#fff;border:2px solid #c9d2dc;font-weight:700;font-size:14px}
+.grid36 button.sel{background:var(--orL);border-color:var(--or)}
+.grid36 button.right{background:#EAF4EA;border-color:var(--grn)}
+.grid36 button.wrong{background:var(--badL);border-color:var(--bad)}
+.inrow{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;margin:10px 0}
+.inrow input{font:inherit;font-size:22px;width:140px;padding:10px;border:2px solid #9aa7b5;border-radius:10px;text-align:center}
+.inrow label{font-weight:700}
+.data{font-size:22px;font-weight:700;text-align:center;letter-spacing:.5px;margin:8px 0;word-spacing:6px}
+table.dev{border-collapse:collapse;margin:8px auto;font-size:16px}
+table.dev td,table.dev th{border:1px solid #c9d2dc;padding:4px 8px;text-align:center}
+table.dev th{background:#E8F1FA}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><span class="area">Stochastik</span><h1>Zufall und zwei Würfel</h1><span class="pill" id="pts">0 Punkte</span></header>
+  <main id="app"></main>
+  <footer><b>Stochastik</b> · Qualität in Zahlen · UE01 Woche 1 · Lernspiel Zufall · v1.0</footer>
+</div>
+<script>
+
+const $ = s => document.querySelector(s);
+const app = $('#app');
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const de = (x, d) => (d === undefined ? String(x) : x.toFixed(d)).replace('.', ',');
+const num = s => parseFloat(String(s).trim().replace(/\s/g, '').replace('%', '').replace(',', '.'));
+let points = 0;
+const store = { get(k, d) { try { const v = localStorage.getItem(PFX + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+                set(k, v) { try { localStorage.setItem(PFX + k, JSON.stringify(v)); } catch (e) {} } };
+function addPts(n) { points += n; $('#pts').textContent = points + ' Punkte'; }
+function home() {
+  const best = store.get('best', {});
+  app.innerHTML = `<div class="card info">${INTRO}</div>
+    <div class="levels">${LEVELS.map(l => `<button class="lvl" data-l="${l.id}"><span class="num" style="background:${l.c}">${l.id}</span>
+      <span><b>${l.t}</b><small>${l.d}</small></span><span class="stars">${'★'.repeat(best[l.id] || 0)}${'☆'.repeat(3 - (best[l.id] || 0))}</span></button>`).join('')}</div>`;
+  app.querySelectorAll('.lvl').forEach(b => b.onclick = () => startLevel(+b.dataset.l));
+}
+let L = null;
+function startLevel(id) { L = { id, tasks: GEN[id](), i: 0, score: 0, max: 0 }; next(); }
+function next() {
+  if (L.i >= L.tasks.length) return finish();
+  const task = L.tasks[L.i]; L.tries = 0;
+  app.innerHTML = `<div class="card"><div class="hint">Stufe ${L.id} · Aufgabe ${L.i + 1} von ${L.tasks.length}</div>
+     <div class="bar"><i style="width:${100 * L.i / L.tasks.length}%"></i></div><div id="t"></div></div>
+     <button class="btn sec" id="home">Zur Übersicht</button>`;
+  $('#home').onclick = home; L.max += 10;
+  ({ choice: showChoice, num: showNum, grid: showGrid })[task.type](task, $('#t'));
+}
+function scoreTry(ok) { L.tries++; if (ok) { const p = L.tries === 1 ? 10 : (L.tries === 2 ? 5 : 0); L.score += p; addPts(p); } }
+function fb(el, ok, title, text) { el.className = 'fb ' + (ok ? 'ok' : 'no'); el.innerHTML = title + (text ? '<span>' + text + '</span>' : ''); }
+function nextBtn(c) { const b = document.createElement('button'); b.className = 'btn'; b.textContent = L.i + 1 < L.tasks.length ? 'Weiter' : 'Auswertung';
+  b.onclick = () => { L.i++; next(); }; c.appendChild(b); b.focus(); }
+function finish() {
+  const r = L.score / L.max, stars = r >= .9 ? 3 : r >= .6 ? 2 : r >= .3 ? 1 : 0;
+  const best = store.get('best', {}); if ((best[L.id] || 0) < stars) { best[L.id] = stars; store.set('best', best); }
+  const msg = stars === 3 ? 'Stark! Ihr habt das sicher drauf.' : stars === 2 ? 'Gut! Ein paar Fehler waren dabei. Spielt die Stufe ruhig noch einmal.' : 'Schaut euch noch einmal den Merkkasten im Wochenblatt an und versucht es dann erneut.';
+  app.innerHTML = `<div class="card end"><h2>Stufe ${L.id} geschafft</h2><div class="big">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>
+    <p><b>${L.score} von ${L.max} Punkten</b></p><p>${msg}</p>
+    <button class="btn" id="again">Noch einmal (neue Aufgaben)</button><button class="btn sec" id="home">Zur Übersicht</button></div>`;
+  $('#again').onclick = () => startLevel(L.id); $('#home').onclick = home;
+}
+function showChoice(task, el) {
+  const list = shuffle([task.r].concat(task.f));
+  el.innerHTML = `${task.pre || ''}<p style="margin-top:10px">${task.q}</p><div class="opts" id="op"></div><div class="fb" id="fb"></div>`;
+  list.forEach(v => {
+    const b = document.createElement('button'); b.className = 'opt'; b.innerHTML = v; b.dataset.ok = v === task.r ? '1' : '';
+    b.onclick = () => {
+      if (b.disabled) return;
+      const ok = b.dataset.ok === '1'; scoreTry(ok);
+      if (ok || L.tries >= 2) {
+        $('#op').querySelectorAll('.opt').forEach(x => { x.disabled = true; if (x.dataset.ok) x.classList.add('right'); });
+        if (!ok) b.classList.add('wrong');
+        fb($('#fb'), ok, ok ? 'Richtig!' : 'Leider nicht.', task.w); nextBtn(el);
+      } else { b.classList.add('wrong'); b.disabled = true; fb($('#fb'), false, 'Noch nicht. Ihr habt einen zweiten Versuch.', 'Tipp: ' + task.t); }
+    };
+    $('#op').appendChild(b);
+  });
+}
+/* Zahleneingabe: task.fields = [{lab, val, tol, unit}] */
+function showNum(task, el) {
+  el.innerHTML = `${task.pre || ''}<p style="margin-top:10px">${task.q}</p>` +
+    task.fields.map((f, k) => `<div class="inrow"><label for="in${k}">${f.lab}</label><input id="in${k}" inputmode="decimal" autocomplete="off"><span>${f.unit || ''}</span></div>`).join('') +
+    `<button class="btn" id="chk">Prüfen</button><div class="fb" id="fb"></div>`;
+  $('#in0').focus();
+  $('#chk').onclick = () => {
+    const ok = task.fields.every((f, k) => { const v = num($('#in' + k).value); return !isNaN(v) && Math.abs(v - f.val) <= (f.tol || 1e-9); });
+    scoreTry(ok);
+    if (ok || L.tries >= 2) { fb($('#fb'), ok, ok ? 'Richtig!' : 'So ist es richtig:', task.w); $('#chk').remove(); task.fields.forEach((f, k) => $('#in' + k).disabled = true); nextBtn(el); }
+    else fb($('#fb'), false, 'Noch nicht. Ihr habt einen zweiten Versuch.', 'Tipp: ' + task.t);
+  };
+}
+
+/* 36er-Raster: task.set = Liste "a-b" (a = blauer Würfel, b = roter Würfel) */
+function showGrid(task, el) {
+  let h = '<div class="grid36"><div class="h0"></div>';
+  for (let b = 1; b <= 6; b++) h += `<div class="hr">${b}</div>`;
+  for (let a = 1; a <= 6; a++) { h += `<div class="hb">${a}</div>`;
+    for (let b = 1; b <= 6; b++) h += `<button data-k="${a}-${b}" aria-label="blau ${a}, rot ${b}">${a}|${b}</button>`; }
+  h += '</div>';
+  el.innerHTML = `${task.pre || ''}<p style="margin-top:10px">${task.q}</p><div class="hint">Zeile = blauer Würfel, Spalte = roter Würfel. Tippt alle passenden Felder an.</div>${h}
+    <div class="hint" id="cnt">0 Felder markiert</div><button class="btn" id="chk">Prüfen</button><div class="fb" id="fb"></div>`;
+  const cells = el.querySelectorAll('.grid36 button');
+  cells.forEach(c => c.onclick = () => { if (c.disabled) return; c.classList.toggle('sel');
+    $('#cnt').textContent = el.querySelectorAll('.grid36 button.sel').length + ' Felder markiert'; });
+  $('#chk').onclick = () => {
+    const sel = [...el.querySelectorAll('.grid36 button.sel')].map(c => c.dataset.k).sort();
+    const want = task.set.slice().sort();
+    const ok = sel.length === want.length && sel.every((k, i) => k === want[i]);
+    scoreTry(ok);
+    if (ok || L.tries >= 2) {
+      cells.forEach(c => { c.disabled = true; const inS = want.includes(c.dataset.k), s = c.classList.contains('sel');
+        c.classList.remove('sel'); if (inS) c.classList.add('right'); else if (s) c.classList.add('wrong'); });
+      fb($('#fb'), ok, ok ? 'Richtig!' : 'So ist es richtig (grün):', task.w); $('#chk').remove(); nextBtn(el);
+    } else fb($('#fb'), false, 'Noch nicht. Ihr habt einen zweiten Versuch.', `Tipp: Es sind genau ${want.length} Felder. ` + task.t);
+  };
+}
+
+const PFX = 'fhr_wuerfel_';
+const INTRO = `<h2>Zufall und zwei Würfel</h2><p>Hier übt ihr, was ihr in Woche 1 bei Brandt Fahrzeugtechnik braucht: relative Häufigkeiten, Laplace-Wahrscheinlichkeiten mit dem 36er-Raster und Prognosen.</p>
+<p>Ihr habt bei jeder Aufgabe zwei Versuche. Kommazahlen dürft ihr mit Komma eingeben.</p>`;
+const LEVELS = [
+  { id: 1, c: '#1F4E79', t: 'Relative Häufigkeit', d: 'Anteil aus Zählergebnissen berechnen' },
+  { id: 2, c: '#B7860B', t: 'Das 36er-Raster', d: 'Günstige Paare finden, P = m/36' },
+  { id: 3, c: '#38761D', t: 'Prognose und Laplace', d: 'n · P rechnen, Laplace erkennen' }];
+const pct = (k, n) => Math.round(1000 * k / n) / 10;
+function relTask() {
+  const c = pick([['Kronkorken', 'mit der Öffnung nach oben', 'Würfe'], ['Bremsscheiben', 'mit Lunker', 'geprüften Scheiben'],
+                  ['Schrauben', 'mit Gewindefehler', 'geprüften Schrauben'], ['Werbewürfel', 'mit einer Sechs', 'Würfen']]);
+  const n = pick([40, 50, 80, 120, 150, 200, 250, 400]), k = rnd(Math.round(n * .04), Math.round(n * .45));
+  return { type: 'num', q: `Bei ${n} ${c[2]} waren ${k} ${c[0]} ${c[1]}. Berechnet die relative Häufigkeit in Prozent (auf eine Nachkommastelle).`,
+    fields: [{ lab: 'h =', val: pct(k, n), tol: 0.051, unit: '%' }],
+    w: `h = ${k} : ${n} = ${de(k / n, 4)} ≈ ${de(pct(k, n), 1)} %`, t: 'Teilt die Anzahl durch die Gesamtzahl und nehmt mal 100.' };
+}
+function stabTask() {
+  return { type: 'choice', q: 'Wann liegt die relative Häufigkeit meist näher an der Wahrscheinlichkeit?',
+    r: 'Bei sehr vielen Versuchen', f: ['Bei wenigen Versuchen', 'Das hängt nur vom Glück ab', 'Nie, sie schwankt immer gleich stark'],
+    w: 'Mit wachsender Versuchszahl stabilisiert sich die relative Häufigkeit (Gesetz der großen Zahlen).', t: 'Denkt an die Kurve im Merkkasten: Sie wird nach rechts ruhiger.' };
+}
+const EV = [
+  ['Augensumme 7', (a, b) => a + b === 7], ['Augensumme 8', (a, b) => a + b === 8], ['Augensumme 5', (a, b) => a + b === 5],
+  ['Augensumme 10 oder mehr', (a, b) => a + b >= 10], ['Augensumme 4 oder weniger', (a, b) => a + b <= 4],
+  ['Pasch (zwei gleiche Zahlen)', (a, b) => a === b], ['mindestens eine 6', (a, b) => a === 6 || b === 6],
+  ['beide Zahlen gerade', (a, b) => a % 2 === 0 && b % 2 === 0], ['blau zeigt mehr als rot', (a, b) => a > b],
+  ['Augensumme 9', (a, b) => a + b === 9], ['genau eine 6', (a, b) => (a === 6) !== (b === 6)]];
+function setOf(f) { const s = []; for (let a = 1; a <= 6; a++) for (let b = 1; b <= 6; b++) if (f(a, b)) s.push(a + '-' + b); return s; }
+function gridTask(e) {
+  const s = setOf(e[1]);
+  return { type: 'grid', q: `Ereignis: <b>${e[0]}</b>. Markiert alle günstigen Paare.`, set: s,
+    w: `${s.length} günstige von 36 Paaren: P = ${s.length}/36 ≈ ${de(pct(s.length, 36), 1)} %`, t: 'Geht Zeile für Zeile durch: Blau fest, Rot von 1 bis 6.' };
+}
+function pTask(e) {
+  const m = setOf(e[1]).length;
+  return { type: 'num', q: `Zwei Würfel. Wie groß ist P(<b>${e[0]}</b>) in Prozent (eine Nachkommastelle)?`,
+    fields: [{ lab: 'P =', val: pct(m, 36), tol: 0.051, unit: '%' }], w: `P = ${m}/36 ≈ ${de(pct(m, 36), 1)} %`,
+    t: 'Zählt im 36er-Raster die günstigen Paare m und rechnet m : 36.' };
+}
+function progTask() {
+  const c = pick([['eine Sechs', 1, 6, 'Würfen mit einem fairen Würfel'], ['Augensumme 7', 6, 36, 'Würfen mit zwei Würfeln'],
+                  ['einen Pasch', 6, 36, 'Würfen mit zwei Würfeln'], ['Augensumme 10 oder mehr', 6, 36, 'Würfen mit zwei Würfeln'],
+                  ['eine gerade Zahl', 1, 2, 'Würfen mit einem fairen Würfel']]);
+  const n = pick([60, 120, 180, 240, 360, 600, 720]), e = n * c[1] / c[2];
+  return { type: 'num', q: `Wie oft erwartet ihr ${c[0]} bei ${n} ${c[3]}?`, fields: [{ lab: 'Erwartung:', val: e, tol: 0.01, unit: 'mal' }],
+    w: `n · P = ${n} · ${c[1]}/${c[2]} = ${de(e)}. Das ist ein Mittelwert, kein sicheres Ergebnis.`, t: 'Prognose = Anzahl der Versuche mal Wahrscheinlichkeit.' };
+}
+const LAP = [
+  ['Ein fairer Würfel wird geworfen.', true, 'Alle sechs Zahlen sind gleich wahrscheinlich.'],
+  ['Ein Kronkorken wird geworfen: Öffnung oben oder unten.', false, 'Die Form ist nicht symmetrisch, die beiden Lagen sind nicht gleich wahrscheinlich.'],
+  ['Ein Werbewürfel mit tiefer Logo-Vertiefung auf einer Seite.', false, 'Die Vertiefung verschiebt den Schwerpunkt, die Seiten sind nicht gleich wahrscheinlich.'],
+  ['Aus einer Kiste mit 20 gleich großen Teilen wird blind eines gezogen.', true, 'Jedes Teil hat dieselbe Chance.'],
+  ['Augensumme bei zwei Würfeln: die Ergebnisse 2, 3, …, 12.', false, 'Die Summen sind nicht gleich wahrscheinlich (7 hat 6 Paare, 2 nur eins). Gleich wahrscheinlich sind die 36 Paare.'],
+  ['Eine Münze wird geworfen.', true, 'Kopf und Zahl sind gleich wahrscheinlich.']];
+function lapTask() {
+  const c = pick(LAP);
+  return { type: 'choice', q: `${c[0]} Darf man hier mit Laplace rechnen (alle Ergebnisse gleich wahrscheinlich)?`,
+    r: c[1] ? 'Ja, Laplace passt' : 'Nein, Laplace passt nicht', f: [c[1] ? 'Nein, Laplace passt nicht' : 'Ja, Laplace passt'],
+    w: c[2], t: 'Fragt euch: Hat jedes Ergebnis wirklich dieselbe Chance?' };
+}
+const GEN = {
+  1: () => shuffle([relTask(), relTask(), relTask(), relTask(), stabTask()]),
+  2: () => { const e = shuffle(EV); return [gridTask(e[0]), gridTask(e[1]), gridTask(e[2]), pTask(e[3]), pTask(e[4])]; },
+  3: () => shuffle([progTask(), progTask(), progTask(), lapTask(), lapTask()])
+};
+home();
+
+</script>
+</body>
+</html>
