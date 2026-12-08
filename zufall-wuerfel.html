@@ -198,10 +198,14 @@ const LEVELS = [
   { id: 3, c: '#38761D', t: 'Prognose und Laplace', d: 'n · P rechnen, Laplace erkennen' }];
 const pct = (k, n) => Math.round(1000 * k / n) / 10;
 function relTask() {
-  const c = pick([['Kronkorken', 'mit der Öffnung nach oben', 'Würfe'], ['Bremsscheiben', 'mit Lunker', 'geprüften Scheiben'],
-                  ['Schrauben', 'mit Gewindefehler', 'geprüften Schrauben'], ['Werbewürfel', 'mit einer Sechs', 'Würfen']]);
-  const n = pick([40, 50, 80, 120, 150, 200, 250, 400]), k = rnd(Math.round(n * .04), Math.round(n * .45));
-  return { type: 'num', q: `Bei ${n} ${c[2]} waren ${k} ${c[0]} ${c[1]}. Berechnet die relative Häufigkeit in Prozent (auf eine Nachkommastelle).`,
+  const n = pick([30, 50, 60, 120, 150, 200, 300, 600]);
+  const c = pick([
+    () => { const k = rnd(Math.round(n * .1), Math.round(n * .24)); return [k, `Ein normaler Würfel wird ${n}-mal geworfen. Die Sechs fällt ${k}-mal.`, 'Sechsen']; },
+    () => { const k = rnd(Math.round(n * .14), Math.round(n * .28)); return [k, `Der Werbewürfel wird ${n}-mal geworfen. Die Sechs fällt ${k}-mal.`, 'Sechsen']; },
+    () => { const k = rnd(Math.round(n * .02), Math.round(n * .08)); return [k, `Von ${n} gestanzten Bremsklammern sind ${k} Ausschuss.`, 'Ausschussteile']; },
+    () => { const k = rnd(Math.round(n * .01), Math.round(n * .06)); return [k, `Von ${n} geprüften Schrauben haben ${k} einen Gewindefehler.`, 'fehlerhafte Schrauben']; }])();
+  const k = c[0];
+  return { type: 'num', q: c[1] + ' Berechnet die relative Häufigkeit in Prozent (auf eine Nachkommastelle).',
     fields: [{ lab: 'h =', val: pct(k, n), tol: 0.051, unit: '%' }],
     w: `h = ${k} : ${n} = ${de(k / n, 4)} ≈ ${de(pct(k, n), 1)} %`, t: 'Teilt die Anzahl durch die Gesamtzahl und nehmt mal 100.' };
 }
@@ -238,7 +242,7 @@ function progTask() {
 }
 const LAP = [
   ['Ein fairer Würfel wird geworfen.', true, 'Alle sechs Zahlen sind gleich wahrscheinlich.'],
-  ['Ein Kronkorken wird geworfen: Öffnung oben oder unten.', false, 'Die Form ist nicht symmetrisch, die beiden Lagen sind nicht gleich wahrscheinlich.'],
+  ['Ein Würfel, bei dem eine Ecke stark abgeschliffen ist.', false, 'Der Würfel ist nicht mehr symmetrisch, die Seiten sind nicht mehr gleich wahrscheinlich.'],
   ['Ein Werbewürfel mit tiefer Logo-Vertiefung auf einer Seite.', false, 'Die Vertiefung verschiebt den Schwerpunkt, die Seiten sind nicht gleich wahrscheinlich.'],
   ['Aus einer Kiste mit 20 gleich großen Teilen wird blind eines gezogen.', true, 'Jedes Teil hat dieselbe Chance.'],
   ['Augensumme bei zwei Würfeln: die Ergebnisse 2, 3, …, 12.', false, 'Die Summen sind nicht gleich wahrscheinlich (7 hat 6 Paare, 2 nur eins). Gleich wahrscheinlich sind die 36 Paare.'],
