@@ -87,7 +87,7 @@ table.dev th{background:#E8F1FA}
 <div class="wrap">
   <header><span class="area">Stochastik</span><h1>Zufall und zwei Würfel</h1><span class="pill" id="pts">0 Punkte</span></header>
   <main id="app"></main>
-  <footer><b>Stochastik</b> · Qualität in Zahlen · UE01 Woche 1 · Lernspiel Zufall · v1.0</footer>
+  <footer><b>Stochastik</b> · Qualität in Zahlen · UE01 Woche 1 · Lernspiel Zufall · v1.1</footer>
 </div>
 <script>
 
@@ -190,7 +190,7 @@ function showGrid(task, el) {
 }
 
 const PFX = 'fhr_wuerfel_';
-const INTRO = `<h2>Zufall und zwei Würfel</h2><p>Hier übt ihr, was ihr in Woche 1 bei Brandt Fahrzeugtechnik braucht: relative Häufigkeiten, Laplace-Wahrscheinlichkeiten mit dem 36er-Raster und Prognosen.</p>
+const INTRO = `<h2>Zufall und zwei Würfel</h2><p>Hier übt ihr, was ihr in Woche 1 bei Brandt Fahrzeugtechnik braucht: relative Häufigkeiten, Laplace-Wahrscheinlichkeiten mit dem 36er-Raster und Prognosen. <b>Startet mit dem Würfel-Labor</b> (passt zu Aufgabe 1.4).</p>
 <p>Ihr habt bei jeder Aufgabe zwei Versuche. Kommazahlen dürft ihr mit Komma eingeben.</p>`;
 const LEVELS = [
   { id: 1, c: '#1F4E79', t: 'Relative Häufigkeit', d: 'Anteil aus Zählergebnissen berechnen' },
@@ -258,6 +258,90 @@ const GEN = {
   2: () => { const e = shuffle(EV); return [gridTask(e[0]), gridTask(e[1]), gridTask(e[2]), pTask(e[3]), pTask(e[4])]; },
   3: () => shuffle([progTask(), progTask(), progTask(), lapTask(), lapTask()])
 };
+
+/* ---------- Würfel-Labor: Augensummen zweier Würfel ---------- */
+const FACE = ['', '⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
+let LAB = null;
+const baseHome = home;
+home = function () {
+  baseHome();
+  const b = document.createElement('button'); b.className = 'lvl'; b.id = 'labbtn';
+  b.innerHTML = `<span class="num" style="background:#8B1A1A">🎲</span><span><b>Würfel-Labor: Augensummen</b><small>Zwei Würfel virtuell werfen. Welche Summe gewinnt?</small></span>`;
+  b.onclick = labStart; app.querySelector('.levels').prepend(b);
+};
+function labStart() {
+  LAB = { c: Array(13).fill(0), n: 0, tip: null, theo: false };
+  app.innerHTML = `<div class="card"><h2>Würfel-Labor</h2>
+    <p>Der Schichtleiter wählt die Palette mit der <b>Augensumme von zwei Würfeln</b> (Paletten 2 bis 12). Bevor ihr würfelt: <b>Welche Summe kommt eurer Meinung nach am häufigsten?</b></p>
+    <div class="chips" id="tipp">${[2,3,4,5,6,7,8,9,10,11,12].map(k => `<button class="chip" data-k="${k}">${k}</button>`).join('')}<button class="chip" data-k="0">alle gleich oft</button></div>
+    <div class="hint" id="tipptxt">Tippt euren Tipp an.</div></div>
+    <button class="btn sec" id="home">Zur Übersicht</button>`;
+  $('#home').onclick = home;
+  app.querySelectorAll('#tipp .chip').forEach(b => b.onclick = () => { LAB.tip = +b.dataset.k; labMain(); });
+}
+function labMain() {
+  app.innerHTML = `<div class="card"><h2>Würfel-Labor</h2>
+    <div class="hint">Euer Tipp: <b>${LAB.tip ? 'Summe ' + LAB.tip : 'alle gleich oft'}</b></div>
+    <div id="dice" style="text-align:center;font-size:64px;line-height:1.1;margin:6px 0"><span style="color:#1F4E79">⚀</span> <span style="color:#8B1A1A">⚀</span></div>
+    <div class="task" id="last">Noch nicht gewürfelt</div>
+    <div class="opts" style="grid-template-columns:1fr 1fr">
+      <button class="opt" data-n="1">1× würfeln</button><button class="opt" data-n="10">10×</button>
+      <button class="opt" data-n="100">100×</button><button class="opt" data-n="1000">1 000×</button></div>
+    <div id="chart" style="margin-top:12px"></div>
+    <div class="hint" id="ntxt"></div>
+    <label style="display:flex;gap:8px;align-items:center;justify-content:center;margin-top:6px;font-size:15px"><input type="checkbox" id="theo"> Erwartung nach Laplace einblenden (Strich)</label>
+    <div id="aha"></div></div>
+    <button class="btn sec" id="reset">Zurücksetzen</button><button class="btn sec" id="home">Zur Übersicht</button>`;
+  $('#home').onclick = home; $('#reset').onclick = labStart;
+  $('#theo').checked = LAB.theo; $('#theo').onchange = e => { LAB.theo = e.target.checked; draw(); };
+  app.querySelectorAll('.opt[data-n]').forEach(b => b.onclick = () => roll(+b.dataset.n));
+  draw();
+}
+function roll(k) {
+  let a, b;
+  for (let i = 0; i < k; i++) { a = rnd(1, 6); b = rnd(1, 6); LAB.c[a + b]++; LAB.n++; }
+  $('#dice').innerHTML = `<span style="color:#1F4E79">${FACE[a]}</span> <span style="color:#8B1A1A">${FACE[b]}</span>`;
+  $('#last').textContent = k === 1 ? `${a} + ${b} = ${a + b}` : `${k.toLocaleString('de-DE')}-mal gewürfelt, zuletzt ${a} + ${b} = ${a + b}`;
+  draw();
+}
+const PAIRS = k => 6 - Math.abs(k - 7);
+function draw() {
+  const n = LAB.n, mx = Math.max(1, ...LAB.c.slice(2), LAB.theo ? n * 6 / 36 : 0);
+  let h = '<div style="display:flex;align-items:flex-end;gap:4px;height:180px;border-bottom:2px solid #5b6573">';
+  for (let k = 2; k <= 12; k++) {
+    const v = LAB.c[k], hh = 170 * v / mx, e = 170 * (n * PAIRS(k) / 36) / mx;
+    h += `<div style="flex:1;position:relative;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center">
+      <span style="font-size:11px;color:#5b6573">${n ? de(100 * v / n, 0) + ' %' : ''}</span>
+      <div style="width:100%;height:${hh}px;background:${k === 7 ? '#B45309' : '#1F4E79'};border-radius:4px 4px 0 0;transition:height .25s"></div>
+      ${LAB.theo && n ? `<div style="position:absolute;left:-2px;right:-2px;bottom:${e}px;border-top:3px dashed #38761D"></div>` : ''}</div>`;
+  }
+  h += '</div><div style="display:flex;gap:4px">' + [2,3,4,5,6,7,8,9,10,11,12].map(k => `<div style="flex:1;text-align:center;font-weight:700">${k}</div>`).join('') + '</div>';
+  $('#chart').innerHTML = h;
+  $('#ntxt').textContent = n ? `${n.toLocaleString('de-DE')} Würfe · Summe 7: ${LAB.c[7]}-mal (${de(100 * LAB.c[7] / n, 1)} %)` : 'Säulen: wie oft jede Augensumme gefallen ist';
+  if (n >= 300 && !$('#aha').innerHTML) {
+    const top = [2,3,4,5,6,7,8,9,10,11,12].reduce((x, y) => LAB.c[y] > LAB.c[x] ? y : x, 2);
+    $('#aha').innerHTML = `<div class="card info" style="margin-top:12px"><b>Was seht ihr?</b>
+      <p>Am häufigsten fiel die <b>${top}</b>. ${LAB.tip === 7 ? 'Euer Tipp war richtig!' : LAB.tip ? 'Euer Tipp war die ' + LAB.tip + '.' : 'Die Summen kommen also nicht gleich oft.'}
+      Die Summen in der Mitte (6, 7, 8) kommen viel öfter als die 2 oder die 12. Wer mehr würfelt, sieht: Die 7 liegt vorn. Warum ist das so? Die Palettenauswahl in Aufgabe 1.4 ist damit nicht fair.</p>
+      <button class="btn" id="to36">Warum? Zu den 36 Paaren</button></div>`;
+    $('#to36').onclick = show36;
+  }
+}
+function show36() {
+  let g = '<div class="grid36"><div class="h0"></div>';
+  for (let b = 1; b <= 6; b++) g += `<div class="hr">${b}</div>`;
+  for (let a = 1; a <= 6; a++) { g += `<div class="hb">${a}</div>`;
+    for (let b = 1; b <= 6; b++) g += `<div style="background:${a + b === 7 ? '#FDF1E3' : '#fff'};border:2px solid ${a + b === 7 ? '#B45309' : '#c9d2dc'}">${a + b}</div>`; }
+  g += '</div>';
+  app.innerHTML = `<div class="card"><h2>Die 36 Paare</h2>
+    <p>Denkt an einen <b style="color:#1F4E79">blauen</b> und einen <b style="color:#8B1A1A">roten</b> Würfel. Jedes Feld ist ein Paar, alle <b>36 Paare</b> sind gleich wahrscheinlich. Im Feld steht die Augensumme.</p>${g}
+    <p>Die <b>7</b> steht in <b>6</b> Feldern (orange): P(7) = 6/36 = 1/6 ≈ 16,7 %. Die 2 und die 12 stehen nur in je einem Feld: P = 1/36 ≈ 2,8 %.</p>
+    <table class="dev"><tr><th>Summe</th><th>Paare</th>${LAB.n ? '<th>euer h</th>' : ''}<th>Laplace</th></tr>
+    ${[2,3,4,5,6,7,8,9,10,11,12].map(k => `<tr${k === 7 ? ' style="background:#FDF1E3"' : ''}><td><b>${k}</b></td><td>${PAIRS(k)}</td>${LAB.n ? `<td>${de(100 * LAB.c[k] / LAB.n, 1)} %</td>` : ''}<td>${PAIRS(k)}/36 ≈ ${de(100 * PAIRS(k) / 36, 1)} %</td></tr>`).join('')}</table>
+    <p>Je mehr Würfe, desto näher liegen eure Werte an Laplace. Übt das Zählen der Paare jetzt in <b>Stufe 2</b>.</p></div>
+    <button class="btn" id="back">Zurück ins Labor</button><button class="btn sec" id="home">Zur Übersicht</button>`;
+  $('#back').onclick = labMain; $('#home').onclick = home;
+}
 home();
 
 </script>
