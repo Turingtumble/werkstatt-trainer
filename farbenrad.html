@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Farbenrad: zweimal drehen</title>
+<meta name="description" content="Lernspiel Stochastik: Farbenrad zweimal drehen, simulieren, Baumdiagramm und Pfadregel">
+<style>
+:root{
+  --blue:#1F4E79; --blueL:#BDD7EE; --yel:#B7860B; --yelL:#FFE08A; --grn:#38761D; --grnL:#A9D18E;
+  --or:#B45309; --orL:#FDF1E3; --bg:#F5F7FA; --card:#FFFFFF; --ink:#1d2430; --mut:#5b6573; --bad:#B3261E; --badL:#FCE4E2;
+  --shade:#6AA84F;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:Arial,"Liberation Sans",Helvetica,sans-serif;font-size:17px;line-height:1.4;
+  -webkit-tap-highlight-color:transparent;padding:0 16px calc(24px + env(safe-area-inset-bottom))}
+.wrap{max-width:720px;margin:0 auto}
+header{display:flex;align-items:center;gap:10px;padding:14px 0 8px}
+header .area{font-weight:700;color:var(--blue)}
+header h1{font-size:clamp(17px,4.6vw,22px);margin:0;flex:1;line-height:1.15}
+.pill{background:var(--blue);color:#fff;border-radius:999px;padding:4px 12px;font-weight:700;font-size:15px;white-space:nowrap}
+.card{background:var(--card);border-radius:14px;box-shadow:0 1px 4px rgba(0,0,0,.08);padding:16px;margin:12px 0}
+h2{font-size:19px;margin:0 0 8px;color:var(--blue)}
+p{margin:6px 0}
+.ov{text-decoration:overline}
+.sym{font-family:"Cambria Math","DejaVu Sans","Segoe UI Symbol",sans-serif}
+button{font:inherit;cursor:pointer;border:none;border-radius:12px;min-height:52px;padding:12px 16px;touch-action:manipulation}
+.btn{background:var(--blue);color:#fff;font-weight:700;width:100%;margin-top:10px}
+.btn.sec{background:#e3e8ef;color:var(--ink)}
+.btn:disabled{opacity:.45;cursor:default}
+.levels{display:grid;gap:12px}
+.lvl{display:flex;align-items:center;gap:14px;text-align:left;background:var(--card);border:2px solid #dde3ea;width:100%}
+.lvl .num{flex:0 0 46px;height:46px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:20px;color:#fff}
+.lvl b{display:block;font-size:18px}
+.lvl small{color:var(--mut);font-size:15px}
+.lvl .stars{margin-left:auto;font-size:20px;color:#E0A300;white-space:nowrap}
+.task{font-size:22px;font-weight:700;text-align:center;margin:4px 0 2px}
+.hint{color:var(--mut);font-size:15px;text-align:center}
+svg.venn{width:100%;height:auto;display:block;touch-action:manipulation;user-select:none}
+svg.venn .rg{cursor:pointer;transition:fill .15s}
+svg.venn .lab{font:700 22px Arial,sans-serif;pointer-events:none}
+svg.venn .el{font:700 20px Arial,sans-serif;pointer-events:none;fill:#1F3864}
+.fb{border-radius:12px;padding:12px 14px;margin-top:10px;font-weight:700;display:none}
+.fb.ok{display:block;background:#EAF4EA;color:var(--grn)}
+.fb.no{display:block;background:var(--badL);color:var(--bad)}
+.fb span{font-weight:400;color:var(--ink);display:block;margin-top:4px}
+.chips{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:10px 0}
+.chip{min-width:64px;background:#fff;border:2px solid #9aa7b5;font-weight:700;font-size:19px}
+.chip.sel{border-color:var(--or);background:var(--orL);box-shadow:0 0 0 3px rgba(180,83,9,.25)}
+.chip.wrong{border-color:var(--bad);background:var(--badL)}
+.chip.right{border-color:var(--grn);background:#EAF4EA}
+.def{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.def div{border-radius:10px;padding:8px 10px;font-size:15px}
+.def .a{background:#E8F1FA;border-left:5px solid var(--blue)}
+.def .b{background:#FFF6D6;border-left:5px solid var(--yel)}
+.opts{display:grid;gap:10px;margin-top:10px}
+.opt{background:#fff;border:2px solid #c9d2dc;font-size:20px;font-weight:700}
+.opt.right{border-color:var(--grn);background:#EAF4EA}
+.opt.wrong{border-color:var(--bad);background:var(--badL)}
+.bar{height:10px;background:#e3e8ef;border-radius:99px;overflow:hidden;margin:6px 0 0}
+.bar i{display:block;height:100%;background:var(--grn);width:0;transition:width .3s}
+.info{background:var(--orL);border-left:5px solid var(--or)}
+.end{text-align:center}
+.end .big{font-size:44px;color:#E0A300;margin:6px 0}
+footer{color:var(--mut);font-size:13px;text-align:center;margin:18px 0 4px}
+footer b{color:var(--blue)}
+@media (min-width:600px){ body{font-size:18px} .opts{grid-template-columns:1fr 1fr} }
+
+.wheel{display:block;margin:0 auto;width:min(240px,70vw);height:auto}
+.wheel g{transition:transform 1.2s cubic-bezier(.2,.8,.2,1);transform-origin:120px 120px}
+.res{display:flex;gap:10px;justify-content:center;margin:8px 0;font-size:26px;font-weight:700}
+.res span{min-width:56px;padding:6px 10px;border-radius:10px;border:2px solid #9aa7b5;text-align:center;background:#fff}
+table.t{border-collapse:collapse;margin:8px auto;font-size:17px}
+table.t td,table.t th{border:1px solid #c9d2dc;padding:6px 10px;text-align:center}
+table.t th{background:#E8F1FA}
+.big2{font-size:22px;font-weight:700;text-align:center;margin:6px 0}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><span class="area">Stochastik</span><h1>Farbenrad</h1><span class="pill" id="pts">0 Punkte</span></header>
+  <main id="app"></main>
+  <footer><b>Stochastik</b> · Zufall im Familienzentrum · UE01 Ausblick Woche 3 · Lernspiel Farbenrad · v1.0</footer>
+</div>
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+const app = $('#app');
+const COL = { R: '#E06666', G: '#FFD966', B: '#6FA8DC' }, NAME = { R: 'Rot', G: 'Gelb', B: 'Blau' };
+const F = ['R', 'G', 'B'];
+const pick = () => F[Math.floor(Math.random() * 3)];
+let points = 0; function addPts(n) { points += n; $('#pts').textContent = points + ' Punkte'; }
+function wheelSVG(id) {
+  let p = '';
+  F.forEach((f, i) => { const a0 = (-90 + 120 * i) * Math.PI / 180, a1 = (-90 + 120 * (i + 1)) * Math.PI / 180;
+    p += `<path d="M120 120 L${120 + 100 * Math.cos(a0)} ${120 + 100 * Math.sin(a0)} A100 100 0 0 1 ${120 + 100 * Math.cos(a1)} ${120 + 100 * Math.sin(a1)} Z" fill="${COL[f]}" stroke="#222" stroke-width="3"/>`;
+    const am = (-90 + 120 * i + 60) * Math.PI / 180;
+    p += `<text x="${120 + 60 * Math.cos(am)}" y="${128 + 60 * Math.sin(am)}" font-size="26" font-weight="700" text-anchor="middle" font-family="Arial">${f}</text>`; });
+  return `<svg class="wheel" viewBox="0 0 240 250"><g id="${id}">${p}</g><circle cx="120" cy="120" r="7" fill="#222"/><polygon points="108,4 132,4 120,30" fill="#B3261E" stroke="#222" stroke-width="2"/></svg>`;
+}
+let rot = 0;
+function spinTo(f) { const i = F.indexOf(f); rot += 720 + ((360 - (120 * i + 60) - rot % 360) + 360) % 360; $('#wg').style.transform = `rotate(${rot}deg)`; }
+function home() {
+  app.innerHTML = `<div class="card info"><p><b>Das Farbenrad</b> hat drei gleich große Felder: <b>R</b>ot, <b>G</b>elb und <b>B</b>lau. Jedes Kind dreht <b>zweimal</b> und gewinnt, wenn <b>mindestens einmal Rot</b> kommt.</p></div>
+  <div class="levels">
+   <button class="lvl" data-l="1"><span class="num" style="background:#1F4E79">1</span><span><b>Selbst drehen</b><small>Zweimal drehen und mitzählen</small></span></button>
+   <button class="lvl" data-l="2"><span class="num" style="background:#5B3F8C">2</span><span><b>Viele Kinder simulieren</b><small>100 oder 1000 Kinder drehen lassen</small></span></button>
+   <button class="lvl" data-l="3"><span class="num" style="background:#38761D">3</span><span><b>Baum-Quiz</b><small>Pfadregel und Gegenereignis anwenden</small></span></button></div>`;
+  app.querySelectorAll('.lvl').forEach(b => b.onclick = () => ({ 1: self, 2: sim, 3: quiz })[b.dataset.l]());
+}
+function back() { return '<button class="btn sec" id="home">Zur Übersicht</button>'; }
+/* 1: selbst drehen */
+function self() {
+  let n = 0, win = 0, res = [];
+  app.innerHTML = `<div class="card">${wheelSVG('wg')}<div class="res"><span id="d1">?</span><span id="d2">?</span></div>
+   <button class="btn" id="go">Zweimal drehen</button><div class="fb" id="fb"></div>
+   <p class="big2" id="st">0 Kinder, davon 0 mit Gewinn</p><p class="hint">Rechnung: P(mindestens einmal Rot) = 1 − 2/3 · 2/3 = 5/9 ≈ 56 %</p></div>${back()}`;
+  $('#home').onclick = home;
+  $('#go').onclick = () => {
+    const a = pick(), b = pick(); $('#go').disabled = true; $('#d1').textContent = '?'; $('#d2').textContent = '?';
+    spinTo(a);
+    setTimeout(() => { $('#d1').textContent = a; $('#d1').style.background = COL[a]; spinTo(b);
+      setTimeout(() => { $('#d2').textContent = b; $('#d2').style.background = COL[b]; n++; const w = a === 'R' || b === 'R'; if (w) win++;
+        $('#fb').className = 'fb ' + (w ? 'ok' : 'no'); $('#fb').innerHTML = w ? 'Gewinn! Mindestens einmal Rot.' : 'Kein Rot, leider kein Gewinn.';
+        $('#st').textContent = `${n} ${n === 1 ? "Kind" : "Kinder"}, davon ${win} mit Gewinn (${Math.round(100 * win / n)} %)`; $('#go').disabled = false; }, 1300); }, 1300);
+  };
+}
+/* 2: Simulation */
+function sim() {
+  const c = { RR: 0, RN: 0, NR: 0, NN: 0 }; let n = 0;
+  app.innerHTML = `<div class="card"><p>Jedes simulierte Kind dreht zweimal. R = Rot, N = nicht Rot (Gelb oder Blau).</p>
+   <div class="row2"><button class="btn" id="s100">100 Kinder</button><button class="btn" id="s1000">1000 Kinder</button></div>
+   <table class="t" id="tb"></table><p class="big2" id="m"></p><button class="btn sec" id="rs">Zurücksetzen</button></div>${back()}`;
+  const draw = () => {
+    const pc = k => n ? (100 * c[k] / n).toFixed(1).replace('.', ',') + ' %' : '–';
+    const th = { RR: '1/9 ≈ 11,1 %', RN: '2/9 ≈ 22,2 %', NR: '2/9 ≈ 22,2 %', NN: '4/9 ≈ 44,4 %' };
+    $('#tb').innerHTML = '<tr><th>Pfad</th><th>Anzahl</th><th>relativ</th><th>Rechnung</th></tr>' + Object.keys(c).map(k => `<tr><td><b>${k}</b></td><td>${c[k]}</td><td>${pc(k)}</td><td>${th[k]}</td></tr>`).join('');
+    const w = c.RR + c.RN + c.NR;
+    $('#m').innerHTML = `${n} Kinder · mindestens einmal Rot: ${n ? (100 * w / n).toFixed(1).replace('.', ',') : '–'} %<br><span class="hint">Rechnung: 5/9 ≈ 55,6 %. Je mehr Kinder, desto näher liegt der Wert daran.</span>`;
+  };
+  const run = k => { for (let i = 0; i < k; i++) { const a = pick() === 'R' ? 'R' : 'N', b = pick() === 'R' ? 'R' : 'N'; c[a + b]++; n++; } draw(); };
+  $('#s100').onclick = () => run(100); $('#s1000').onclick = () => run(1000);
+  $('#rs').onclick = () => { for (const k in c) c[k] = 0; n = 0; draw(); };
+  $('#home').onclick = home; draw();
+}
+/* 3: Quiz */
+const Q = [
+  { q: 'Farbenrad, einmal drehen. P(nicht Rot) = ?', r: '2/3', f: ['1/3', '1/2', '3/3'], w: '1 − 1/3 = 2/3 (Gegenereignis).' },
+  { q: 'Zweimal drehen. P(Rot, Rot) = ?', r: '1/9', f: ['2/3', '2/9', '1/6'], w: 'Pfadregel: 1/3 · 1/3 = 1/9.' },
+  { q: 'Zweimal drehen. P(erst Rot, dann nicht Rot) = ?', r: '2/9', f: ['3/9', '1/3', '2/3'], w: '1/3 · 2/3 = 2/9.' },
+  { q: 'Zweimal drehen. P(keinmal Rot) = ?', r: '4/9', f: ['2/9', '2/3', '1/9'], w: '2/3 · 2/3 = 4/9.' },
+  { q: 'Zweimal drehen. P(mindestens einmal Rot) = ?', r: '5/9', f: ['4/9', '2/3', '6/9'], w: '1 − 4/9 = 5/9. Oder: 1/9 + 2/9 + 2/9.' },
+  { q: 'Wie viele Pfade hat ein Baum mit R und R̄, wenn man dreimal dreht?', r: '8', f: ['6', '9', '27'], w: 'Jede Stufe verdoppelt: 2 · 2 · 2 = 8.' },
+  { q: 'Dreimal drehen. P(dreimal Rot) = ?', r: '1/27', f: ['1/9', '3/9', '1/3'], w: '1/3 · 1/3 · 1/3 = 1/27.' },
+  { q: 'Wie rechnet man die Wahrscheinlichkeit eines Pfades?', r: 'Ast-Wahrscheinlichkeiten multiplizieren', f: ['Ast-Wahrscheinlichkeiten addieren', 'Äste zählen', 'durch die Anzahl der Pfade teilen'], w: 'Pfadregel: entlang des Pfades multiplizieren.' },
+  { q: 'Losbude: 10 Lose, 3 Gewinne. Das erste Los gewinnt und wird behalten. Chance beim zweiten Los?', r: '2/9', f: ['3/10', '2/10', '3/9'], w: 'Noch 9 Lose, davon 2 Gewinne. Ohne Zurücklegen ändert sich die Wahrscheinlichkeit.' }
+];
+function quiz() {
+  const T = Q.slice().sort(() => Math.random() - .5).slice(0, 7); let i = 0, sc = 0;
+  const show = () => {
+    if (i >= T.length) { app.innerHTML = `<div class="card end"><h2>Geschafft</h2><p class="big2">${sc} von ${T.length} im ersten Versuch richtig</p><button class="btn" id="ag">Noch einmal</button></div>${back()}`;
+      $('#ag').onclick = quiz; $('#home').onclick = home; return; }
+    const t = T[i]; let tries = 0;
+    app.innerHTML = `<div class="card"><div class="hint">Frage ${i + 1} von ${T.length}</div><div class="bar"><i style="width:${100 * i / T.length}%"></i></div>
+      <p style="margin-top:10px">${t.q}</p><div class="opts" id="op"></div><div class="fb" id="fb"></div></div>${back()}`;
+    $('#home').onclick = home;
+    [t.r].concat(t.f).sort(() => Math.random() - .5).forEach(v => {
+      const b = document.createElement('button'); b.className = 'opt'; b.textContent = v;
+      b.onclick = () => { if (b.disabled) return; tries++; const ok = v === t.r;
+        if (ok && tries === 1) { sc++; addPts(10); } else if (ok) addPts(5);
+        if (ok || tries >= 2) { $('#op').querySelectorAll('.opt').forEach(x => { x.disabled = true; if (x.textContent === t.r) x.classList.add('right'); }); if (!ok) b.classList.add('wrong');
+          $('#fb').className = 'fb ' + (ok ? 'ok' : 'no'); $('#fb').innerHTML = (ok ? 'Richtig!' : 'Leider nicht.') + '<span>' + t.w + '</span>';
+          const n = document.createElement('button'); n.className = 'btn'; n.textContent = 'Weiter'; n.onclick = () => { i++; show(); }; $('#op').parentNode.appendChild(n); }
+        else { b.classList.add('wrong'); b.disabled = true; $('#fb').className = 'fb no'; $('#fb').innerHTML = 'Noch nicht. Zweiter Versuch.<span>Tipp: Am Baum entlang multiplizieren, für „mindestens“ das Gegenereignis nutzen.</span>'; } };
+      $('#op').appendChild(b); });
+  };
+  show();
+}
+home();
+</script>
+</body>
+</html>
