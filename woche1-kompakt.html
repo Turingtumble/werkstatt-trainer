@@ -100,6 +100,11 @@ table.kz{border-collapse:collapse;margin:8px auto;font-size:16px}
 table.kz td,table.kz th{border:1px solid #c9d2dc;padding:5px 9px;text-align:center}
 table.kz th{background:#E8F1FA}
 </style>
+<style>
+.code{background:#FFF6D6;border:2px dashed var(--yel);border-radius:12px;padding:10px;margin:10px 0;text-align:center}
+.cbig{font:700 34px "Courier New",monospace;letter-spacing:4px;color:var(--ink);margin:4px 0}
+</style>
+
 </head>
 <body>
 <div class="wrap">
@@ -218,6 +223,20 @@ function strip(d, X, lo, hi) {
     <text x="${W - 22}" y="114" text-anchor="end" font-size="14" fill="#5b6573">min</text></svg>`;
 }
 function showBand() {}
+
+/* ---- Nachweis-Code: aus Name, Spiel und Kalenderwoche ---- */
+const CODE_KEY = 'qz-ue01-7f3a-2026';
+const CODE_ALPH = 'ACDEFHJKLMNPRTUVWXY34679';
+function normName(s) { return String(s || '').toLowerCase().normalize('NFC').replace(/[^a-zäöüß]/g, ''); }
+function isoWeek(d) { d = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); const day = d.getUTCDay() || 7; d.setUTCDate(d.getUTCDate() + 4 - day);
+  const y0 = new Date(Date.UTC(d.getUTCFullYear(), 0, 1)); return { y: d.getUTCFullYear(), w: Math.ceil(((d - y0) / 864e5 + 1) / 7) }; }
+function cyrb53(str, seed) { let h1 = 0xdeadbeef ^ (seed || 0), h2 = 0x41c6ce57 ^ (seed || 0);
+  for (let i = 0, ch; i < str.length; i++) { ch = str.charCodeAt(i); h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677); }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507); h1 ^= Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507); h2 ^= Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return 4294967296 * (2097151 & h2) + (h1 >>> 0); }
+function makeCode(name, game, y, w) { let h = cyrb53(normName(name) + '|' + game + '|' + y + '-' + w + '|' + CODE_KEY), s = '';
+  for (let i = 0; i < 6; i++) { s += CODE_ALPH[h % 24]; h = Math.floor(h / 24); } return s.slice(0, 3) + '-' + s.slice(3); }
 
 const PFX = 'fhr_w1quiz_';
 const INTRO = `<h2>Woche 1 kompakt</h2>

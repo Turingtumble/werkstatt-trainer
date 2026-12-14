@@ -100,12 +100,17 @@ table.kz{border-collapse:collapse;margin:8px auto;font-size:16px}
 table.kz td,table.kz th{border:1px solid #c9d2dc;padding:5px 9px;text-align:center}
 table.kz th{background:#E8F1FA}
 </style>
+<style>
+.code{background:#FFF6D6;border:2px dashed var(--yel);border-radius:12px;padding:10px;margin:10px 0;text-align:center}
+.cbig{font:700 34px "Courier New",monospace;letter-spacing:4px;color:var(--ink);margin:4px 0}
+</style>
+
 </head>
 <body>
 <div class="wrap">
   <header><span class="area">Stochastik</span><h1>Diagramm-Detektiv</h1><span class="pill" id="pts">0 Punkte</span></header>
   <main id="app"></main>
-  <footer><b>Stochastik</b> · Qualität in Zahlen · UE01 Woche 2 · Lernspiel · v1.0</footer>
+  <footer><b>Stochastik</b> · Qualität in Zahlen · UE01 Woche 2 · Lernspiel · v1.1</footer>
 </div>
 <script>
 
@@ -219,7 +224,51 @@ function strip(d, X, lo, hi) {
 }
 function showBand() {}
 
-const PFX = 'fhr_diagramm_';
+/* ---- Nachweis-Code: aus Name, Spiel und Kalenderwoche ---- */
+const CODE_KEY = 'qz-ue01-7f3a-2026';
+const CODE_ALPH = 'ACDEFHJKLMNPRTUVWXY34679';
+function normName(s) { return String(s || '').toLowerCase().normalize('NFC').replace(/[^a-zäöüß]/g, ''); }
+function isoWeek(d) { d = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); const day = d.getUTCDay() || 7; d.setUTCDate(d.getUTCDate() + 4 - day);
+  const y0 = new Date(Date.UTC(d.getUTCFullYear(), 0, 1)); return { y: d.getUTCFullYear(), w: Math.ceil(((d - y0) / 864e5 + 1) / 7) }; }
+function cyrb53(str, seed) { let h1 = 0xdeadbeef ^ (seed || 0), h2 = 0x41c6ce57 ^ (seed || 0);
+  for (let i = 0, ch; i < str.length; i++) { ch = str.charCodeAt(i); h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677); }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507); h1 ^= Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507); h2 ^= Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return 4294967296 * (2097151 & h2) + (h1 >>> 0); }
+function makeCode(name, game, y, w) { let h = cyrb53(normName(name) + '|' + game + '|' + y + '-' + w + '|' + CODE_KEY), s = '';
+  for (let i = 0; i < 6; i++) { s += CODE_ALPH[h % 24]; h = Math.floor(h / 24); } return s.slice(0, 3) + '-' + s.slice(3); }
+
+function codeBox(c) { return `<div class="code"><div class="hint">Code für ${c.name} · KW ${c.w}/${c.y}</div><div class="cbig">${c.code}</div>
+  <div class="hint">Tragt den Code in die Teams-Aufgabe ein. Er gilt nur für euren Namen.</div></div>`; }
+function home() {
+  const best = store.get('best', {}), last = store.get('code', null);
+  app.innerHTML = `<div class="card info">${INTRO}</div>
+    <div class="levels">${LEVELS.map(l => `<button class="lvl" data-l="${l.id}"><span class="num" style="background:${l.c}">${l.id}</span>
+      <span><b>${l.t}</b><small>${l.d}</small></span><span class="stars">${'★'.repeat(best[l.id] || 0)}${'☆'.repeat(3 - (best[l.id] || 0))}</span></button>`).join('')}</div>
+    <div class="card"><h2>Code für Herrn Schobert</h2><p>Schafft Stufe 3 mit drei Sternen, dann bekommt ihr einen Code. Tragt vorher euren Vornamen und den ersten Buchstaben eures Nachnamens ein.</p>
+      <div class="inrow"><label for="nm">Name</label><input id="nm" style="width:220px" autocomplete="off" placeholder="z. B. Lena K." value="${(store.get('name', '') || '').replace(/"/g, '')}"></div>
+      ${last ? codeBox(last) : ''}</div>`;
+  app.querySelectorAll('.lvl').forEach(b => b.onclick = () => startLevel(+b.dataset.l));
+  $('#nm').oninput = e => store.set('name', e.target.value);
+}
+function startLevel(id) { L = { id, tasks: GEN[id](), i: 0, score: 0, max: 0, name: store.get('name', '') }; next(); }
+function finish() {
+  const r = L.score / L.max, stars = r >= .9 ? 3 : r >= .6 ? 2 : r >= .3 ? 1 : 0;
+  const best = store.get('best', {}); if ((best[L.id] || 0) < stars) { best[L.id] = stars; store.set('best', best); }
+  const msg = stars === 3 ? 'Stark! Ihr habt das sicher drauf.' : stars === 2 ? 'Gut! Ein paar Fehler waren dabei. Spielt die Stufe ruhig noch einmal.' : 'Schaut euch noch einmal den Merkkasten im Wochenblatt an und versucht es dann erneut.';
+  let extra = '';
+  if (L.id === 3 && stars === 3) {
+    if (normName(L.name).length >= 2) { const k = isoWeek(new Date()), c = { name: L.name.trim(), code: makeCode(L.name, GAME_ID, k.y, k.w), y: k.y, w: k.w };
+      store.set('code', c); extra = codeBox(c); }
+    else extra = '<div class="fb no" style="display:block">Kein Code, weil kein Name eingetragen war. Tragt auf der Übersicht euren Namen ein und spielt Stufe 3 noch einmal.</div>';
+  } else if (L.id === 3) extra = '<p class="hint">Den Code gibt es ab drei Sternen in Stufe 3.</p>';
+  app.innerHTML = `<div class="card end"><h2>Stufe ${L.id} geschafft</h2><div class="big">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>
+    <p><b>${L.score} von ${L.max} Punkten</b></p><p>${msg}</p>${extra}
+    <button class="btn" id="again">Noch einmal (neue Aufgaben)</button><button class="btn sec" id="home">Zur Übersicht</button></div>`;
+  $('#again').onclick = () => startLevel(L.id); $('#home').onclick = home;
+}
+
+const PFX = 'fhr_diagramm_'; const GAME_ID = 'diagramm';
 const INTRO = `<h2>Diagramm-Detektiv</h2><p>In der Betriebsversammlung tauchen Diagramme auf, die mehr versprechen, als die Zahlen hergeben. Ihr entlarvt abgeschnittene Achsen und rechnet die echte Veränderung aus (passt zu Aufgabe 2.7).</p>
 <p>Ihr habt bei jeder Aufgabe zwei Versuche. Kommazahlen dürft ihr mit Komma eingeben.</p>`;
 const LEVELS = [
