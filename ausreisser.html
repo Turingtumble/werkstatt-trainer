@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ausreißer-Schieber</title>
+<meta name="description" content="Lernspiel Stochastik: Mittelwert und Median mit Ausreißern">
+<style>
+:root{
+  --blue:#1F4E79; --blueL:#BDD7EE; --yel:#B7860B; --yelL:#FFE08A; --grn:#38761D; --grnL:#A9D18E;
+  --or:#B45309; --orL:#FDF1E3; --bg:#F5F7FA; --card:#FFFFFF; --ink:#1d2430; --mut:#5b6573; --bad:#B3261E; --badL:#FCE4E2;
+  --shade:#6AA84F;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:Arial,"Liberation Sans",Helvetica,sans-serif;font-size:17px;line-height:1.4;
+  -webkit-tap-highlight-color:transparent;padding:0 16px calc(24px + env(safe-area-inset-bottom))}
+.wrap{max-width:720px;margin:0 auto}
+header{display:flex;align-items:center;gap:10px;padding:14px 0 8px}
+header .area{font-weight:700;color:var(--blue)}
+header h1{font-size:clamp(17px,4.6vw,22px);margin:0;flex:1;line-height:1.15}
+.pill{background:var(--blue);color:#fff;border-radius:999px;padding:4px 12px;font-weight:700;font-size:15px;white-space:nowrap}
+.card{background:var(--card);border-radius:14px;box-shadow:0 1px 4px rgba(0,0,0,.08);padding:16px;margin:12px 0}
+h2{font-size:19px;margin:0 0 8px;color:var(--blue)}
+p{margin:6px 0}
+.ov{text-decoration:overline}
+.sym{font-family:"Cambria Math","DejaVu Sans","Segoe UI Symbol",sans-serif}
+button{font:inherit;cursor:pointer;border:none;border-radius:12px;min-height:52px;padding:12px 16px;touch-action:manipulation}
+.btn{background:var(--blue);color:#fff;font-weight:700;width:100%;margin-top:10px}
+.btn.sec{background:#e3e8ef;color:var(--ink)}
+.btn:disabled{opacity:.45;cursor:default}
+.levels{display:grid;gap:12px}
+.lvl{display:flex;align-items:center;gap:14px;text-align:left;background:var(--card);border:2px solid #dde3ea;width:100%}
+.lvl .num{flex:0 0 46px;height:46px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:20px;color:#fff}
+.lvl b{display:block;font-size:18px}
+.lvl small{color:var(--mut);font-size:15px}
+.lvl .stars{margin-left:auto;font-size:20px;color:#E0A300;white-space:nowrap}
+.task{font-size:22px;font-weight:700;text-align:center;margin:4px 0 2px}
+.hint{color:var(--mut);font-size:15px;text-align:center}
+svg.venn{width:100%;height:auto;display:block;touch-action:manipulation;user-select:none}
+svg.venn .rg{cursor:pointer;transition:fill .15s}
+svg.venn .lab{font:700 22px Arial,sans-serif;pointer-events:none}
+svg.venn .el{font:700 20px Arial,sans-serif;pointer-events:none;fill:#1F3864}
+.fb{border-radius:12px;padding:12px 14px;margin-top:10px;font-weight:700;display:none}
+.fb.ok{display:block;background:#EAF4EA;color:var(--grn)}
+.fb.no{display:block;background:var(--badL);color:var(--bad)}
+.fb>span{font-weight:400;color:var(--ink);display:block;margin-top:4px}
+.chips{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:10px 0}
+.chip{min-width:64px;background:#fff;border:2px solid #9aa7b5;font-weight:700;font-size:19px}
+.chip.sel{border-color:var(--or);background:var(--orL);box-shadow:0 0 0 3px rgba(180,83,9,.25)}
+.chip.wrong{border-color:var(--bad);background:var(--badL)}
+.chip.right{border-color:var(--grn);background:#EAF4EA}
+.def{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.def div{border-radius:10px;padding:8px 10px;font-size:15px}
+.def .a{background:#E8F1FA;border-left:5px solid var(--blue)}
+.def .b{background:#FFF6D6;border-left:5px solid var(--yel)}
+.opts{display:grid;gap:10px;margin-top:10px}
+.opt{background:#fff;border:2px solid #c9d2dc;font-size:20px;font-weight:700}
+.opt.right{border-color:var(--grn);background:#EAF4EA}
+.opt.wrong{border-color:var(--bad);background:var(--badL)}
+.bar{height:10px;background:#e3e8ef;border-radius:99px;overflow:hidden;margin:6px 0 0}
+.bar i{display:block;height:100%;background:var(--grn);width:0;transition:width .3s}
+.info{background:var(--orL);border-left:5px solid var(--or)}
+.end{text-align:center}
+.end .big{font-size:44px;color:#E0A300;margin:6px 0}
+footer{color:var(--mut);font-size:13px;text-align:center;margin:18px 0 4px}
+footer b{color:var(--blue)}
+@media (min-width:600px){ body{font-size:18px} .opts{grid-template-columns:1fr 1fr} }
+
+.grid36{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:10px 0;user-select:none}
+.grid36 div{display:grid;place-items:center;height:40px;border-radius:6px;font-weight:700;font-size:15px}
+.grid36 .hb{background:#BDD7EE}.grid36 .hr{background:#F8DCDC}.grid36 .h0{background:#e3e8ef}
+.grid36 button{min-height:40px;height:40px;padding:0;border-radius:6px;background:#fff;border:2px solid #c9d2dc;font-weight:700;font-size:14px}
+.grid36 button.sel{background:var(--orL);border-color:var(--or)}
+.grid36 button.right{background:#EAF4EA;border-color:var(--grn)}
+.grid36 button.wrong{background:var(--badL);border-color:var(--bad)}
+.inrow{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;margin:10px 0}
+.inrow input{font:inherit;font-size:22px;width:140px;padding:10px;border:2px solid #9aa7b5;border-radius:10px;text-align:center}
+.inrow label{font-weight:700}
+.data{font-size:22px;font-weight:700;text-align:center;letter-spacing:.5px;margin:8px 0;word-spacing:6px}
+table.dev{border-collapse:collapse;margin:8px auto;font-size:16px}
+table.dev td,table.dev th{border:1px solid #c9d2dc;padding:4px 8px;text-align:center}
+table.dev th{background:#E8F1FA}
+</style>
+<style>
+.ll{margin:6px 0 0;padding-left:20px}.ll li{margin:4px 0}
+.res{display:flex;gap:10px;align-items:flex-start;border-bottom:1px solid #e3e8ef;padding:8px 0}
+.res .ic{flex:0 0 28px;height:28px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700}
+.res .ic.g{background:var(--grn)}.res .ic.r{background:var(--or)}
+.res small{color:var(--mut);display:block}
+.sh{background:#FFF6D6;border-left:5px solid var(--yel);border-radius:10px;padding:8px 12px;margin:10px 0;font-size:16px}
+.sh b{color:var(--yel)}
+.lead{font-size:18px;font-weight:700;margin:6px 0}
+input[type=range]{width:100%;height:44px;accent-color:#B45309}
+.read{display:flex;justify-content:space-around;gap:8px;flex-wrap:wrap;font-weight:700;font-size:18px;margin:6px 0}
+.read span{padding:4px 10px;border-radius:8px}
+.read .m{background:#E8F1FA;color:var(--blue)}.read .md{background:var(--orL);color:var(--or)}
+svg.pl{width:100%;height:auto;display:block}
+table.kz{border-collapse:collapse;margin:8px auto;font-size:16px}
+table.kz td,table.kz th{border:1px solid #c9d2dc;padding:5px 9px;text-align:center}
+table.kz th{background:#E8F1FA}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><span class="area">Stochastik</span><h1>Ausreißer-Schieber</h1><span class="pill" id="pts">0 Punkte</span></header>
+  <main id="app"></main>
+  <footer><b>Stochastik</b> · Qualität in Zahlen · UE01 Woche 2 · Lernspiel · v1.0</footer>
+</div>
+<script>
+
+const $ = s => document.querySelector(s);
+const app = $('#app');
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const de = (x, d) => (d === undefined ? String(x) : x.toFixed(d)).replace('.', ',');
+const num = s => parseFloat(String(s).trim().replace(/\s/g, '').replace('%', '').replace(',', '.'));
+let points = 0;
+const store = { get(k, d) { try { const v = localStorage.getItem(PFX + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+                set(k, v) { try { localStorage.setItem(PFX + k, JSON.stringify(v)); } catch (e) {} } };
+function addPts(n) { points += n; $('#pts').textContent = points + ' Punkte'; }
+function home() {
+  const best = store.get('best', {});
+  app.innerHTML = `<div class="card info">${INTRO}</div>
+    <div class="levels">${LEVELS.map(l => `<button class="lvl" data-l="${l.id}"><span class="num" style="background:${l.c}">${l.id}</span>
+      <span><b>${l.t}</b><small>${l.d}</small></span><span class="stars">${'★'.repeat(best[l.id] || 0)}${'☆'.repeat(3 - (best[l.id] || 0))}</span></button>`).join('')}</div>`;
+  app.querySelectorAll('.lvl').forEach(b => b.onclick = () => startLevel(+b.dataset.l));
+}
+let L = null;
+function startLevel(id) { L = { id, tasks: GEN[id](), i: 0, score: 0, max: 0 }; next(); }
+function next() {
+  if (L.i >= L.tasks.length) return finish();
+  const task = L.tasks[L.i]; L.tries = 0;
+  app.innerHTML = `<div class="card"><div class="hint">Stufe ${L.id} · Aufgabe ${L.i + 1} von ${L.tasks.length}</div>
+     <div class="bar"><i style="width:${100 * L.i / L.tasks.length}%"></i></div><div id="t"></div></div>
+     <button class="btn sec" id="home">Zur Übersicht</button>`;
+  $('#home').onclick = home; L.max += 10;
+  ({ choice: showChoice, num: showNum, grid: showGrid, slider: showSlider, band: showBand })[task.type](task, $('#t'));
+}
+function scoreTry(ok) { L.tries++; if (ok) { const p = L.tries === 1 ? 10 : (L.tries === 2 ? 5 : 0); L.score += p; addPts(p); } }
+function fb(el, ok, title, text) { el.className = 'fb ' + (ok ? 'ok' : 'no'); el.innerHTML = title + (text ? '<span>' + text + '</span>' : ''); }
+function nextBtn(c) { const b = document.createElement('button'); b.className = 'btn'; b.textContent = L.i + 1 < L.tasks.length ? 'Weiter' : 'Auswertung';
+  b.onclick = () => { L.i++; next(); }; c.appendChild(b); b.focus(); }
+function finish() {
+  const r = L.score / L.max, stars = r >= .9 ? 3 : r >= .6 ? 2 : r >= .3 ? 1 : 0;
+  const best = store.get('best', {}); if ((best[L.id] || 0) < stars) { best[L.id] = stars; store.set('best', best); }
+  const msg = stars === 3 ? 'Stark! Ihr habt das sicher drauf.' : stars === 2 ? 'Gut! Ein paar Fehler waren dabei. Spielt die Stufe ruhig noch einmal.' : 'Schaut euch noch einmal den Merkkasten im Wochenblatt an und versucht es dann erneut.';
+  app.innerHTML = `<div class="card end"><h2>Stufe ${L.id} geschafft</h2><div class="big">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>
+    <p><b>${L.score} von ${L.max} Punkten</b></p><p>${msg}</p>
+    <button class="btn" id="again">Noch einmal (neue Aufgaben)</button><button class="btn sec" id="home">Zur Übersicht</button></div>`;
+  $('#again').onclick = () => startLevel(L.id); $('#home').onclick = home;
+}
+function showChoice(task, el) {
+  const list = shuffle([task.r].concat(task.f));
+  el.innerHTML = `${task.pre || ''}<p style="margin-top:10px">${task.q}</p><div class="opts" id="op"></div><div class="fb" id="fb"></div>`;
+  list.forEach(v => {
+    const b = document.createElement('button'); b.className = 'opt'; b.innerHTML = v; b.dataset.ok = v === task.r ? '1' : '';
+    b.onclick = () => {
+      if (b.disabled) return;
+      const ok = b.dataset.ok === '1'; scoreTry(ok);
+      if (ok || L.tries >= 2) {
+        $('#op').querySelectorAll('.opt').forEach(x => { x.disabled = true; if (x.dataset.ok) x.classList.add('right'); });
+        if (!ok) b.classList.add('wrong');
+        fb($('#fb'), ok, ok ? 'Richtig!' : 'Leider nicht.', task.w); nextBtn(el);
+      } else { b.classList.add('wrong'); b.disabled = true; fb($('#fb'), false, 'Noch nicht. Ihr habt einen zweiten Versuch.', 'Tipp: ' + task.t); }
+    };
+    $('#op').appendChild(b);
+  });
+}
+/* Zahleneingabe: task.fields = [{lab, val, tol, unit}] */
+function showNum(task, el) {
+  el.innerHTML = `${task.pre || ''}<p style="margin-top:10px">${task.q}</p>` +
+    task.fields.map((f, k) => `<div class="inrow"><label for="in${k}">${f.lab}</label><input id="in${k}" inputmode="decimal" autocomplete="off"><span>${f.unit || ''}</span></div>`).join('') +
+    `<button class="btn" id="chk">Prüfen</button><div class="fb" id="fb"></div>`;
+  $('#in0').focus();
+  $('#chk').onclick = () => {
+    const ok = task.fields.every((f, k) => { const v = num($('#in' + k).value); return !isNaN(v) && Math.abs(v - f.val) <= (f.tol || 1e-9); });
+    scoreTry(ok);
+    if (ok || L.tries >= 2) { fb($('#fb'), ok, ok ? 'Richtig!' : 'So ist es richtig:', task.w); $('#chk').remove(); task.fields.forEach((f, k) => $('#in' + k).disabled = true); nextBtn(el); }
+    else fb($('#fb'), false, 'Noch nicht. Ihr habt einen zweiten Versuch.', 'Tipp: ' + task.t);
+  };
+}
+function showGrid(){}
+
+const OV = 'x̄'.length ? '<span class="ov">x</span>' : '';
+const MD = 'x̃';
+const sum = a => a.reduce((p, q) => p + q, 0);
+const mean = a => sum(a) / a.length;
+const median = a => { const b = a.slice().sort((p, q) => p - q), n = b.length; return n % 2 ? b[(n - 1) / 2] : (b[n / 2 - 1] + b[n / 2]) / 2; };
+const sdev = a => { const m = mean(a); return Math.sqrt(sum(a.map(x => (x - m) * (x - m))) / (a.length - 1)); };
+const r1 = x => Math.round(x * 10) / 10, r2 = x => Math.round(x * 100) / 100;
+/* Schieberegler-Aufgabe: task.base (feste Werte), task.min/max/start, task.ok(X), task.lab */
+function showSlider(task, el) {
+  el.innerHTML = `${task.pre || ''}<p style="margin-top:10px">${task.q}</p><div id="plot"></div>
+    <div class="read"><span>Ausreißer X = <b id="xv"></b> min</span><span class="m">Mittelwert ${OV} = <b id="mv"></b></span><span class="md">Median ${MD} = <b id="dv"></b></span></div>
+    <input type="range" id="sl" min="${task.min}" max="${task.max}" step="1" value="${task.start}" aria-label="Ausreißer X einstellen">
+    <button class="btn" id="chk">Prüfen</button><div class="fb" id="fb"></div>`;
+  const upd = () => { const X = +$('#sl').value, d = task.base.concat([X]);
+    $('#xv').textContent = X; $('#mv').textContent = de(r2(mean(d)), 2) + ' min'; $('#dv').textContent = de(median(d)) + ' min';
+    $('#plot').innerHTML = strip(d, X, 0, 65); };
+  $('#sl').oninput = upd; upd();
+  $('#chk').onclick = () => { const X = +$('#sl').value, ok = task.ok(X); scoreTry(ok);
+    if (ok || L.tries >= 2) { fb($('#fb'), ok, ok ? 'Richtig!' : 'So ist es richtig:', task.w); $('#chk').remove(); $('#sl').disabled = true; nextBtn(el); }
+    else fb($('#fb'), false, 'Noch nicht. Ihr habt einen zweiten Versuch.', 'Tipp: ' + task.t); };
+}
+/* Punktstreifen mit Mittelwert (blau) und Median (orange) */
+function strip(d, X, lo, hi) {
+  const W = 640, x = v => 30 + (v - lo) / (hi - lo) * (W - 60), m = mean(d), md = median(d);
+  const cnt = {}; let dots = '';
+  d.forEach((v, i) => { cnt[v] = (cnt[v] || 0) + 1; const y = 78 - (cnt[v] - 1) * 18;
+    dots += `<circle cx="${x(v)}" cy="${y}" r="8" fill="${v === X && i === d.length - 1 ? '#B3261E' : '#1F4E79'}"/>`; });
+  let ticks = ''; for (let t = lo; t <= hi; t += 10) ticks += `<line x1="${x(t)}" y1="90" x2="${x(t)}" y2="96" stroke="#5b6573"/><text x="${x(t)}" y="114" text-anchor="middle" font-size="15" fill="#5b6573">${t}</text>`;
+  return `<svg class="pl" viewBox="0 0 ${W} 160" role="img" aria-label="Messwerte auf einem Zahlenstrahl">
+    <line x1="20" y1="90" x2="${W - 20}" y2="90" stroke="#5b6573" stroke-width="2"/>${ticks}${dots}
+    <polygon points="${x(m)},126 ${x(m) - 9},144 ${x(m) + 9},144" fill="#1F4E79"/><text x="${x(m)}" y="158" text-anchor="middle" font-size="13" font-weight="700" fill="#1F4E79">${OV ? 'x̄' : ''}</text>
+    <polygon points="${x(md)},126 ${x(md) - 9},144 ${x(md) + 9},144" fill="#B45309" opacity=".85"/>
+    <text x="${W - 22}" y="114" text-anchor="end" font-size="14" fill="#5b6573">min</text></svg>`;
+}
+function showBand() {}
+
+const PFX = 'fhr_ausreisser_';
+const INTRO = `<h2>Ausreißer-Schieber</h2><p>Rüstzeiten im Werkzeugbau bei Brandt Fahrzeugtechnik. Ein Wert ist ein Ausreißer. Wie stark ziehen Ausreißer den Mittelwert, wie stark den Median? <b>Startet mit Stufe 1</b> (passt zu Aufgabe 2.1 und 2.2).</p>
+<p>Ihr habt bei jeder Aufgabe zwei Versuche. Kommazahlen dürft ihr mit Komma eingeben.</p>`;
+const LEVELS = [
+  { id: 1, c: '#1F4E79', t: 'Schieben und beobachten', d: 'Den Ausreißer bewegen, Mittelwert und Median vergleichen' },
+  { id: 2, c: '#B7860B', t: 'Rechnen', d: 'Mittelwert und Median von Messreihen mit Ausreißer' },
+  { id: 3, c: '#38761D', t: 'Entscheiden und begründen', d: 'Mittelwert oder Median: Welcher Wert passt?' }];
+const BASE = [12, 14, 13, 15, 12, 14];   /* Rüstzeiten aus 2.1 ohne den Ausreißer 48 */
+const PRE1 = '<p>Sechs Rüstzeiten in min: 12, 14, 13, 15, 12, 14. Dazu kommt der Ausreißer X (rot). Bewegt den Regler.</p>';
+const S1 = [
+ { type: 'slider', base: BASE, min: 5, max: 60, start: 48, pre: PRE1,
+   q: 'Stellt X so ein, dass der Mittelwert genau 16 min beträgt.', ok: X => X === 32,
+   w: 'X = 32 min. Summe ohne X: 80 min. Für 16 min braucht ihr 7 · 16 = 112 min, also X = 112 − 80 = 32.', t: 'Beobachtet die blaue Anzeige. Rechnen geht auch: 7 · 16 − 80.' },
+ { type: 'choice', pre: PRE1 + strip(BASE.concat([20]), 20, 0, 65),
+   q: 'Der Ausreißer wächst von X = 20 auf X = 60. Was passiert?',
+   r: 'Der Median bleibt bei 14 min, der Mittelwert steigt um 40 : 7 ≈ 5,7 min.',
+   f: ['Mittelwert und Median steigen beide um etwa 5,7 min.', 'Der Median steigt, der Mittelwert bleibt gleich.', 'Beide bleiben gleich.'],
+   w: 'Der Median hängt nur von der Reihenfolge ab. Solange X der größte Wert ist, bleibt der mittlere Wert 14. Der Mittelwert nimmt jeden Wert mit.', t: 'Probiert es im Kopf: Welcher Wert steht nach dem Ordnen in der Mitte?' },
+ { type: 'slider', base: BASE, min: 5, max: 60, start: 48, pre: PRE1,
+   q: 'Stellt X so ein, dass Mittelwert und Median gleich groß sind.', ok: X => X === 18 || X === 11,
+   w: 'Es gibt zwei Lösungen. X = 18 min: Median 14 min, Mittelwert 98 : 7 = 14 min. X = 11 min: Median 13 min, Mittelwert 91 : 7 = 13 min.', t: 'Der Median ist 14, solange X mindestens 14 ist. Welches X macht den Mittelwert 14?' },
+ { type: 'num', pre: PRE1.replace('Bewegt den Regler.', '') + strip(BASE.concat([5]), 5, 0, 65),
+   q: 'Jetzt ist X = 5 min (der Wechsel war besonders schnell). Berechnet den Median und den Mittelwert (eine Nachkommastelle).',
+   fields: [{ lab: 'Median', val: 13, tol: 1e-9, unit: 'min' }, { lab: 'Mittelwert', val: 12.1, tol: 0.051, unit: 'min' }],
+   w: 'Geordnet: 5, 12, 12, 13, 14, 14, 15. Median = 13 min (4. Wert). Mittelwert = 85 : 7 ≈ 12,1 min.', t: 'Erst ordnen. Bei 7 Werten ist der 4. Wert der Median.' }
+];
+function genSeries() {
+  const n = pick([5, 7]), b = rnd(10, 20), d = [];
+  for (let i = 0; i < n - 1; i++) d.push(b + rnd(-2, 2));
+  d.splice(rnd(0, n - 1), 0, b + rnd(15, 30));
+  return d;
+}
+function rechTask() {
+  const d = genSeries(), m = r1(mean(d)), md = median(d);
+  return { type: 'num', data: d, pre: `<div class="data">${d.join('&nbsp;&nbsp;')}</div><div class="hint">Bearbeitungszeiten in min</div>`,
+    q: 'Berechnet den Median und den Mittelwert (eine Nachkommastelle).',
+    fields: [{ lab: 'Median', val: md, tol: 1e-9, unit: 'min' }, { lab: 'Mittelwert', val: m, tol: 0.051, unit: 'min' }],
+    w: `Geordnet: ${d.slice().sort((p, q) => p - q).join(', ')}. Median = ${de(md)} min, Mittelwert = ${sum(d)} : ${d.length} ≈ ${de(m, 1)} min.`,
+    t: 'Erst ordnen. Bei ungerader Anzahl ist der Wert in der Mitte der Median.' };
+}
+const SITU = [
+ { s: 'Ein Kunde fragt: „Wie lange dauert eine Lieferung normalerweise?“ Lieferzeiten in Tagen: 2, 3, 2, 3, 2, 21 (Streik).', k: 'Median',
+   r: 'Median, weil ein Kunde den typischen Wert wissen will und der Ausreißer 21 den Mittelwert stark verzerrt.',
+   f: ['Mittelwert, weil er alle Werte berücksichtigt und deshalb immer genauer ist.', 'Median, weil er immer kleiner ist als der Mittelwert.', 'Mittelwert, weil der Streik wieder vorkommen kann.'] },
+ { s: 'Sabine plant die Bestellung von Kühlschmierstoff für 250 Schichten. Verbrauch je Schicht in Litern: 4, 5, 4, 5, 4, 18 (Leck).', k: 'Mittelwert',
+   r: 'Mittelwert, weil für eine Gesamtmenge alle Schichten zählen, auch seltene mit hohem Verbrauch: Gesamt ≈ 250 · Mittelwert.',
+   f: ['Median, weil der Ausreißer 18 nicht zählt.', 'Median, weil er der typische Wert ist.', 'Mittelwert, weil er immer der typische Wert ist.'] },
+ { s: 'Für den Schichtplan braucht der Meister eine typische Rüstzeit. Rüstzeiten in min: 12, 14, 13, 15, 12, 48, 14.', k: 'Median',
+   r: 'Median, weil der Schichtplan eine typische Zeit braucht und der Stempelbruch (48 min) eine Ausnahme ist.',
+   f: ['Mittelwert, weil man mit ihm auch Kosten rechnen kann.', 'Spannweite, weil sie den Ausreißer zeigt.', 'Mittelwert, weil 48 min ein echter Messwert ist.'] },
+ { s: 'Die Buchhaltung will die gesamten Rüstkosten für 50 Werkzeugwechsel im Jahr schätzen. Rüstzeiten wie oben: 12, 14, 13, 15, 12, 48, 14.', k: 'Mittelwert',
+   r: 'Mittelwert, weil auch seltene lange Wechsel Geld kosten. Gesamtzeit ≈ 50 · Mittelwert.',
+   f: ['Median, weil er vom Ausreißer nicht verzerrt wird.', 'Median, weil die Buchhaltung den typischen Wert braucht.', 'Spannweite, weil sie alle Werte umfasst.'] },
+ { s: 'In einem kleinen Betrieb verdienen fünf Angestellte 2 800, 3 000, 3 100, 2 900 und 3 000 € im Monat, der Chef 15 000 €. In einer Stellenanzeige soll ein typisches Gehalt stehen.', k: 'Median',
+   r: 'Median, weil das Chefgehalt den Mittelwert nach oben zieht und der Median zeigt, was typisch ist.',
+   f: ['Mittelwert, weil alle sechs Gehälter dazugehören.', 'Mittelwert, weil er höher ist und besser wirbt.', 'Median, weil er immer ehrlicher ist.'] }
+];
+function sitTask(o) { return { type: 'choice', pre: `<p>${o.s}</p><div class="sh"><b>Schreibhilfe:</b> Wir nehmen den …, weil …</div>`, q: 'Welcher Wert passt, und welche Begründung trägt?', r: o.r, f: o.f,
+  w: 'Typischer Wert → Median (robust gegen Ausreißer). Summen, Kosten, Gesamtmengen → Mittelwert (n · Mittelwert).', t: 'Wird ein typischer Wert gebraucht oder eine Summe?' }; }
+const GEN = { 1: () => S1, 2: () => [rechTask(), rechTask(), rechTask(), rechTask()], 3: () => shuffle(SITU).slice(0, 4).map(sitTask) };
+home();
+
+</script>
+</body>
+</html>
