@@ -54,6 +54,14 @@ button{font:inherit;cursor:pointer;border:none;border-radius:12px;min-height:50p
 .word b{color:var(--or)}
 .big{font-size:44px;color:#E0A300;text-align:center}
 .hint{color:var(--mut);font-size:15px}
+.cheat{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;font-size:15px}
+.cheat>div{background:#F5F7FA;border-radius:12px;padding:10px}
+.cheat .cp svg{height:70px;width:100%;display:block;margin-bottom:6px}
+.doors{display:flex;gap:6px;justify-content:center;margin:8px 0}
+.door{width:34px;height:46px;border-radius:8px 8px 2px 2px;background:#c9d2dc;display:grid;place-items:center;font-weight:700;color:#fff}
+.door.open{background:#4CAF6A}
+.door.now{background:#1F4E79;box-shadow:0 0 0 3px #FFE08A}
+.lvl.final{border-color:#1F4E79;background:#EEF4FA}
 footer{margin:22px 0 8px;font-size:14px;color:var(--mut);text-align:center}
 </style>
 </head>
@@ -61,7 +69,7 @@ footer{margin:22px 0 8px;font-size:14px;color:var(--mut);text-align:center}
 <div class="wrap">
 <header><h1>Tangram-Werkstatt</h1><span class="pill" id="pill">Kita Sonnenwinkel</span></header>
 <main id="app"></main>
-<footer><b>Geometrie</b> · Tangram für die Bastelecke · UE01 · Lernspiel · v1.0<br>Es werden keine Eingaben gesendet. Das Spiel merkt sich nur auf diesem Gerät, welche Figuren du geschafft hast.</footer>
+<footer><b>Geometrie</b> · Tangram für die Bastelecke · UE01 · Lernspiel · v1.1<br>Es werden keine Eingaben gesendet. Das Spiel merkt sich nur auf diesem Gerät, welche Figuren du geschafft hast und deinen Rekord im Kontrollgang.</footer>
 </div>
 <script>
 'use strict';
@@ -105,8 +113,10 @@ function home(){
    <button class="lvl" data-go="quiz"><span class="num" style="background:#3D7DCA">1</span><span><b>Formen-Check</b><small>Wie heißt die Form? Ecken, rechte Winkel, parallele Seiten</small></span>${st(q.formen||0)}</button>
    <button class="lvl" data-go="lege"><span class="num" style="background:#E0574F">2</span><span><b>Lege-Werkstatt</b><small>Lege die Figuren mit allen 7 Teilen · ${nd} von ${DATA.order.length} geschafft</small></span>${st(nd>=7?3:nd>=4?2:nd>=1?1:0)}</button>
    <button class="lvl" data-go="flaeche"><span class="num" style="background:#4CAF6A">3</span><span><b>Wie viele passen hinein?</b><small>Teile vergleichen: Wie oft passt das kleine Dreieck hinein?</small></span>${st(q.flaeche||0)}</button>
+   <button class="lvl final" data-go="kontroll"><span class="num" style="background:#1F4E79">🏁</span><span><b>Finale: der Kontrollgang</b><small>8 Lösungskarten prüfen. Ein falsches Urteil und du musst zurück an den Anfang!</small></span><span class="stars">${store.get('kgdone',false)?'🏅':'Rekord: '+store.get('kgbest',0)+'/8'}</span></button>
+   <button class="btn sec wide" data-go="cheat">📄 Spickzettel: die Formen</button>
   </div>`;
-  app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>({quiz:()=>quiz('formen'),lege:legeMenu,flaeche:()=>quiz('flaeche')})[b.dataset.go]());
+  app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>({quiz:()=>quiz('formen'),lege:legeMenu,flaeche:()=>quiz('flaeche'),kontroll,cheat})[b.dataset.go]());
 }
 
 /* ---------- Station 2: Lege-Werkstatt ---------- */
@@ -223,35 +233,56 @@ function test(){
   } else { fb.className='fb'; fb.innerHTML=''; }
 }
 
+/* ---------- Spickzettel (alles aus der Stunde: Folie 6, 9 bis 12, Legekarten) ---------- */
+function svgShape(pts, col, lines){
+  const bb=bbox([pts]); const pad=.12;
+  let s=`<svg viewBox="${bb.x0-pad} ${bb.y0-pad} ${bb.x1-bb.x0+2*pad} ${bb.y1-bb.y0+2*pad}"><polygon points="${pts.map(q=>q.join(',')).join(' ')}" fill="${col}" stroke="#222" stroke-width=".05" stroke-linejoin="round"/>`;
+  (lines||[]).forEach(([a,b])=>{ s+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#fff" stroke-width=".06" stroke-dasharray=".12 .08"/>`; });
+  return s+'</svg>';
+}
+const CHEAT = `<div class="card"><h2>Spickzettel: die Formen</h2>
+ <div class="cheat">
+  <div><div class="cp">${svgPiece('M')}</div><b>Dreieck</b><br>3 Ecken, 3 Seiten. Alle Tangram-Dreiecke haben <b>1 rechten Winkel</b>.</div>
+  <div><div class="cp">${svgPiece('Q')}</div><b>Quadrat</b> (Teil 6)<br>4 Ecken, 4 <b>gleich lange</b> Seiten, <b>4 rechte Winkel</b>. Gegenüber: parallel.</div>
+  <div><div class="cp">${svgPiece('P')}</div><b>Parallelogramm</b> (Teil 7)<br>4 Ecken, <b>kein</b> rechter Winkel. Oben/unten und links/rechts: parallel.</div>
+  <div><div class="cp">${svgFig('rechteck','sil')}</div><b>Rechteck</b> (Legekarte 2)<br>4 Ecken, <b>4 rechte Winkel</b>. Gegenüberliegende Seiten gleich lang und parallel.</div>
+  <div><div class="cp">${svgFig('trapez','sil')}</div><b>Trapez</b> (Legekarte 4)<br>4 Ecken. Nur <b>oben und unten</b> sind parallel.</div>
+ </div>
+ <p class="hint"><b>rechter Winkel</b> = so eckig wie die Ecke von einem Blatt Papier (90°) · <b>parallel</b> = immer gleicher Abstand, treffen sich nie (wie Schienen)</p></div>`;
+function cheat(){ document.getElementById('pill').textContent='Spickzettel';
+  app.innerHTML=CHEAT+`<button class="btn sec wide" id="home">Zur Startseite</button>`; document.getElementById('home').onclick=home; }
+
 /* ---------- Station 1 und 3: Fragen ---------- */
 const WORDS = `<div class="word"><b>Wortspeicher:</b> die Ecke, -n · die Seite, -n · der rechte Winkel (90°) · parallel (Seiten mit immer gleichem Abstand) · gleich lang · das Dreieck · das Quadrat · das Parallelogramm · das Rechteck · das Trapez</div>`;
 function qFormen(){
   const pool=[
-   {pic:svgPiece('Q'),q:'Wie heißt dieses Teil?',o:['Quadrat','Rechteck','Parallelogramm','Dreieck'],a:0,e:'Ein Quadrat hat 4 gleich lange Seiten und 4 rechte Winkel.'},
-   {pic:svgPiece('P'),q:'Wie heißt dieses Teil?',o:['Parallelogramm','Quadrat','Trapez','Dreieck'],a:0,e:'Ein Parallelogramm hat 2 Paare paralleler Seiten. Es hat keinen rechten Winkel.'},
-   {pic:svgPiece('M'),q:'Wie heißt dieses Teil?',o:['Dreieck','Quadrat','Parallelogramm','Trapez'],a:0,e:'Ein Dreieck hat 3 Ecken und 3 Seiten.'},
-   {pic:svgPiece('P'),q:'Wie viele Ecken hat das Parallelogramm?',o:['3','4','5','6'],a:1,e:'Das Parallelogramm hat 4 Ecken und 4 Seiten.'},
-   {pic:svgPiece('G1'),q:'Hat dieses Dreieck einen rechten Winkel?',o:['ja','nein'],a:0,e:'Ja. Alle 5 Dreiecke im Tangram haben einen rechten Winkel. Er sieht aus wie die Ecke von einem Blatt Papier.'},
-   {pic:svgPiece('P'),q:'Hat das Parallelogramm einen rechten Winkel?',o:['ja','nein'],a:1,e:'Nein. Die Ecken sind spitz oder stumpf. Es hat keinen rechten Winkel.'},
-   {pic:'',q:'Wie viele Dreiecke hat ein Tangram?',o:['3','4','5','7'],a:2,e:'2 große, 1 mittleres und 2 kleine Dreiecke: zusammen 5.'},
-   {pic:'',q:'Zwei Seiten haben überall den gleichen Abstand. Sie treffen sich nie. Wie heißen diese Seiten?',o:['parallel','gleich lang','senkrecht','schief'],a:0,e:'Solche Seiten heißen parallel, wie die zwei Schienen von einem Gleis.'},
-   {pic:svgFig('rechteck','sil'),q:'Welche Figur ist das?',o:['Rechteck','Quadrat','Trapez','Parallelogramm'],a:0,e:'Ein Rechteck hat 4 rechte Winkel. Gegenüberliegende Seiten sind gleich lang.'},
-   {pic:svgFig('trapez','sil'),q:'Welche Figur ist das?',o:['Trapez','Rechteck','Dreieck','Parallelogramm'],a:0,e:'Ein Trapez hat genau 1 Paar paralleler Seiten: oben und unten.'},
-   {pic:svgFig('parallelogramm','sil'),q:'Welche Figur ist das?',o:['Parallelogramm','Trapez','Rechteck','Quadrat'],a:0,e:'Oben und unten sind parallel, links und rechts auch: 2 Paare paralleler Seiten.'},
-   {pic:svgPiece('Q'),q:'Wie viele rechte Winkel hat das Quadrat?',o:['1','2','3','4'],a:3,e:'Alle 4 Ecken vom Quadrat sind rechte Winkel.'},
-   {pic:'',q:'Welche Form hat 4 gleich lange Seiten und 4 rechte Winkel?',o:['Quadrat','Rechteck','Parallelogramm','Trapez'],a:0,e:'Das ist das Quadrat. Beim Rechteck sind nur die gegenüberliegenden Seiten gleich lang.'}
+   {pic:svgPiece('Q'),q:'Wie heißt dieses Teil?',o:['Quadrat','Rechteck','Parallelogramm','Dreieck'],a:0,e:'Ein Quadrat hat 4 gleich lange Seiten und 4 rechte Winkel.',tip:'Teil 6 aus deinem Tangram. Schau auf Folie 6 oder in den Spickzettel.'},
+   {pic:svgPiece('P'),q:'Wie heißt dieses Teil?',o:['Parallelogramm','Quadrat','Trapez','Dreieck'],a:0,e:'Ein Parallelogramm hat 2 Paare paralleler Seiten. Es hat keinen rechten Winkel.',tip:'Das ist Teil 7 aus deinem Tangram.'},
+   {pic:svgPiece('M'),q:'Wie heißt dieses Teil?',o:['Dreieck','Quadrat','Parallelogramm','Trapez'],a:0,e:'Ein Dreieck hat 3 Ecken und 3 Seiten.',tip:'Zähle die Ecken.'},
+   {pic:svgPiece('P'),q:'Wie viele Ecken hat das Parallelogramm?',o:['3','4','5','6'],a:1,e:'Das Parallelogramm hat 4 Ecken und 4 Seiten.',tip:'Eine Ecke ist dort, wo sich zwei Seiten treffen. Tippe sie in Gedanken an und zähle.'},
+   {pic:svgPiece('G1'),q:'Hat dieses Dreieck einen rechten Winkel?',o:['ja','nein'],a:0,e:'Ja. Alle 5 Dreiecke im Tangram haben einen rechten Winkel. Er sieht aus wie die Ecke von einem Blatt Papier.',tip:'Halte die Ecke von einem Blatt Papier an den Bildschirm. Passt sie in eine Ecke genau hinein?'},
+   {pic:svgPiece('P'),q:'Hat das Parallelogramm einen rechten Winkel?',o:['ja','nein'],a:1,e:'Nein. Die Ecken sind spitz oder stumpf. Es hat keinen rechten Winkel.',tip:'Halte die Ecke von einem Blatt Papier an jede Ecke. Passt sie irgendwo genau?'},
+   {pic:svgFig('quadrat','col'),q:'Wie viele Dreiecke hat ein Tangram?',o:['3','4','5','7'],a:2,e:'2 große, 1 mittleres und 2 kleine Dreiecke: zusammen 5.',tip:'Zähle im Bild alle Teile mit 3 Ecken.'},
+   {pic:'',q:'Zwei Seiten haben überall den gleichen Abstand. Sie treffen sich nie. Wie heißen diese Seiten?',o:['parallel','gleich lang','rechter Winkel','Ecke'],a:0,e:'Solche Seiten heißen parallel, wie die zwei Schienen von einem Gleis.',tip:'Denk an Folie 11: die zwei Schienen von einem Gleis.'},
+   {pic:svgFig('rechteck','sil'),q:'Diese Figur hast du auf Legekarte 2 gelegt. Wie heißt sie?',o:['Rechteck','Quadrat','Trapez','Parallelogramm'],a:0,e:'Ein Rechteck hat 4 rechte Winkel. Gegenüberliegende Seiten sind gleich lang.',tip:'Der Name steht auf Legekarte 2. Alle 4 Ecken sind rechte Winkel, aber die Seiten sind nicht alle gleich lang.'},
+   {pic:svgFig('trapez','sil'),q:'Diese Figur hast du auf Legekarte 4 gelegt. Wie heißt sie?',o:['Trapez','Rechteck','Dreieck','Parallelogramm'],a:0,e:'Ein Trapez hat genau 1 Paar paralleler Seiten: oben und unten.',tip:'Der Name steht auf Legekarte 4. Nur oben und unten sind parallel.'},
+   {pic:svgFig('parallelogramm','sil'),q:'Diese große Figur hat die gleiche Form wie Teil 7. Wie heißt sie?',o:['Parallelogramm','Trapez','Rechteck','Quadrat'],a:0,e:'Oben und unten sind parallel, links und rechts auch: 2 Paare paralleler Seiten.',tip:'Leg Teil 7 daneben. Die Form ist gleich, nur größer.'},
+   {pic:svgPiece('Q'),q:'Wie viele rechte Winkel hat das Quadrat?',o:['1','2','3','4'],a:3,e:'Alle 4 Ecken vom Quadrat sind rechte Winkel.',tip:'Prüfe jede Ecke mit der Papierecke (Folie 12, Schritt 3).'},
+   {pic:'',q:'Welche Form hat 4 gleich lange Seiten und 4 rechte Winkel?',o:['Quadrat','Dreieck','Parallelogramm','Trapez'],a:0,e:'Das ist das Quadrat (Folie 12).',tip:'Das steht auf Folie 12: So beschreibst du das Quadrat.'}
   ];
   return shuffle(pool).slice(0,8);
 }
+// Teilungslinien in kleine Dreiecke (Koordinaten wie in svgPiece aus der Figur „Rechteck“)
+const SPLIT = {Q:[[[2,1],[3,2]]], M:[[[3,1],[3,0]]], P:[[[3,1],[4,1]]], G1:[[[1,0],[1,1]],[[0,1],[1,1]],[[1,0],[0,1]]]};
+function svgSplit(id){ return svgShape(DATA.fig.rechteck[id], COL[id], SPLIT[id]); }
 function qFlaeche(){
-  const k=svgPiece('K1',''), small=`<span style="display:inline-block;width:34px;vertical-align:middle">${k}</span>`;
   return [
-   {pic:svgPiece('Q'),q:'Wie oft passt das kleine Dreieck in das Quadrat?',o:['1-mal','2-mal','3-mal','4-mal'],a:1,e:'Schneide das Quadrat einmal schräg durch: 2 kleine Dreiecke.'},
-   {pic:svgPiece('M'),q:'Wie oft passt das kleine Dreieck in das mittlere Dreieck?',o:['1-mal','2-mal','3-mal','4-mal'],a:1,e:'Das mittlere Dreieck besteht aus 2 kleinen Dreiecken.'},
-   {pic:svgPiece('P'),q:'Wie oft passt das kleine Dreieck in das Parallelogramm?',o:['1-mal','2-mal','3-mal','4-mal'],a:1,e:'Auch das Parallelogramm besteht aus 2 kleinen Dreiecken.'},
-   {pic:svgPiece('G1'),q:'Wie oft passt das kleine Dreieck in das große Dreieck?',o:['2-mal','3-mal','4-mal','8-mal'],a:2,e:'Das große Dreieck ist doppelt so groß wie das mittlere: 2 · 2 = 4 kleine Dreiecke.'},
-   {pic:'',q:'Was ist größer: das Quadrat oder das Parallelogramm?',o:['das Quadrat','das Parallelogramm','beide sind gleich groß'],a:2,e:'Beide bestehen aus 2 kleinen Dreiecken. Sie sehen anders aus, sind aber gleich groß.'},
-   {pic:svgFig('quadrat','col'),q:'Wie oft passt das kleine Dreieck in das ganze Tangram?',o:['7-mal','8-mal','12-mal','16-mal'],a:3,e:'4 + 4 + 2 + 1 + 1 + 2 + 2 = 16 kleine Dreiecke.'}
+   {pic:svgPiece('Q'),q:'Wie oft passt das kleine Dreieck in das Quadrat?',o:['1-mal','2-mal','3-mal','4-mal'],a:1,e:'Schneide das Quadrat einmal schräg durch: 2 kleine Dreiecke.',tip:'Lege die kleinen Dreiecke 4 und 5 auf das Quadrat. So sieht es aus:',tpic:svgSplit('Q')},
+   {pic:svgPiece('M'),q:'Wie oft passt das kleine Dreieck in das mittlere Dreieck?',o:['1-mal','2-mal','3-mal','4-mal'],a:1,e:'Das mittlere Dreieck besteht aus 2 kleinen Dreiecken.',tip:'Lege die kleinen Dreiecke 4 und 5 auf Teil 3. So sieht es aus:',tpic:svgSplit('M')},
+   {pic:svgPiece('P'),q:'Wie oft passt das kleine Dreieck in das Parallelogramm?',o:['1-mal','2-mal','3-mal','4-mal'],a:1,e:'Auch das Parallelogramm besteht aus 2 kleinen Dreiecken.',tip:'Das ist Janas Tipp aus Aufgabe 6. So sieht es aus:',tpic:svgSplit('P')},
+   {pic:svgPiece('G1'),q:'Wie oft passt das kleine Dreieck in das große Dreieck?',o:['2-mal','3-mal','4-mal','8-mal'],a:2,e:'In das große Dreieck passen 4 kleine Dreiecke.',tip:'Zähle die kleinen Dreiecke im Bild:',tpic:svgSplit('G1')},
+   {pic:'',q:'Was ist größer: das Quadrat oder das Parallelogramm?',o:['das Quadrat','das Parallelogramm','beide sind gleich groß'],a:2,e:'Beide bestehen aus 2 kleinen Dreiecken. Sie sehen anders aus, sind aber gleich groß.',tip:'Das ist Aufgabe 6 („Wer hat recht?“). Wie viele kleine Dreiecke passen jeweils hinein?',tpic:`<div style="display:flex;gap:16px;justify-content:center">${svgSplit('Q')}${svgSplit('P')}</div>`},
+   {pic:svgFig('quadrat','col'),q:'Wie oft passt das kleine Dreieck in das ganze Tangram?',o:['7-mal','8-mal','12-mal','16-mal'],a:3,e:'4 + 4 + 2 + 1 + 1 + 2 + 2 = 16 kleine Dreiecke.',tip:'Zähle zusammen: großes Dreieck 4 · großes Dreieck 4 · mittleres 2 · kleines 1 · kleines 1 · Quadrat 2 · Parallelogramm 2.'}
   ];
 }
 let Q=null;
@@ -266,11 +297,14 @@ function ask(){
   app.innerHTML=`<div class="card"><div class="hint">Frage ${Q.i+1} von ${Q.list.length}</div><div class="prog"><div style="width:${100*Q.i/Q.list.length}%"></div></div>
    ${t.pic?`<div class="qpic">${t.pic}</div>`:''}<p class="q">${t.q}</p>
    <div class="opts">${opts.map(o=>`<button class="opt" data-i="${o.i}">${o.s}</button>`).join('')}</div>
+   <button class="btn sec wide" id="tipb">💡 Tipp anzeigen</button><div id="tip" class="fb"></div>
    <div id="fb" class="fb"></div><div id="nx"></div></div>${WORDS}`;
+  document.getElementById('tipb').onclick=()=>{const el=document.getElementById('tip'); el.className='fb info'; el.innerHTML=`Tipp<span>${t.tip}</span>${t.tpic?`<div class="qpic">${t.tpic}</div>`:''}`; document.getElementById('tipb').style.display='none';};
   app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
     const ok=+b.dataset.i===t.a; if(ok) Q.score++;
     app.querySelectorAll('.opt').forEach(x=>{x.disabled=true; if(+x.dataset.i===t.a) x.classList.add('right');});
     if(!ok) b.classList.add('wrong');
+    document.getElementById('tipb').style.display='none';
     const fb=document.getElementById('fb'); fb.className='fb '+(ok?'ok':'no'); fb.innerHTML=(ok?'Richtig!':'Leider falsch.')+`<span>${t.e}</span>`;
     document.getElementById('nx').innerHTML=`<button class="btn wide" id="go">${Q.i+1<Q.list.length?'Weiter':'Auswertung'}</button>`;
     document.getElementById('go').onclick=()=>{Q.i++; Q.i<Q.list.length?ask():result();};
@@ -280,9 +314,99 @@ function result(){
   const r=Q.score/Q.list.length, stars=r>=.85?3:r>=.6?2:r>=.3?1:0;
   const best=store.get('quiz',{}); if((best[Q.type]||0)<stars){best[Q.type]=stars; store.set('quiz',best);}
   app.innerHTML=`<div class="card"><h2>${Q.score} von ${Q.list.length} richtig</h2><div class="big">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</div>
-   <p>${stars===3?'Stark! Das sitzt.':stars===2?'Gut! Spiel die Runde ruhig noch einmal. Die Fragen kommen neu gemischt.':'Schau dir den Wortspeicher an und versuche es noch einmal.'}</p>
+   <p>${stars===3?'Stark! Das sitzt.':stars===2?'Gut! Spiel die Runde ruhig noch einmal. Die Fragen kommen neu gemischt.':'Schau dir den Spickzettel an und versuche es noch einmal.'}</p>
    <button class="btn wide" id="again">Noch einmal</button><button class="btn sec wide" id="home">Zur Startseite</button></div>`;
   document.getElementById('again').onclick=()=>quiz(Q.type); document.getElementById('home').onclick=home;
+}
+
+/* ---------- Finale: Kontrollgang ---------- */
+// Du prüfst die Lösungskarten, bevor sie in die Kita gehen. 8 Karten in Folge richtig beurteilen.
+// Bei einem Fehlurteil geht es zurück an den Anfang des Gangs.
+const LABEL = {G1:'1',G2:'2',M:'3',K1:'4',K2:'5',Q:'6',P:'7'};
+let K=null;
+function kontroll(){
+  document.getElementById('pill').textContent='Kontrollgang';
+  K={step:0,best:store.get('kgbest',0),card:null,tries:0};
+  app.innerHTML=`<div class="card"><h2>Finale: der Kontrollgang</h2>
+   <p>Morgen gehen die Lösungskarten in die Kita. Du läufst den Gang mit <b>8 Türen</b> ab. Hinter jeder Tür hängt eine Lösungskarte.</p>
+   <p>Manche Karten sind <b>richtig</b>. Bei anderen hat Praktikant Tim einen Fehler gemacht: Ein Teil fehlt, ein Teil ragt heraus, ein Teil hat die falsche Form oder die falsche Nummer.</p>
+   <p>Ist alles richtig? Dann gehst du weiter. Ist ein Fehler drin? Dann meldest du ihn. <b>Urteilst du falsch, musst du zurück an den Anfang.</b></p>
+   <p class="hint">Die Nummern: 1 und 2 große Dreiecke · 3 mittleres Dreieck · 4 und 5 kleine Dreiecke · 6 Quadrat · 7 Parallelogramm</p>
+   <button class="btn wide" id="go">Los geht's</button><button class="btn sec wide" id="home">Zur Startseite</button></div>`;
+  document.getElementById('go').onclick=kNext; document.getElementById('home').onclick=home;
+}
+function centroidOf(p){return centroid(p);}
+function kMake(){
+  const name=DATA.order[Math.floor(Math.random()*DATA.order.length)];
+  const f=JSON.parse(JSON.stringify(DATA.fig[name]));
+  const labels={...LABEL};
+  const types=['ok','ok','ok','fehlt','raus','form7','form6','nummer'];
+  // nicht zweimal dieselbe Fehlerart hintereinander
+  let typ; do{ typ=types[Math.floor(Math.random()*types.length)]; } while(K.card && typ!=='ok' && typ===K.card.typ);
+  let missing=null, msg='Alles richtig: 7 Teile, keine Lücke, nichts ragt heraus, alle Nummern passen.';
+  const ids=Object.keys(f);
+  if(typ==='fehlt'){ missing=ids[Math.floor(Math.random()*ids.length)]; msg=`Ein Teil fehlt: Teil ${LABEL[missing]} (${({G1:'großes Dreieck',G2:'großes Dreieck',M:'mittleres Dreieck',K1:'kleines Dreieck',K2:'kleines Dreieck',Q:'Quadrat',P:'Parallelogramm'})[missing]}). Die Figur hat eine Lücke.`; }
+  if(typ==='raus'){ const id=ids[Math.floor(Math.random()*ids.length)]; const d=[[.45,0],[0,.45],[-.45,0],[0,-.45]][Math.floor(Math.random()*4)];
+    f[id]=f[id].map(([x,y])=>[x+d[0],y+d[1]]); msg=`Teil ${LABEL[id]} ist verrutscht: Es ragt aus dem Umriss heraus und lässt eine Lücke.`; }
+  if(typ==='form7'){ // Parallelogramm wird zum Trapez: eine Seite länger, nur noch 1 Paar parallel
+    const p=f.P; const [A,B,C,D]=p; const v=[C[0]-D[0],C[1]-D[1]]; const L=Math.hypot(v[0],v[1]);
+    f.P=[A,B,[C[0]+v[0]/L*.6,C[1]+v[1]/L*.6],D]; msg='Teil 7 ist kein Parallelogramm mehr: Nur noch ein Paar Seiten ist parallel. So sieht ein Trapez aus.'; }
+  if(typ==='form6'){ // Quadrat wird schief: keine rechten Winkel
+    const [A,B,C,D]=f.Q; const v=[(B[0]-A[0])*.4,(B[1]-A[1])*.4];
+    f.Q=[A,B,[C[0]+v[0],C[1]+v[1]],[D[0]+v[0],D[1]+v[1]]]; msg='Teil 6 ist schief: Es hat keine rechten Winkel mehr. Ein Quadrat braucht 4 rechte Winkel.'; }
+  if(typ==='nummer'){ const swaps=[['G1','4','Teil 4 ist ein kleines Dreieck. Dieses große Dreieck muss 1 oder 2 heißen.'],['Q','7','Hier steht 7 auf dem Quadrat. 7 ist das Parallelogramm, das Quadrat ist 6.'],['M','6','Hier steht 6 auf einem Dreieck. 6 ist das Quadrat, das mittlere Dreieck ist 3.'],['P','3','Hier steht 3 auf dem Parallelogramm. 3 ist das mittlere Dreieck, das Parallelogramm ist 7.']];
+    const s=swaps[Math.floor(Math.random()*swaps.length)]; labels[s[0]]=s[1]; msg=s[2]; }
+  return {name,f,labels,missing,typ,ok:typ==='ok',msg};
+}
+function kSvg(c){
+  const base=DATA.fig[c.name]; const all=[...Object.values(base),...Object.values(c.f)]; const bb=bbox(all); const pad=.5;
+  let s=`<svg viewBox="${bb.x0-pad} ${bb.y0-pad} ${bb.x1-bb.x0+2*pad} ${bb.y1-bb.y0+2*pad}" style="width:100%;max-height:300px;display:block">`;
+  for(const id in base) s+=`<polygon points="${base[id].map(q=>q.join(',')).join(' ')}" fill="#dfe3ea" stroke="#dfe3ea" stroke-width=".03"/>`;
+  for(const id in base){ const o=base[id]; s+=''; }
+  s+=`<path d="${Object.values(base).map(p=>'M'+p.map(q=>q.join(',')).join('L')+'Z').join('')}" fill="none" stroke="#9aa7b5" stroke-width=".04" stroke-dasharray=".12 .1"/>`;
+  for(const id in c.f){ if(id===c.missing) continue; const p=c.f[id]; const [cx,cy]=centroid(p);
+    s+=`<polygon points="${p.map(q=>q.join(',')).join(' ')}" fill="${COL[id]}" fill-opacity=".92" stroke="#222" stroke-width=".04" stroke-linejoin="round"/>`;
+    s+=`<text x="${cx}" y="${cy}" text-anchor="middle" dominant-baseline="central" font-size="${id[0]==='K'?.32:.42}" font-weight="700" fill="#fff" stroke="#222" stroke-width=".02" font-family="Arial">${c.labels[id]}</text>`; }
+  return s+'</svg>';
+}
+function kDoors(){
+  let s='<div class="doors">';
+  for(let i=0;i<8;i++) s+=`<span class="door ${i<K.step?'open':''} ${i===K.step?'now':''}">${i<K.step?'✓':i+1}</span>`;
+  return s+'</div>';
+}
+function kNext(){
+  K.card=kMake();
+  app.innerHTML=`<div class="card"><div class="hint">Tür ${K.step+1} von 8 · Bestleistung: ${K.best} Türen</div>${kDoors()}
+   <p class="q" style="margin-top:10px">Lösungskarte „${DATA.title[K.card.name]}“: Ist alles richtig?</p>
+   ${kSvg(K.card)}
+   <div class="opts"><button class="opt" id="kok">✓ Alles richtig, weiter</button><button class="opt" id="kno">⚠ Fehler melden</button></div>
+   <div id="fb" class="fb"></div><div id="nx"></div></div>`;
+  document.getElementById('kok').onclick=()=>kJudge(true);
+  document.getElementById('kno').onclick=()=>kJudge(false);
+}
+function kJudge(saysOk){
+  const right = saysOk===K.card.ok; K.tries++;
+  document.getElementById('kok').disabled=true; document.getElementById('kno').disabled=true;
+  const fb=document.getElementById('fb');
+  if(right){
+    K.step++; if(K.step>K.best){K.best=K.step; store.set('kgbest',K.best);}
+    fb.className='fb ok'; fb.innerHTML=(K.card.ok?'Richtig, die Karte stimmt.':'Gut gesehen!')+`<span>${K.card.msg}</span>`;
+    if(K.step>=8){ document.getElementById('nx').innerHTML=`<button class="btn wide" id="go">Zum Ausgang</button>`; document.getElementById('go').onclick=kWin; }
+    else { document.getElementById('nx').innerHTML=`<button class="btn wide" id="go">Weiter zu Tür ${K.step+1}</button>`; document.getElementById('go').onclick=kNext; }
+  } else {
+    fb.className='fb no'; fb.innerHTML=(K.card.ok?'Schade, diese Karte war richtig.':'Schade, da war ein Fehler drin.')+`<span>${K.card.msg} Zurück an den Anfang des Gangs.</span>`;
+    K.step=0;
+    document.getElementById('nx').innerHTML=`<button class="btn wide" id="go">Noch einmal von vorn</button>`; document.getElementById('go').onclick=kNext;
+  }
+}
+function kWin(){
+  const d=new Date(); const code='KITA-'+String((d.getDate()*37+(d.getMonth()+1)*11)%900+100);
+  store.set('kgdone',true);
+  app.innerHTML=`<div class="card" style="text-align:center"><h2>Geschafft: Alle 8 Karten geprüft!</h2><div class="big">🏅</div>
+   <p>Die Lösungskarten können in die Kita Sonnenwinkel. Frau Demir sagt danke!</p>
+   <p>Dein Nachweis-Code für heute: <b style="font-size:24px">${code}</b></p><p class="hint">Zeig den Code Herrn Schobert oder schreibe ihn in Aufgabe 4 dazu.</p>
+   <button class="btn wide" id="again">Noch einmal laufen</button><button class="btn sec wide" id="home">Zur Startseite</button></div>`;
+  document.getElementById('again').onclick=kontroll; document.getElementById('home').onclick=home;
 }
 window.addEventListener('resize',()=>{ /* Layout bleibt bis zum nächsten Start der Figur */ });
 home();
