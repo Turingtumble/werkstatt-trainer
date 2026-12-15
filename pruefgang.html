@@ -105,7 +105,8 @@ table.kz th{background:#E8F1FA}
 .cbig{font:700 34px "Courier New",monospace;letter-spacing:4px;color:var(--ink);margin:4px 0}
 </style>
 <style>
-.hallwrap{position:sticky;top:0;z-index:20;background:var(--bg,#F4F6F9);padding-top:4px}
+.hallwrap{position:sticky;top:0;z-index:20;background:var(--bg,#F4F6F9);padding-top:4px;width:min(1200px,calc(100vw - 32px));margin-left:calc(50% - min(600px,50vw - 16px))}
+.hallwrap .lamps{margin:4px 0}
 .hall{position:relative;border-radius:14px;overflow:hidden;background:#2b3440;margin:10px 0}
 .hall svg{display:block;width:100%;height:auto}
 .walk .stripes{animation:walk .7s ease-in-out}
@@ -273,7 +274,7 @@ const W1TYPES = ['relH', 'kiste', 'summe', 'prognose', 'wuerfel', 'pasch'];
 /* ---------- Halle (eigene Draufsicht) ---------- */
 /* ---------- 3D-Gang (Canvas 2D mit Perspektive, ohne WebGL) ---------- */
 const H3 = (function () {
-  const SP = 6, W = 2.1, HT = 3, EYE = 1.6, FOG = [43, 52, 64];
+  const SP = 6, W = 3.4, HT = 3, EYE = 1.6, FOG = [43, 52, 64];
   let cv = null, ctx = null, cam = { z: 0, yaw: 0, bob: 0, dark: 0 }, n0 = 0, raf = 0;
   const RM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   function proj(p, w, h) { /* Weltpunkt -> Bildschirm */
@@ -282,42 +283,47 @@ const H3 = (function () {
   function clip(ps) { const N = 0.15, out = []; for (let i = 0; i < ps.length; i++) { const a = ps[i], b = ps[(i + 1) % ps.length];
       if (a[2] >= N) out.push(a); if ((a[2] >= N) !== (b[2] >= N)) { const t = (N - a[2]) / (b[2] - a[2]); out.push([a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1]), N]); } } return out; }
   function mix(c, d) { const k = Math.min(1, Math.max(0, (d - 4) / 34)) * .85; return `rgb(${c.map((v, i) => Math.round(v + (FOG[i] - v) * k)).join(',')})`; }
-  function scene() { const P = [], q = (pts, col, extra) => P.push({ pts, col, extra });
-    const z0 = Math.floor(cam.z / 2) * 2 - (cam.yaw > .3 ? 40 : 8), z1 = cam.z + (cam.yaw > 2.8 ? 8 : 44);
-    for (let z = z0; z < z1; z += 2) { const t = ((z / 2) % 2 + 2) % 2;
-      q([[-W, 0, z], [W, 0, z], [W, 0, z + 2], [-W, 0, z + 2]], t ? [138, 150, 163] : [128, 140, 153]);           /* Boden */
-      q([[-W, HT, z], [W, HT, z], [W, HT, z + 2], [-W, HT, z + 2]], [70, 82, 96]);                                   /* Decke */
-      q([[-W, 0, z], [-W, HT, z], [-W, HT, z + 2], [-W, 0, z + 2]], t ? [77, 90, 104] : [72, 85, 99]);              /* Wand links */
-      q([[W, 0, z], [W, HT, z], [W, HT, z + 2], [W, 0, z + 2]], t ? [77, 90, 104] : [72, 85, 99]);                  /* Wand rechts */
-      q([[-W, 0.01, z], [-W + .18, 0.01, z], [-W + .18, 0.01, z + 1.1], [-W, 0.01, z + 1.1]], [224, 163, 0]);      /* Sicherheitsstreifen */
-      q([[W - .18, 0.01, z], [W, 0.01, z], [W, 0.01, z + 1.1], [W - .18, 0.01, z + 1.1]], [224, 163, 0]);
-      q([[-W + .01, 0, z], [-W + .01, .25, z], [-W + .01, .25, z + 2], [-W + .01, 0, z + 2]], [52, 62, 74]);     /* Sockel */
-      q([[W - .01, 0, z], [W - .01, .25, z], [W - .01, .25, z + 2], [W - .01, 0, z + 2]], [52, 62, 74]);
-      if (t === 0) q([[-.5, HT - .01, z + .6], [.5, HT - .01, z + .6], [.5, HT - .01, z + 1.4], [-.5, HT - .01, z + 1.4]], [235, 242, 250], 'lamp'); }
-    for (let k = 0; k < 9; k++) { const zs = (n0 + k) * SP + 4; if (zs < cam.z - 8 || zs > z1) continue; const nr = n0 + k + 1;
-      if (nr <= GOAL) { q([[-.9, 2.25, zs], [.9, 2.25, zs], [.9, 2.75, zs], [-.9, 2.75, zs]], [31, 78, 121], { t: 'Station ' + nr, c: '#FFE08A' });   /* Schild */
-        q([[W - .02, .9, zs - .45], [W - .02, 2, zs - .45], [W - .02, 2, zs + .45], [W - .02, .9, zs + .45]], [250, 250, 250], 'doc');           /* Protokoll an der Wand */
-        q([[-W + .02, .7, zs - .3], [-W + .02, 1.7, zs - .3], [-W + .02, 1.7, zs + .3], [-W + .02, .7, zs + .3]], [56, 118, 29], { t: '↑', c: '#fff' }); }
-      else { q([[-W, 0, zs], [W, 0, zs], [W, HT, zs], [-W, HT, zs]], [40, 48, 58]);                                             /* Ausgang */
-        q([[-.7, 0, zs - .01], [.7, 0, zs - .01], [.7, 2.2, zs - .01], [-.7, 2.2, zs - .01]], [56, 118, 29], { t: 'AUSGANG', c: '#fff' }); break; } }
+  function scene() { const P = [], q = (pts, col, extra, bias) => P.push({ pts, col, extra, bias: bias || 0 });
+    const z0 = Math.floor(cam.z) - (cam.yaw > .3 ? 40 : 8), z1 = cam.z + 44, WC = [74, 87, 101], CC = [70, 82, 96];
+    for (let z = z0; z < z1; z += 1) { const t = ((Math.floor(z / 2)) % 2 + 2) % 2;
+      q([[-W, 0, z], [W, 0, z], [W, 0, z + 1], [-W, 0, z + 1]], t ? [138, 150, 163] : [130, 142, 155]);            /* Boden */
+      q([[-W, HT, z], [W, HT, z], [W, HT, z + 1], [-W, HT, z + 1]], CC);                                            /* Decke */
+      q([[-W, 0, z], [-W, HT, z], [-W, HT, z + 1], [-W, 0, z + 1]], WC);                                            /* Wand links */
+      q([[W, 0, z], [W, HT, z], [W, HT, z + 1], [W, 0, z + 1]], WC);                                                /* Wand rechts */
+      q([[-W + .01, 0, z], [-W + .01, .25, z], [-W + .01, .25, z + 1], [-W + .01, 0, z + 1]], [52, 62, 74], 0, .02);   /* Sockel */
+      q([[W - .01, 0, z], [W - .01, .25, z], [W - .01, .25, z + 1], [W - .01, 0, z + 1]], [52, 62, 74], 0, .02);
+      if (((z % 2) + 2) % 2 === 0) { q([[-W, 0.01, z], [-W + .18, 0.01, z], [-W + .18, 0.01, z + 1.1], [-W, 0.01, z + 1.1]], [224, 163, 0], 0, .02);   /* Sicherheitsstreifen */
+        q([[W - .18, 0.01, z], [W, 0.01, z], [W, 0.01, z + 1.1], [W - .18, 0.01, z + 1.1]], [224, 163, 0], 0, .02); }
+      if (((z % 6) + 6) % 6 === 0) q([[-.5, HT - .01, z + .6], [.5, HT - .01, z + .6], [.5, HT - .01, z + 1.4], [-.5, HT - .01, z + 1.4]], [235, 242, 250], 'lamp', .02); }
+    for (let k = 0; k < 9; k++) { const zs = (n0 + k) * SP + 4; if (zs < cam.z - 40 || zs > z1) continue; const nr = n0 + k + 1;
+      if (nr <= GOAL) {
+        if (k <= 1 || zs < cam.z) q([[-.9, 2.25, zs], [.9, 2.25, zs], [.9, 2.75, zs], [-.9, 2.75, zs]], [31, 78, 121], { t: 'Station ' + nr, c: '#FFE08A' }, .05);   /* Schild */
+        const zb = zs + .2, zf = zb - .01; if (k > 2) continue;
+        q([[2.77, 0, zb], [2.83, 0, zb], [2.83, .9, zb], [2.77, .9, zb]], [60, 70, 82], 0, .02);                                                  /* Pult rechts */
+        q([[2.35, .9, zb], [3.25, .9, zb], [3.25, 2.05, zb], [2.35, 2.05, zb]], [31, 78, 121], 0, .03);
+        q([[2.42, .97, zf], [3.18, .97, zf], [3.18, 1.98, zf], [2.42, 1.98, zf]], [250, 250, 250], 0, .04);
+        [[1.78, .62], [1.6, .62], [1.42, .62], [1.24, .38]].forEach(([y, wd]) => q([[2.5, y, zf - .01], [2.5 + wd, y, zf - .01], [2.5 + wd, y + .07, zf - .01], [2.5, y + .07, zf - .01]], [154, 167, 181], 0, .06));
+        q([[-2.83, 0, zb], [-2.77, 0, zb], [-2.77, .9, zb], [-2.83, .9, zb]], [60, 70, 82], 0, .02);                                             /* Weiter-Schild links */
+        q([[-3.2, .9, zb], [-2.4, .9, zb], [-2.4, 1.9, zb], [-3.2, 1.9, zb]], [56, 118, 29], 0, .03);
+        q([[-2.86, 1.05, zf], [-2.74, 1.05, zf], [-2.74, 1.45, zf], [-2.6, 1.45, zf], [-2.8, 1.75, zf], [-3, 1.45, zf], [-2.86, 1.45, zf]], [255, 255, 255], 0, .06); }
+      else { q([[-W, 0, zs], [W, 0, zs], [W, HT, zs], [-W, HT, zs]], [40, 48, 58], 0, .01);                                                         /* Ausgang */
+        q([[-.7, 0, zs - .01], [.7, 0, zs - .01], [.7, 2.2, zs - .01], [-.7, 2.2, zs - .01]], [56, 118, 29], { t: 'AUSGANG', c: '#fff' }, .05); break; } }
     return P; }
   function draw() { if (!ctx) return; const w = cv.width, h = cv.height, f = h * 0.95;
     ctx.fillStyle = mix(FOG, 99); ctx.fillRect(0, 0, w, h);
     const polys = []; for (const p of scene()) { const r = clip(p.pts.map(proj)); if (r.length < 3) continue;
-      const d = r.reduce((s, v) => s + Math.hypot(v[0], v[2]), 0) / r.length; polys.push({ r, d, p }); }
+      const d = r.reduce((s, v) => s + Math.hypot(v[0], v[2]), 0) / r.length; polys.push({ r, d: d - p.bias, p }); }
     polys.sort((a, b) => b.d - a.d);
     for (const { r, d, p } of polys) { const s = r.map(v => [w / 2 + v[0] / v[2] * f, h / 2 - v[1] / v[2] * f]);
       ctx.beginPath(); s.forEach((v, i) => i ? ctx.lineTo(v[0], v[1]) : ctx.moveTo(v[0], v[1])); ctx.closePath();
-      ctx.fillStyle = mix(p.col, d); ctx.fill();
+      ctx.fillStyle = mix(p.col, d); ctx.fill(); if (!p.extra) { ctx.strokeStyle = ctx.fillStyle; ctx.lineWidth = 1; ctx.stroke(); }
       if (p.extra === 'lamp') { ctx.shadowColor = '#fff'; ctx.shadowBlur = 12; ctx.fill(); ctx.shadowBlur = 0; }
       const xs = s.map(v => v[0]), ys = s.map(v => v[1]), bw = Math.max(...xs) - Math.min(...xs), bh = Math.max(...ys) - Math.min(...ys), cx = (Math.max(...xs) + Math.min(...xs)) / 2, cy = (Math.max(...ys) + Math.min(...ys)) / 2;
-      if (p.extra === 'doc' && bw > 6) { ctx.strokeStyle = mix([154, 167, 181], d); ctx.lineWidth = Math.max(1, bh / 22);
-        for (let i = 0; i < 3; i++) { const yy = Math.min(...ys) + bh * (.25 + .2 * i); ctx.beginPath(); ctx.moveTo(cx - bw * .3, yy); ctx.lineTo(cx + bw * (i === 2 ? .1 : .3), yy); ctx.stroke(); } }
       if (p.extra && p.extra.t && bh > 5) { const fs = Math.min(bh * .62, bw / (p.extra.t.length * .62)); ctx.font = `700 ${fs}px Arial,sans-serif`; ctx.fillStyle = p.extra.c;
         ctx.globalAlpha = 1 - Math.min(.85, Math.max(0, (d - 4) / 34)); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(p.extra.t, cx, cy); ctx.globalAlpha = 1; } }
     if (cam.dark > 0) { ctx.fillStyle = `rgba(10,14,20,${cam.dark})`; ctx.fillRect(0, 0, w, h); } }
   function size() { if (!cv) return; const r = cv.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
-    cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.width * 9 / 16 * dpr); draw(); }
+    cv.width = Math.round(r.width * dpr); cv.height = Math.round(Math.min(r.width * 9 / 21, window.innerHeight * .34) * dpr); draw(); }
   function anim(dur, step, end) { cancelAnimationFrame(raf); if (RM) { step(1); draw(); end && end(); return; } const t0 = performance.now();
     const tick = now => { const t = Math.min(1, (now - t0) / dur), e = t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; step(e, t); draw();
       if (t < 1) raf = requestAnimationFrame(tick); else end && end(); }; raf = requestAnimationFrame(tick); }
