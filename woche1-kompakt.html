@@ -106,6 +106,8 @@ table.kz th{background:#E8F1FA}
 </style>
 <style>
 .kap{font-size:14px;color:var(--mut);text-align:center}
+details.er summary{cursor:pointer;color:var(--blu,#1F4E79)}
+details.er[open] summary{margin-bottom:6px}
 .mk{background:#EAF4EA;border-left:5px solid var(--grn);border-radius:10px;padding:10px 12px;margin:10px 0}
 .mk b{color:var(--grn)}
 .er{background:#E8F1FA;border-left:5px solid var(--blue);border-radius:10px;padding:10px 12px;margin:8px 0;font-size:16px}
@@ -132,13 +134,22 @@ svg.tap rect.b{cursor:pointer}
 .st small{display:block;color:var(--mut);font-size:14px}
 .st .stt{margin-left:auto;font-size:22px}
 .prog{font-weight:700;text-align:center;margin:6px 0}
-</style>
+</style><style>
+#calcBtn{position:fixed;right:12px;bottom:12px;z-index:50;border:0;border-radius:24px;padding:10px 16px;background:#1F4E79;color:#fff;font-weight:700;font-size:16px;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+#calcP{position:fixed;right:12px;bottom:64px;z-index:50;width:250px;background:#fff;border:2px solid #1F4E79;border-radius:12px;padding:10px;box-shadow:0 4px 16px rgba(0,0,0,.25);display:none}
+#calcP.open{display:block}
+#calcD{font:700 20px system-ui,sans-serif;text-align:right;background:#F2F5F9;border-radius:8px;padding:8px;min-height:30px;word-break:break-all}
+#calcR{font-size:14px;text-align:right;color:#38761D;min-height:20px;margin:2px 0 6px}
+#calcK{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+#calcK button{font-size:18px;padding:10px 0;border-radius:8px;border:1px solid #C9D3DF;background:#fff}
+#calcK button.op{background:#E8EEF5}#calcK button.eq{background:#38761D;color:#fff;border-color:#38761D}
+body{padding-bottom:70px}</style>
 </head>
 <body>
 <div class="wrap">
   <header><span class="area">Stochastik</span><h1>Woche 1 kompakt</h1><span class="pill" id="pts">0 Punkte</span></header>
   <main id="app"></main>
-  <footer><b>Stochastik</b> · Qualität in Zahlen · UE01 · Ergebnissicherung Woche 1 · v2.0</footer>
+  <footer><b>Stochastik</b> · Qualität in Zahlen · UE01 · Ergebnissicherung Woche 1 · v2.1</footer>
 </div>
 <script>
 
@@ -336,7 +347,7 @@ function bars(vals, labs, opt) {
   let s = `<svg class="pl tap" viewBox="0 0 ${W} ${H + 44}" role="img">`;
   if (opt.line !== undefined) s += `<line x1="${x0}" y1="${y(opt.line)}" x2="${W - 4}" y2="${y(opt.line)}" stroke="#38761D" stroke-width="2" stroke-dasharray="6 4"/><text x="${W - 6}" y="${y(opt.line) - 4}" text-anchor="end" font-size="12" fill="#38761D">${opt.lineLab || ''}</text>`;
   vals.forEach((v, i) => { s += `<rect class="b" data-i="${i}" x="${x0 + i * bw + 3}" y="${y(v)}" width="${bw - 6}" height="${14 + H - y(v)}" fill="${opt.col || '#1F4E79'}"/>
-    <text x="${x0 + i * bw + bw / 2}" y="${H + 32}" text-anchor="middle" font-size="14" font-weight="700">${labs[i]}</text>` + (opt.val ? `<text x="${x0 + i * bw + bw / 2}" y="${y(v) - 4}" text-anchor="middle" font-size="12">${v}</text>` : ''); });
+    <text x="${x0 + i * bw + bw / 2}" y="${H + 32}" text-anchor="middle" font-size="14" font-weight="700">${labs[i]}</text>` + (opt.val ? `<text x="${x0 + i * bw + bw / 2}" y="${y(v) - 4}" text-anchor="middle" font-size="12">${opt.fmt ? opt.fmt(v) : v}</text>` : ''); });
   return s + `<line x1="${x0}" y1="${14 + H}" x2="${W - 4}" y2="${14 + H}" stroke="#5b6573" stroke-width="2"/></svg>`;
 }
 function tapbar(el, o) {
@@ -379,9 +390,10 @@ const ST = [
    er: 'Gestanzt Mo 400, Di 450, Mi 380, Do 420, Fr 350. Ausschuss 14, 18, 11, 15, 12. <b>h = Ausschuss : gestanzt.</b>',
    mk: 'Als Schätzwert für P nehmt ihr den Wert mit dem größten n: P(Ausschuss) ≈ 3,5 %.',
    steps: [
-    (b, done) => { b.innerHTML = ''; match(b, { id: 's2a', q: 'a) Ordnet jedem Tag seine Ausschussquote zu: links den Tag, dann rechts die Quote antippen.',
-      pairs: [['Mo 14 : 400', '3,50&nbsp;%'], ['Di 18 : 450', '4,00&nbsp;%'], ['Mi 11 : 380', '2,89&nbsp;%'], ['Do 15 : 420', '3,57&nbsp;%'], ['Fr 12 : 350', '3,43&nbsp;%']],
-      w: 'Kontrollzahl: 3,50 + 4,00 + 2,89 + 3,57 + 3,43 = 17,39.', t: 'Nutzt den Taschenrechner oder schätzt: Welcher Tag hat im Verhältnis den meisten Ausschuss?', done }); },
+    (b, done) => { b.innerHTML = '<p>Ergebnis 1.2 a, vergleicht mit euren Notizen:</p>' + bars([3.50, 4.00, 2.89, 3.57, 3.43], ['Mo', 'Di', 'Mi', 'Do', 'Fr'], { max: 5, val: true, fmt: v => v.toFixed(2).replace('.', ',') + ' %' }) + '<p>Der Montag hat 3,5 % Ausschuss. Am Freitag wurden nur 350 Teile gestanzt, davon 12 Ausschuss.</p>';
+      choice(b, { id: 's2a', q: 'a) Wie viele Ausschussteile hätte der Freitag mit genau der Montagsquote gehabt? Und was folgt daraus?', r: '350 · 0,035 ≈ 12,3. Die echten 12 liegen knapp darunter: Der Freitag war etwas besser.',
+        f: ['350 : 0,035 = 10 000. Der Freitag war viel besser.', '350 · 3,5 = 1 225. Der Freitag war viel besser.', '14 − 2 = 12. Der Freitag war genau gleich gut.'],
+        w: 'Umgestellt: Ausschuss = Quote · gestanzt. Darum vergleicht man Quoten und nicht die reine Anzahl.', t: 'h = Ausschuss : gestanzt, also Ausschuss = h · gestanzt. 3,5 % = 0,035.', done }); },
     (b, done) => { b.innerHTML = '<p>b) Die ganze Woche: Alle gestanzten Teile zusammen sind 2 000, aller Ausschuss zusammen 70.</p>';
       chips(b, { id: 's2b', q: 'Setzt die Rechnung zusammen.', tpl: ['h =', 0, ':', 1, '=', 2, '=', 3], ans: ['70', '2 000', '0,035', '3,5&nbsp;%'], extra: ['14', '400', '35&nbsp;%', '0,35'],
         w: '70 : 2 000 = 0,035 = 3,5 %.', t: 'Zuerst der Ausschuss, dann alle Teile. 0,035 · 100 = 3,5.', done }); },
@@ -395,9 +407,9 @@ const ST = [
     (b, done) => { b.innerHTML = '<p>Der Kern von Woche 1 ist die <b>Laplace-Regel</b>. Setzt sie zusammen.</p>';
       chips(b, { id: 's3z', q: 'Tippt die Kärtchen in die Lücken.', tpl: ['P(E) = Anzahl der', 0, 'Ergebnisse : Anzahl', 1, 'Ergebnisse', '\n', 'Beispiel: P(Grat) =', 2, ':', 3],
         ans: ['günstigen', 'aller möglichen', '6', '40'], extra: ['ungünstigen', '34', '2'], w: 'Günstig sind die 6 Klammern mit Grat, möglich sind alle 40. P(Grat) = 6/40 = 0,15.', t: 'Oben steht, was ihr sucht. Unten steht, was alles passieren kann.', done }); },
-    (b, done) => { b.innerHTML = ''; match(b, { id: 's3a', q: 'Ordnet jedem Ereignis seine Wahrscheinlichkeit zu.',
-      pairs: [['P(Grat)', '6/40 = 0,15'], ['P(Riss)', '2/40 = 0,05'], ['P(fehlerhaft)', '8/40 = 0,2'], ['P(in Ordnung)', '32/40 = 0,8']],
-      w: 'Kontrollzahl: 0,15 + 0,05 + 0,2 + 0,8 = 1,2.', t: 'Fehlerhaft = Grat oder Riss: 6 + 2. In Ordnung: 40 − 8.', done }); },
+    (b, done) => { b.innerHTML = ''; match(b, { id: 's3a', q: 'P(Grat) habt ihr schon. Ordnet die übrigen Ereignisse zu.',
+      pairs: [['P(Riss)', '2/40 = 0,05'], ['P(fehlerhaft)', '8/40 = 0,2'], ['P(in Ordnung)', '32/40 = 0,8']],
+      w: 'Kontrollzahl: 0,05 + 0,2 + 0,8 = 1,05.', t: 'Fehlerhaft = Grat oder Riss: 6 + 2. In Ordnung: 40 − 8.', done }); },
     (b, done) => { b.innerHTML = '';
       choice(b, { id: 's3b', q: 'Warum ergeben P(fehlerhaft) und P(in Ordnung) zusammen genau 1?', r: 'Jede Klammer ist entweder fehlerhaft oder in Ordnung. Zusammen sind das alle 40.',
         f: ['Weil 0,2 und 0,8 zufällig 1 ergeben.', 'Weil P immer 1 ist.'], w: '8/40 + 32/40 = 40/40 = 1.', t: 'Gibt es eine Klammer, die in keine der beiden Gruppen passt?', done }); } ] },
@@ -408,9 +420,9 @@ const ST = [
     (b, done) => { b.innerHTML = '<p>So viele Paare gehören zu jeder Augensumme:</p>';
       tapbar(b, { id: 's4a', q: 'Tippt die Palette an, die am häufigsten geprüft wird.', vals: PAARE.slice(2), labs: [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], opt: { max: 6, val: true }, ans: 5,
         w: 'Palette 7: 6 von 36 Paaren.', t: 'Welche Säule ist die höchste?', done }); },
-    (b, done) => { b.innerHTML = '';
-      chips(b, { id: 's4b', q: 'a) und b): Tippt die Zähler in die Lücken (alles in 36steln).', tpl: ['P(Palette 7) =', 0, '/36', '\n', 'P(Palette 2) =', 1, '/36', '\n', 'P(Palette 12) =', 2, '/36', '\n', 'P(Palette 10 bis 12) =', 3, '/36'],
-        ans: ['6', '1', '1', '6'], extra: ['3', '11', '2'], w: 'Für 10 bis 12: 3 + 2 + 1 = 6 Paare. Kontrollzahl: 6 + 1 + 1 + 6 = 14.', t: 'Lest die Säulen ab. Für „10 bis 12“ addiert ihr drei Säulen.', done }); },
+    (b, done) => { b.innerHTML = '<p>Aus Schritt 1: So viele Paare gehören zu jeder Augensumme.</p>' + bars(PAARE.slice(2), [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], { max: 6, val: true });
+      chips(b, { id: 's4b', q: 'a) und b): Tippt die Zähler in die Lücken (alles in 36steln).', tpl: ['P(Palette 7) =', 0, '/36', '\n', 'P(Palette 2) =', 1, '/36', '\n', 'P(Palette 10 bis 12) =', 2, '/36'],
+        ans: ['6', '1', '6'], extra: ['3', '11', '2'], w: 'Für 10 bis 12: 3 + 2 + 1 = 6 Paare. Palette 12 hat wie Palette 2 nur 1 Paar. Kontrollzahl: 6 + 1 + 6 = 13.', t: 'Lest die Säulen ab. Für „10 bis 12“ addiert ihr drei Säulen.', done }); },
     (b, done) => { b.innerHTML = '<div class="sh"><b>Schreibhilfe:</b> Das Verfahren ist nicht fair, weil … Besser ist …, weil dann …</div>';
       choice(b, { id: 's4c', q: 'c) Welche Beurteilung mit Vorschlag passt?', r: 'Nicht fair: Palette 7 kommt sechsmal so oft wie Palette 2. Besser sind 11 gleiche Lose, dann hat jede Palette 1/11.',
         f: ['Fair, denn jede Palette kann gezogen werden.', 'Nicht fair. Besser: mit drei Würfeln würfeln.'], w: '6/36 ≈ 16,7 % gegen 1/36 ≈ 2,8 %. Bei 11 Losen hat jede Palette 1/11 ≈ 9,1 %.', t: 'Vergleicht die Säulen 2 und 7.', done }); } ] },
@@ -422,8 +434,10 @@ const ST = [
       tapbar(b, { id: 's5a', q: 'b) Tippt die Augenzahl an, die am stärksten von 100 abweicht.', vals: [94, 97, 101, 96, 84, 128], labs: [1, 2, 3, 4, 5, 6], opt: { max: 140, line: 100, lineLab: 'erwartet 100', val: true }, ans: 5,
         w: 'Die Sechs: 128 statt etwa 100. Die Fünf weicht mit 84 auch ab, aber weniger.', t: 'Welche Säule ist am weitesten von der grünen Linie weg?', done }); },
     (b, done) => { b.innerHTML = '';
-      match(b, { id: 's5b', q: 'a) Ordnet die relativen Häufigkeiten zu.', pairs: [['1: 94', '0,157'], ['2: 97', '0,162'], ['3: 101', '0,168'], ['4: 96', '0,160'], ['5: 84', '0,140'], ['6: 128', '0,213']],
-        w: 'Kontrollzahl: Alle sechs zusammen ergeben 1,000. Fair wäre 1/6 ≈ 0,167.', t: 'h = Anzahl : 600. Die größte Anzahl hat das größte h.', done }); },
+      b.innerHTML = '<p>Ergebnis 1.5 a, vergleicht mit euren Notizen: h = 0,157 · 0,162 · 0,168 · 0,160 · 0,140 · <b>0,213</b> (Augenzahl 1 bis 6). Fair wäre 1/6 ≈ 0,167.</p>';
+      choice(b, { id: 's5b', q: 'a) Timo wirft P1 noch 300-mal. Wie viele Sechsen erwartet ihr, wenn h(6) ≈ 0,213 stimmt?', r: 'etwa 64 (300 · 0,213). Ein fairer Würfel brächte etwa 50.',
+        f: ['etwa 50 (300 : 6)', 'etwa 128, wie bei den 600 Würfen', 'etwa 1 408 (300 : 0,213)'],
+        w: '300 · 0,213 ≈ 64. Das sind etwa 14 Sechsen mehr als bei einem fairen Würfel.', t: 'Anzahl = Würfe · h. Bei 300 Würfen sind es halb so viele Würfe wie vorher.', done }); },
     (b, done) => { b.innerHTML = '';
       choice(b, { id: 's5c', q: 'c) Was ist eine mögliche Ursache?', r: 'Die Vertiefung nimmt Material weg. Die Sechs-Seite ist leichter, die schwere Eins-Seite landet eher unten, die Sechs also oben.',
         f: ['Timo hat sich bei der Sechs verzählt.', 'Die Sechs ist die größte Zahl und fällt deshalb öfter.'], w: 'Die Eins liegt der Sechs gegenüber.', t: 'Wo fehlt Material? Welche Seite liegt der Sechs gegenüber?', done }); } ] },
@@ -447,7 +461,7 @@ const ST = [
         if (n === 9000 && !asked) { asked = true; choice($('#q'), { id: 's7a', q: 'a) Welche Rechnung steht dahinter?', r: '9 000 · 0,035 = 315 Teile', f: ['9 000 · 3,5 = 31 500 Teile', '9 000 : 0,035 ≈ 257 143 Teile'],
           w: '3,5 % = 0,035.', t: 'Prozent zuerst in eine Dezimalzahl umwandeln: 3,5 : 100.', done }); } };
       $('#sl').oninput = upd; upd(); },
-    (b, done) => { b.innerHTML = '';
+    (b, done) => { b.innerHTML = '<p>Aus a): Im nächsten Monat sind etwa <b>315</b> Ausschussteile zu erwarten. Jedes kostet 1,20 €.</p>';
       chips(b, { id: 's7b', q: 'b) Setzt die Kostenrechnung zusammen.', tpl: ['Kosten =', 0, '·', 1, '=', 2], ans: ['315', '1,20&nbsp;€', '378&nbsp;€'], extra: ['9 000', '3,5', '37,80&nbsp;€'],
         w: '315 · 1,20 € = 378 €. Kontrollzahl: 315 + 378 = 693.', t: 'Anzahl Ausschussteile mal Preis je Teil.', done }); },
     (b, done) => { const got = []; b.innerHTML = `<p>Ist die Prognose eine genaue Zahl? Eine Lieferung hat 200 Klammern, erwartet sind 200 · 0,035 = 7 Ausschussteile. Prüft fünf Lieferungen.</p>
@@ -473,7 +487,7 @@ const ST = [
       choice(b, { id: 's8d', q: 'Stimmt die Notiz?', r: 'Falsch. Im Mittel 100, die Anzahl schwankt.', f: ['Stimmt.', 'Falsch. Es sind genau 600 : 6 + 1 = 101.'],
         w: '100 ist der erwartete Wert n · P, kein fester Wert.', t: 'Gilt hier dasselbe wie bei (2)?', done }); } ] },
  { nr: '1.9', t: 'Prüfbericht, Teil 1', ids: ['s9a', 's9b'],
-   er: 'Euer Bericht beantwortet die Frage der Woche mit den Zahlen aus 1.2, 1.4, 1.5 und 1.7. Hier setzt ihr den Musterbericht aus Bausteinen zusammen.',
+   er: 'Euer Bericht beantwortet die Frage der Woche. Hier setzt ihr den Musterbericht aus Bausteinen zusammen. Eure Zahlen: <b>1.2</b> ganze Woche 70 Ausschuss von 2 000 Teilen. <b>1.4</b> Palette 7: 6 Paare, Palette 2: 1 Paar (von 36). <b>1.5</b> Sechs 128-mal in 600 Würfen, fair wäre 1/6. <b>1.7</b> 9 000 Teile · 0,035 = 315 Ausschussteile, je 1,20 €.',
    mk: 'Ein guter Bericht nennt zu jeder Aussage die Zahl und eine Begründung.',
    steps: [
     (b, done) => { b.innerHTML = '';
@@ -487,7 +501,7 @@ const ST = [
    mk: 'P(Pasch) = 6/36 = 1/6. Bei 60 Würfen etwa 10 Pasche.',
    steps: [
     (b, done) => { b.innerHTML = ''; grid(b, { id: 's10a', q: 'a) Tippt alle Pasche an.', f: (a, c) => a === c, w: '(1|1) bis (6|6): 6 von 36 Paaren, P = 1/6.', t: 'Ein Pasch ist zum Beispiel (3|3). Es sind 6 Felder.', done }); },
-    (b, done) => { b.innerHTML = '';
+    (b, done) => { b.innerHTML = '<p>Aus a): 6 von 36 Paaren sind Pasche, also P(Pasch) = 6/36 = 1/6.</p>';
       choice(b, { id: 's10b', q: 'b) Wie oft wird in 60 Würfen ungefähr Kaffee geholt?', r: 'Etwa 10-mal (60 · 1/6).', f: ['Etwa 6-mal (eine Sechs pro Woche).', 'Genau 10-mal.'],
         w: 'Erwartete Anzahl = n · P = 60 · 1/6 = 10. „Etwa“, nicht „genau“.', t: 'n · P, wie in 1.7.', done }); } ] },
  { nr: 'WC', t: 'Wochen-Check', ids: ['s11a', 's11b', 's11c'],
@@ -518,9 +532,9 @@ function openSt(i, k) {
   const s = ST[i];
   s.ids.slice(k).forEach(id => delete res[id]);   /* Schritt neu: Ergebnis neu werten */
   app.innerHTML = `<div class="card"><div class="kap">Station ${i + 1} von ${ST.length} · Schritt ${k + 1} von ${s.steps.length}</div><div class="bar"><i style="width:${100 * i / ST.length}%"></i></div>
-    <h2>${s.nr === 'WC' ? '' : 'Aufgabe ' + s.nr + ': '}${s.t}</h2>${k === 0 ? `<div class="er"><b>Kurz erinnert:</b> ${s.er}</div>` : ''}<div id="stp"></div></div>
-    <button class="btn sec" id="ov">Zur Stationsübersicht</button>`;
-  $('#ov').onclick = home;
+    <h2>${s.nr === 'WC' ? '' : 'Aufgabe ' + s.nr + ': '}${s.t}</h2>${k === 0 ? `<div class="er"><b>Kurz erinnert:</b> ${s.er}</div>` : `<details class="er"><summary><b>Angaben zur Aufgabe</b> (antippen)</summary>${s.er}</details>`}<div id="stp"></div></div>
+    ${k > 0 ? `<button class="btn sec" id="bk">Zurück zu Schritt ${k}</button>` : ''}<button class="btn sec" id="ov">Zur Stationsübersicht</button>`;
+  $('#ov').onclick = home; if (k > 0) $('#bk').onclick = () => { openSt(i, k - 1); window.scrollTo(0, 0); };
   const box = $('#stp');
   s.steps[k](box, () => {
     if (k + 1 < s.steps.length) box.appendChild(weiter('Weiter', () => { openSt(i, k + 1); window.scrollTo(0, 0); }));
@@ -540,6 +554,21 @@ function summary() {
 }
 points = ALLIDS.filter(i => res[i] === 1).length * 10;
 home(); $('#pts').textContent = points + ' Punkte';
+
+(function () {
+  const keys = ['C', '(', ')', '⌫', '7', '8', '9', ':', '4', '5', '6', '·', '1', '2', '3', '−', '0', ',', '=', '+'];
+  document.body.insertAdjacentHTML('beforeend', '<button id="calcBtn" aria-expanded="false">Rechner</button><div id="calcP" role="dialog" aria-label="Rechner"><div id="calcD"></div><div id="calcR"></div><div id="calcK"></div></div>');
+  const P = document.getElementById('calcP'), D = document.getElementById('calcD'), R = document.getElementById('calcR'), K = document.getElementById('calcK'), B = document.getElementById('calcBtn');
+  let ex = '';
+  const fmt = v => { if (!isFinite(v)) return 'nicht definiert'; const r = Math.round(v * 1e6) / 1e6; return r.toLocaleString('de-DE', { maximumFractionDigits: 6 }); };
+  const ev = s => { const js = s.replace(/·/g, '*').replace(/:/g, '/').replace(/−/g, '-').replace(/,/g, '.');
+    if (!/^[0-9.+\-*/() ]*$/.test(js) || !js.trim()) return null; try { return Function('"use strict";return (' + js + ')')(); } catch (e) { return null; } };
+  const show = () => { D.textContent = ex; const v = ev(ex); R.textContent = (v === null || v === undefined) ? '' : '= ' + fmt(v); };
+  keys.forEach(k => { const b = document.createElement('button'); b.textContent = k; if (':·−+()'.includes(k)) b.className = 'op'; if (k === '=') b.className = 'eq';
+    b.onclick = () => { if (k === 'C') ex = ''; else if (k === '⌫') ex = ex.slice(0, -1); else if (k === '=') { const v = ev(ex); if (v !== null && v !== undefined && isFinite(v)) ex = fmt(v).replace(/\./g, ''); }
+      else ex += k; show(); }; K.appendChild(b); });
+  B.onclick = () => { const o = P.classList.toggle('open'); B.setAttribute('aria-expanded', o); B.textContent = o ? 'Rechner zu' : 'Rechner'; };
+})();
 
 </script>
 </body>
