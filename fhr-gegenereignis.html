@@ -66,13 +66,14 @@ svg.venn .el{font:700 20px Arial,sans-serif;pointer-events:none;fill:#1F3864}
 footer{color:var(--mut);font-size:13px;text-align:center;margin:18px 0 4px}
 footer b{color:var(--blue)}
 @media (min-width:600px){ body{font-size:18px} .opts{grid-template-columns:1fr 1fr} }
+.mem{background:#E8F1FA;border-left:5px solid var(--blue);border-radius:10px;padding:8px 12px;margin:10px 0 0;font-size:16px}.mem summary{cursor:pointer;font-weight:700;color:var(--blue)}.mem p{margin:6px 0 0}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header><span class="area">Stochastik</span><h1>Gegenereignis am Roulette</h1><span class="pill" id="pts">0 Punkte</span></header>
   <main id="app"></main>
-  <footer><b>Stochastik</b> · Qualität in Zahlen bei Brandt Fahrzeugtechnik · FHR · Wochenblatt 2 · Lernspiel Gegenereignis · v1.0</footer>
+  <footer><b>Stochastik</b> · Qualität in Zahlen bei Brandt Fahrzeugtechnik · FHR · Wochenblatt 2 · Lernspiel Gegenereignis · v1.1</footer>
 </div>
 <script>
 "use strict";
@@ -100,11 +101,13 @@ function home() {
 }
 let L = null;
 function startLevel(id) { L = { id, tasks: ({ 1: genL1, 2: genL2, 3: genL3 })[id](), i: 0, score: 0, max: 0 }; next(); }
+const MEM = {1: ["Das Gegenereignis Ē enthält alles, was nicht zu E gehört. Keins fehlt, keins doppelt.", "Roulette: Zahlen 0 bis 36 (37 Zahlen), 18 rot, 18 schwarz, die 0 ist grün.", "„mindestens einer“ ↔ „keiner“ · „alle“ ↔ „mindestens einer nicht“ · „A oder B“ ↔ „weder A noch B“"], 2: ["Ē: alle Ergebnisse aus Ω, die nicht in E liegen.", "Roulette: 0 bis 36. Messe-Glücksrad: 1 bis 20. Würfel: 1 bis 6."], 3: ["P(Ē) = 1 − P(E). Zählt die kleinere Seite.", "Roulette: 37 Zahlen, 18 rot. Zwei Würfel: 36 gleich wahrscheinliche Paare, 6 davon sind Pasch."]};
+function memBox() { const m = MEM[L.id] || []; return m.length ? `<details class="mem"><summary>Kurz erinnert (antippen)</summary>${m.map(x => "<p>" + x + "</p>").join("")}</details>` : ""; }
 function next() {
   if (L.i >= L.tasks.length) return finish();
   const task = L.tasks[L.i]; L.tries = 0;
   app.innerHTML = `<div class="card"><div class="hint">Stufe ${L.id} · Aufgabe ${L.i + 1} von ${L.tasks.length}</div>
-     <div class="bar"><i style="width:${100 * L.i / L.tasks.length}%"></i></div><div id="t"></div></div>
+     <div class="bar"><i style="width:${100 * L.i / L.tasks.length}%"></i></div>${memBox()}<div id="t"></div></div>
      <button class="btn sec" id="home">Zur Übersicht</button>`;
   $('#home').onclick = home; L.max += 10;
   ({ 1: showChoice, 2: showL2, 3: showChoice })[L.id](task, $('#t'));

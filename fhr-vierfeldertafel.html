@@ -72,13 +72,14 @@ table.vft th{background:#1F4E79;color:#fff;font-weight:600}
 table.vft td.rand{background:#EEF4FA;font-weight:600}
 table.vft td.miss{background:#FFE08A;font-weight:700}
 table.vft td.hl{background:#A9D18E;font-weight:700}
+.mem{background:#E8F1FA;border-left:5px solid var(--blue);border-radius:10px;padding:8px 12px;margin:10px 0 0;font-size:16px}.mem summary{cursor:pointer;font-weight:700;color:var(--blue)}.mem p{margin:6px 0 0}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header><span class="area">Stochastik</span><h1>Vierfeldertafel-Werkstatt</h1><span class="pill" id="pts">0 Punkte</span></header>
   <main id="app"></main>
-  <footer><b>Stochastik</b> · Qualität in Zahlen bei Brandt Fahrzeugtechnik · FHR · Wochenblatt 2 · Lernspiel Vierfeldertafel · v1.0</footer>
+  <footer><b>Stochastik</b> · Qualität in Zahlen bei Brandt Fahrzeugtechnik · FHR · Wochenblatt 2 · Lernspiel Vierfeldertafel · v1.1</footer>
 </div>
 <script>
 "use strict";
@@ -133,11 +134,13 @@ function home() {
 }
 let L = null;
 function startLevel(id) { L = { id, tasks: ({ 1: genL1, 2: genL2, 3: genL3 })[id](), i: 0, score: 0, max: 0 }; next(); }
+const MEM = {1: ["Jede Zeile und jede Spalte ergibt ihre Summe. Unten rechts steht die Gesamtzahl.", "Fehlende Zahl: Summe minus bekannter Teil."], 2: ["Innere Felder = UND (beides zugleich). Randsummen = ein Merkmal allein.", "P = Feld : Gesamtzahl.", "ODER: P(A) + P(B) − P(A und B). Nicht A: 1 − P(A)."], 3: ["Erst die Tafel im Kopf (oder auf Papier) aufbauen: Zeilen = erstes Merkmal, Spalten = zweites.", "„beides“ kommt in das innere Feld, „insgesamt“ an den Rand.", "Dann ablesen und durch die Gesamtzahl teilen."]};
+function memBox() { const m = MEM[L.id] || []; return m.length ? `<details class="mem"><summary>Kurz erinnert (antippen)</summary>${m.map(x => "<p>" + x + "</p>").join("")}</details>` : ""; }
 function next() {
   if (L.i >= L.tasks.length) return finish();
   const task = L.tasks[L.i]; L.tries = 0;
   app.innerHTML = `<div class="card"><div class="hint">Stufe ${L.id} · Aufgabe ${L.i + 1} von ${L.tasks.length}</div>
-     <div class="bar"><i style="width:${100 * L.i / L.tasks.length}%"></i></div><div id="t"></div></div>
+     <div class="bar"><i style="width:${100 * L.i / L.tasks.length}%"></i></div>${memBox()}<div id="t"></div></div>
      <button class="btn sec" id="home">Zur Übersicht</button>`;
   $('#home').onclick = home; L.max += 10; showChoice(task, $('#t'));
 }
