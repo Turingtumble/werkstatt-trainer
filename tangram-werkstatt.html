@@ -233,7 +233,7 @@ function test(){
   } else { fb.className='fb'; fb.innerHTML=''; }
 }
 
-/* ---------- Spickzettel (alles aus der Stunde: Folie 6, 9 bis 12, Legekarten) ---------- */
+/* ---------- Spickzettel (alles aus den Infoblöcken A bis D und den Legekarten) ---------- */
 function svgShape(pts, col, lines){
   const bb=bbox([pts]); const pad=.12;
   let s=`<svg viewBox="${bb.x0-pad} ${bb.y0-pad} ${bb.x1-bb.x0+2*pad} ${bb.y1-bb.y0+2*pad}"><polygon points="${pts.map(q=>q.join(',')).join(' ')}" fill="${col}" stroke="#222" stroke-width=".05" stroke-linejoin="round"/>`;
@@ -260,15 +260,15 @@ function qFormen(){
    {pic:svgPiece('P'),q:'Wie heißt dieses Teil?',o:['Parallelogramm','Quadrat','Trapez','Dreieck'],a:0,e:'Ein Parallelogramm hat 2 Paare paralleler Seiten. Es hat keinen rechten Winkel.',tip:'Das ist Teil 7 im Tangram. Es sieht aus wie ein schiefes Rechteck.'},
    {pic:svgPiece('M'),q:'Wie heißt dieses Teil?',o:['Dreieck','Quadrat','Parallelogramm','Trapez'],a:0,e:'Ein Dreieck hat 3 Ecken und 3 Seiten.',tip:'Zähle die Ecken.'},
    {pic:svgPiece('P'),q:'Wie viele Ecken hat das Parallelogramm?',o:['3','4','5','6'],a:1,e:'Das Parallelogramm hat 4 Ecken und 4 Seiten.',tip:'Eine Ecke ist dort, wo sich zwei Seiten treffen. Tippe sie in Gedanken an und zähle.'},
-   {pic:svgPiece('G1'),q:'Hat dieses Dreieck einen rechten Winkel?',o:['ja','nein'],a:0,e:'Ja. Alle 5 Dreiecke im Tangram haben einen rechten Winkel. Er sieht aus wie die Ecke von einem Blatt Papier.',tip:'Halte die Ecke von einem Blatt Papier an den Bildschirm. Passt sie in eine Ecke genau hinein?'},
-   {pic:svgPiece('P'),q:'Hat das Parallelogramm einen rechten Winkel?',o:['ja','nein'],a:1,e:'Nein. Die Ecken sind spitz oder stumpf. Es hat keinen rechten Winkel.',tip:'Halte die Ecke von einem Blatt Papier an jede Ecke. Passt sie irgendwo genau?'},
+   {pic:svgPiece('G1'),q:'Hat dieses Dreieck einen rechten Winkel?',o:['ja','nein'],a:0,e:'Ja. Alle 5 Dreiecke im Tangram haben einen rechten Winkel. Er sieht aus wie die Ecke von einem Blatt Papier.',tip:'Ein rechter Winkel ist so eckig wie die Ecke von einem Blatt Papier. Halte ein Blatt an den Bildschirm. Passt die Ecke irgendwo genau hinein?'},
+   {pic:svgPiece('P'),q:'Hat das Parallelogramm einen rechten Winkel?',o:['ja','nein'],a:1,e:'Nein. Die Ecken sind spitz oder stumpf. Es hat keinen rechten Winkel.',tip:'Ein rechter Winkel ist so eckig wie die Ecke von einem Blatt Papier. Halte ein Blatt an jede Ecke. Passt sie irgendwo genau?'},
    {pic:svgFig('quadrat','col'),q:'Wie viele Dreiecke hat ein Tangram?',o:['3','4','5','7'],a:2,e:'2 große, 1 mittleres und 2 kleine Dreiecke: zusammen 5.',tip:'Zähle im Bild alle Teile mit 3 Ecken.'},
-   {pic:'',q:'Zwei Seiten haben überall den gleichen Abstand. Sie treffen sich nie. Wie heißen diese Seiten?',o:['parallel','gleich lang','rechter Winkel','Ecke'],a:0,e:'Solche Seiten heißen parallel, wie die zwei Schienen von einem Gleis.',tip:'Denk an Folie 11: die zwei Schienen von einem Gleis.'},
+   {pic:'',q:'Zwei Seiten haben überall den gleichen Abstand. Sie treffen sich nie. Wie heißen diese Seiten?',o:['parallel','gleich lang','rechter Winkel','Ecke'],a:0,e:'Solche Seiten heißen parallel, wie die zwei Schienen von einem Gleis.',tip:'Denk an die zwei Schienen von einem Gleis: immer gleicher Abstand, sie treffen sich nie.'},
    {pic:svgFig('rechteck','sil'),q:'Diese Figur kann man mit allen 7 Teilen legen. Wie heißt sie?',o:['Rechteck','Quadrat','Trapez','Parallelogramm'],a:0,e:'Ein Rechteck hat 4 rechte Winkel. Gegenüberliegende Seiten sind gleich lang.',tip:'Alle 4 Ecken sind rechte Winkel, aber die Seiten sind nicht alle gleich lang. Wie eine Tür.'},
    {pic:svgFig('trapez','sil'),q:'Auch diese Figur kann man mit allen 7 Teilen legen. Wie heißt sie?',o:['Trapez','Rechteck','Dreieck','Parallelogramm'],a:0,e:'Ein Trapez hat genau 1 Paar paralleler Seiten: oben und unten.',tip:'Nur oben und unten sind parallel. Links und rechts sind schräg.'},
    {pic:svgFig('parallelogramm','sil'),q:'Diese große Figur hat die gleiche Form wie Teil 7. Wie heißt sie?',o:['Parallelogramm','Trapez','Rechteck','Quadrat'],a:0,e:'Oben und unten sind parallel, links und rechts auch: 2 Paare paralleler Seiten.',tip:'Denk an Teil 7. Die Form ist gleich, nur größer.'},
-   {pic:svgPiece('Q'),q:'Wie viele rechte Winkel hat das Quadrat?',o:['1','2','3','4'],a:3,e:'Alle 4 Ecken vom Quadrat sind rechte Winkel.',tip:'Prüfe jede Ecke mit der Papierecke (Folie 12, Schritt 3).'},
-   {pic:'',q:'Welche Form hat 4 gleich lange Seiten und 4 rechte Winkel?',o:['Quadrat','Dreieck','Parallelogramm','Trapez'],a:0,e:'Das ist das Quadrat (Folie 12).',tip:'Das steht auf Folie 12: So beschreibst du das Quadrat.'}
+   {pic:svgPiece('Q'),q:'Wie viele rechte Winkel hat das Quadrat?',o:['1','2','3','4'],a:3,e:'Alle 4 Ecken vom Quadrat sind rechte Winkel.',tip:'Ein rechter Winkel ist so eckig wie die Ecke von einem Blatt Papier. Prüfe jede Ecke vom Quadrat.'},
+   {pic:'',q:'Welche Form hat 4 gleich lange Seiten und 4 rechte Winkel?',o:['Quadrat','Dreieck','Parallelogramm','Trapez'],a:0,e:'Das ist das Quadrat (Teil 6).',tip:'Rechter Winkel = so eckig wie eine Papierecke. Welches Teil hat 4 gleich lange Seiten und nur solche Ecken?'}
   ];
   return shuffle(pool).slice(0,8);
 }
