@@ -129,7 +129,7 @@ table.kz th{background:#E8F1FA}
 <div class="wrap">
   <header><span class="area">Stochastik</span><h1>Prüfgang</h1><span class="pill" id="pts">0 Punkte</span></header>
   <main id="app"></main>
-  <footer><b>Stochastik</b> · Qualität in Zahlen · UE01 · Lernspiel · v1.1</footer>
+  <footer><b>Stochastik</b> · Qualität in Zahlen · UE01 · Lernspiel · v1.2</footer>
 </div>
 <script>
 
@@ -258,6 +258,7 @@ function makeCode(name, game, y, w) { let h = cyrb53(normName(name) + '|' + game
   for (let i = 0; i < 6; i++) { s += CODE_ALPH[h % 24]; h = Math.floor(h / 24); } return s.slice(0, 3) + '-' + s.slice(3); }
 
 const PFX = 'fhr_pruefgang_'; let GAME_ID = 'pruefgang-w1'; const GOAL = 8;
+const GANG = { a: 'Prüfgang Woche 1', w2: 'Prüfgang Woche 2', b: 'Prüfgang Woche 1 und 5' };
 const W1TYPES = ['relH', 'kiste', 'summe', 'prognose', 'wuerfel', 'pasch'];
 /* ---------- Halle (eigene Draufsicht) ---------- */
 function hallSvg(n) {
@@ -393,6 +394,82 @@ const TYPES = {
    return { raw: { d, m, s, kk, lo: m - w, hi: m + w }, b: P('Bereich x̄ ± s', `<p>Werte in mm: ${d.join('; ')}</p><p>${OV} ≈ ${m}, s ≈ ${s}</p><div class="calc">Bereich ${m - w} bis ${m + w}: ${kk} Werte liegen darin.</div>`),
      why: a === '' ? `Stimmt: ${k} Werte liegen von ${m - s} bis ${m + s}.` : a === 'zweis' ? `Der Bereich ${OV} ± s geht von ${m - s} bis ${m + s}, nicht bis ${m + w}. Darin liegen ${k} Werte.` : `Nachzählen: ${k} Werte liegen von ${m - s} bis ${m + s}, nicht ${kk}.` }; } }
 };
+/* ---------- Woche 2: Ereignisse verknüpfen ---------- */
+const ROT = [1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36];
+const OMEGA20 = Array.from({ length: 20 }, (_, i) => i + 1);
+const COND = [['größer als 15', 'gt', 15], ['größer als 12', 'gt', 12], ['kleiner als 6', 'lt', 6], ['kleiner als 5', 'lt', 5], ['durch 4 teilbar', 'mod', 4], ['durch 3 teilbar', 'mod', 3],
+  ['durch 5 teilbar', 'mod', 5], ['gerade', 'mod', 2], ['ungerade', 'odd', 0]];
+const holds = (c, x) => c[1] === 'gt' ? x > c[2] : c[1] === 'lt' ? x < c[2] : c[1] === 'mod' ? x % c[2] === 0 : x % 2 === 1;
+const setOf = c => OMEGA20.filter(x => holds(c, x));
+const M = a => a.length ? '{' + a.join('; ') + '}' : '{ }';
+const fr = (z, n) => `${z}/${n}`;
+function twoCond() { for (;;) { const a = pick(COND), b = pick(COND); if (a === b || a[1] === b[1] && a[1] !== 'mod') continue;
+  const A = setOf(a), B = setOf(b), S = A.filter(x => B.includes(x)); if (S.length >= 1 && S.length < Math.min(A.length, B.length)) return { a, b, A, B, S, U: OMEGA20.filter(x => A.includes(x) || B.includes(x)) }; } }
+Object.assign(TYPES, {
+ w2gegen: { an: ['zaehler', 'kehrwert'], f(a) {
+   const N = pick([20, 25, 40, 50]), g = rnd(2, 9); let c = `P(nicht fehlerhaft) = 1 − ${fr(g, N)} = ${fr(N - g, N)}`;
+   if (a === 'zaehler') c = `P(nicht fehlerhaft) = 1 − ${fr(g, N)} = ${fr(N - g - pick([1, 2]), N)}`;
+   if (a === 'kehrwert') c = `P(nicht fehlerhaft) = ${fr(N - g, g)}`;
+   return { raw: { N, g }, b: P('Gegenereignis', `<p>Teilekiste: ${N} Bremsklammern, ${g} davon fehlerhaft.</p><div class="calc">P(fehlerhaft) = ${fr(g, N)}<br>${c}</div>`),
+     why: a === '' ? `Stimmt: P(Ē) = 1 − P(E) = ${fr(N - g, N)}.` : a === 'zaehler' ? `1 − ${fr(g, N)} = ${fr(N - g, N)}. Kontrolle: Beide zusammen ergeben 1.` : `Eine Wahrscheinlichkeit ist nie größer als 1. Richtig: 1 − ${fr(g, N)} = ${fr(N - g, N)}.` }; } },
+ w2null: { an: ['nullvergessen'], f(a) {
+   const farbe = pick(['rot', 'schwarz']), ander = farbe === 'rot' ? 'schwarz' : 'rot';
+   const c = a === '' ? `P(nicht ${farbe}) = 1 − 18/37 = 19/37 (${ander} und die 0)` : `P(nicht ${farbe}) = P(${ander}) = 18/37`;
+   return { raw: { farbe }, b: P('Roulette', `<p>37 Zahlen von 0 bis 36: 18 rot, 18 schwarz, die 0 ist grün.</p><div class="calc">${c}</div>`),
+     why: a === '' ? 'Stimmt: Zu „nicht ' + farbe + '“ gehören 18 ' + ander + 'e Zahlen und die grüne 0.' : `Die 0 ist weder rot noch schwarz. „Nicht ${farbe}“ hat 19 Zahlen: 19/37.` }; } },
+ w2menge: { an: ['fehlt', 'grenze'], f(a) {
+   let c, S, shown;
+   for (;;) { c = pick(COND); S = setOf(c); shown = S.slice();
+     if (a === 'fehlt') { if (S.length < 3) continue; shown.splice(rnd(1, S.length - 2), 1); }
+     if (a === 'grenze') { if (c[1] !== 'gt' && c[1] !== 'lt') continue; shown = c[1] === 'gt' ? [c[2]].concat(S) : S.concat([c[2]]); }
+     break; }
+   return { raw: { c, shown }, b: P('Glücksrad 1 bis 20', `<p>E: „Zahl ${c[0]}“</p><div class="calc">E = ${M(shown)}, P(E) = ${fr(shown.length, 20)}</div>`),
+     why: a === '' ? `Stimmt: E hat ${S.length} Zahlen.` : a === 'fehlt' ? `Eine Zahl fehlt. Richtig: E = ${M(S)}.` : `${c[2]} selbst ist nicht ${c[0]}. Richtig: E = ${M(S)}.` }; } },
+ w2add: { an: ['ueberlapp', 'falschab'], f(a) {
+   let t, A, B, S, Nn, nameA, nameB;
+   if (Math.random() < .35) { const k = pick([0, 1, 2]);
+     const ev = [['rot', 'gerade', 18, 18, 8], ['rot', 'Zahl von 1 bis 12', 18, 12, 6], ['schwarz', 'gerade', 18, 18, 10]][k];
+     nameA = ev[0]; nameB = ev[1]; A = ev[2]; B = ev[3]; S = ev[4]; Nn = 37; t = 'Roulette';
+   } else { const q = twoCond(); nameA = 'Zahl ' + q.a[0]; nameB = 'Zahl ' + q.b[0]; A = q.A.length; B = q.B.length; S = q.S.length; Nn = 20; t = 'Glücksrad 1 bis 20'; }
+   let c = `P(A ∪ B) = ${fr(A, Nn)} + ${fr(B, Nn)} − ${fr(S, Nn)} = ${fr(A + B - S, Nn)}`;
+   if (a === 'ueberlapp') c = `P(A ∪ B) = ${fr(A, Nn)} + ${fr(B, Nn)} = ${fr(A + B, Nn)}`;
+   if (a === 'falschab') { const S2 = S + pick([-1, 1, 2].filter(x => S + x >= 0 && S + x !== S)); c = `P(A ∪ B) = ${fr(A, Nn)} + ${fr(B, Nn)} − ${fr(S2, Nn)} = ${fr(A + B - S2, Nn)}`; }
+   return { raw: { A, B, S, Nn, t, nameA, nameB }, b: P(t, `<p>A: „${nameA}“ (${A} Ergebnisse), B: „${nameB}“ (${B} Ergebnisse). Beides zugleich: ${S}.</p><div class="calc">${c}</div>`),
+     why: a === '' ? 'Stimmt: Additionssatz, die Überlappung einmal abgezogen.' : a === 'ueberlapp' ? `Die ${S} Ergebnisse in A ∩ B sind doppelt gezählt. Richtig: ${fr(A + B - S, Nn)}.` : `Abgezogen wird genau P(A ∩ B) = ${fr(S, Nn)}.` }; } },
+ w2schnitt: { an: ['vereinigt'], f(a) {
+   const q = twoCond(), shown = a === '' ? q.S : q.U;
+   return { raw: { a: q.a, b: q.b, shown }, b: P('Glücksrad 1 bis 20', `<p>A: „Zahl ${q.a[0]}“, B: „Zahl ${q.b[0]}“</p><div class="calc">A ∩ B = ${M(shown)}, P(A ∩ B) = ${fr(shown.length, 20)}</div>`),
+     why: a === '' ? 'Stimmt: Nur Zahlen, die beide Bedingungen erfüllen.' : `Das ist A ∪ B („oder“). A ∩ B („und“) = ${M(q.S)}.` }; } },
+ w2vft: { an: ['zeile'], f(a) {
+   const N = pick([200, 400, 500]), g = rnd(15, 60), r = rnd(10, 40), c = rnd(2, Math.min(g, r) - 4);
+   const T = [[c, g - c, g], [r - c, N - g - r + c, N - g], [r, N - r, N]]; if (a === 'zeile') { const d = pick([5, 10, -5]); T[1][1] += d; }
+   const z = ['Grat (G)', 'kein Grat'], h = ['', 'Riss (R)', 'kein Riss', 'Summe'];
+   return { raw: { N, g, r, c, T }, b: P('Vierfeldertafel Endkontrolle', tab(h, [[z[0]].concat(T[0]), [z[1]].concat(T[1]), ['Summe'].concat(T[2])])),
+     why: a === '' ? 'Stimmt: Alle Zeilen und Spalten ergeben ihre Summen.' : `„kein Grat“: ${T[1][0]} + ${T[1][1]} ≠ ${T[1][2]}. Richtig wäre ${N - g - r + c} im Feld rechts unten innen.` }; } },
+ w2vftP: { an: ['oderohne', 'wederfalsch'], f(a) {
+   const N = pick([200, 400, 500]), g = rnd(15, 60), r = rnd(10, 40), c = rnd(2, Math.min(g, r) - 4), U = g + r - c;
+   const tbl = tab(['', 'Riss (R)', 'kein Riss', 'Summe'], [['Grat (G)', c, g - c, g], ['kein Grat', r - c, N - U, N - g], ['Summe', r, N - r, N]]);
+   const welche = a === 'oderohne' ? 'oder' : a === 'wederfalsch' ? 'weder' : pick(['oder', 'weder', 'und']); let cl;
+   if (welche === 'und') cl = `P(G ∩ R) = ${fr(c, N)}`;
+   if (welche === 'oder') cl = a === 'oderohne' ? `P(G ∪ R) = ${fr(g, N)} + ${fr(r, N)} = ${fr(g + r, N)}` : `P(G ∪ R) = ${fr(g, N)} + ${fr(r, N)} − ${fr(c, N)} = ${fr(U, N)}`;
+   if (welche === 'weder') cl = a === 'wederfalsch' ? `P(fehlerfrei) = 1 − ${fr(g, N)} − ${fr(r, N)} = ${fr(N - g - r, N)}` : `P(fehlerfrei) = 1 − P(G ∪ R) = 1 − ${fr(U, N)} = ${fr(N - U, N)}`;
+   return { raw: { N, g, r, c, welche }, b: P('Auswertung Vierfeldertafel', tbl + `<div class="calc">${cl}</div>`),
+     why: a === '' ? 'Stimmt: passt zur Tafel.' : a === 'oderohne' ? `Die ${c} Klammern mit Grat und Riss sind doppelt gezählt: ${fr(U, N)}.` : `Fehlerfrei = 1 − P(G ∪ R) = ${fr(N - U, N)}. Wer G und R einzeln abzieht, zieht die ${c} doppelt ab.` }; } },
+ w2unver: { an: ['nichtunv'], f(a) {
+   const T = a === '' ? pick([['Augensumme 2', 'Augensumme 12', 'zwei Würfel'], ['rot', 'die grüne 0', 'Roulette'], ['Zahl größer als 15', 'Zahl kleiner als 5', 'Glücksrad 1 bis 20'], ['Pasch', 'Augensumme 7', 'zwei Würfel']])
+     : pick([['Pasch', 'Augensumme 8', 'zwei Würfel', '(4|4)'], ['rot', 'gerade', 'Roulette', 'zum Beispiel 12'], ['Zahl durch 4 teilbar', 'Zahl größer als 15', 'Glücksrad 1 bis 20', '16 und 20'], ['Pasch', 'Augensumme 2', 'zwei Würfel', '(1|1)']]);
+   return { raw: { T }, b: P(T[2], `<div class="calc">„${T[0]}“ und „${T[1]}“ sind unvereinbar, also P(beides) = 0.</div>`),
+     why: a === '' ? 'Stimmt: Beide Ereignisse haben kein gemeinsames Ergebnis.' : `Nicht unvereinbar: ${T[3]} gehört zu beiden.` }; } },
+ w2mind: { an: ['eins', 'grenze'], f(a) {
+   const k = rnd(3, 6), lo = PAARE.slice(2, k).reduce((p, q) => p + q, 0); /* Summen 2 .. k−1 */
+   let c = `P(Summe mindestens ${k}) = 1 − P(Summe höchstens ${k - 1}) = 1 − ${fr(lo, 36)} = ${fr(36 - lo, 36)}`;
+   if (a === 'eins') c = `P(Summe mindestens ${k}) = 1 − ${fr(lo, 36)} = ${fr(36 - lo + pick([1, -1]), 36)}`;
+   if (a === 'grenze') { const lo2 = lo + PAARE[k]; c = `P(Summe mindestens ${k}) = 1 − P(Summe höchstens ${k}) = 1 − ${fr(lo2, 36)} = ${fr(36 - lo2, 36)}`; }
+   return { raw: { k, lo }, b: P('Paletten mit zwei Würfeln', `<div class="calc">${c}</div>`),
+     why: a === '' ? `Stimmt: Gegenereignis „höchstens ${k - 1}“ hat ${lo} Paare.` : a === 'eins' ? `1 − ${fr(lo, 36)} = ${fr(36 - lo, 36)}.` : `Das Gegenteil von „mindestens ${k}“ ist „höchstens ${k - 1}“, nicht „höchstens ${k}“.` }; } }
+});
+const W2TYPES = ['w2gegen', 'w2null', 'w2menge', 'w2add', 'w2schnitt', 'w2vft', 'w2vftP', 'w2unver', 'w2mind'];
+
 /* Diagramm-Helfer (wie Diagramm-Detektiv) */
 const THEMES = [['Reklamationen', '2025', '2026'], ['Ausschussteile', 'März', 'April'], ['Nacharbeiten', 'Schicht A', 'Schicht B']];
 function werteD() { for (;;) { const a = pick([120, 140, 150, 160, 200, 240, 250, 300, 400]), p = pick([5, 10, 15, 20, 25]), b = a * (100 + p) / 100;
@@ -408,7 +485,7 @@ function chartD(a, b, s, lab) { const w = 300, H = 150, x0 = 50, st = [10, 20, 2
 /* Station ziehen: etwa die Hälfte mit Anomalie, Typ nicht doppelt hintereinander */
 let lastType = '';
 function station() {
-  const keys = Object.keys(TYPES).filter(k => k !== lastType && (G.mode === 'b' || W1TYPES.includes(k))), typ = pick(keys); lastType = typ;
+  const keys = Object.keys(TYPES).filter(k => k !== lastType && (G.mode === 'a' ? W1TYPES.includes(k) : G.mode === 'w2' ? W2TYPES.includes(k) : !W2TYPES.includes(k))), typ = pick(keys); lastType = typ;
   const T = TYPES[typ], an = Math.random() < .5 ? pick(T.an) : '';
   return Object.assign({ typ, an }, T.f(an));
 }
@@ -424,20 +501,21 @@ function home() {
     <p>Wählt euren Gang. Taschenrechner erlaubt.</p></div>
     <div class="card"><h2>Name für den Code</h2><p>Vorname und erster Buchstabe des Nachnamens. Der Code gilt nur für diesen Namen.</p>
       <div class="inrow"><label for="nm">Name</label><input id="nm" style="width:220px" autocomplete="off" placeholder="z. B. Lena K." value="${(store.get('name', '') || '').replace(/"/g, '')}"></div>
-      <button class="btn" id="go">Gang A betreten: Woche 1</button><div class="hint">Häufigkeit, Laplace, zwei Würfel, Prognose</div>
-      <button class="btn sec" id="go2">Gang B betreten: Woche 1 und 5</button><div class="hint">zusätzlich Mittelwert, Median, Streuung, Diagramme (erst ab Woche 5)</div><div class="fb" id="fb"></div>
+      <button class="btn" id="go">Prüfgang Woche 1</button><div class="hint">Häufigkeit, Laplace, zwei Würfel, Prognose</div>
+      <button class="btn" id="go3">Prüfgang Woche 2</button><div class="hint">Gegenereignis, Mengen, UND und ODER, Additionssatz, Vierfeldertafel</div>
+      <button class="btn sec" id="go2">Prüfgang Woche 1 und 5 (erst ab Woche 5)</button><div class="hint">Woche 1 und dazu Mittelwert, Median, Streuung, Diagramme</div><div class="fb" id="fb"></div>
       ${last ? codeBox(last) : ''}</div>`;
   $('#nm').oninput = e => store.set('name', e.target.value);
   const start = mode => { const nm = $('#nm').value; if (normName(nm).length < 2) { fb($('#fb'), false, 'Bitte zuerst den Namen eintragen.'); return; }
-    GAME_ID = mode === 'a' ? 'pruefgang-w1' : 'pruefgang'; G = { n: 0, best: 0, name: nm.trim(), st: null, mode }; show(); };
-  $('#go').onclick = () => start('a'); $('#go2').onclick = () => start('b');
+    GAME_ID = mode === 'a' ? 'pruefgang-w1' : mode === 'w2' ? 'pruefgang-w2' : 'pruefgang'; G = { n: 0, best: 0, name: nm.trim(), st: null, mode }; show(); };
+  $('#go').onclick = () => start('a'); $('#go3').onclick = () => start('w2'); $('#go2').onclick = () => start('b');
 }
-function codeBox(c) { return `<div class="code"><div class="hint">Code für ${c.name}${c.gang ? ' · Prüfgang ' + c.gang : ''} · KW ${c.w}/${c.y}</div><div class="cbig">${c.code}</div>
+function codeBox(c) { return `<div class="code"><div class="hint">Code für ${c.name}${c.gang ? ' · ' + c.gang : ''} · KW ${c.w}/${c.y}</div><div class="cbig">${c.code}</div>
   <div class="hint">Tragt den Code in die Teams-Aufgabe ein. Er gilt nur für euren Namen.</div></div>`; }
 function show(walk) {
   G.st = station();
   app.innerHTML = `<div class="hall ${walk ? 'walk' : ''}">${hallSvg(G.n)}</div>${lamps()}
-    <div class="hint">Gang ${G.mode === 'a' ? 'A' : 'B'} · ${G.n} von ${GOAL} Stationen in Folge · ${G.name}</div>
+    <div class="hint">${GANG[G.mode]} · ${G.n} von ${GOAL} Stationen in Folge · ${G.name}</div>
     <div class="card proto">${G.st.b}</div>
     <div class="dec"><button class="back" id="bk">↩ Umkehren<br><small>Fehler entdeckt</small></button><button class="go" id="gw">↑ Weitergehen<br><small>alles korrekt</small></button></div>
     <div class="fb" id="fb"></div><div id="nx"></div><button class="btn sec" id="hm">Gang verlassen</button>`;
@@ -459,7 +537,7 @@ function decide(sayOk) {
   }
 }
 function exitHall() {
-  const k = isoWeek(new Date()), c = { name: G.name, gang: G.mode === 'a' ? 'A' : 'B', code: makeCode(G.name, GAME_ID, k.y, k.w), y: k.y, w: k.w }; store.set('code', c);
+  const k = isoWeek(new Date()), c = { name: G.name, gang: GANG[G.mode], code: makeCode(G.name, GAME_ID, k.y, k.w), y: k.y, w: k.w }; store.set('code', c);
   app.innerHTML = `<div class="card end"><h2>Ihr habt den Gang verlassen!</h2><div class="big">8 von 8</div>
     <p>Acht Prüfprotokolle in Folge richtig beurteilt.</p>${codeBox(c)}
     <button class="btn" id="again">Noch einmal gehen</button><button class="btn sec" id="hm">Zur Startseite</button></div>`;
