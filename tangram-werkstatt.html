@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tangram-Werkstatt</title>
+<meta name="description" content="Lernspiel Geometrie: Tangram legen, Formen erkennen und beschreiben, Flächen vergleichen">
+<style>
+:root{--blue:#1F4E79;--bg:#F5F7FA;--card:#fff;--ink:#1d2430;--mut:#5b6573;--grn:#1B5E20;--grnL:#EAF4EA;--bad:#B3261E;--badL:#FCE4E2;--or:#B45309;--orL:#FDF1E3;--sil:#283446}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:Arial,"Liberation Sans",Helvetica,sans-serif;font-size:18px;line-height:1.4;-webkit-tap-highlight-color:transparent;padding:0 14px calc(20px + env(safe-area-inset-bottom))}
+.wrap{max-width:1000px;margin:0 auto}
+header{display:flex;align-items:center;gap:10px;padding:12px 0 6px}
+header h1{font-size:clamp(19px,4.5vw,26px);margin:0;flex:1;color:var(--blue)}
+.pill{background:var(--blue);color:#fff;border-radius:999px;padding:4px 12px;font-weight:700;font-size:15px;white-space:nowrap}
+.card{background:var(--card);border-radius:14px;box-shadow:0 1px 4px rgba(0,0,0,.08);padding:16px;margin:12px 0}
+h2{font-size:21px;margin:0 0 8px;color:var(--blue)}
+p{margin:6px 0}
+button{font:inherit;cursor:pointer;border:none;border-radius:12px;min-height:50px;padding:10px 16px;touch-action:manipulation}
+.btn{background:var(--blue);color:#fff;font-weight:700}
+.btn.sec{background:#e3e8ef;color:var(--ink)}
+.btn.wide{width:100%;margin-top:10px}
+.levels{display:grid;gap:12px}
+.lvl{display:flex;align-items:center;gap:14px;text-align:left;background:var(--card);border:2px solid #dde3ea;width:100%}
+.lvl:hover,.lvl:focus{border-color:var(--blue)}
+.lvl .num{flex:0 0 50px;height:50px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:22px;color:#fff}
+.lvl b{display:block;font-size:19px}
+.lvl small{color:var(--mut);font-size:15px}
+.lvl .stars{margin-left:auto;font-size:22px;color:#E0A300;white-space:nowrap}
+.figs{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.fig{background:#fff;border:2px solid #dde3ea;padding:8px;text-align:center;font-weight:700;font-size:16px}
+.fig svg{width:100%;height:90px;display:block}
+.fig.done{border-color:#4CAF6A;background:var(--grnL)}
+.fig .ok{color:var(--grn);font-size:14px;display:block;min-height:18px}
+#board{width:100%;height:auto;display:block;background:#fff;border-radius:14px;box-shadow:0 1px 4px rgba(0,0,0,.08);touch-action:none;user-select:none;-webkit-user-select:none}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.tools button{flex:1 1 140px}
+.fb{border-radius:12px;padding:12px 14px;margin-top:10px;font-weight:700;display:none}
+.fb.ok{display:block;background:var(--grnL);color:var(--grn)}
+.fb.no{display:block;background:var(--badL);color:var(--bad)}
+.fb.info{display:block;background:var(--orL);color:var(--or)}
+.fb>span{font-weight:400;color:var(--ink);display:block;margin-top:4px}
+.opts{display:grid;gap:10px;margin-top:12px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.opt{background:#fff;border:2px solid #c9d2dc;font-size:19px;font-weight:700}
+.opt.right{border-color:#38761D;background:var(--grnL)}
+.opt.wrong{border-color:var(--bad);background:var(--badL)}
+.q{font-size:21px;font-weight:700;margin:6px 0}
+.qpic{display:flex;justify-content:center;margin:8px 0}
+.qpic svg{max-width:320px;width:70%;height:auto;max-height:170px}
+.prog{height:10px;background:#e3e8ef;border-radius:99px;overflow:hidden;margin:6px 0 2px}
+.prog>div{height:100%;background:#4CAF6A;width:0}
+.word{background:var(--orL);border-radius:12px;padding:10px 14px;font-size:16px}
+.word b{color:var(--or)}
+.big{font-size:44px;color:#E0A300;text-align:center}
+.hint{color:var(--mut);font-size:15px}
+footer{margin:22px 0 8px;font-size:14px;color:var(--mut);text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><h1>Tangram-Werkstatt</h1><span class="pill" id="pill">Kita Sonnenwinkel</span></header>
+<main id="app"></main>
+<footer><b>Geometrie</b> · Tangram für die Bastelecke · UE01 · Lernspiel · v1.0<br>Es werden keine Eingaben gesendet. Das Spiel merkt sich nur auf diesem Gerät, welche Figuren du geschafft hast.</footer>
+</div>
+<script>
+'use strict';
+const DATA = {"order":["haus","rechteck","kerze","trapez","parallelogramm","dreieck","quadrat"],"title":{"quadrat":"Quadrat","rechteck":"Rechteck","parallelogramm":"Parallelogramm","trapez":"Trapez","dreieck":"Gro\u00dfes Dreieck","haus":"Haus","kerze":"Kerze"},"fig":{"quadrat":{"G1":[[0.0,0.0],[0.0,2.828427],[1.414214,1.414214]],"G2":[[0.0,0.0],[2.828427,0.0],[1.414214,1.414214]],"M":[[2.828427,2.828427],[2.828427,1.414214],[1.414214,2.828427]],"K1":[[2.828427,0.0],[2.828427,1.414214],[2.12132,0.707107]],"Q":[[1.414214,1.414214],[2.12132,0.707107],[2.828427,1.414214],[2.12132,2.12132]],"K2":[[1.414214,1.414214],[2.12132,2.12132],[0.707107,2.12132]],"P":[[0.0,2.828427],[0.707107,2.12132],[2.12132,2.12132],[1.414214,2.828427]]},"rechteck":{"G1":[[0,0],[2,0],[0,2]],"G2":[[2,0],[2,2],[0,2]],"M":[[2,0],[4,0],[3,1]],"Q":[[2,1],[3,1],[3,2],[2,2]],"K1":[[2,0],[3,1],[2,1]],"P":[[3,1],[4,0],[4,1],[3,2]],"K2":[[4,1],[4,2],[3,2]]},"parallelogramm":{"G2":[[2,0],[2,2],[0,2]],"G1":[[4,0],[6,0],[4,2]],"M":[[2,0],[4,0],[3,1]],"Q":[[2,1],[3,1],[3,2],[2,2]],"K1":[[2,0],[3,1],[2,1]],"P":[[3,1],[4,0],[4,1],[3,2]],"K2":[[4,1],[4,2],[3,2]]},"trapez":{"G2":[[2,0],[2,2],[0,2]],"G1":[[4,0],[4,2],[6,2]],"M":[[2,0],[4,0],[3,1]],"Q":[[2,1],[3,1],[3,2],[2,2]],"K1":[[2,0],[3,1],[2,1]],"P":[[3,1],[4,0],[4,1],[3,2]],"K2":[[4,1],[4,2],[3,2]]},"dreieck":{"G1":[[0.0,2.828427],[2.828427,2.828427],[1.414214,1.414214]],"G2":[[2.828427,2.828427],[5.656854,2.828427],[4.242641,1.414214]],"M":[[2.828427,2.828427],[4.242641,1.414214],[2.828427,1.414214]],"Q":[[2.12132,2.12132],[2.828427,1.414214],[2.12132,0.707107],[1.414214,1.414214]],"K1":[[2.828427,2.828427],[2.828427,1.414214],[2.12132,2.12132]],"P":[[2.828427,1.414214],[4.242641,1.414214],[3.535534,0.707107],[2.12132,0.707107]],"K2":[[3.535534,0.707107],[2.828427,0.0],[2.12132,0.707107]]},"haus":{"G1":[[0,2],[2,2],[2,0]],"G2":[[2,2],[4,2],[2,0]],"M":[[1,2],[3,2],[2,3]],"Q":[[1,3],[2,3],[2,4],[1,4]],"K1":[[1,2],[2,3],[1,3]],"P":[[2,3],[3,2],[3,3],[2,4]],"K2":[[3,3],[3,4],[2,4]]},"kerze":{"G1":[[1,1.414214],[3,1.414214],[1,3.414214]],"G2":[[3,1.414214],[3,3.414214],[1,3.414214]],"Q":[[2.0,0.0],[2.707107,0.707107],[2.0,1.414214],[1.292893,0.707107]],"K1":[[0,3.414214],[1,3.414214],[1,4.414214]],"P":[[1,3.414214],[2,3.414214],[3,4.414214],[2,4.414214]],"K2":[[1,3.414214],[2,4.414214],[1,4.414214]],"M":[[2,3.414214],[4,3.414214],[3,4.414214]]}}};
+const NUM = {G1:1,G2:2,M:3,K1:4,K2:5,Q:6,P:7};
+const COL = {G1:'#E0574F',G2:'#3D7DCA',M:'#4CAF6A',K1:'#F2C230',K2:'#F08A2C',Q:'#8E5CC4',P:'#2BB3A8'};
+const BASE = {G:[[0,0],[2,0],[0,2]],M:[[0,0],[2,0],[1,1]],K:[[0,0],[1,0],[0,1]],Q:[[0,0],[1,0],[1,1],[0,1]],P:[[0,0],[1,0],[2,1],[1,1]]};
+const kind = id => (id[0]==='G'||id[0]==='K') ? id[0] : id;
+const app = document.getElementById('app');
+const store = { get(k,d){try{const v=localStorage.getItem('tangram_'+k);return v===null?d:JSON.parse(v);}catch(e){return d;}},
+                set(k,v){try{localStorage.setItem('tangram_'+k,JSON.stringify(v));}catch(e){}} };
+const shuffle = a => { a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+const esc = s => String(s);
+
+/* ---------- Geometrie ---------- */
+function centroid(p){let a=0,cx=0,cy=0;for(let i=0;i<p.length;i++){const[x0,y0]=p[i],[x1,y1]=p[(i+1)%p.length];const c=x0*y1-x1*y0;a+=c;cx+=(x0+x1)*c;cy+=(y0+y1)*c;}a/=2;return[cx/(6*a),cy/(6*a)];}
+function inPoly(x,y,p){let ins=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const[xi,yi]=p[i],[xj,yj]=p[j];if(((yi>y)!==(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi)+xi))ins=!ins;}return ins;}
+function bbox(polys){let a=1e9,b=1e9,c=-1e9,d=-1e9;polys.forEach(p=>p.forEach(([x,y])=>{a=Math.min(a,x);b=Math.min(b,y);c=Math.max(c,x);d=Math.max(d,y);}));return{x0:a,y0:b,x1:c,y1:d};}
+function svgFig(name, mode, extra){ // kleine Vorschau
+  const f=DATA.fig[name]; const bb=bbox(Object.values(f)); const pad=.15;
+  let s=`<svg viewBox="${bb.x0-pad} ${bb.y0-pad} ${bb.x1-bb.x0+2*pad} ${bb.y1-bb.y0+2*pad}" role="img" aria-label="${DATA.title[name]}" ${extra||''}>`;
+  for(const id in f){const pts=f[id].map(p=>p.join(',')).join(' ');
+    if(mode==='sil') s+=`<polygon points="${pts}" fill="var(--sil)" stroke="var(--sil)" stroke-width=".03" stroke-linejoin="round"/>`;
+    else s+=`<polygon points="${pts}" fill="${COL[id]}" stroke="#222" stroke-width=".05" stroke-linejoin="round"/>`;}
+  return s+'</svg>';
+}
+function svgPiece(id, extra){ // einzelnes Teil
+  const p=DATA.fig.rechteck[id]; const bb=bbox([p]); const pad=.12;
+  return `<svg viewBox="${bb.x0-pad} ${bb.y0-pad} ${bb.x1-bb.x0+2*pad} ${bb.y1-bb.y0+2*pad}" ${extra||''}><polygon points="${p.map(q=>q.join(',')).join(' ')}" fill="${COL[id]}" stroke="#222" stroke-width=".05" stroke-linejoin="round"/></svg>`;
+}
+
+/* ---------- Startseite ---------- */
+function home(){
+  document.getElementById('pill').textContent='Kita Sonnenwinkel';
+  const done=store.get('done',{}); const q=store.get('quiz',{});
+  const nd=DATA.order.filter(n=>done[n]).length;
+  const st=n=>`<span class="stars">${'★'.repeat(n)}${'☆'.repeat(3-n)}</span>`;
+  app.innerHTML=`<div class="card"><h2>Willkommen in der Bastelecke!</h2>
+  <p>Du hilfst in der Kita Sonnenwinkel. Die Kinder bekommen Tangram-Sets. Ein Tangram ist ein Legespiel aus <b>7 Teilen</b>: 5 Dreiecke, 1 Quadrat und 1 Parallelogramm. Hier übst du alles, was du dafür brauchst.</p></div>
+  <div class="levels">
+   <button class="lvl" data-go="quiz"><span class="num" style="background:#3D7DCA">1</span><span><b>Formen-Check</b><small>Wie heißt die Form? Ecken, rechte Winkel, parallele Seiten</small></span>${st(q.formen||0)}</button>
+   <button class="lvl" data-go="lege"><span class="num" style="background:#E0574F">2</span><span><b>Lege-Werkstatt</b><small>Lege die Figuren mit allen 7 Teilen · ${nd} von ${DATA.order.length} geschafft</small></span>${st(nd>=7?3:nd>=4?2:nd>=1?1:0)}</button>
+   <button class="lvl" data-go="flaeche"><span class="num" style="background:#4CAF6A">3</span><span><b>Wie viele passen hinein?</b><small>Teile vergleichen: Wie oft passt das kleine Dreieck hinein?</small></span>${st(q.flaeche||0)}</button>
+  </div>`;
+  app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>({quiz:()=>quiz('formen'),lege:legeMenu,flaeche:()=>quiz('flaeche')})[b.dataset.go]());
+}
+
+/* ---------- Station 2: Lege-Werkstatt ---------- */
+function legeMenu(){
+  document.getElementById('pill').textContent='Lege-Werkstatt';
+  const done=store.get('done',{});
+  app.innerHTML=`<div class="card"><h2>Welche Figur legst du?</h2><p class="hint">Die Figuren werden von links nach rechts schwerer. Das Quadrat ist die Königsdisziplin.</p>
+  <div class="figs">${DATA.order.map((n,i)=>`<button class="fig ${done[n]?'done':''}" data-n="${n}">${svgFig(n,'sil')}${i+1}. ${DATA.title[n]}<span class="ok">${done[n]?'✓ geschafft':''}</span></button>`).join('')}</div>
+  <button class="btn sec wide" id="back">Zurück zur Startseite</button></div>`;
+  app.querySelectorAll('.fig').forEach(b=>b.onclick=()=>lege(b.dataset.n));
+  document.getElementById('back').onclick=home;
+}
+
+let G=null; // Zustand Legen
+function lege(name){
+  document.getElementById('pill').textContent=DATA.title[name];
+  const narrow = window.innerWidth < window.innerHeight*1.05 || window.innerWidth<700;
+  const W = narrow?10:16, H = narrow?14:9.5;
+  const f=DATA.fig[name]; const bb=bbox(Object.values(f));
+  const fw=bb.x1-bb.x0, fh=bb.y1-bb.y0;
+  // Zielbereich
+  const area = narrow?{x:0,y:0,w:W,h:6.2}:{x:0,y:0,w:8,h:H};
+  const ox = area.x+(area.w-fw)/2-bb.x0, oy = area.y+(area.h-fh)/2-bb.y0;
+  const target={}; for(const id in f) target[id]=f[id].map(([x,y])=>[x+ox,y+oy]);
+  // Ablage: Teile verteilt
+  const tray = narrow?{x:0,y:6.4,w:W,h:H-6.4}:{x:8.2,y:0,w:W-8.2,h:H};
+  const ids=shuffle(Object.keys(NUM));
+  const cols = narrow?4:3; const rows=Math.ceil(ids.length/cols);
+  const pieces=ids.map((id,i)=>{
+    const b=BASE[kind(id)]; const c=centroid(b); const base=b.map(([x,y])=>[x-c[0],y-c[1]]);
+    const cx=tray.x+tray.w*((i%cols)+.5)/cols, cy=tray.y+tray.h*(Math.floor(i/cols)+.5)/rows;
+    return {id, base, rot:Math.floor(Math.random()*4)*2, flip:false, x:cx, y:cy};
+  });
+  G={name,W,H,target,pieces,sel:null,lines:false,won:false,narrow};
+  app.innerHTML=`<div class="card" style="padding:10px">
+   <p style="margin:2px 4px 8px"><b>Lege die Figur „${DATA.title[name]}“ mit allen 7 Teilen.</b> <span class="hint">Ziehen = verschieben · Tippen = auswählen · Doppeltippen = drehen</span></p>
+   <svg id="board" viewBox="0 0 ${W} ${H}"></svg>
+   <div class="tools">
+     <button class="btn" id="rot">↻ Drehen</button>
+     <button class="btn" id="flip">⇋ Umdrehen</button>
+     <button class="btn sec" id="lines">Tipp: Linien zeigen</button>
+     <button class="btn sec" id="reset">Neu mischen</button>
+   </div>
+   <div id="fb" class="fb"></div>
+   <button class="btn sec wide" id="back">Andere Figur wählen</button></div>`;
+  document.getElementById('rot').onclick=()=>{ if(G.sel){G.sel.rot=(G.sel.rot+1)%8; snap(G.sel); draw(); test();} else info('Tippe zuerst ein Teil an.'); };
+  document.getElementById('flip').onclick=()=>{ if(G.sel){G.sel.flip=!G.sel.flip; snap(G.sel); draw(); test();} else info('Tippe zuerst ein Teil an.'); };
+  document.getElementById('lines').onclick=e=>{G.lines=!G.lines; e.target.textContent=G.lines?'Linien ausblenden':'Tipp: Linien zeigen'; draw();};
+  document.getElementById('reset').onclick=()=>lege(name);
+  document.getElementById('back').onclick=legeMenu;
+  setupBoard(); draw();
+}
+function info(t){const fb=document.getElementById('fb'); fb.className='fb info'; fb.innerHTML=t;}
+function world(p){
+  const a=p.rot*Math.PI/4, c=Math.cos(a), s=Math.sin(a);
+  return p.base.map(([x,y])=>{ if(p.flip) x=-x; return [p.x+x*c-y*s, p.y+x*s+y*c]; });
+}
+function snap(p){
+  const pts=world(p); const cand=[];
+  for(const id in G.target) G.target[id].forEach(q=>cand.push(q));
+  G.pieces.forEach(o=>{ if(o!==p) world(o).forEach(q=>cand.push(q)); });
+  let best=null, bd=0.32;
+  pts.forEach(([x,y])=>cand.forEach(([u,v])=>{const d=Math.hypot(u-x,v-y); if(d<bd){bd=d; best=[u-x,v-y];}}));
+  if(best){p.x+=best[0]; p.y+=best[1];}
+  p.x=Math.min(G.W-.3,Math.max(.3,p.x)); p.y=Math.min(G.H-.3,Math.max(.3,p.y));
+}
+function draw(){
+  const svg=document.getElementById('board'); if(!svg) return;
+  let s='';
+  for(const id in G.target){const pts=G.target[id].map(q=>q.join(',')).join(' ');
+    s+=`<polygon points="${pts}" fill="${G.won?'#dfe9f3':'var(--sil)'}" stroke="${G.lines?'#9fb3c8':'var(--sil)'}" stroke-width="${G.lines?.045:.02}" stroke-linejoin="round"/>`;}
+  if(!G.narrow) s+=`<line x1="8.1" y1=".4" x2="8.1" y2="${G.H-.4}" stroke="#dde3ea" stroke-width=".04" stroke-dasharray=".15 .15"/>`;
+  G.pieces.forEach(p=>{ if(p===G.sel) return; s+=poly(p); });
+  if(G.sel) s+=poly(G.sel,true);
+  svg.innerHTML=s;
+}
+function poly(p,sel){
+  const pts=world(p).map(q=>q.map(v=>v.toFixed(4)).join(',')).join(' ');
+  return `<polygon data-id="${p.id}" points="${pts}" fill="${COL[p.id]}" fill-opacity="${G.won?1:.93}" stroke="${sel?'#111':'#333'}" stroke-width="${sel?.09:.04}" stroke-linejoin="round" style="cursor:grab"/>`;
+}
+function setupBoard(){
+  const svg=document.getElementById('board'); let drag=null, lastTap={id:null,t:0}, moved=false;
+  const pt=e=>{const r=svg.getBoundingClientRect(); return [(e.clientX-r.left)/r.width*G.W,(e.clientY-r.top)/r.height*G.H];};
+  svg.addEventListener('pointerdown',e=>{
+    const id=e.target.getAttribute&&e.target.getAttribute('data-id'); if(!id||G.won) return;
+    const p=G.pieces.find(q=>q.id===id); G.sel=p; const [x,y]=pt(e);
+    drag={p,dx:p.x-x,dy:p.y-y}; moved=false; svg.setPointerCapture(e.pointerId); draw(); e.preventDefault();
+  });
+  svg.addEventListener('pointermove',e=>{ if(!drag) return; const [x,y]=pt(e); const nx=x+drag.dx, ny=y+drag.dy;
+    if(Math.hypot(nx-drag.p.x,ny-drag.p.y)>.02) moved=true; drag.p.x=nx; drag.p.y=ny; draw(); });
+  const end=e=>{ if(!drag) return; const p=drag.p; drag=null;
+    const now=Date.now();
+    if(!moved && lastTap.id===p.id && now-lastTap.t<400){ p.rot=(p.rot+1)%8; lastTap={id:null,t:0}; }
+    else if(!moved) lastTap={id:p.id,t:now};
+    snap(p); draw(); test(); };
+  svg.addEventListener('pointerup',end); svg.addEventListener('pointercancel',end);
+}
+function test(){
+  const T=Object.values(G.target); const bb=bbox(T); const step=.09;
+  const W=G.pieces.map(world);
+  let tin=0, good=0, over=0, out=0;
+  for(let x=bb.x0-.4+.0371;x<bb.x1+.4;x+=step) for(let y=bb.y0-.4+.0213;y<bb.y1+.4;y+=step){
+    const inside=T.some(p=>inPoly(x,y,p)); let n=0; W.forEach(p=>{if(inPoly(x,y,p)) n++;});
+    if(inside){tin++; if(n===1) good++; if(n>1) over++;} else if(n>0) out++;
+  }
+  const fb=document.getElementById('fb');
+  if(good/tin>0.985 && out<0.015*tin && over<0.015*tin){
+    G.won=true; G.sel=null; draw();
+    const done=store.get('done',{}); done[G.name]=true; store.set('done',done);
+    const nd=DATA.order.filter(n=>done[n]).length;
+    fb.className='fb ok'; fb.innerHTML=`Super, die Figur „${DATA.title[G.name]}“ ist fertig!<span>${nd} von ${DATA.order.length} Figuren geschafft. ${nd<DATA.order.length?'Wähle die nächste Figur.':'Du hast alle Figuren gelegt. Stark!'}</span>`;
+  } else if(good/tin>0.6){
+    fb.className='fb info'; fb.innerHTML=`Fast! ${Math.round(100*good/tin)} % der Figur sind bedeckt.<span>${over>0.015*tin?'Zwei Teile liegen übereinander. ':''}${out>0.015*tin?'Ein Teil ragt aus der Figur heraus. ':''}Drehe oder verschiebe ein Teil.</span>`;
+  } else { fb.className='fb'; fb.innerHTML=''; }
+}
+
+/* ---------- Station 1 und 3: Fragen ---------- */
+const WORDS = `<div class="word"><b>Wortspeicher:</b> die Ecke, -n · die Seite, -n · der rechte Winkel (90°) · parallel (Seiten mit immer gleichem Abstand) · gleich lang · das Dreieck · das Quadrat · das Parallelogramm · das Rechteck · das Trapez</div>`;
+function qFormen(){
+  const pool=[
+   {pic:svgPiece('Q'),q:'Wie heißt dieses Teil?',o:['Quadrat','Rechteck','Parallelogramm','Dreieck'],a:0,e:'Ein Quadrat hat 4 gleich lange Seiten und 4 rechte Winkel.'},
+   {pic:svgPiece('P'),q:'Wie heißt dieses Teil?',o:['Parallelogramm','Quadrat','Trapez','Dreieck'],a:0,e:'Ein Parallelogramm hat 2 Paare paralleler Seiten. Es hat keinen rechten Winkel.'},
+   {pic:svgPiece('M'),q:'Wie heißt dieses Teil?',o:['Dreieck','Quadrat','Parallelogramm','Trapez'],a:0,e:'Ein Dreieck hat 3 Ecken und 3 Seiten.'},
+   {pic:svgPiece('P'),q:'Wie viele Ecken hat das Parallelogramm?',o:['3','4','5','6'],a:1,e:'Das Parallelogramm hat 4 Ecken und 4 Seiten.'},
+   {pic:svgPiece('G1'),q:'Hat dieses Dreieck einen rechten Winkel?',o:['ja','nein'],a:0,e:'Ja. Alle 5 Dreiecke im Tangram haben einen rechten Winkel. Er sieht aus wie die Ecke von einem Blatt Papier.'},
+   {pic:svgPiece('P'),q:'Hat das Parallelogramm einen rechten Winkel?',o:['ja','nein'],a:1,e:'Nein. Die Ecken sind spitz oder stumpf. Es hat keinen rechten Winkel.'},
+   {pic:'',q:'Wie viele Dreiecke hat ein Tangram?',o:['3','4','5','7'],a:2,e:'2 große, 1 mittleres und 2 kleine Dreiecke: zusammen 5.'},
+   {pic:'',q:'Zwei Seiten haben überall den gleichen Abstand. Sie treffen sich nie. Wie heißen diese Seiten?',o:['parallel','gleich lang','senkrecht','schief'],a:0,e:'Solche Seiten heißen parallel, wie die zwei Schienen von einem Gleis.'},
+   {pic:svgFig('rechteck','sil'),q:'Welche Figur ist das?',o:['Rechteck','Quadrat','Trapez','Parallelogramm'],a:0,e:'Ein Rechteck hat 4 rechte Winkel. Gegenüberliegende Seiten sind gleich lang.'},
+   {pic:svgFig('trapez','sil'),q:'Welche Figur ist das?',o:['Trapez','Rechteck','Dreieck','Parallelogramm'],a:0,e:'Ein Trapez hat genau 1 Paar paralleler Seiten: oben und unten.'},
+   {pic:svgFig('parallelogramm','sil'),q:'Welche Figur ist das?',o:['Parallelogramm','Trapez','Rechteck','Quadrat'],a:0,e:'Oben und unten sind parallel, links und rechts auch: 2 Paare paralleler Seiten.'},
+   {pic:svgPiece('Q'),q:'Wie viele rechte Winkel hat das Quadrat?',o:['1','2','3','4'],a:3,e:'Alle 4 Ecken vom Quadrat sind rechte Winkel.'},
+   {pic:'',q:'Welche Form hat 4 gleich lange Seiten und 4 rechte Winkel?',o:['Quadrat','Rechteck','Parallelogramm','Trapez'],a:0,e:'Das ist das Quadrat. Beim Rechteck sind nur die gegenüberliegenden Seiten gleich lang.'}
+  ];
+  return shuffle(pool).slice(0,8);
+}
+function qFlaeche(){
+  const k=svgPiece('K1',''), small=`<span style="display:inline-block;width:34px;vertical-align:middle">${k}</span>`;
+  return [
+   {pic:svgPiece('Q'),q:'Wie oft passt das kleine Dreieck in das Quadrat?',o:['1-mal','2-mal','3-mal','4-mal'],a:1,e:'Schneide das Quadrat einmal schräg durch: 2 kleine Dreiecke.'},
+   {pic:svgPiece('M'),q:'Wie oft passt das kleine Dreieck in das mittlere Dreieck?',o:['1-mal','2-mal','3-mal','4-mal'],a:1,e:'Das mittlere Dreieck besteht aus 2 kleinen Dreiecken.'},
+   {pic:svgPiece('P'),q:'Wie oft passt das kleine Dreieck in das Parallelogramm?',o:['1-mal','2-mal','3-mal','4-mal'],a:1,e:'Auch das Parallelogramm besteht aus 2 kleinen Dreiecken.'},
+   {pic:svgPiece('G1'),q:'Wie oft passt das kleine Dreieck in das große Dreieck?',o:['2-mal','3-mal','4-mal','8-mal'],a:2,e:'Das große Dreieck ist doppelt so groß wie das mittlere: 2 · 2 = 4 kleine Dreiecke.'},
+   {pic:'',q:'Was ist größer: das Quadrat oder das Parallelogramm?',o:['das Quadrat','das Parallelogramm','beide sind gleich groß'],a:2,e:'Beide bestehen aus 2 kleinen Dreiecken. Sie sehen anders aus, sind aber gleich groß.'},
+   {pic:svgFig('quadrat','col'),q:'Wie oft passt das kleine Dreieck in das ganze Tangram?',o:['7-mal','8-mal','12-mal','16-mal'],a:3,e:'4 + 4 + 2 + 1 + 1 + 2 + 2 = 16 kleine Dreiecke.'}
+  ];
+}
+let Q=null;
+function quiz(type){
+  document.getElementById('pill').textContent= type==='formen'?'Formen-Check':'Wie viele passen hinein?';
+  const list= type==='formen'?qFormen():qFlaeche();
+  Q={type,list,i:0,score:0}; ask();
+}
+function ask(){
+  const t=Q.list[Q.i];
+  const opts=(t.o.length>2)?shuffle(t.o.map((s,i)=>({s,i}))):t.o.map((s,i)=>({s,i}));
+  app.innerHTML=`<div class="card"><div class="hint">Frage ${Q.i+1} von ${Q.list.length}</div><div class="prog"><div style="width:${100*Q.i/Q.list.length}%"></div></div>
+   ${t.pic?`<div class="qpic">${t.pic}</div>`:''}<p class="q">${t.q}</p>
+   <div class="opts">${opts.map(o=>`<button class="opt" data-i="${o.i}">${o.s}</button>`).join('')}</div>
+   <div id="fb" class="fb"></div><div id="nx"></div></div>${WORDS}`;
+  app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+    const ok=+b.dataset.i===t.a; if(ok) Q.score++;
+    app.querySelectorAll('.opt').forEach(x=>{x.disabled=true; if(+x.dataset.i===t.a) x.classList.add('right');});
+    if(!ok) b.classList.add('wrong');
+    const fb=document.getElementById('fb'); fb.className='fb '+(ok?'ok':'no'); fb.innerHTML=(ok?'Richtig!':'Leider falsch.')+`<span>${t.e}</span>`;
+    document.getElementById('nx').innerHTML=`<button class="btn wide" id="go">${Q.i+1<Q.list.length?'Weiter':'Auswertung'}</button>`;
+    document.getElementById('go').onclick=()=>{Q.i++; Q.i<Q.list.length?ask():result();};
+  });
+}
+function result(){
+  const r=Q.score/Q.list.length, stars=r>=.85?3:r>=.6?2:r>=.3?1:0;
+  const best=store.get('quiz',{}); if((best[Q.type]||0)<stars){best[Q.type]=stars; store.set('quiz',best);}
+  app.innerHTML=`<div class="card"><h2>${Q.score} von ${Q.list.length} richtig</h2><div class="big">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</div>
+   <p>${stars===3?'Stark! Das sitzt.':stars===2?'Gut! Spiel die Runde ruhig noch einmal. Die Fragen kommen neu gemischt.':'Schau dir den Wortspeicher an und versuche es noch einmal.'}</p>
+   <button class="btn wide" id="again">Noch einmal</button><button class="btn sec wide" id="home">Zur Startseite</button></div>`;
+  document.getElementById('again').onclick=()=>quiz(Q.type); document.getElementById('home').onclick=home;
+}
+window.addEventListener('resize',()=>{ /* Layout bleibt bis zum nächsten Start der Figur */ });
+home();
+</script>
+</body>
+</html>
