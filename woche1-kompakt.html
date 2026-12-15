@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Woche 1 kompakt</title>
-<meta name="description" content="Eingangsquiz Stochastik Woche 1: relative Häufigkeit, Laplace, zwei Würfel, Prognose">
+<meta name="description" content="Stochastik Woche 1: alle Aufgaben interaktiv sichern (Häufigkeit, Laplace, zwei Würfel, Prognose)">
 <style>
 :root{
   --blue:#1F4E79; --blueL:#BDD7EE; --yel:#B7860B; --yelL:#FFE08A; --grn:#38761D; --grnL:#A9D18E;
@@ -104,13 +104,41 @@ table.kz th{background:#E8F1FA}
 .code{background:#FFF6D6;border:2px dashed var(--yel);border-radius:12px;padding:10px;margin:10px 0;text-align:center}
 .cbig{font:700 34px "Courier New",monospace;letter-spacing:4px;color:var(--ink);margin:4px 0}
 </style>
-
+<style>
+.kap{font-size:14px;color:var(--mut);text-align:center}
+.mk{background:#EAF4EA;border-left:5px solid var(--grn);border-radius:10px;padding:10px 12px;margin:10px 0}
+.mk b{color:var(--grn)}
+.er{background:#E8F1FA;border-left:5px solid var(--blue);border-radius:10px;padding:10px 12px;margin:8px 0;font-size:16px}
+.er b{color:var(--blue)}
+.slots{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;font-size:19px;font-weight:700;margin:12px 0;line-height:2.2}
+.slot{min-width:64px;min-height:44px;border:2px dashed #9aa7b5;border-radius:10px;display:inline-grid;place-items:center;padding:0 8px;background:#fff;cursor:pointer}
+.slot.f{border-style:solid;border-color:var(--or);background:var(--orL)}
+.slot.ok{border-color:var(--grn);background:#EAF4EA}.slot.no{border-color:var(--bad);background:var(--badL)}
+.pool{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.pool button{min-width:64px;background:#fff;border:2px solid #9aa7b5;font-weight:700;font-size:18px;min-height:48px}
+.pool button.used{opacity:.3}
+.simbtn{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.simbtn button{background:#E8F1FA;color:var(--blue);font-weight:700;border:2px solid var(--blueL)}
+svg.tap rect.b{cursor:pointer}
+.dice{font-size:30px;text-align:center;letter-spacing:6px}
+.mt{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.mt div{display:grid;gap:8px;align-content:start}
+.mt button{background:#fff;border:2px solid #9aa7b5;font-weight:700;font-size:17px;min-height:50px}
+.mt button.sel{border-color:var(--or);background:var(--orL);box-shadow:0 0 0 3px rgba(180,83,9,.25)}
+.mt button.ok{border-color:var(--grn);background:#EAF4EA;color:var(--grn)}
+.mt button.no{border-color:var(--bad);background:var(--badL)}
+.st{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#fff;border:2px solid #dde3ea;margin-top:8px}
+.st .nr{flex:0 0 52px;height:44px;border-radius:10px;display:grid;place-items:center;font-weight:700;color:#fff;background:var(--blue)}
+.st small{display:block;color:var(--mut);font-size:14px}
+.st .stt{margin-left:auto;font-size:22px}
+.prog{font-weight:700;text-align:center;margin:6px 0}
+</style>
 </head>
 <body>
 <div class="wrap">
   <header><span class="area">Stochastik</span><h1>Woche 1 kompakt</h1><span class="pill" id="pts">0 Punkte</span></header>
   <main id="app"></main>
-  <footer><b>Stochastik</b> · Qualität in Zahlen · UE01 · Eingangsquiz Woche 1 · v1.0</footer>
+  <footer><b>Stochastik</b> · Qualität in Zahlen · UE01 · Ergebnissicherung Woche 1 · v2.0</footer>
 </div>
 <script>
 
@@ -238,78 +266,280 @@ function cyrb53(str, seed) { let h1 = 0xdeadbeef ^ (seed || 0), h2 = 0x41c6ce57 
 function makeCode(name, game, y, w) { let h = cyrb53(normName(name) + '|' + game + '|' + y + '-' + w + '|' + CODE_KEY), s = '';
   for (let i = 0; i < 6; i++) { s += CODE_ALPH[h % 24]; h = Math.floor(h / 24); } return s.slice(0, 3) + '-' + s.slice(3); }
 
-const PFX = 'fhr_w1quiz_';
-const INTRO = `<h2>Woche 1 kompakt</h2>
-<p>Bevor ihr nächste Woche Maschinen vergleicht, will Meisterin Sabine Kraft wissen: Sitzt Woche 1? Acht kurze Fragen, ungefähr 10 Minuten.</p>
-<p>Ihr habt bei jeder Frage zwei Versuche. Kommazahlen dürft ihr mit Komma eingeben. Am Ende seht ihr, was sicher sitzt und wo ihr im Wochenblatt 1 nachschauen könnt.</p>`;
-const LEVELS = [{ id: 1, c: '#1F4E79', t: 'Eingangsquiz starten', d: '8 Fragen zu Woche 1' }];
-const Q = [
- { type: 'num', ref: '1.2', lern: 'Relative Häufigkeit: h = H : n.',
-   pre: '<div class="lead">Frage 1 · ★</div>',
-   q: 'Die Dreherei hat 500 Kolben gefertigt, 17 davon sind Ausschuss. Berechnet die relative Häufigkeit des Ausschusses in Prozent.',
-   fields: [{ lab: 'h =', val: 3.4, tol: 0.051, unit: '%' }],
-   w: 'h = 17 : 500 = 0,034 = 3,4 %.', t: 'Teilt die Anzahl Ausschuss durch die Anzahl aller Kolben und nehmt das Ergebnis mal 100.' },
- { type: 'choice', ref: '1.6', lern: 'Kleine Stichproben schwanken stark. Erst bei großem n ist h ein guter Schätzwert für P (Gesetz der großen Zahlen).',
-   pre: '<div class="lead">Frage 2 · ★★</div>',
-   q: 'Timo würfelt 12-mal und bekommt 4 Sechsen. Er sagt: „33 % Sechsen, der Würfel ist kaputt.“ Welche Antwort an Timo ist richtig begründet?',
-   r: 'Das trägt nicht, weil 12 Würfe zu wenige sind. Bei kleinem n schwankt die relative Häufigkeit stark. Erst nach vielen Würfen ist h ein guter Schätzwert für die Wahrscheinlichkeit.',
-   f: ['Das stimmt, weil 33 % viel größer ist als 17 %.',
-       'Das trägt nicht, weil ein fairer Würfel bei 12 Würfen genau 2 Sechsen zeigt.',
-       'Das stimmt, weil die Wahrscheinlichkeit für eine Sechs 4/12 beträgt.'],
-   w: 'Die Begründung nennt drei Dinge: die kleine Anzahl Würfe, das Schwanken von h und das Gesetz der großen Zahlen.', t: 'Denkt an das Gesetz der großen Zahlen.' },
- { type: 'choice', ref: '1.4 und 1.8', lern: 'Laplace nur, wenn alle Ergebnisse gleich wahrscheinlich sind. Bei zwei Würfeln zählt ihr die 36 Paare.',
-   pre: '<div class="lead">Frage 3 · ★★</div>',
-   q: 'Bei zwei Würfeln gibt es 11 Augensummen (2 bis 12). Timo sagt: „P(Augensumme 7) = 1/11.“ Was stimmt?',
-   r: 'Falsch. Die Summen sind nicht gleich wahrscheinlich. Zur 7 gehören 6 von 36 Paaren, also P = 6/36 = 1/6.',
-   f: ['Richtig, denn es gibt 11 mögliche Summen.', 'Falsch, richtig ist P = 7/36.', 'Falsch, richtig ist P = 1/36, denn es gibt 36 Paare.'],
-   w: 'Laplace gilt nur für gleich wahrscheinliche Ergebnisse. Das sind die 36 Paare, nicht die 11 Summen.', t: 'Sind die Summen 2 und 7 gleich wahrscheinlich?' },
- { type: 'num', ref: '1.4', lern: 'Zwei Würfel: P = Anzahl günstiger Paare : 36.',
-   pre: '<div class="lead">Frage 4 · ★</div>',
-   q: 'Bestimmt P(Augensumme 9) bei zwei Würfeln. Gebt den Zähler an.',
-   fields: [{ lab: 'P =', val: 4, tol: 1e-9, unit: '/ 36' }],
-   w: 'Paare (3|6), (4|5), (5|4), (6|3): P = 4/36 = 1/9 ≈ 11,1 %.', t: 'Schreibt alle Paare auf, deren Summe 9 ist. (3|6) und (6|3) zählen getrennt.' },
- { type: 'num', ref: '1.4 b)', lern: 'Bei „oder“ die Paare der einzelnen Summen addieren.',
-   pre: '<div class="lead">Frage 5 · ★</div>',
-   q: 'Bestimmt die Wahrscheinlichkeit für eine Augensumme kleiner als 5. Gebt den Zähler an.',
-   fields: [{ lab: 'P =', val: 6, tol: 1e-9, unit: '/ 36' }],
-   w: 'Summe 2: 1 Paar, Summe 3: 2 Paare, Summe 4: 3 Paare. Zusammen 6/36 = 1/6.', t: 'Kleiner als 5 heißt: Summe 2, 3 oder 4.' },
- { type: 'num', ref: '1.7', lern: 'Prognose: erwartete Anzahl = n · P.',
-   pre: '<div class="lead">Frage 6 · ★★</div>',
-   q: 'Im nächsten Monat werden 6 000 Bremsklammern gestanzt. P(Ausschuss) = 3,5 %. Berechnet die erwartete Anzahl Ausschussteile.',
-   fields: [{ lab: 'etwa', val: 210, tol: 1e-9, unit: 'Teile' }],
-   w: '6 000 · 0,035 = 210 Teile.', t: '3,5 % = 0,035. Rechnet n · P.' },
- { type: 'choice', ref: '1.8', lern: 'n · P ist ein Mittelwert über viele Lieferungen, keine genaue Vorhersage.',
-   pre: '<div class="lead">Frage 7 · ★★</div>',
-   q: 'P(Ausschuss) = 3,5 %. Eine Lieferung hat 200 Klammern. Welche Aussage stimmt?',
-   r: 'Wir erwarten etwa 7 Ausschussteile. Es können aber auch zum Beispiel 5 oder 10 sein.',
-   f: ['Es sind genau 7 Ausschussteile.', 'Es sind genau 3 oder 4 Ausschussteile.', 'Man kann gar nichts sagen.'],
-   w: '200 · 0,035 = 7 ist der erwartete Wert. Die echte Anzahl schwankt um diesen Wert.', t: 'Ist n · P eine genaue Zahl oder ein Mittelwert?' },
- { type: 'choice', ref: '1.5 und 1.9', lern: 'Eine starke Abweichung bei großem n ist ein Hinweis auf einen unfairen Würfel. Begründet immer mit Zahlen.',
-   pre: `<div class="lead">Frage 8 · ★★★</div><p>Timo hat den Werbewürfel P1 600-mal geworfen. Die Sechs kam 128-mal.</p>
-   <div class="sh"><b>Schreibhilfe:</b> Der Werbewürfel P1 ist vermutlich nicht fair, weil …</div>`,
-   q: 'Wählt das Satzende, das die Aussage am besten begründet.',
-   r: '… die Sechs bei 600 Würfen 128-mal kam. Erwartet sind etwa 600 · 1/6 = 100-mal, also h ≈ 0,213 statt 0,167.',
-   f: ['… ein fairer Würfel in 600 Würfen genau 100 Sechsen zeigt.', '… 128 eine große Zahl ist.', '… man mit 600 Würfen nichts über einen Würfel sagen kann.'],
-   w: 'Die beste Begründung vergleicht beobachtet (128) mit erwartet (100) und nennt h. „Genau 100“ wäre falsch: Auch ein fairer Würfel schwankt etwas.', t: 'Rechnet n · P für die Sechs und vergleicht.' }
-];
-const GEN = { 1: () => Q };
-function scoreTry(ok) { L.tries++; if (ok) { const p = L.tries === 1 ? 10 : (L.tries === 2 ? 5 : 0); L.score += p; addPts(p); L.res[L.i] = L.tries; } }
-function startLevel(id) { points = 0; $('#pts').textContent = '0 Punkte'; L = { id, tasks: GEN[id](), i: 0, score: 0, max: 0, res: [] }; next(); }
-function finish() {
-  const sicher = L.tasks.filter((t, i) => L.res[i] === 1).length;
-  const rows = L.tasks.map((t, i) => { const g = L.res[i] === 1;
-    return `<div class="res"><span class="ic ${g ? 'g' : 'r'}">${g ? '✓' : '!'}</span><div><b>Frage ${i + 1}:</b> ${t.lern}
-      <small>${g ? 'sitzt sicher' : 'Nochmal ansehen: Wochenblatt 1, Aufgabe ' + t.ref + ' und Merkkasten davor'}</small></div></div>`; }).join('');
-  store.set('last', { sicher, score: L.score });
-  app.innerHTML = `<div class="card end"><h2>Euer Ergebnis</h2><div class="big">${sicher} von 8</div>
-    <p>Beim ersten Versuch richtig. <b>${L.score} von ${L.max} Punkten.</b></p></div>
-    <div class="card"><h2>Woche 1 kompakt: das nehmt ihr mit</h2>${rows}</div>
-    <div class="card info"><h2>Euer Satz für die Notizseite</h2><p>Schreibt einen Satz auf die Notizseite von Wochenblatt 2: Was aus Woche 1 braucht ihr, um Messwerte zu beurteilen?</p>
-    <div class="sh"><b>Schreibhilfe:</b> Aus Woche 1 nehme ich mit, dass …</div></div>
-    <button class="btn" id="again">Noch einmal</button>`;
-  $('#again').onclick = () => startLevel(1);
+const PFX = 'fhr_w1tut_';
+/* ---------- Zustand ---------- */
+let res = store.get('res', {});            /* Schritt-ID -> 1 auf Anhieb | 2 mit Hilfe */
+const saveRes = () => store.set('res', res);
+function mark(id, first) { if (!(id in res)) { res[id] = first ? 1 : 2; saveRes(); if (first) addPts(10); } }
+const fbx = el => { const f = el.querySelectorAll('.fb'); return f[f.length - 1]; };
+function weiter(label, fn) { const b = document.createElement('button'); b.className = 'btn'; b.textContent = label || 'Weiter'; b.onclick = fn; return b; }
+
+/* ---------- Bausteine ---------- */
+/* Auswahl: bis richtig; nach dem 1. Fehler Tipp, nach dem 2. Lösung */
+function choice(el, o) {
+  el.insertAdjacentHTML('beforeend', `<p style="margin-top:12px"><b>${o.q}</b></p><div class="opts"></div><div class="fb"></div>`);
+  const all = el.querySelectorAll('.opts'), box = all[all.length - 1], f = fbx(el); let tries = 0;
+  shuffle([o.r].concat(o.f)).forEach(v => { const b = document.createElement('button'); b.className = 'opt'; b.innerHTML = v; if (v === o.r) b.dataset.r = '1';
+    b.onclick = () => { if (b.disabled) return; tries++; const ok = v === o.r;
+      if (ok || tries >= 2) { box.querySelectorAll('.opt').forEach(x => { x.disabled = true; if (x.dataset.r) x.classList.add('right'); }); if (!ok) b.classList.add('wrong');
+        mark(o.id, ok && tries === 1); fb(f, ok, ok ? (tries === 1 ? 'Richtig!' : 'Jetzt stimmt es.') : 'So ist es richtig (grün):', o.w); o.done(); }
+      else { b.classList.add('wrong'); b.disabled = true; fb(f, false, 'Noch nicht. Versucht es noch einmal.', 'Tipp: ' + o.t); } };
+    box.appendChild(b); });
 }
-home();
+/* Lückensatz: Kärtchen antippen füllt die nächste Lücke, Lücke antippen leert sie */
+function chips(el, o) {
+  el.insertAdjacentHTML('beforeend', `<p style="margin-top:12px"><b>${o.q}</b></p><div class="slots"></div><div class="pool"></div><button class="btn">Prüfen</button><div class="fb"></div>`);
+  const q = s => { const a = el.querySelectorAll(s); return a[a.length - 1]; };
+  const sl = q('.slots'), pool = q('.pool'), chk = q('.btn'), f = fbx(el), n = o.ans.length, fill = Array(n).fill(null); let tries = 0;
+  o.tpl.forEach(t => sl.insertAdjacentHTML('beforeend', typeof t === 'number' ? `<span class="slot" data-i="${t}">&nbsp;</span>` : t === '\n' ? '<span style="flex-basis:100%;height:0"></span>' : `<span>${t}</span>`));
+  const list = shuffle(o.ans.concat(o.extra || []));
+  list.forEach((c, k) => { const b = document.createElement('button'); b.innerHTML = c; b.dataset.k = k;
+    b.onclick = () => { if (b.classList.contains('used')) return; const i = fill.indexOf(null); if (i < 0) return; fill[i] = k; b.classList.add('used'); draw(); }; pool.appendChild(b); });
+  function draw() { sl.querySelectorAll('.slot').forEach(s => { const i = +s.dataset.i; s.className = 'slot' + (fill[i] !== null ? ' f' : ''); s.innerHTML = fill[i] !== null ? list[fill[i]] : '&nbsp;'; }); }
+  sl.onclick = e => { const s = e.target.closest('.slot'); if (!s || !chk.isConnected) return; const i = +s.dataset.i; if (fill[i] === null) return;
+    pool.querySelector(`[data-k="${fill[i]}"]`).classList.remove('used'); fill[i] = null; draw(); };
+  chk.onclick = () => { if (fill.includes(null)) { fb(f, false, 'Füllt zuerst alle Lücken.'); return; } tries++;
+    const ok = fill.every((k, i) => list[k] === o.ans[i]);
+    if (ok || tries >= 2) { sl.querySelectorAll('.slot').forEach(s => { s.innerHTML = o.ans[+s.dataset.i]; s.className = 'slot ok'; });
+      chk.remove(); pool.remove(); mark(o.id, ok && tries === 1); fb(f, ok, ok ? 'Richtig!' : 'So ist es richtig:', o.w); o.done(); }
+    else { sl.querySelectorAll('.slot').forEach(s => { const i = +s.dataset.i; if (list[fill[i]] !== o.ans[i]) s.classList.add('no'); });
+      fb(f, false, 'Fast. Rot markierte Lücken stimmen noch nicht. Tippt sie an, um sie zu leeren.', 'Tipp: ' + o.t); } };
+}
+/* Zuordnen: links antippen, dann rechts. Richtige Paare werden grün. */
+function match(el, o) {
+  el.insertAdjacentHTML('beforeend', `<p style="margin-top:12px"><b>${o.q}</b></p><div class="mt"><div class="L"></div><div class="R"></div></div><div class="fb"></div>`);
+  const L = [...el.querySelectorAll('.mt .L')].pop(), R = [...el.querySelectorAll('.mt .R')].pop(), f = fbx(el); let sel = null, errs = 0, left = o.pairs.length;
+  o.pairs.forEach((p, i) => { const b = document.createElement('button'); b.innerHTML = p[0]; b.dataset.i = i; b.onclick = () => { if (b.disabled) return; L.querySelectorAll('button').forEach(x => x.classList.remove('sel')); b.classList.add('sel'); sel = i; }; L.appendChild(b); });
+  shuffle(o.pairs.map((p, i) => [p[1], i])).forEach(([v, i]) => { const b = document.createElement('button'); b.innerHTML = v;
+    b.onclick = () => { if (b.disabled) return; if (sel === null) { fb(f, false, 'Tippt zuerst links an.'); return; }
+      const lb = L.querySelector(`[data-i="${sel}"]`);
+      if (o.pairs[sel][1] === v) { lb.className = 'ok'; lb.disabled = true; b.className = 'ok'; b.disabled = true; b.innerHTML = o.pairs[sel][0] + ': ' + v; sel = null; left--; f.className = 'fb';
+        if (left === 0) { mark(o.id, errs === 0); fb(f, true, errs === 0 ? 'Alles richtig zugeordnet!' : 'Geschafft!', o.w); o.done(); } }
+      else { errs++; b.classList.add('no'); setTimeout(() => b.classList.remove('no'), 700); fb(f, false, 'Passt nicht.', 'Tipp: ' + o.t); } };
+    R.appendChild(b); });
+}
+/* 36er-Raster: Felder antippen */
+function grid(el, o) {
+  let h = '<div class="grid36"><div class="h0"></div>'; for (let b = 1; b <= 6; b++) h += `<div class="hr">${b}</div>`;
+  for (let a = 1; a <= 6; a++) { h += `<div class="hb">${a}</div>`; for (let b = 1; b <= 6; b++) h += `<button data-a="${a}" data-b="${b}">${a}|${b}</button>`; }
+  el.insertAdjacentHTML('beforeend', `<p style="margin-top:12px"><b>${o.q}</b></p><div class="hint">Zeile = blauer Würfel, Spalte = roter Würfel</div>${h}</div><div class="hint cnt">0 Felder markiert</div><button class="btn">Prüfen</button><div class="fb"></div>`);
+  const cells = [...el.querySelectorAll('.grid36')].pop().querySelectorAll('button'), chk = [...el.querySelectorAll('.btn')].pop(), cnt = [...el.querySelectorAll('.cnt')].pop(), f = fbx(el); let tries = 0;
+  cells.forEach(c => c.onclick = () => { if (c.disabled) return; c.classList.toggle('sel'); cnt.textContent = [...cells].filter(x => x.classList.contains('sel')).length + ' Felder markiert'; });
+  chk.onclick = () => { tries++; const want = c => o.f(+c.dataset.a, +c.dataset.b), ok = [...cells].every(c => want(c) === c.classList.contains('sel'));
+    if (ok || tries >= 2) { cells.forEach(c => { c.disabled = true; const s = c.classList.contains('sel'); c.classList.remove('sel'); if (want(c)) c.classList.add('right'); else if (s) c.classList.add('wrong'); });
+      chk.remove(); mark(o.id, ok && tries === 1); fb(f, ok, ok ? 'Richtig!' : 'So ist es richtig (grün):', o.w); o.done(); }
+    else fb(f, false, 'Noch nicht ganz.', 'Tipp: ' + o.t); };
+}
+/* Säulendiagramm (optional antippbar) */
+function bars(vals, labs, opt) {
+  opt = opt || {}; const W = 340, H = 170, x0 = 34, n = vals.length, bw = (W - x0 - 6) / n, mx = opt.max || Math.max(...vals), y = v => 14 + H - v / mx * H;
+  let s = `<svg class="pl tap" viewBox="0 0 ${W} ${H + 44}" role="img">`;
+  if (opt.line !== undefined) s += `<line x1="${x0}" y1="${y(opt.line)}" x2="${W - 4}" y2="${y(opt.line)}" stroke="#38761D" stroke-width="2" stroke-dasharray="6 4"/><text x="${W - 6}" y="${y(opt.line) - 4}" text-anchor="end" font-size="12" fill="#38761D">${opt.lineLab || ''}</text>`;
+  vals.forEach((v, i) => { s += `<rect class="b" data-i="${i}" x="${x0 + i * bw + 3}" y="${y(v)}" width="${bw - 6}" height="${14 + H - y(v)}" fill="${opt.col || '#1F4E79'}"/>
+    <text x="${x0 + i * bw + bw / 2}" y="${H + 32}" text-anchor="middle" font-size="14" font-weight="700">${labs[i]}</text>` + (opt.val ? `<text x="${x0 + i * bw + bw / 2}" y="${y(v) - 4}" text-anchor="middle" font-size="12">${v}</text>` : ''); });
+  return s + `<line x1="${x0}" y1="${14 + H}" x2="${W - 4}" y2="${14 + H}" stroke="#5b6573" stroke-width="2"/></svg>`;
+}
+function tapbar(el, o) {
+  el.insertAdjacentHTML('beforeend', `<p style="margin-top:12px"><b>${o.q}</b></p><div class="tb">${bars(o.vals, o.labs, o.opt)}</div><div class="fb"></div>`);
+  const svg = [...el.querySelectorAll('svg.tap')].pop(), f = fbx(el); let tries = 0, over = false;
+  svg.querySelectorAll('rect.b').forEach(r => r.onclick = () => { if (over) return; tries++; const ok = +r.dataset.i === o.ans;
+    if (ok || tries >= 2) { over = true; svg.querySelector(`rect[data-i="${o.ans}"]`).setAttribute('fill', '#38761D'); mark(o.id, ok && tries === 1); fb(f, ok, ok ? 'Richtig!' : 'Diese Säule ist es (grün):', o.w); o.done(); }
+    else { r.setAttribute('fill', '#B3261E'); fb(f, false, 'Noch nicht.', 'Tipp: ' + o.t); } });
+}
+const PAARE = [0, 0, 1, 2, 3, 4, 5, 6, 5, 4, 3, 2, 1];
+
+/* ---------- Stationen: je Aufgabe aus Wochenblatt 1 ---------- */
+/* Jede Station: nr, t (Titel), er (kurz erinnert), mk (Merke), steps: [ (box, done) => … ] */
+const ST = [
+ { nr: '1.1', t: 'Wie fair ist ein normaler Würfel?', ids: ['s1a', 's1b'],
+   er: 'Ihr habt 30-mal gewürfelt und die relative Häufigkeit der Sechs nach 10, 20 und 30 Würfen berechnet. <b>h = Anzahl Sechsen : Anzahl Würfe.</b>',
+   mk: 'Bei wenigen Würfen schwankt h stark. Bei vielen Würfen liegt h nah an der Wahrscheinlichkeit P (Gesetz der großen Zahlen).',
+   steps: [
+    (b, done) => { let n = 0, six = 0, asked = false; const pts = [];
+      b.innerHTML = `<p><b>Würfel-Werkstatt:</b> Würfelt hier weiter, so oft ihr wollt. Die grüne Linie ist 1/6 ≈ 0,17.</p><div class="dice" id="dc">🎲</div>
+        <div class="simbtn"><button data-k="10">+ 10 Würfe</button><button data-k="100">+ 100 Würfe</button><button data-k="1000">+ 1 000 Würfe</button></div><div id="pl"></div>
+        <div class="read"><span class="m">Würfe: <b id="nn">0</b></span><span class="md">Sechsen: <b id="ss">0</b></span><span>h(6) = <b id="hh">–</b></span></div><div id="q"><p class="hint">Würfelt insgesamt mindestens 1 000-mal, dann kommt die Frage.</p></div>`;
+      const draw = () => { const W = 340, H = 150, x = v => 34 + Math.log10(Math.max(v, 1)) / 4 * (W - 44), y = v => 10 + (1 - v / 0.5) * H;
+        let s = `<svg class="pl" viewBox="0 0 ${W} ${H + 36}"><line x1="34" y1="${y(1 / 6)}" x2="${W - 6}" y2="${y(1 / 6)}" stroke="#38761D" stroke-width="2" stroke-dasharray="6 4"/>`;
+        [0, .1, .2, .3, .4, .5].forEach(v => s += `<text x="28" y="${y(v) + 4}" text-anchor="end" font-size="11" fill="#5b6573">${de(v, 1)}</text>`);
+        [1, 10, 100, 1000].forEach(v => s += `<text x="${x(v)}" y="${H + 30}" text-anchor="middle" font-size="11" fill="#5b6573">${v.toLocaleString('de-DE')}</text>`);
+        if (pts.length) s += `<polyline fill="none" stroke="#B45309" stroke-width="2.5" points="${pts.map(p => x(p[0]) + ',' + y(Math.min(p[1], .5))).join(' ')}"/>`;
+        $('#pl').innerHTML = s + `<line x1="34" y1="${10 + H}" x2="${W - 6}" y2="${10 + H}" stroke="#5b6573"/><text x="${W - 6}" y="${H + 14}" text-anchor="end" font-size="11" fill="#5b6573">Würfe (Skala 1, 10, 100 …)</text></svg>`; };
+      draw();
+      b.querySelectorAll('.simbtn button').forEach(x => x.onclick = () => { const k = +x.dataset.k;
+        for (let i = 0; i < k; i++) { n++; if (rnd(1, 6) === 6) six++; if (n <= 30 || n % 10 === 0) pts.push([n, six / n]); }
+        $('#dc').textContent = '🎲 ' + ['⚀', '⚁', '⚂', '⚃', '⚄', '⚅'][rnd(0, 5)]; $('#nn').textContent = n.toLocaleString('de-DE'); $('#ss').textContent = six; $('#hh').textContent = de(six / n, 3); draw();
+        if (n >= 1000 && !asked) { asked = true; $('#q').innerHTML = '';
+          choice($('#q'), { id: 's1a', q: 'Was zeigt die orange Kurve?', r: 'Am Anfang springt h stark, bei vielen Würfen bleibt h nah bei 0,17.',
+            f: ['h wird mit der Zeit immer größer.', 'h ist von Anfang an genau 1/6.'], w: 'So war es auch bei euren 30 Würfen: Nach 10 Würfen lag h oft weit weg von 0,17.', t: 'Vergleicht den linken und den rechten Teil der Kurve.', done }); } }); },
+    (b, done) => { b.innerHTML = '<p>Aufgabe 1.1 c): Die Klasse hat alle Würfe gesammelt, zum Beispiel <b>52 Sechsen in 300 Würfen</b>.</p>';
+      choice(b, { id: 's1b', q: 'Welche Auswertung stimmt?', r: 'h = 52 : 300 ≈ 0,17. Das liegt sehr nah an 1/6.', f: ['h = 300 : 52 ≈ 5,8. Der Würfel ist unfair.', 'h = 52 : 6 ≈ 8,7. Man teilt durch die 6 Augenzahlen.'],
+        w: 'Bei 300 Würfen liegt h schon nah an 1/6, bei 10 Würfen oft nicht.', t: 'h = Anzahl Sechsen : Anzahl aller Würfe.', done }); } ] },
+ { nr: '1.2', t: 'Das Schichtprotokoll', ids: ['s2a', 's2b', 's2c'],
+   er: 'Gestanzt Mo 400, Di 450, Mi 380, Do 420, Fr 350. Ausschuss 14, 18, 11, 15, 12. <b>h = Ausschuss : gestanzt.</b>',
+   mk: 'Als Schätzwert für P nehmt ihr den Wert mit dem größten n: P(Ausschuss) ≈ 3,5 %.',
+   steps: [
+    (b, done) => { b.innerHTML = ''; match(b, { id: 's2a', q: 'a) Ordnet jedem Tag seine Ausschussquote zu: links den Tag, dann rechts die Quote antippen.',
+      pairs: [['Mo 14 : 400', '3,50&nbsp;%'], ['Di 18 : 450', '4,00&nbsp;%'], ['Mi 11 : 380', '2,89&nbsp;%'], ['Do 15 : 420', '3,57&nbsp;%'], ['Fr 12 : 350', '3,43&nbsp;%']],
+      w: 'Kontrollzahl: 3,50 + 4,00 + 2,89 + 3,57 + 3,43 = 17,39.', t: 'Nutzt den Taschenrechner oder schätzt: Welcher Tag hat im Verhältnis den meisten Ausschuss?', done }); },
+    (b, done) => { b.innerHTML = '<p>b) Die ganze Woche: Alle gestanzten Teile zusammen sind 2 000, aller Ausschuss zusammen 70.</p>';
+      chips(b, { id: 's2b', q: 'Setzt die Rechnung zusammen.', tpl: ['h =', 0, ':', 1, '=', 2, '=', 3], ans: ['70', '2 000', '0,035', '3,5&nbsp;%'], extra: ['14', '400', '35&nbsp;%', '0,35'],
+        w: '70 : 2 000 = 0,035 = 3,5 %.', t: 'Zuerst der Ausschuss, dann alle Teile. 0,035 · 100 = 3,5.', done }); },
+    (b, done) => { b.innerHTML = '<div class="sh"><b>Schreibhilfe:</b> Wir nehmen den Wochenwert, weil n …</div>';
+      choice(b, { id: 's2c', q: 'c) Welche Begründung passt zum Satzanfang?', r: '… mit 2 000 Teilen am größten ist. Dann schwankt h am wenigsten.',
+        f: ['… der Dienstag mit 4 % zu hoch ist.', '… man immer den Mittelwert der Tage nimmt.'], w: 'Großes n = verlässlicher Schätzwert (Gesetz der großen Zahlen).', t: 'Denkt an Station 1.1.', done }); } ] },
+ { nr: '1.3', t: 'Griff in die Teilekiste', ids: ['s3z', 's3a', 's3b'],
+   er: '40 Bremsklammern: 6 mit Grat, 2 mit Riss, der Rest ist in Ordnung. Timo greift blind hinein, jede Klammer ist gleich wahrscheinlich. Das ist ein <b>Laplace-Experiment</b>.',
+   mk: 'Laplace-Regel: P(E) = Anzahl der günstigen Ergebnisse : Anzahl aller möglichen Ergebnisse. Kontrolle: P(fehlerhaft) + P(in Ordnung) = 1.',
+   steps: [
+    (b, done) => { b.innerHTML = '<p>Der Kern von Woche 1 ist die <b>Laplace-Regel</b>. Setzt sie zusammen.</p>';
+      chips(b, { id: 's3z', q: 'Tippt die Kärtchen in die Lücken.', tpl: ['P(E) = Anzahl der', 0, 'Ergebnisse : Anzahl', 1, 'Ergebnisse', '\n', 'Beispiel: P(Grat) =', 2, ':', 3],
+        ans: ['günstigen', 'aller möglichen', '6', '40'], extra: ['ungünstigen', '34', '2'], w: 'Günstig sind die 6 Klammern mit Grat, möglich sind alle 40. P(Grat) = 6/40 = 0,15.', t: 'Oben steht, was ihr sucht. Unten steht, was alles passieren kann.', done }); },
+    (b, done) => { b.innerHTML = ''; match(b, { id: 's3a', q: 'Ordnet jedem Ereignis seine Wahrscheinlichkeit zu.',
+      pairs: [['P(Grat)', '6/40 = 0,15'], ['P(Riss)', '2/40 = 0,05'], ['P(fehlerhaft)', '8/40 = 0,2'], ['P(in Ordnung)', '32/40 = 0,8']],
+      w: 'Kontrollzahl: 0,15 + 0,05 + 0,2 + 0,8 = 1,2.', t: 'Fehlerhaft = Grat oder Riss: 6 + 2. In Ordnung: 40 − 8.', done }); },
+    (b, done) => { b.innerHTML = '';
+      choice(b, { id: 's3b', q: 'Warum ergeben P(fehlerhaft) und P(in Ordnung) zusammen genau 1?', r: 'Jede Klammer ist entweder fehlerhaft oder in Ordnung. Zusammen sind das alle 40.',
+        f: ['Weil 0,2 und 0,8 zufällig 1 ergeben.', 'Weil P immer 1 ist.'], w: '8/40 + 32/40 = 40/40 = 1.', t: 'Gibt es eine Klammer, die in keine der beiden Gruppen passt?', done }); } ] },
+ { nr: '1.4', t: 'Welche Palette wird geprüft?', ids: ['s4a', 's4b', 's4c'],
+   er: 'Paletten 2 bis 12, der Schichtleiter würfelt mit zwei Würfeln. Das habt ihr an der Tafel besprochen: <b>36 gleich wahrscheinliche Paare</b> (blauer und roter Würfel). Zur Summe 2 gehört 1 Paar, zur 5 gehören 4, zur 7 gehören 6. Laplace: P(Summe) = günstige Paare : 36.',
+   mk: 'Die 11 Summen sind nicht gleich wahrscheinlich. Laplace gilt für die 36 Paare.',
+   steps: [
+    (b, done) => { b.innerHTML = '<p>So viele Paare gehören zu jeder Augensumme:</p>';
+      tapbar(b, { id: 's4a', q: 'Tippt die Palette an, die am häufigsten geprüft wird.', vals: PAARE.slice(2), labs: [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], opt: { max: 6, val: true }, ans: 5,
+        w: 'Palette 7: 6 von 36 Paaren.', t: 'Welche Säule ist die höchste?', done }); },
+    (b, done) => { b.innerHTML = '';
+      chips(b, { id: 's4b', q: 'a) und b): Tippt die Zähler in die Lücken (alles in 36steln).', tpl: ['P(Palette 7) =', 0, '/36', '\n', 'P(Palette 2) =', 1, '/36', '\n', 'P(Palette 12) =', 2, '/36', '\n', 'P(Palette 10 bis 12) =', 3, '/36'],
+        ans: ['6', '1', '1', '6'], extra: ['3', '11', '2'], w: 'Für 10 bis 12: 3 + 2 + 1 = 6 Paare. Kontrollzahl: 6 + 1 + 1 + 6 = 14.', t: 'Lest die Säulen ab. Für „10 bis 12“ addiert ihr drei Säulen.', done }); },
+    (b, done) => { b.innerHTML = '<div class="sh"><b>Schreibhilfe:</b> Das Verfahren ist nicht fair, weil … Besser ist …, weil dann …</div>';
+      choice(b, { id: 's4c', q: 'c) Welche Beurteilung mit Vorschlag passt?', r: 'Nicht fair: Palette 7 kommt sechsmal so oft wie Palette 2. Besser sind 11 gleiche Lose, dann hat jede Palette 1/11.',
+        f: ['Fair, denn jede Palette kann gezogen werden.', 'Nicht fair. Besser: mit drei Würfeln würfeln.'], w: '6/36 ≈ 16,7 % gegen 1/36 ≈ 2,8 %. Bei 11 Losen hat jede Palette 1/11 ≈ 9,1 %.', t: 'Vergleicht die Säulen 2 und 7.', done }); } ] },
+ { nr: '1.5', t: 'Der Werbewürfel aus dem 3D-Drucker', ids: ['s5a', 's5b', 's5c'],
+   er: 'Prototyp P1, 600 Würfe: 94, 97, 101, 96, 84, 128 (Augenzahl 1 bis 6). Auf der Sechs ist das Logo als Vertiefung eingedruckt. Fair wären je etwa 100.',
+   mk: 'Eine große Abweichung bei großem n ist ein Hinweis auf einen unfairen Würfel.',
+   steps: [
+    (b, done) => { b.innerHTML = '';
+      tapbar(b, { id: 's5a', q: 'b) Tippt die Augenzahl an, die am stärksten von 100 abweicht.', vals: [94, 97, 101, 96, 84, 128], labs: [1, 2, 3, 4, 5, 6], opt: { max: 140, line: 100, lineLab: 'erwartet 100', val: true }, ans: 5,
+        w: 'Die Sechs: 128 statt etwa 100. Die Fünf weicht mit 84 auch ab, aber weniger.', t: 'Welche Säule ist am weitesten von der grünen Linie weg?', done }); },
+    (b, done) => { b.innerHTML = '';
+      match(b, { id: 's5b', q: 'a) Ordnet die relativen Häufigkeiten zu.', pairs: [['1: 94', '0,157'], ['2: 97', '0,162'], ['3: 101', '0,168'], ['4: 96', '0,160'], ['5: 84', '0,140'], ['6: 128', '0,213']],
+        w: 'Kontrollzahl: Alle sechs zusammen ergeben 1,000. Fair wäre 1/6 ≈ 0,167.', t: 'h = Anzahl : 600. Die größte Anzahl hat das größte h.', done }); },
+    (b, done) => { b.innerHTML = '';
+      choice(b, { id: 's5c', q: 'c) Was ist eine mögliche Ursache?', r: 'Die Vertiefung nimmt Material weg. Die Sechs-Seite ist leichter, die schwere Eins-Seite landet eher unten, die Sechs also oben.',
+        f: ['Timo hat sich bei der Sechs verzählt.', 'Die Sechs ist die größte Zahl und fällt deshalb öfter.'], w: 'Die Eins liegt der Sechs gegenüber.', t: 'Wo fehlt Material? Welche Seite liegt der Sechs gegenüber?', done }); } ] },
+ { nr: '1.6', t: 'Vier Sechsen in zwölf Würfen', ids: ['s6a', 's6b'],
+   er: 'Prototyp P2 ohne Vertiefung: Timo würfelt 12-mal, 4 Sechsen. Er sagt: „33 % Sechsen, der Würfel ist kaputt.“',
+   mk: 'Aus wenigen Versuchen folgt kein Urteil. Erst viele Versuche geben einen verlässlichen Schätzwert.',
+   steps: [
+    (b, done) => { b.innerHTML = '<div class="sh"><b>Schreibhilfe:</b> Bei nur 12 Würfen …</div>';
+      choice(b, { id: 's6a', q: 'Wie geht der Satz richtig weiter?', r: '… schwankt die relative Häufigkeit stark. Auch ein fairer Würfel zeigt dann nicht selten 4 Sechsen.',
+        f: ['… muss ein fairer Würfel genau 2 Sechsen zeigen.', '… ist 33 % die Wahrscheinlichkeit für eine Sechs.'], w: 'Das habt ihr in der Würfel-Werkstatt (1.1) gesehen.', t: 'Erinnert euch an den linken Teil der Kurve aus 1.1.', done }); },
+    (b, done) => { b.innerHTML = '<div class="sh"><b>Schreibhilfe:</b> Timo sollte …</div>';
+      choice(b, { id: 's6b', q: 'Was sollte Timo tun?', r: '… P2 viel öfter werfen, zum Beispiel 600-mal wie P1.', f: ['… P2 sofort aussortieren.', '… noch einmal 12-mal werfen und den besseren Wert nehmen.'],
+        w: 'Erst bei vielen Würfen nähert sich h der Wahrscheinlichkeit (Gesetz der großen Zahlen).', t: 'Was braucht man für einen guten Schätzwert?', done }); } ] },
+ { nr: '1.7', t: 'Prognose für den nächsten Monat', ids: ['s7a', 's7b', 's7c'],
+   er: 'Nächster Monat: 9 000 Bremsklammern, P(Ausschuss) = 3,5 % aus 1.2. <b>Erwartete Anzahl = n · P.</b> Jede Ausschussklammer kostet 1,20 €.',
+   mk: 'Erwartete Anzahl = n · P. Das ist ein Mittelwert, die echte Anzahl schwankt.',
+   steps: [
+    (b, done) => { let asked = false; b.innerHTML = `<p>Schiebt den Regler auf <b>9 000</b> Teile.</p><input type="range" id="sl" min="1000" max="10000" step="1000" value="1000" aria-label="Anzahl Teile">
+        <div class="read"><span class="m">n = <b id="nv"></b></span><span class="md">n · 0,035 = <b id="ev"></b></span></div><div id="q"></div>`;
+      const upd = () => { const n = +$('#sl').value; $('#nv').textContent = n.toLocaleString('de-DE'); $('#ev').textContent = de(r1(n * 0.035));
+        if (n === 9000 && !asked) { asked = true; choice($('#q'), { id: 's7a', q: 'a) Welche Rechnung steht dahinter?', r: '9 000 · 0,035 = 315 Teile', f: ['9 000 · 3,5 = 31 500 Teile', '9 000 : 0,035 ≈ 257 143 Teile'],
+          w: '3,5 % = 0,035.', t: 'Prozent zuerst in eine Dezimalzahl umwandeln: 3,5 : 100.', done }); } };
+      $('#sl').oninput = upd; upd(); },
+    (b, done) => { b.innerHTML = '';
+      chips(b, { id: 's7b', q: 'b) Setzt die Kostenrechnung zusammen.', tpl: ['Kosten =', 0, '·', 1, '=', 2], ans: ['315', '1,20&nbsp;€', '378&nbsp;€'], extra: ['9 000', '3,5', '37,80&nbsp;€'],
+        w: '315 · 1,20 € = 378 €. Kontrollzahl: 315 + 378 = 693.', t: 'Anzahl Ausschussteile mal Preis je Teil.', done }); },
+    (b, done) => { const got = []; b.innerHTML = `<p>Ist die Prognose eine genaue Zahl? Eine Lieferung hat 200 Klammern, erwartet sind 200 · 0,035 = 7 Ausschussteile. Prüft fünf Lieferungen.</p>
+        <button class="btn sec" id="lf">Nächste Lieferung prüfen</button><div id="lb"></div><div id="q"></div>`;
+      $('#lf').onclick = () => { let k = 0; for (let i = 0; i < 200; i++) if (Math.random() < 0.035) k++; got.push(k);
+        $('#lb').innerHTML = bars(got, got.map((_, i) => 'L' + (i + 1)), { max: Math.max(14, ...got), line: 7, lineLab: 'erwartet 7', val: true, col: '#B45309' });
+        if (got.length >= 5) { $('#lf').remove(); choice($('#q'), { id: 's7c', q: 'Was zeigen eure fünf Lieferungen?', r: 'Im Mittel etwa 7, aber jede Lieferung hat eine andere Anzahl.',
+          f: ['In jeder Lieferung sind genau 7 Ausschussteile.', 'Die Prognose 7 war falsch.'], w: 'Deshalb sagt man „etwa 315 Teile“ und nicht „genau 315“.', t: 'Liegen alle Säulen genau auf der grünen Linie?', done }); } }; } ] },
+ { nr: '1.8', t: 'Fehlerjagd: Timos Notizen', ids: ['s8a', 's8b', 's8c', 's8d'],
+   er: 'Timo hat vier Notizen geschrieben. Prüft jede. <b>Achtung: Nicht alle sind falsch.</b>',
+   mk: 'Typische Fehler: Laplace mit 1/11 und „genau“ statt „etwa“ bei Prognosen.',
+   steps: [
+    (b, done) => { b.innerHTML = '<div class="er">(1) „P(Palette 7) = 1/11, weil es 11 Paletten gibt.“</div>';
+      choice(b, { id: 's8a', q: 'Stimmt die Notiz?', r: 'Falsch. Die Summen sind nicht gleich wahrscheinlich: P(7) = 6/36.', f: ['Stimmt.', 'Falsch. Richtig ist P(7) = 7/36.'],
+        w: 'Siehe Station 1.4.', t: 'Sind alle 11 Summen gleich wahrscheinlich?', done }); },
+    (b, done) => { b.innerHTML = '<div class="er">(2) „3,5 % Ausschuss heißt: Von 100 Klammern sind genau 3 oder 4 schlecht.“</div>';
+      choice(b, { id: 's8b', q: 'Stimmt die Notiz?', r: 'Falsch. Im Mittel sind es 3,5 von 100, es können auch 0 oder 7 sein.', f: ['Stimmt.', 'Falsch. Es sind genau 35 von 100.'],
+        w: 'Siehe Lieferungen in Station 1.7.', t: 'Ist eine Wahrscheinlichkeit eine genaue Vorhersage?', done }); },
+    (b, done) => { b.innerHTML = '<div class="er">(3) „Freitag: 12 : 350 ≈ 0,0343 = 3,43 %.“</div>';
+      choice(b, { id: 's8c', q: 'Stimmt die Notiz?', r: 'Stimmt.', f: ['Falsch. Richtig ist 34,3 %.', 'Falsch. Man muss 350 : 12 rechnen.'],
+        w: 'Die Rechnung ist richtig. Eine Fehlerjagd heißt nicht, dass alles falsch ist.', t: 'Rechnet nach: 12 : 350 = ?', done }); },
+    (b, done) => { b.innerHTML = '<div class="er">(4) „Ein fairer Würfel zeigt in 600 Würfen genau 100 Sechsen.“</div>';
+      choice(b, { id: 's8d', q: 'Stimmt die Notiz?', r: 'Falsch. Im Mittel 100, die Anzahl schwankt.', f: ['Stimmt.', 'Falsch. Es sind genau 600 : 6 + 1 = 101.'],
+        w: '100 ist der erwartete Wert n · P, kein fester Wert.', t: 'Gilt hier dasselbe wie bei (2)?', done }); } ] },
+ { nr: '1.9', t: 'Prüfbericht, Teil 1', ids: ['s9a', 's9b'],
+   er: 'Euer Bericht beantwortet die Frage der Woche mit den Zahlen aus 1.2, 1.4, 1.5 und 1.7. Hier setzt ihr den Musterbericht aus Bausteinen zusammen.',
+   mk: 'Ein guter Bericht nennt zu jeder Aussage die Zahl und eine Begründung.',
+   steps: [
+    (b, done) => { b.innerHTML = '';
+      chips(b, { id: 's9a', q: 'Teil 1: Tippt die passenden Zahlen in die Lücken.', tpl: ['Wir schätzen P(Ausschuss) auf', 0, ', weil der Wert aus', 1, 'Teilen stammt.', '\n', 'Im nächsten Monat erwarten wir etwa', 2, 'Ausschussteile und', 3, 'Kosten.'],
+        ans: ['3,5&nbsp;%', '2 000', '315', '378&nbsp;€'], extra: ['4&nbsp;%', '400', '9 000'], w: 'Zahlen aus 1.2 und 1.7.', t: 'Schätzwert aus der ganzen Woche; Prognose und Kosten aus 1.7.', done }); },
+    (b, done) => { b.innerHTML = '';
+      chips(b, { id: 's9b', q: 'Teil 2: Würfelverfahren und Werbewürfel.', tpl: ['Das Würfelverfahren ist nicht fair: Palette 7 hat', 0, ', Palette 2 nur', 1, '.', '\n', 'Der Werbewürfel P1 ist vermutlich nicht fair: Die Sechs kam mit', 2, 'statt', 3, '.'],
+        ans: ['6/36', '1/36', '21,3&nbsp;%', '16,7&nbsp;%'], extra: ['1/11', '12,8&nbsp;%'], w: 'Empfehlung: Lose für die Paletten, Logo beim Werbewürfel flach aufdrucken.', t: 'Palette aus 1.4; die Sechs: 128 : 600 ≈ 0,213.', done }); } ] },
+ { nr: '1.10', t: 'Pasch für die Pause', ids: ['s10a', 's10b'],
+   er: 'Wer mit zwei Würfeln einen Pasch wirft (zwei gleiche Zahlen), holt Kaffee. In der Woche wird 60-mal gewürfelt.',
+   mk: 'P(Pasch) = 6/36 = 1/6. Bei 60 Würfen etwa 10 Pasche.',
+   steps: [
+    (b, done) => { b.innerHTML = ''; grid(b, { id: 's10a', q: 'a) Tippt alle Pasche an.', f: (a, c) => a === c, w: '(1|1) bis (6|6): 6 von 36 Paaren, P = 1/6.', t: 'Ein Pasch ist zum Beispiel (3|3). Es sind 6 Felder.', done }); },
+    (b, done) => { b.innerHTML = '';
+      choice(b, { id: 's10b', q: 'b) Wie oft wird in 60 Würfen ungefähr Kaffee geholt?', r: 'Etwa 10-mal (60 · 1/6).', f: ['Etwa 6-mal (eine Sechs pro Woche).', 'Genau 10-mal.'],
+        w: 'Erwartete Anzahl = n · P = 60 · 1/6 = 10. „Etwa“, nicht „genau“.', t: 'n · P, wie in 1.7.', done }); } ] },
+ { nr: 'WC', t: 'Wochen-Check', ids: ['s11a', 's11b', 's11c'],
+   er: 'Drei kurze Fragen ohne Wochenblatt. Kontrollzahl: Ergebnis 1 in % + Zähler aus 2 + Ergebnis 3 = 147,5.',
+   mk: 'Woche 1 gesichert: Häufigkeit, Laplace mit 36 Paaren, Prognose n · P.',
+   steps: [
+    (b, done) => { b.innerHTML = ''; choice(b, { id: 's11a', q: '1. Von 600 Kolben sind 21 Ausschuss. Relative Häufigkeit?', r: '21 : 600 = 3,5 %', f: ['600 : 21 ≈ 28,6 %', '21 : 600 = 0,35 %'], w: '0,035 = 3,5 %.', t: 'h = H : n, dann mal 100.', done }); },
+    (b, done) => { b.innerHTML = ''; choice(b, { id: 's11b', q: '2. P(Augensumme 5) bei zwei Würfeln?', r: '4/36 = 1/9', f: ['5/36', '1/11'], w: '(1|4), (2|3), (3|2), (4|1).', t: 'Paare mit Summe 5 zählen.', done }); },
+    (b, done) => { b.innerHTML = ''; choice(b, { id: 's11c', q: '3. 4 000 Kolben, P(Ausschuss) = 3,5 %. Erwartete Anzahl?', r: 'etwa 140', f: ['genau 140', 'etwa 1 400'], w: '4 000 · 0,035 = 140. Kontrollzahl: 3,5 + 4 + 140 = 147,5 ✓', t: 'n · P, und an „etwa“ denken.', done }); } ] }
+];
+const ALLIDS = ST.flatMap(s => s.ids);
+/* ---------- Ablauf ---------- */
+function stStatus(s) { const r = s.ids.map(i => res[i]); if (r.some(x => !x)) return r.some(x => x) ? 'teil' : 'offen'; return r.every(x => x === 1) ? 'top' : 'hilfe'; }
+function home() {
+  const done = ST.filter(s => ['top', 'hilfe'].includes(stStatus(s))).length;
+  app.innerHTML = `<div class="card info"><h2>Woche 1 kompakt: Ergebnisse sichern</h2>
+    <p>Hier geht ihr alle Aufgaben aus Wochenblatt 1 noch einmal durch. Zu jeder Aufgabe gibt es eine kurze Erinnerung. Danach <b>tippt, ordnet zu, schiebt und würfelt</b> ihr. Ihr müsst nichts aufschreiben.</p>
+    <p>Fehler sind erlaubt: Nach einem Fehler bekommt ihr einen Tipp. Am Ende habt ihr alle Ergebnisse von Woche 1 beisammen. Dauer: etwa eine Stunde.</p></div>
+    <div class="prog">${done} von ${ST.length} Stationen erledigt</div>
+    ${ST.map((s, i) => { const t = stStatus(s); return `<button class="st" data-i="${i}"><span class="nr">${s.nr}</span><span><b>${s.t}</b><small>${t === 'top' ? 'alles auf Anhieb' : t === 'hilfe' ? 'geschafft, teils mit Tipp' : t === 'teil' ? 'angefangen' : 'noch offen'}</small></span><span class="stt">${t === 'top' ? '⭐' : t === 'hilfe' ? '✅' : t === 'teil' ? '◐' : '○'}</span></button>`; }).join('')}
+    ${done === ST.length ? '<button class="btn" id="sum">Zusammenfassung ansehen</button>' : ''}
+    <button class="btn sec" id="rs">Von vorn beginnen (alles zurücksetzen)</button>`;
+  app.querySelectorAll('.st').forEach(b => b.onclick = () => openSt(+b.dataset.i, 0));
+  if ($('#sum')) $('#sum').onclick = summary;
+  $('#rs').onclick = () => { res = {}; saveRes(); points = 0; $('#pts').textContent = '0 Punkte'; home(); };
+}
+function openSt(i, k) {
+  const s = ST[i];
+  s.ids.slice(k).forEach(id => delete res[id]);   /* Schritt neu: Ergebnis neu werten */
+  app.innerHTML = `<div class="card"><div class="kap">Station ${i + 1} von ${ST.length} · Schritt ${k + 1} von ${s.steps.length}</div><div class="bar"><i style="width:${100 * i / ST.length}%"></i></div>
+    <h2>${s.nr === 'WC' ? '' : 'Aufgabe ' + s.nr + ': '}${s.t}</h2>${k === 0 ? `<div class="er"><b>Kurz erinnert:</b> ${s.er}</div>` : ''}<div id="stp"></div></div>
+    <button class="btn sec" id="ov">Zur Stationsübersicht</button>`;
+  $('#ov').onclick = home;
+  const box = $('#stp');
+  s.steps[k](box, () => {
+    if (k + 1 < s.steps.length) box.appendChild(weiter('Weiter', () => { openSt(i, k + 1); window.scrollTo(0, 0); }));
+    else { box.insertAdjacentHTML('beforeend', `<div class="mk"><b>Merke:</b> ${s.mk}</div>`);
+      box.appendChild(i + 1 < ST.length ? weiter('Nächste Station: ' + ST[i + 1].nr, () => { openSt(i + 1, 0); window.scrollTo(0, 0); }) : weiter('Zur Zusammenfassung', summary)); }
+  });
+}
+function summary() {
+  const an = ALLIDS.filter(i => res[i] === 1).length;
+  app.innerHTML = `<div class="card end"><h2>Woche 1 gesichert!</h2><div class="big">${an} von ${ALLIDS.length}</div><p>Schritte auf Anhieb richtig. Alles andere habt ihr mit Tipp geschafft, auch das zählt.</p></div>
+    <div class="card"><h2>Das nehmt ihr aus Woche 1 mit</h2>${ST.map(s => { const t = stStatus(s), g = t === 'top';
+      return `<div class="res"><span class="ic ${g ? 'g' : 'r'}">${g ? '✓' : '!'}</span><div><b>${s.nr === 'WC' ? 'Wochen-Check' : s.nr}:</b> ${s.mk}<small>${g ? 'sitzt' : 'noch einmal ansehen: Wochenblatt 1, ' + (s.nr === 'WC' ? 'Wochen-Check' : 'Aufgabe ' + s.nr)}</small></div></div>`; }).join('')}</div>
+    <div class="card info"><h2>Euer Satz für die Notizseite</h2><p>Schreibt einen Satz auf eure Notizseite: Was ist für euch das Wichtigste aus Woche 1?</p>
+    <div class="sh"><b>Schreibhilfe:</b> Aus Woche 1 nehme ich mit, dass …</div></div>
+    <button class="btn" id="hm">Zur Stationsübersicht</button>`;
+  $('#hm').onclick = home; window.scrollTo(0, 0);
+}
+points = ALLIDS.filter(i => res[i] === 1).length * 10;
+home(); $('#pts').textContent = points + ' Punkte';
 
 </script>
 </body>
