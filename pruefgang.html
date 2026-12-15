@@ -2,7 +2,7 @@
 <html lang="de"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Prüfgang</title>
-<meta name="description" content="Lernspiel Stochastik: Prüfprotokolle im Kellergang beurteilen, acht in Folge">
+<meta name="description" content="Lernspiel Stochastik: Prüfprotokolle im Flur beurteilen, acht in Folge">
 <script>/**
  * @license
  * Copyright 2010-2021 Three.js Authors
@@ -14,12 +14,12 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#111;font-family:Arial,"Helvetica Neue",sans-serif;color:#f4f4f0;user-select:none;-webkit-user-select:none;touch-action:none}
 #c{position:fixed;inset:0;width:100%;height:100%;display:block}
-#vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 55%,rgba(0,0,0,.45) 100%)}
-#hud{position:fixed;left:14px;top:calc(10px + env(safe-area-inset-top));pointer-events:none;font-size:15px;background:rgba(20,16,10,.72);border-radius:6px;padding:7px 12px;line-height:1.45;border-left:5px solid #e0a300;max-width:calc(100vw - 230px)}
+#vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 65%,rgba(31,78,121,.18) 100%)}
+#hud{position:fixed;left:14px;top:calc(10px + env(safe-area-inset-top));pointer-events:none;font-size:15px;background:rgba(31,78,121,.88);border-radius:8px;padding:7px 12px;line-height:1.45;border-left:5px solid #f2a33a;max-width:calc(100vw - 230px)}
 #hud b{color:#ffd84a}
 #tb{position:fixed;right:12px;top:calc(10px + env(safe-area-inset-top));display:flex;gap:8px;z-index:5}
 #tb button{border:0;border-radius:20px;padding:8px 14px;background:rgba(255,255,255,.9);color:#1d2430;font-weight:700;font-size:15px;cursor:pointer}
-#kh{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));font-size:13px;opacity:.8;pointer-events:none;text-shadow:0 1px 3px #000;text-align:center;width:70%}
+#kh{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));font-size:13px;pointer-events:none;background:rgba(31,78,121,.85);border-radius:14px;padding:4px 12px;text-align:center;width:70%}
 #cross{position:fixed;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:rgba(255,255,255,.55);pointer-events:none}
 .ov{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(10,8,5,.72);z-index:10;padding:12px}
 .ov.hide{display:none}
@@ -50,14 +50,14 @@ button{font:inherit;cursor:pointer}
 img.big{width:100%;max-height:70vh;object-fit:contain;display:block;border-radius:4px}
 .code{background:#fff;border:2px dashed #1F4E79;border-radius:10px;padding:8px 12px;margin:10px 0;text-align:center}.code .cbig{font:800 34px "Courier New",monospace;letter-spacing:3px;color:#1F4E79;margin:4px 0}
 .rules li{margin:3px 0}ul.mw li{margin:3px 0}
-#fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .35s;z-index:6}
-#msg{position:fixed;left:50%;top:68%;transform:translate(-50%,-50%);font-size:clamp(26px,5vw,50px);font-weight:900;color:#ffd84a;text-shadow:0 3px 0 #000,0 0 22px rgba(0,0,0,.6);pointer-events:none;opacity:0;transition:opacity .4s;text-align:center;z-index:7;width:min(90vw,820px)}
-#msg small{display:block;font-size:max(15px,.36em);font-weight:600;color:#fff;margin-top:8px;line-height:1.35}
-#joy{position:fixed;left:22px;bottom:calc(26px + env(safe-area-inset-bottom));width:130px;height:130px;border-radius:50%;background:rgba(20,16,10,.35);border:2px solid rgba(255,255,255,.5);display:none;z-index:4;touch-action:none}
+#fade{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .35s;z-index:6}
+#msg{position:fixed;left:50%;top:68%;transform:translate(-50%,-50%);font-size:clamp(26px,5vw,50px);font-weight:900;color:#ffd84a;text-shadow:0 3px 0 #1f4e79,0 0 18px rgba(31,78,121,.7);pointer-events:none;opacity:0;transition:opacity .4s;text-align:center;z-index:7;width:min(90vw,820px)}
+#msg small{display:table;margin-left:auto;margin-right:auto;background:rgba(31,78,121,.85);border-radius:10px;padding:4px 12px;text-shadow:none;font-size:max(15px,.36em);font-weight:600;color:#fff;margin-top:8px;line-height:1.35}
+#joy{position:fixed;left:22px;bottom:calc(26px + env(safe-area-inset-bottom));width:130px;height:130px;border-radius:50%;background:rgba(31,78,121,.25);border:2px solid rgba(31,78,121,.6);display:none;z-index:4;touch-action:none}
 #joy i{position:absolute;left:38px;top:38px;width:54px;height:54px;border-radius:50%;background:rgba(255,255,255,.85)}
 body.touch #joy{display:block} body.touch #kh{display:none}
 #app{display:none}
-#ft{position:fixed;right:12px;bottom:70px;font-size:11px;opacity:.55;pointer-events:none}
+#ft{position:fixed;right:12px;bottom:70px;font-size:11px;color:#1f4e79;opacity:.8;pointer-events:none}
 @media (max-width:600px){.wahl{grid-template-columns:1fr 1fr}.card{padding:14px}.card h1{font-size:22px}#hud{font-size:12px;padding:5px 9px;max-width:calc(100vw - 190px)} body.touch #ft{display:none}}
 
 #calcBtn{position:fixed;right:12px;bottom:12px;z-index:50;border:0;border-radius:24px;padding:10px 16px;background:#1F4E79;color:#fff;font-weight:700;font-size:16px;box-shadow:0 2px 8px rgba(0,0,0,.25)}
@@ -435,7 +435,7 @@ const TOUCH = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
 if (TOUCH) document.body.classList.add('touch');
 const ri = (a, b) => a + Math.floor(Math.random() * (b - a + 1)), pick = a => a[Math.floor(Math.random() * a.length)];
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const SET = Object.assign({ flicker: true }, store.get('set', {}));
+const SET = Object.assign({ flicker: false }, store.get('set', {}));
 let POS_I = 0;
 
 // ---------- Plakat: Prüfprotokoll (HTML) als Canvas zeichnen ----------
@@ -473,26 +473,33 @@ function posterCanvas(html, onUpd) {
   return c; }
 
 // ---------- Szene ----------
-// ---------- Szene: Kellergang (Katakomben unter dem W-Gebäude) ----------
+// ---------- Szene: heller Flur im Prüfzentrum (Tageslicht, freundliche Farben) ----------
 const cv = $('c'); let R; try { R = new THREE.WebGLRenderer({ canvas: cv, antialias: !TOUCH }); } catch (e) { location.replace(KLASSISCH); return; } R.setPixelRatio(Math.min(devicePixelRatio || 1, TOUCH ? 1.5 : 2));
-const scene = new THREE.Scene(); scene.background = new THREE.Color(0x070504); scene.fog = new THREE.Fog(0x070504, 5, 24);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0xeef4f8); scene.fog = new THREE.Fog(0xeef4f8, 14, 40);
 const cam = new THREE.PerspectiveCamera(70, 1, 0.05, 80);
-const AMB = new THREE.AmbientLight(0xffd9a0, 0.34), HEM = new THREE.HemisphereLight(0xffe2b8, 0x1a1510, 0.4); scene.add(AMB, HEM); setInterval(() => { const f = SET.flicker && Math.random() < 0.07 ? 0.3 + Math.random() * 0.3 : 1; AMB.intensity = 0.34 * f; HEM.intensity = 0.4 * f }, 110);
+const AMB = new THREE.AmbientLight(0xffffff, 0.42), HEM = new THREE.HemisphereLight(0xfffaf0, 0xc8b8a0, 0.38); scene.add(AMB, HEM); const SUN = new THREE.DirectionalLight(0xfff4e0, 0.22); SUN.position.set(4, 5, 2); scene.add(SUN);
 const resize = () => { R.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.fov = cam.aspect < 1 ? Math.min(100, 2 * Math.atan(Math.tan(37.5 * Math.PI / 180) / cam.aspect) * 180 / Math.PI) : 70; cam.updateProjectionMatrix() }; addEventListener('resize', resize); resize();
 function ctex(w, h, f, rx = 1, ry = 1) { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); t.anisotropy = 4; return t }
 const L = 32, Wd = 3.4, Hh = 2.9, Z0 = 3, Z1 = -L; // Gang von z = +3 bis z = −32
-const tileT = ctex(256, 256, (g, w, h) => { g.fillStyle = '#6b6152'; g.fillRect(0, 0, w, h); for (let i = 0; i < 2500; i++) { g.fillStyle = `rgba(${pick(['30,25,20', '150,140,120', '90,80,60'])},${Math.random() * 0.25})`; g.fillRect(Math.random() * w, Math.random() * h, 3, 3) } g.strokeStyle = '#3a332a'; g.lineWidth = 3; for (let y = 0; y <= h; y += 32) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); for (let x = (y / 32) % 2 ? 0 : 32; x <= w; x += 64) { g.beginPath(); g.moveTo(x, y); g.lineTo(x, y + 32); g.stroke() } } }, (Z0 - Z1) / 2, Hh / 2);
-const floorT = ctex(256, 256, (g, w, h) => { g.fillStyle = '#4b443a'; g.fillRect(0, 0, w, h); for (let i = 0; i < 6000; i++) { g.fillStyle = `rgba(${pick(['255,255,255', '0,0,0', '200,190,170'])},${Math.random() * 0.12})`; g.fillRect(Math.random() * w, Math.random() * h, 2, 2) } }, 2, (Z0 - Z1) / 2);
-const wallM = new THREE.MeshLambertMaterial({ map: tileT }), stripeM = new THREE.MeshLambertMaterial({ color: 0x3b2f22 }), dark = new THREE.MeshBasicMaterial({ color: 0x050608 });
+const tileT = ctex(256, 256, (g, w, h) => { g.fillStyle = '#e9dcc6'; g.fillRect(0, 0, w, h); for (let i = 0; i < 2500; i++) { g.fillStyle = `rgba(${pick(['200,190,170', '255,255,255', '225,215,195'])},${Math.random() * 0.25})`; g.fillRect(Math.random() * w, Math.random() * h, 2, 2) } }, 12, 2);
+const floorT = ctex(256, 256, (g, w, h) => { g.fillStyle = '#c9a473'; g.fillRect(0, 0, w, h); for (let y = 0; y < h; y += 32) { g.fillStyle = y % 64 ? '#c39d6c' : '#cda97a'; g.fillRect(0, y, w, 32); g.fillStyle = 'rgba(120,80,40,.25)'; g.fillRect(0, y, w, 1.5); const x = (y * 37) % w; g.fillRect(x, y, 1.5, 32) } for (let i = 0; i < 3000; i++) { g.fillStyle = `rgba(${pick(['255,255,255', '150,100,50'])},${Math.random() * 0.08})`; g.fillRect(Math.random() * w, Math.random() * h, 6, 1) } }, 2, (Z0 - Z1) / 2);
+const wallM = new THREE.MeshLambertMaterial({ map: tileT }), stripeM = new THREE.MeshLambertMaterial({ color: 0x3f9e95 }), dark = new THREE.MeshBasicMaterial({ color: 0xffffff });
 const mid = (Z0 + Z1) / 2, len = Z0 - Z1;
 for (const s of [-1, 1]) { const w = new THREE.Mesh(new THREE.PlaneGeometry(len, Hh), wallM); w.position.set(s * Wd / 2, Hh / 2, mid); w.rotation.y = -s * Math.PI / 2; scene.add(w);
   const st = new THREE.Mesh(new THREE.PlaneGeometry(len, 0.18), stripeM); st.position.set(s * (Wd / 2 - 0.01), 2.35, mid); st.rotation.y = -s * Math.PI / 2; scene.add(st);
-  const yl = new THREE.Mesh(new THREE.PlaneGeometry(len, 0.08), new THREE.MeshBasicMaterial({ color: 0x2a241d })); yl.rotation.x = -Math.PI / 2; yl.position.set(s * (Wd / 2 - 0.35), 0.005, mid); scene.add(yl) }
+  const yl = new THREE.Mesh(new THREE.PlaneGeometry(len, 0.08), new THREE.MeshBasicMaterial({ color: 0xf2a33a })); yl.rotation.x = -Math.PI / 2; yl.position.set(s * (Wd / 2 - 0.35), 0.005, mid); scene.add(yl) }
 { const f = new THREE.Mesh(new THREE.PlaneGeometry(Wd, len), new THREE.MeshLambertMaterial({ map: floorT })); f.rotation.x = -Math.PI / 2; f.position.set(0, 0, mid); scene.add(f);
-  const c = new THREE.Mesh(new THREE.PlaneGeometry(Wd, len), new THREE.MeshLambertMaterial({ color: 0x3a342c })); c.rotation.x = Math.PI / 2; c.position.set(0, Hh, mid); scene.add(c);
-  for (let z = Z0 - 2; z > Z1; z -= 3.2) { const l = new THREE.Mesh(new THREE.PlaneGeometry(0.25, 2.2), new THREE.MeshBasicMaterial({ color: 0xffc46b })); l.rotation.x = Math.PI / 2; l.position.set(0, Hh - 0.01, z); scene.add(l) }
-  // dunkle Durchgänge an beiden Enden
-  for (const z of [Z0, Z1]) { const d = new THREE.Mesh(new THREE.PlaneGeometry(Wd, Hh), dark); d.position.set(0, Hh / 2, z); d.rotation.y = z > 0 ? Math.PI : 0; scene.add(d) } }
+  const c = new THREE.Mesh(new THREE.PlaneGeometry(Wd, len), new THREE.MeshLambertMaterial({ color: 0xfbfbf8 })); c.rotation.x = Math.PI / 2; c.position.set(0, Hh, mid); scene.add(c);
+  for (let z = Z0 - 2; z > Z1; z -= 3.2) { const l = new THREE.Mesh(new THREE.PlaneGeometry(0.6, 1.2), new THREE.MeshBasicMaterial({ color: 0xffffff })); l.rotation.x = Math.PI / 2; l.position.set(0, Hh - 0.01, z); scene.add(l) }
+  // helle Glastüren an beiden Enden
+  const glas = ctex(256, 256, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#bfe3ff'); gr.addColorStop(1, '#f4fbff'); g.fillStyle = gr; g.fillRect(0, 0, w, h); g.strokeStyle = '#9aa7b4'; g.lineWidth = 8; g.strokeRect(4, 4, w - 8, h - 8); g.beginPath(); g.moveTo(w / 2, 0); g.lineTo(w / 2, h); g.stroke(); g.fillStyle = 'rgba(255,255,255,.5)'; g.beginPath(); g.moveTo(30, h); g.lineTo(90, 0); g.lineTo(120, 0); g.lineTo(60, h); g.fill() });
+  for (const z of [Z0, Z1]) { const d = new THREE.Mesh(new THREE.PlaneGeometry(Wd, Hh), new THREE.MeshBasicMaterial({ map: glas })); d.position.set(0, Hh / 2, z); d.rotation.y = z > 0 ? Math.PI : 0; scene.add(d) }
+  // Fenster mit Himmel und Bäumen zwischen den Plakaten
+  const fenT = ctex(256, 256, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#8fcfff'); gr.addColorStop(0.7, '#d8f0ff'); gr.addColorStop(0.7, '#9fd48a'); gr.addColorStop(1, '#7fbf6a'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#fff'; for (const [x, y, r] of [[60, 50, 22], [85, 45, 28], [110, 55, 20], [190, 80, 18], [210, 75, 24]]) { g.beginPath(); g.arc(x, y, r, 0, 7); g.fill() }
+    g.fillStyle = '#5aa64a'; for (const [x, r] of [[40, 34], [150, 42], [230, 30]]) { g.beginPath(); g.arc(x, 170, r, 0, 7); g.fill() } g.strokeStyle = '#ffffff'; g.lineWidth = 14; g.strokeRect(0, 0, w, h); g.beginPath(); g.moveTo(w / 2, 0); g.lineTo(w / 2, h); g.stroke() });
+  const fenM = new THREE.MeshBasicMaterial({ map: fenT });
+  for (const [s, z] of [[1, -3], [-1, -9], [1, -15], [-1, -20.5], [1, -27]]) { const f = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 1.25), fenM); f.position.set(s * (Wd / 2 - 0.015), 1.55, z); f.rotation.y = -s * Math.PI / 2; scene.add(f) } }
 // Schilder
 function signTex(lines, bg = '#1f4aa8', fg = '#fff') { return ctex(1024, 256, (g, w, h) => { g.fillStyle = bg; g.fillRect(0, 0, w, h); g.fillStyle = fg; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '800 96px Helvetica,Arial'; g.fillText(lines[0], w / 2, lines[1] ? 100 : h / 2); if (lines[1]) { g.font = '600 52px Helvetica,Arial'; g.fillText(lines[1], w / 2, 196) } }) }
 const signM = new THREE.MeshBasicMaterial({ map: signTex(['PRÜFSTELLE 0 / 8']) });
@@ -502,14 +509,14 @@ const rule = new THREE.Mesh(new THREE.PlaneGeometry(2.0, 0.5), ruleM); rule.posi
 { const back = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 0.45), new THREE.MeshBasicMaterial({ map: signTex(['↓  ZURÜCK'], '#c8102e') })); back.position.set(0, 2.45, Z0 - 0.05); back.rotation.y = Math.PI; scene.add(back);
   const fwd = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 0.45), new THREE.MeshBasicMaterial({ map: signTex(['WEITER  ↑'], '#00843d') })); fwd.position.set(0, 2.45, Z1 + 0.05); scene.add(fwd) }
 // Bänke und Mülleimer zwischen den Plakaten
-{ const wood = new THREE.MeshLambertMaterial({ color: 0x8a5a2b }), steel = new THREE.MeshLambertMaterial({ color: 0x3a3f48 });
+{ const wood = new THREE.MeshLambertMaterial({ color: 0xc99a5b }), steel = new THREE.MeshLambertMaterial({ color: 0x9aa5b1 }), topf = new THREE.MeshLambertMaterial({ color: 0xe8743b }), blatt = new THREE.MeshLambertMaterial({ color: 0x4caf50 });
   for (const z of [-7, -19]) { const x = Wd / 2 - 0.3; const seat = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.06, 1.6), wood); seat.position.set(x, 0.46, z); scene.add(seat); const back = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.4, 1.6), wood); back.position.set(Wd / 2 - 0.08, 0.72, z); scene.add(back);
     for (const dz of [-0.7, 0.7]) { const l = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.44, 0.05), steel); l.position.set(x, 0.22, z + dz); scene.add(l) } }
-  for (const z of [-11, -23]) { const bin = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.18, 0.7, 14), steel); bin.position.set(-Wd / 2 + 0.3, 0.35, z); scene.add(bin) } }
+  for (const z of [-11, -23]) { const t = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.17, 0.45, 14), topf); t.position.set(-Wd / 2 + 0.32, 0.225, z); scene.add(t); for (const [dx, dy, r] of [[0, 0.75, 0.32], [0.1, 1.0, 0.24], [-0.08, 0.95, 0.22]]) { const b = new THREE.Mesh(new THREE.SphereGeometry(r, 12, 10), blatt); b.position.set(-Wd / 2 + 0.32 + dx, dy, z + dx); scene.add(b) } } }
 // Plakatplätze
 const SLOTS = [[-1, -6], [1, -11.5], [-1, -17], [1, -23]];
 const posters = SLOTS.map(([s, z]) => { const g = new THREE.Group(); g.position.set(s * (Wd / 2 - 0.03), 1.5, z); g.rotation.y = -s * Math.PI / 2; scene.add(g);
-  const fr = new THREE.Mesh(new THREE.BoxGeometry(1.86, 1.42, 0.04), new THREE.MeshLambertMaterial({ color: 0x22262e })); g.add(fr);
+  const fr = new THREE.Mesh(new THREE.BoxGeometry(1.86, 1.42, 0.04), new THREE.MeshLambertMaterial({ color: 0x2b6cb0 })); g.add(fr);
   const m = new THREE.MeshBasicMaterial({ color: 0xffffff }), p = new THREE.Mesh(new THREE.PlaneGeometry(1.76, 1.32), m); p.position.z = 0.025; g.add(p); p.userData.i = POS_I++; return { g, m, p } });
 
 
@@ -542,18 +549,16 @@ function hide() { ov.classList.add('hide'); paused = false; last = performance.n
 function msg(t, sub, ms = 2600) { const m = $('msg'); m.innerHTML = t + (sub ? `<small>${sub}</small>` : ''); m.style.opacity = 1; clearTimeout(msg.t); msg.t = setTimeout(() => m.style.opacity = 0, ms) }
 const imgOf = c => { try { return c.toDataURL(); } catch (e) { return ''; } };
 const codeBox = c => `<div class="code"><small>Code für ${esc(c.name)} · ${esc(c.gang || '')} · KW ${c.w}/${c.y}</small><div class="cbig">${c.code}</div><small>Tragt den Code in die Teams-Aufgabe ein. Er gilt nur für euren Namen.</small></div>`;
-const REGEL = `<div class="regel"><span>🔦</span><span>Ihr geht durch einen alten Kellergang zum Messraum. An den Wänden hängen <b>vier Prüfprotokolle</b>.</span><span>🔍</span><span>Manchmal steckt in <b>einem</b> Protokoll ein <b>Fehler</b>.</span><span>↩️</span><span>Fehler entdeckt? <b>Dreht um</b>, geht zurück durch den roten Durchgang und zeigt, welches Protokoll falsch war.</span><span>⬆️</span><span>Alles korrekt? <b>Geht geradeaus weiter</b> durch den grünen Durchgang.</span><span>8️⃣</span><span>Richtig entschieden: Die Prüfstelle zählt hoch. Falsch: zurück auf <b>Prüfstelle 0</b>. Bei 8 seid ihr draußen und bekommt euren Code.</span></div>`;
+const REGEL = `<div class="regel"><span>🚶</span><span>Ihr geht durch den hellen Flur im Prüfzentrum zum Messraum. An den Wänden hängen <b>vier Prüfprotokolle</b>.</span><span>🔍</span><span>Manchmal steckt in <b>einem</b> Protokoll ein <b>Fehler</b>.</span><span>↩️</span><span>Fehler entdeckt? <b>Dreht um</b>, geht zurück durch den roten Durchgang und zeigt, welches Protokoll falsch war.</span><span>⬆️</span><span>Alles korrekt? <b>Geht geradeaus weiter</b> durch den grünen Durchgang.</span><span>8️⃣</span><span>Richtig entschieden: Die Prüfstelle zählt hoch. Falsch: zurück auf <b>Prüfstelle 0</b>. Bei 8 seid ihr draußen und bekommt euren Code.</span></div>`;
 const STEUER = () => TOUCH ? 'Joystick links: laufen · rechts wischen: umschauen · Plakat antippen: vergrößern' : 'W A S D oder Pfeiltasten: laufen · Maus ziehen: umschauen · Plakat anklicken: vergrößern · H: Hilfe · M: Menü';
 function menu() {
   const last = store.get('code', null), nm = store.get('name', '') || '';
-  show(`<h1>Prüfgang</h1><p>Ihr seid QS-Azubis bei Brandt Fahrzeugtechnik. Der alte Kellergang unter der Halle führt zum Messraum, doch er hört nicht auf: Immer wieder steht ihr an derselben Prüfstelle. Nur wer jedes Protokoll genau prüft, kommt hinaus.</p>
+  show(`<h1>Prüfgang</h1><p>Ihr seid QS-Azubis bei Brandt Fahrzeugtechnik. Auf dem Weg zum Messraum kommt ihr durch den Flur mit den Prüfprotokollen der Woche. Nach jedem Abschnitt beginnt der Flur von vorn, mit neuen Protokollen. Wer acht Abschnitte richtig beurteilt, ist am Messraum und bekommt den Code.</p>
   <details class="dt"><summary><b>Spielregeln</b> (antippen)</summary>${REGEL}</details>
   <div class="row"><label for="nm"><b>Name für den Code</b><br><small>Vorname und erster Buchstabe des Nachnamens</small></label><input id="nm" autocomplete="off" placeholder="z. B. Lena K." value="${esc(nm)}"></div>
   <div class="lvl">${Object.entries(MODES).map(([k, m]) => `<button data-m="${k}" class="${k === 'b' ? 'sp' : ''}"><b>${m.t}</b>${m.s}</button>`).join('')}</div><div class="err" id="er"></div>
-  <label class="chk"><input type="checkbox" id="fl" ${SET.flicker ? 'checked' : ''}> Licht flackert ab und zu</label>
   <p class="small">${STEUER()}</p>${last ? codeBox(last) : ''}<div id="hbkHier"></div>`);
   $('nm').oninput = e => store.set('name', e.target.value);
-  $('fl').onchange = e => { SET.flicker = e.target.checked; store.set('set', SET); };
   card.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { const v = $('nm').value; if (normName(v).length < 2) { $('er').textContent = 'Bitte zuerst den Namen eintragen.'; $('nm').focus(); return; } audio(); start(b.dataset.m, v.trim()) });
   holHbk(); }
 function hilfe() { if (!G) return; show(`<h1>Hilfe</h1><h2>Kurz erinnert: ${GANG[G.mode]}</h2>${HILFE[G.mode]}<p class="small">${STEUER()}</p><div class="btns"><button class="b" id="zu">Weiter prüfen</button><button class="b alt" id="mn">Menü</button></div>`);
@@ -573,7 +578,7 @@ function fertig(right, wahl) {
   if (right) { G.ok++; G.n++; points += 10; tone(660, 0.15, 'triangle', 0.12); setTimeout(() => tone(990, 0.25, 'triangle', 0.1), 110);
     if (G.n >= 8) { G.busy = false; return win(); }
     newLoop(); hide(); G.busy = false; msg(`PRÜFSTELLE ${G.n}`, an ? `Richtig: ${esc(an.titel)} war falsch. ${esc(an.r.why)}` : 'Richtig: Alle Protokolle waren korrekt.', an ? 5200 : 2400); return; }
-  G.err++; G.n = 0; tone(140, 0.5, 'sawtooth', 0.1, 70);
+  G.err++; G.n = 0; tone(520, 0.18, 'sine', 0.08); setTimeout(() => tone(440, 0.3, 'sine', 0.07), 140);
   let t;
   if (wahl === null) t = `<p>Ihr seid weitergegangen, aber im Protokoll <b>${esc(an.titel)}</b> steckte ein Fehler:</p><div class="rv"><img src="${imgOf(an.c)}" alt=""><div><b>Das ist falsch:</b><br>${esc(an.r.why)}</div></div>`;
   else if (wahl === -1) t = `<p>Ihr seid umgekehrt, aber diesmal waren <b>alle</b> Protokolle korrekt.</p><div class="wahl">${G.cur.map((p, i) => `<button tabindex="-1"><img src="${imgOf(p.c)}" alt=""><span>${esc(p.r.why)}</span></button>`).join('')}</div>`;
@@ -586,8 +591,7 @@ function win() { const k = isoWeek(new Date()), c = { name: G.name, gang: GANG[G
 
 // ---------- Audio ----------
 let AC = null;
-function audio() { if (AC) { if (AC.state === 'suspended') AC.resume(); return } try { AC = new (window.AudioContext || window.webkitAudioContext)(); const g = AC.createGain(); g.gain.value = 0.02; const lp = AC.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 300; lp.connect(g); g.connect(AC.destination);
-  const buf = AC.createBuffer(1, AC.sampleRate * 2, AC.sampleRate), d = buf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; const n = AC.createBufferSource(); n.buffer = buf; n.loop = true; n.connect(lp); n.start() } catch (e) { } }
+function audio() { if (AC) { if (AC.state === 'suspended') AC.resume(); return } try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { } }
 function tone(f, d, type = 'sine', v = 0.12, f2) { if (!AC) return; const o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime; o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + d + 0.05) }
 
 // ---------- Steuerung ----------
