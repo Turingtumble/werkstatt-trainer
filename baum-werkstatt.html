@@ -90,7 +90,7 @@ th{background:var(--blue);color:#fff}
 <details><summary>Kurz erinnert</summary>
 <p><b>Pfadregel:</b> Entlang eines Pfades multiplizieren. Beispiel: <span class="fr"><span>1</span><span>3</span></span> · <span class="fr"><span>1</span><span>3</span></span> = <span class="fr"><span>1</span><span>9</span></span></p>
 <p><b>Summenregel:</b> Gehören mehrere Pfade zum Ereignis, addiert man sie.</p>
-<p><b>Kontrolle:</b> Die Äste an jedem Knoten ergeben zusammen 1. Alle Pfade ergeben zusammen 1.</p>
+<p><b>Kontrolle:</b> Die Äste an jeder Verzweigung ergeben zusammen 1. Alle Pfade ergeben zusammen 1.</p>
 <p>Eingabe: Brüche wie <b>2/7</b>, Dezimalzahlen wie <b>0,3</b> oder Prozent wie <b>30 %</b>.</p></details>
 <div class="row"><label for="nmA">Name oben:</label><input id="nmA" value="G" style="width:70px" oninput="drawTree()">
 <label for="nmB">Name unten:</label><input id="nmB" value="Ḡ" style="width:70px" oninput="drawTree()">
@@ -187,7 +187,7 @@ function check(){const v={},msg=[];let allok=true;
   const node=(a,b,name)=>{if(!v[a]||!v[b]){msg.push(`${name}: Tragt beide Äste ein.`);allok=false;return}
     const s=fadd(v[a],v[b]);if(feq(s,one)){mark(a,1);mark(b,1)}else{mark(a,0);mark(b,0);allok=false;msg.push(`${name}: Die Äste ergeben ${fhtml(s)}, nicht 1. Prüft, was nach diesem Schritt noch möglich ist.`)}};
   function mark(i,ok){document.getElementById('in_'+i).classList.add(ok?'ok':'no')}
-  node('b0','b1','Start');node('b00','b01','Knoten nach '+A);node('b10','b11','Knoten nach '+B);
+  node('b0','b1','Start');node('b00','b01','Verzweigung nach '+A);node('b10','b11','Verzweigung nach '+B);
   const P={p00:['b0','b00'],p01:['b0','b01'],p10:['b1','b10'],p11:['b1','b11']};let sumP=F(0),allP=true;
   for(const p in P){const[x,y]=P[p];if(!v[x]||!v[y]){allP=false;continue}const pr=fmul(v[x],v[y]);
     if(v[p]){if(feq(pr,v[p]))mark(p,1);else{mark(p,0);allok=false;msg.push(`Pfad ${p==='p00'?A+A:p==='p01'?A+B:p==='p10'?B+A:B+B}: Nach der Pfadregel kommt ${fhtml(pr)} heraus. Multipliziert die Äste entlang des Pfades.`)}}

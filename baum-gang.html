@@ -70,7 +70,7 @@ input{font:inherit;padding:8px 10px;border:2px solid #9aa7b5;border-radius:10px;
 <p><b>Summenregel:</b> Gehören mehrere Pfade zum Ereignis, addieren. „Genau einmal“ hat zwei Pfade (zwei Reihenfolgen).</p>
 <p><b>Gegenereignis:</b> P(mindestens einmal) = 1 − P(keinmal).</p>
 <p><b>Ohne Zurücklegen:</b> Auf der 2. Stufe ist ein Los weniger da. Nach einem Gewinn ist auch ein Gewinn weniger da.</p>
-<p><b>Kontrolle:</b> Äste an jedem Knoten zusammen 1.</p></details>
+<p><b>Kontrolle:</b> Äste an jeder Verzweigung zusammen 1.</p></details>
 <details class="calc"><summary>🧮 Rechner</summary>
 <p class="small">Tippe z. B. <b>3/10*2/9</b>, <b>1-30/56</b> oder <b>0,7*0,7</b>. Statt · geht auch *.</p>
 <input id="calcIn" inputmode="text" autocomplete="off" placeholder="Rechnung eingeben">
@@ -115,7 +115,7 @@ function rechnerInit(){const i=document.getElementById('calcIn'),o=document.getE
   i.addEventListener('input',()=>{const v=fparse(i.value);o.innerHTML=v?('= '+fhtml(v)+(v.d!==1?' &nbsp;≈ '+fdec(v)+' &nbsp;≈ '+fdec(F(v.n*100,v.d),1)+' %':'')):'–'})}
 
 const GOAL=8;let streak=0,seen=0,mistakes=0,cur=null,lastTypes=[];
-const ERR={knoten:'Die Äste an einem Knoten ergeben nicht 1.',zurueck:'Ohne Zurücklegen: Die 2. Stufe wurde nicht angepasst.',
+const ERR={knoten:'Die Äste an einer Verzweigung ergeben nicht 1.',zurueck:'Ohne Zurücklegen: Die 2. Stufe wurde nicht angepasst.',
   add:'Entlang eines Pfades wurde addiert statt multipliziert.',pfad:'Bei „genau einmal“ fehlt ein Pfad.',gegen:'Das Gegenereignis ist falsch gewählt.'};
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
 function ov(s){return s+'̄'}
@@ -182,7 +182,7 @@ function nextPoster(){cur=makePoster();seen++;dots();document.getElementById('ha
   document.getElementById('poster').innerHTML=`<div class="ctx">${cur.s.ctx}</div>${treeSVG(cur)}<div class="claim">${cur.claim}</div>`;
   ['why','next'].forEach(i=>document.getElementById(i).classList.add('hidden'));document.getElementById('act').classList.remove('hidden');document.getElementById('fb').innerHTML=''}
 function explain(){const{s,T,err,kind}=cur;const p1=s.p1;
-  if(!err)return 'Alles stimmt: Äste an jedem Knoten zusammen 1, die Rechnung passt zu den Pfaden.';
+  if(!err)return 'Alles stimmt: Äste an jeder Verzweigung zusammen 1, die Rechnung passt zu den Pfaden.';
   if(err==='knoten'){const i=feq(fadd(T[0][0],T[0][1]),F(1))?1:0;return `Nach ${i?s.B:s.A} ergeben die Äste ${q(s,T[i][0])} + ${q(s,T[i][1])} = ${q(s,fadd(T[i][0],T[i][1]))}. Das muss 1 sein. Richtig wäre ${q(s,s.p2[i][0])} und ${q(s,s.p2[i][1])}.`}
   if(err==='zurueck')return `Das Kind behält das Los. Beim 2. Zug sind nur noch ${s.N-1} Lose da. Nach G: ${fh(s.p2[0][0])} und ${fh(s.p2[0][1])}, nach ${s.B}: ${fh(s.p2[1][0])} und ${fh(s.p2[1][1])}.`;
   if(err==='add'){const i=kind==='zwei'?0:1;return `Ein Pfad bedeutet „erst … und dann …“. Deshalb wird multipliziert: ${q(s,p1[i])} · ${q(s,T[i][i])} = ${q(s,fmul(p1[i],T[i][i]))}.`}
