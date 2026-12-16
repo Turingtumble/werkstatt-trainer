@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Baum-Gang</title>
+<meta name="description" content="Stochastik-Spiel: Plakate mit Baumdiagrammen prüfen. Stimmt alles, weitergehen. Fehler entdeckt, umkehren. Acht in Folge richtig führt zum Ausgang.">
+<style>
+:root{--blue:#1F4E79;--blueL:#E8F1FA;--grn:#38761D;--grnL:#EAF4EA;--or:#B45309;--orL:#FDF1E3;--bg:#F5F7FA;--ink:#1d2430;--mut:#5b6573;--bad:#B3261E;--badL:#FCE4E2}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:Arial,"Liberation Sans",Helvetica,sans-serif;font-size:17px;line-height:1.4;padding:0 14px 30px}
+.wrap{max-width:760px;margin:0 auto}
+header{padding:14px 0 6px}header .area{font-weight:700;color:var(--blue);font-size:15px}
+h1{font-size:clamp(20px,5vw,26px);margin:2px 0;color:var(--blue)}
+.card{background:#fff;border-radius:14px;box-shadow:0 1px 4px rgba(0,0,0,.08);padding:16px;margin:12px 0}
+h2{font-size:19px;margin:0 0 8px;color:var(--blue)}
+button{font:inherit;cursor:pointer;border:none;border-radius:12px;min-height:52px;padding:10px 14px}
+.btn{background:var(--blue);color:#fff;font-weight:700;width:100%;margin-top:8px}
+.btn.go{background:var(--grn)}.btn.back{background:var(--or)}
+.btn.sec{background:#e3e8ef;color:var(--ink)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+details{background:var(--blueL);border-radius:12px;padding:8px 12px;margin:10px 0}
+details summary{cursor:pointer;font-weight:700;color:var(--blue);min-height:32px}
+details.calc{background:var(--orL)}details.calc summary{color:var(--or)}
+input{font:inherit;padding:8px 10px;border:2px solid #9aa7b5;border-radius:10px;min-height:44px;width:100%}
+.small{font-size:15px;color:var(--mut)}
+.calcout{font-size:22px;font-weight:700;margin:8px 0;min-height:30px}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.05;margin:0 2px}
+.fr span:first-child{border-bottom:2px solid currentColor;padding:0 3px}
+.dots{display:flex;gap:6px;justify-content:center;margin:6px 0}
+.dot{width:26px;height:26px;border-radius:50%;border:2px solid var(--blue);background:#fff}
+.dot.on{background:var(--grn);border-color:var(--grn)}
+.hall{width:100%;height:auto;display:block;border-radius:14px;transition:opacity .25s}
+.poster{background:#FFFDF5;border:6px solid #D9C9A3;border-radius:10px;padding:12px 14px;box-shadow:0 3px 8px rgba(0,0,0,.12)}
+.poster .ctx{font-weight:700;margin-bottom:4px}
+.poster svg{width:100%;height:auto;display:block;max-width:520px;margin:0 auto}
+.claim{font-size:20px;font-weight:700;text-align:center;margin:8px 0;color:#1F3864}
+.opt{display:block;width:100%;text-align:left;background:#fff;border:2px solid #c9d2dc;margin:6px 0;font-size:16px;min-height:48px}
+.opt.right{border-color:var(--grn);background:var(--grnL)}.opt.wrong{border-color:var(--bad);background:var(--badL)}
+.fb{border-radius:12px;padding:12px 14px;margin-top:10px}
+.fb.ok{background:var(--grnL);color:var(--grn)}.fb.no{background:var(--badL);color:var(--bad)}
+.fb p{color:var(--ink);margin:6px 0}
+.hidden{display:none}
+.big{font-size:44px;text-align:center}
+</style>
+</head>
+<body><div class="wrap">
+<header><div class="area">Stochastik · Woche 3</div><h1>Baum-Gang</h1></header>
+
+<section id="start" class="card">
+<h2>So spielt ihr</h2>
+<p>Ihr geht durch einen Gang im Familienzentrum. In jedem Abschnitt hängt ein <b>Plakat</b> mit einem Baumdiagramm und einer Rechnung.</p>
+<p>✅ Stimmt alles? Dann <b>weitergehen</b>.<br>↩️ Steckt ein Fehler darin? Dann <b>umkehren</b> und sagen, welcher Fehler es ist.</p>
+<p>Wer <b>8-mal hintereinander</b> richtig entscheidet, findet den Ausgang. Eine falsche Entscheidung schickt euch zurück an den Anfang. Ungefähr jedes zweite Plakat hat einen Fehler.</p>
+<button class="btn" onclick="startGame()">Los geht’s</button>
+</section>
+
+<section id="game" class="hidden">
+<div class="dots" id="dots"></div>
+<div id="hallBox"></div>
+<div class="card">
+<div class="poster" id="poster"></div>
+<div id="act" class="two"><button class="btn go" onclick="decide(false)">➡️ Weitergehen<br><small>Plakat stimmt</small></button><button class="btn back" onclick="decide(true)">↩️ Umkehren<br><small>Fehler entdeckt</small></button></div>
+<div id="why" class="hidden"><p><b>Welcher Fehler steckt im Plakat?</b></p><div id="whyOpts"></div></div>
+<div id="fb"></div>
+<button id="next" class="btn hidden" onclick="nextPoster()">Nächstes Plakat</button>
+</div>
+<details><summary>Kurz erinnert</summary>
+<p><b>Pfadregel:</b> Entlang eines Pfades multiplizieren.</p>
+<p><b>Summenregel:</b> Gehören mehrere Pfade zum Ereignis, addieren. „Genau einmal“ hat zwei Pfade (zwei Reihenfolgen).</p>
+<p><b>Gegenereignis:</b> P(mindestens einmal) = 1 − P(keinmal).</p>
+<p><b>Ohne Zurücklegen:</b> Auf der 2. Stufe ist ein Los weniger da. Nach einem Gewinn ist auch ein Gewinn weniger da.</p>
+<p><b>Kontrolle:</b> Äste an jedem Knoten zusammen 1.</p></details>
+<details class="calc"><summary>🧮 Rechner</summary>
+<p class="small">Tippe z. B. <b>3/10*2/9</b>, <b>1-30/56</b> oder <b>0,7*0,7</b>. Statt · geht auch *.</p>
+<input id="calcIn" inputmode="text" autocomplete="off" placeholder="Rechnung eingeben">
+<div id="calcOut" class="calcout">–</div></details>
+</section>
+
+<section id="exit" class="card hidden">
+<div class="big">🚪✨</div>
+<h2 style="text-align:center">Ausgang gefunden!</h2>
+<p id="exitTxt" style="text-align:center"></p>
+<button class="btn" onclick="startGame()">Noch einmal spielen</button>
+</section>
+<p class="small">Herr Schobert · GG-GSE24 · Baum-Gang v1.0 · keine Daten werden gespeichert.</p>
+</div>
+<script>
+// ===== Brüche (exakt) =====
+function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a||1}
+function F(n,d){if(d===undefined)d=1;if(d<0){n=-n;d=-d}const g=gcd(n,d);return{n:n/g,d:d/g}}
+const fadd=(a,b)=>F(a.n*b.d+b.n*a.d,a.d*b.d), fsub=(a,b)=>F(a.n*b.d-b.n*a.d,a.d*b.d),
+      fmul=(a,b)=>F(a.n*b.n,a.d*b.d), fdiv=(a,b)=>F(a.n*b.d,a.d*b.n), feq=(a,b)=>a.n*b.d===b.n*a.d;
+function fstr(f){return f.d===1?String(f.n):f.n+'/'+f.d}
+function fdec(f,dig){let v=f.n/f.d;let s=(Math.round(v*Math.pow(10,dig||4))/Math.pow(10,dig||4)).toString();return s.replace('.',',')}
+function fhtml(f,dec){if(dec)return fdec(f);if(f.d===1)return String(f.n);return '<span class="fr"><span>'+f.n+'</span><span>'+f.d+'</span></span>'}
+// Eingabe lesen: "2/7", "0,3", "30 %", "1", Ausdrücke mit + − · * / ( )
+function fparse(str){
+  if(str==null)return null; let s=String(str).trim().replace(/\s+/g,'').replace(/[·×]/g,'*').replace(/[−–]/g,'-').replace(/:/g,'/');
+  if(!s)return null; let pct=false; if(s.endsWith('%')){pct=true;s=s.slice(0,-1)}
+  let i=0;
+  function num(){const m=/^\d+(?:[.,]\d+)?/.exec(s.slice(i));if(!m)throw 0;i+=m[0].length;const t=m[0].replace(',','.');
+    const k=t.indexOf('.');if(k<0)return F(parseInt(t,10));const dd=t.length-k-1;return F(parseInt(t.replace('.',''),10),Math.pow(10,dd))}
+  function atom(){if(s[i]==='('){i++;const v=expr();if(s[i]!==')')throw 0;i++;return v}if(s[i]==='-'){i++;const v=atom();return F(-v.n,v.d)}return num()}
+  function term(){let v=atom();while(s[i]==='*'||s[i]==='/'){const o=s[i++];const w=atom();if(o==='/'&&w.n===0)throw 0;v=o==='*'?fmul(v,w):fdiv(v,w)}return v}
+  function expr(){let v=term();while(s[i]==='+'||s[i]==='-'){const o=s[i++];const w=term();v=o==='+'?fadd(v,w):fsub(v,w)}return v}
+  try{let v=expr();if(i!==s.length)return null;if(pct)v=fdiv(v,F(100));return v}catch(e){return null}
+}
+// ===== Rechner (aufklappbar) =====
+function rechnerHTML(){return `<details class="calc"><summary>🧮 Rechner</summary>
+<p class="small">Tippe z. B. <b>3/10*2/9</b>, <b>1-30/56</b> oder <b>0,7*0,7</b>. Statt · geht auch *.</p>
+<input id="calcIn" inputmode="text" autocomplete="off" placeholder="Rechnung eingeben">
+<div id="calcOut" class="calcout">–</div></details>`}
+function rechnerInit(){const i=document.getElementById('calcIn'),o=document.getElementById('calcOut');if(!i)return;
+  i.addEventListener('input',()=>{const v=fparse(i.value);o.innerHTML=v?('= '+fhtml(v)+(v.d!==1?' &nbsp;≈ '+fdec(v)+' &nbsp;≈ '+fdec(F(v.n*100,v.d),1)+' %':'')):'–'})}
+
+const GOAL=8;let streak=0,seen=0,mistakes=0,cur=null,lastTypes=[];
+const ERR={knoten:'Die Äste an einem Knoten ergeben nicht 1.',zurueck:'Ohne Zurücklegen: Die 2. Stufe wurde nicht angepasst.',
+  add:'Entlang eines Pfades wurde addiert statt multipliziert.',pfad:'Bei „genau einmal“ fehlt ein Pfad.',gegen:'Das Gegenereignis ist falsch gewählt.'};
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+function ov(s){return s+'̄'}
+function R(n,d){const f=F(n,d);f.rn=n;f.rd=d;return f}
+function fh(f){return f.rd&&f.rd!==f.d?'<span class="fr"><span>'+f.rn+'</span><span>'+f.rd+'</span></span>':fhtml(f)}
+function scenario(){const k=rnd(['rad','rad','los','los','wetter']);
+  if(k==='rad'){const c=rnd([['Rot','R'],['Gold','G'],['Blau','B'],['Stern','S']]);const p=rnd([[1,2],[1,3],[2,3],[1,4],[3,4],[1,5],[2,5],[1,6]]);
+    const P=F(p[0],p[1]);return{k,A:c[1],B:ov(c[1]),dec:false,ohne:false,p1:[P,fsub(F(1),P)],p2:[[P,fsub(F(1),P)],[P,fsub(F(1),P)]],
+      ctx:`Glücksrad beim Spielenachmittag: Das Feld „${c[0]}“ (${c[1]}) kommt mit ${fhtml(P)}. Ein Kind dreht zweimal.`,word:c[0]}}
+  if(k==='los'){const N=6+Math.floor(Math.random()*7);const G=2+Math.floor(Math.random()*Math.min(3,N-3));
+    return{k,A:'G',B:ov('G'),dec:false,ohne:true,N,G,p1:[R(G,N),R(N-G,N)],p2:[[R(G-1,N-1),R(N-G,N-1)],[R(G,N-1),R(N-G-1,N-1)]],
+      ctx:`Tombola: ${N} Lose, davon ${G} Gewinne (G). Ein Kind zieht zwei Lose und <b>behält</b> sie.`,word:'Gewinn'}}
+  const r=rnd([1,2,3,4]);const P=F(r,10);return{k,A:'R',B:'T',dec:true,ohne:false,p1:[P,fsub(F(1),P)],p2:[[P,fsub(F(1),P)],[P,fsub(F(1),P)]],
+    ctx:`Ausflug an zwei Tagen: An jedem Tag regnet es (R) mit ${fdec(P)}, sonst bleibt es trocken (T).`,word:'Regen'}}
+function q(s,f){return s.dec?fdec(f):fh(f)}
+function makePoster(){let s,err,tries=0;
+  do{s=scenario();const wrong=Math.random()<0.5;
+    const types=['knoten','add','pfad','gegen'].concat(s.ohne?['zurueck','zurueck']:[]);
+    err=wrong?rnd(types.filter(t=>!lastTypes.includes(t))):null;tries++}while(tries<20&&err===undefined);
+  const T=s.p2.map(r=>r.map(f=>f.rd?R(f.rn,f.rd):F(f.n,f.d)));
+  if(err==='zurueck'){T[0]=[s.p1[0],s.p1[1]];T[1]=[s.p1[0],s.p1[1]]}
+  if(err==='knoten'){const i=Math.floor(Math.random()*2);const f=T[i][0];
+    if(s.ohne&&i===0&&Math.random()<0.6)T[0][0]=R(s.G,s.N-1);
+    else if(s.dec)T[i][0]=fadd(f,F(1,10));
+    else{const n=f.rn||f.n,d=f.rd||f.d;let m=n+1<d?n+1:n-1;T[i][0]=m>0?R(m,d):R(1,d+1)}}
+  // Behauptung
+  const A=s.A,B=s.B,p1=s.p1;let kind;
+  if(err==='gegen'&&feq(fmul(p1[0],T[0][0]),fmul(p1[1],T[1][1])))err='pfad';
+  if(err==='add')kind=rnd(['zwei','kein']);else if(err==='pfad')kind='genau';else if(err==='gegen')kind='mind';else kind=rnd(['zwei','genau','mind','kein']);
+  const pr=(i,j)=>fmul(p1[i],T[i][j]);let claim;
+  const name={zwei:`zweimal ${s.word}`,genau:`genau einmal ${s.word}`,mind:`mindestens einmal ${s.word}`,kein:`keinmal ${s.word}`}[kind];
+  if(kind==='zwei'||kind==='kein'){const i=kind==='zwei'?0:1;
+    if(err==='add'){const r=fadd(p1[i],T[i][i]);claim=`P(${name}) = ${q(s,p1[i])} + ${q(s,T[i][i])} = ${q(s,r)}`}
+    else{claim=`P(${name}) = ${q(s,p1[i])} · ${q(s,T[i][i])} = ${q(s,pr(i,i))}`}}
+  if(kind==='genau'){if(err==='pfad'){claim=`P(${name}) = ${q(s,p1[0])} · ${q(s,T[0][1])} = ${q(s,pr(0,1))}`}
+    else{const r=fadd(pr(0,1),pr(1,0));claim=`P(${name}) = ${q(s,p1[0])} · ${q(s,T[0][1])} + ${q(s,p1[1])} · ${q(s,T[1][0])} = ${q(s,r)}`}}
+  if(kind==='mind'){if(err==='gegen'){const r=fsub(F(1),pr(0,0));claim=`P(${name}) = 1 − ${q(s,p1[0])} · ${q(s,T[0][0])} = ${q(s,r)}`}
+    else{const r=fsub(F(1),pr(1,1));claim=`P(${name}) = 1 − ${q(s,p1[1])} · ${q(s,T[1][1])} = ${q(s,r)}`}}
+  lastTypes=(err?[err]:[]).concat(lastTypes).slice(0,2);
+  return{s,T,err,kind,claim}}
+function fracSVG(x,y,f,dec,col){if(dec)return `<text x="${x}" y="${y+8}" text-anchor="middle" font-size="26" font-weight="700" fill="${col}">${fdec(f)}</text>`;
+  const n=f.rd?f.rn:f.n,d=f.rd?f.rd:f.d;
+  return `<text x="${x}" y="${y-5}" text-anchor="middle" font-size="24" font-weight="700" fill="${col}">${n}</text><line x1="${x-17}" y1="${y}" x2="${x+17}" y2="${y}" stroke="${col}" stroke-width="2.5"/><text x="${x}" y="${y+24}" text-anchor="middle" font-size="24" font-weight="700" fill="${col}">${d}</text>`}
+function treeSVG(P){const{s,T}=P;const A=s.A,B=s.B;const root=[15,180],n1=[[190,90],[190,270]],lv=[[440,30],[440,140],[440,220],[440,330]];
+  let h=`<svg viewBox="0 0 470 360" xmlns="http://www.w3.org/2000/svg" font-family="Arial"><circle cx="${root[0]}" cy="${root[1]}" r="7" fill="#1F4E79"/>`;
+  n1.forEach((n,i)=>{h+=`<line x1="${root[0]}" y1="${root[1]}" x2="${n[0]-18}" y2="${n[1]}" stroke="#1F4E79" stroke-width="3"/>`;
+    h+=fracSVG((root[0]+n[0])/2-(i?-18:18),(root[1]+n[1])/2+(i?26:-28),s.p1[i],s.dec,'#1d2430');
+    h+=`<circle cx="${n[0]}" cy="${n[1]}" r="18" fill="#fff" stroke="#1F4E79" stroke-width="2"/><text x="${n[0]}" y="${n[1]+7}" text-anchor="middle" font-size="20" font-weight="700">${i?B:A}</text>`;
+    [0,1].forEach(j=>{const l=lv[2*i+j];h+=`<line x1="${n[0]+18}" y1="${n[1]}" x2="${l[0]-18}" y2="${l[1]}" stroke="#1F4E79" stroke-width="3"/>`;
+      h+=fracSVG(n[0]+(l[0]-n[0])*0.5,n[1]+(l[1]-n[1])*0.5+(j?28:-26),T[i][j],s.dec,'#1d2430');
+      h+=`<circle cx="${l[0]}" cy="${l[1]}" r="18" fill="#fff" stroke="#1F4E79" stroke-width="2"/><text x="${l[0]}" y="${l[1]+7}" text-anchor="middle" font-size="20" font-weight="700">${j?B:A}</text>`})});
+  return h+'</svg>'}
+function hallSVG(n){const win=n%2?`<rect x="40" y="40" width="70" height="60" fill="#CFE8FA" stroke="#9aa7b5" stroke-width="3"/>`:`<rect x="490" y="40" width="70" height="60" fill="#CFE8FA" stroke="#9aa7b5" stroke-width="3"/>`;
+  return `<svg class="hall" viewBox="0 0 600 200" xmlns="http://www.w3.org/2000/svg"><rect width="600" height="200" fill="#F3EBDD"/>
+  <polygon points="0,200 600,200 400,130 200,130" fill="#D8B98C"/><polygon points="0,0 200,60 200,130 0,200" fill="#EFE3CF"/><polygon points="600,0 400,60 400,130 600,200" fill="#EFE3CF"/>
+  <rect x="200" y="60" width="200" height="70" fill="#FBF6EC" stroke="#cbb89a"/>${win}
+  <rect x="265" y="66" width="70" height="56" fill="#FFFDF5" stroke="#D9C9A3" stroke-width="4"/><line x1="275" y1="94" x2="300" y2="80" stroke="#1F4E79" stroke-width="2"/><line x1="275" y1="94" x2="300" y2="108" stroke="#1F4E79" stroke-width="2"/><line x1="300" y1="80" x2="325" y2="74" stroke="#1F4E79" stroke-width="2"/><line x1="300" y1="80" x2="325" y2="86" stroke="#1F4E79" stroke-width="2"/><line x1="300" y1="108" x2="325" y2="102" stroke="#1F4E79" stroke-width="2"/><line x1="300" y1="108" x2="325" y2="114" stroke="#1F4E79" stroke-width="2"/>
+  <circle cx="560" cy="170" r="22" fill="#6AA84F"/><rect x="548" y="182" width="24" height="18" fill="#B45309"/>
+  <text x="300" y="52" text-anchor="middle" font-size="16" font-family="Arial" font-weight="700" fill="#1F4E79">Abschnitt ${streak+1} von ${GOAL}</text></svg>`}
+function dots(){document.getElementById('dots').innerHTML=Array.from({length:GOAL},(_,i)=>`<div class="dot ${i<streak?'on':''}"></div>`).join('')}
+function startGame(){streak=0;seen=0;mistakes=0;lastTypes=[];document.getElementById('start').classList.add('hidden');document.getElementById('exit').classList.add('hidden');
+  document.getElementById('game').classList.remove('hidden');nextPoster()}
+function nextPoster(){cur=makePoster();seen++;dots();document.getElementById('hallBox').innerHTML=hallSVG(seen);
+  document.getElementById('poster').innerHTML=`<div class="ctx">${cur.s.ctx}</div>${treeSVG(cur)}<div class="claim">${cur.claim}</div>`;
+  ['why','next'].forEach(i=>document.getElementById(i).classList.add('hidden'));document.getElementById('act').classList.remove('hidden');document.getElementById('fb').innerHTML=''}
+function explain(){const{s,T,err,kind}=cur;const p1=s.p1;
+  if(!err)return 'Alles stimmt: Äste an jedem Knoten zusammen 1, die Rechnung passt zu den Pfaden.';
+  if(err==='knoten'){const i=feq(fadd(T[0][0],T[0][1]),F(1))?1:0;return `Nach ${i?s.B:s.A} ergeben die Äste ${q(s,T[i][0])} + ${q(s,T[i][1])} = ${q(s,fadd(T[i][0],T[i][1]))}. Das muss 1 sein. Richtig wäre ${q(s,s.p2[i][0])} und ${q(s,s.p2[i][1])}.`}
+  if(err==='zurueck')return `Das Kind behält das Los. Beim 2. Zug sind nur noch ${s.N-1} Lose da. Nach G: ${fh(s.p2[0][0])} und ${fh(s.p2[0][1])}, nach ${s.B}: ${fh(s.p2[1][0])} und ${fh(s.p2[1][1])}.`;
+  if(err==='add'){const i=kind==='zwei'?0:1;return `Ein Pfad bedeutet „erst … und dann …“. Deshalb wird multipliziert: ${q(s,p1[i])} · ${q(s,T[i][i])} = ${q(s,fmul(p1[i],T[i][i]))}.`}
+  if(err==='pfad'){const r=fadd(fmul(p1[0],T[0][1]),fmul(p1[1],T[1][0]));return `Zu „genau einmal“ gehören zwei Pfade: ${s.A}${s.B} und ${s.B}${s.A}. Richtig: ${q(s,fmul(p1[0],T[0][1]))} + ${q(s,fmul(p1[1],T[1][0]))} = ${q(s,r)}.`}
+  if(err==='gegen'){const r=fsub(F(1),fmul(p1[1],T[1][1]));return `Das Gegenteil von „mindestens einmal“ ist „keinmal“ (${s.B}${s.B}), nicht „zweimal“. Richtig: 1 − ${q(s,p1[1])} · ${q(s,T[1][1])} = ${q(s,r)}.`}}
+function decide(back){document.getElementById('act').classList.add('hidden');const fb=document.getElementById('fb');
+  if(back&&cur.err){const opts=Object.keys(ERR).filter(k=>cur.s.ohne||k!=='zurueck');
+    document.getElementById('whyOpts').innerHTML=opts.map(k=>`<button class="opt" data-k="${k}" onclick="reason('${k}',this)">${ERR[k]}</button>`).join('');
+    document.getElementById('why').classList.remove('hidden');return}
+  if(!back&&!cur.err){streak++;fb.innerHTML=`<div class="fb ok"><b>Richtig, das Plakat stimmt. Weiter!</b></div>`;return after()}
+  mistakes++;streak=0;
+  fb.innerHTML=back?`<div class="fb no"><b>Schade: Dieses Plakat war richtig. Zurück an den Anfang.</b><p>${explain()}</p></div>`
+                   :`<div class="fb no"><b>Da war ein Fehler. Zurück an den Anfang.</b><p><b>${ERR[cur.err]}</b></p><p>${explain()}</p></div>`;after()}
+function reason(k,el){document.querySelectorAll('#whyOpts .opt').forEach(b=>{b.disabled=true;if(b.dataset.k===cur.err)b.classList.add('right')});const fb=document.getElementById('fb');
+  if(k===cur.err){streak++;fb.innerHTML=`<div class="fb ok"><b>Richtig erkannt!</b><p>${explain()}</p></div>`}
+  else{el.classList.add('wrong');mistakes++;fb.innerHTML=`<div class="fb no"><b>Umkehren war richtig, aber der Grund stimmt nicht. Ihr bleibt bei ${streak} von ${GOAL}.</b><p>${explain()}</p></div>`}
+  after()}
+function after(){dots();if(streak>=GOAL){document.getElementById('game').classList.add('hidden');document.getElementById('exit').classList.remove('hidden');
+    const st=mistakes===0?'⭐⭐⭐':mistakes<=2?'⭐⭐':'⭐';document.getElementById('exitTxt').innerHTML=`${seen} Plakate geprüft, ${mistakes} Fehler unterwegs. ${st}`;return}
+  document.getElementById('next').classList.remove('hidden')}
+rechnerInit();
+</script>
+</body></html>
