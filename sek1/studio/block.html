@@ -1498,17 +1498,17 @@ function misComplete(id){const m=MS(id);if(m.st==='done')return;const before=pfl
 const MONDMOD={schmiede:'Ziegelofen',bewaesserung:'Pumpstation',fackelweg:'Kabel und Licht',schatzkarte:'Vermessung',glashaendler:'Gewächshaus',zisterne:'Wassertank',spiegeltor:'Luftschleuse',bergtreppe:'Pflanzbeete',schluchtbruecke:'Verbindungsgang',mosaikplatz:'Landeplatz',wachturm:'Funkmast',pyramidendach:'Schutzdach'};
 const mondOk=()=>typeof Sek1!=='undefined'&&Sek1&&typeof Sek1.belohnung==='function';
 const mondFertig=id=>!!(S.mis&&S.mis[id]&&S.mis[id].st==='done');
-const MOND_RAHMEN=false;/* Schalter, siehe quelle/neutral.py: neue Mond-Belohnungen ruhen, vorhandene bleiben gespeichert */
-function mondPlaene(stumm){const neu=[];if(!MOND_RAHMEN||!mondOk())return neu;
+const MOND_RAHMEN=false;/* Schalter, siehe quelle/neutral.py: die Belohnungen mond-modulbau-… werden still vergeben, nur die Meldungen dazu entfallen */
+function mondPlaene(stumm){const neu=[];if(!mondOk())return neu;
   try{MIS.forEach(q=>{if(!mondFertig(q.id))return;if(Sek1.belohnung('mond-modulbau-'+q.id))neu.push(MONDMOD[q.id]||q.nm);
       const m=S.mis[q.id];if(m.fk!=null&&m.fk>.3)Sek1.belohnung('mond-modulbau-'+q.id+'-meisterstueck')});
     const p=MIS.filter(q=>q.stufe==='P'),bp=p.length&&p.every(q=>mondFertig(q.id))&&Sek1.belohnung('mond-modulbau-bauplan'),
       dr=MIS.every(q=>mondFertig(q.id))&&Sek1.belohnung('mond-modulbau-drehen');
-    if(!stumm){if(neu.length===1)toast(`📦 Bauplan <b>${esc(neu[0])}</b> geht an deine Mondstation.`);else if(neu.length>1)toast(`📦 ${neu.length} Baupläne gehen an deine Mondstation: ${esc(neu.join(', '))}.`);
+    if(!stumm&&MOND_RAHMEN){if(neu.length===1)toast(`📦 Bauplan <b>${esc(neu[0])}</b> geht an deine Mondstation.`);else if(neu.length>1)toast(`📦 ${neu.length} Baupläne gehen an deine Mondstation: ${esc(neu.join(', '))}.`);
       if(bp)toast('🌗 Grundausstattung komplett: Auf dem Mond bekommst du einen <b>größeren Bauplatz</b>.');if(dr)toast('🔄 Alle zwölf Module bestanden: Auf dem Mond kannst du Module jetzt <b>drehen</b>.')}
   }catch(e){}return neu}
 /* Rückrichtung (vorbereitet): Was die Station gebaut hat ('mond-station-<modul>'), nur lesen. */
-function mondStationLesen(){try{return MOND_RAHMEN&&mondOk()?Sek1.belohnungen().filter(b=>b.indexOf('mond-station-')===0).map(b=>b.slice(13)):[]}catch(e){return []}}
+function mondStationLesen(){try{return mondOk()?Sek1.belohnungen().filter(b=>b.indexOf('mond-station-')===0).map(b=>b.slice(13)):[]}catch(e){return []}}
 
 /* ---------- Bau-Ablauf: Kamerafahrt + Blöcke erscheinen nach und nach ---------- */
 let CINE=null,FORCETOD=null,FAST=false,FT=0,flyT=0;
