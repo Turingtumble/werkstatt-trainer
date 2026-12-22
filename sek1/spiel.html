@@ -76,12 +76,15 @@ function rundeLaeuft() {
     return !!(spiel.menue && rahmen.contentWindow[spiel.menue.ruf]) && !sichtbar(spiel.menue.ausser);
   } catch (e) { return false }
 }
+// Manche Spiele halten von selbst an, sobald man in die Leiste tippt (Querpass). Darum merken, ob beim Antippen noch gespielt wurde.
+let liefEben = false;
+document.querySelector('header').addEventListener('pointerdown', () => { liefEben = !!rahmen && rundeLaeuft() }, true);
 // Hält das Spiel an und liefert die Funktion zum Weiterspielen
 function anhalten() {
-  const w = rahmen.contentWindow;
+  const w = rahmen.contentWindow, lief = liefEben; liefEben = false;
   if (spiel.pause) {
-    if (!rundeLaeuft()) return () => { };
-    sichtbar(spiel.pause.knopf).click();
+    if (rundeLaeuft()) sichtbar(spiel.pause.knopf).click();
+    else if (!lief) return () => { };
     return () => { const k = sichtbar(spiel.pause.weiter); if (k) k.click() };
   }
   const echt = w.requestAnimationFrame, wartend = [];
