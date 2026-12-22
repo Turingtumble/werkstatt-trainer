@@ -1156,7 +1156,7 @@ const punktM=new THREE.ShaderMaterial(Object.assign({uniforms:U,
   fragmentShader:`precision highp float;uniform float an,tag;varying float a,b;void main(){float r=length(gl_PointCoord-.5)*2.,h=max(0.,1.-r);h*=h;float k=smoothstep(.5,.08,r),f=smoothstep(.34,.0,r)*b;
   // Nacht: leuchtet auf. Tag: deckt; goldener Kern in einem dünnen, dunkleren Bernsteinrand. Der Rand hebt den Punkt vom hellen Pflaster ab, der Kern bleibt Gold statt Orange
   vec4 n=vec4((vec3(1.,.56,.08)*h*.6+vec3(1.,.80,.40)*k*.75+vec3(1.,.95,.8)*f)*a,min(1.,h*.5+k*.45+f)*a);
-  float d=smoothstep(.95,.12,r)*.88;vec4 t=vec4(mix(mix(vec3(.84,.48,.03),vec3(1.,.76,.12),smoothstep(.52,.14,r)),vec3(1.,.96,.72),f)*d,d)*a;
+  float d=smoothstep(.95,.12,r)*.88;vec4 t=vec4(mix(mix(vec3(.74,.38,.0),vec3(1.,.84,.26),smoothstep(.56,.16,r)),vec3(1.,.96,.72),f)*d,d)*a;
   gl_FragColor=mix(n,t,tag)*an;}`},misch));
 const punkte=new THREE.Points(punktG,punktM);punkte.frustumCulled=false;punkte.visible=false;punkte.renderOrder=3;o.scene.add(punkte);
 // Blickrichtung der Kamera in der Ebene (aus dem letzten gezeichneten Bild)
@@ -1178,7 +1178,7 @@ function lege(dt,weg,p,tag){zeit+=dt;if(!weg||weg.length<3)W=null;else if(!W||W.
   for(let i=0;i<NP;i++){const t=korn[i],weit=t.nah?Math.min(NAH,lang):lang,ganz=Math.max(.5,weit-VO),unten=w.rest-weit;t.u-=dt*(t.v*TE+tempoW*.85);t.u=unten+(((t.u-unten)%ganz)+ganz)%ganz;
     const s=w.rest-t.u,f=cl((s+HINTEN)/DS,0,n-1.001),j=f|0,k=f-j,a=pkt[j],b=pkt[j+1],br=Math.min(raum[j],raum[j+1]),q=cl(t.q*Math.min(SR,br)+Math.min(.16,br*.3)*Math.sin(zeit*1.3+t.f),-br,br),qk=q-cl(q,-.28,.28);
     // Jeder Punkt fragt reihum alle vier Bilder, ob dort Platz ist, sonst verlischt er: An Hausecken schneidet die geglättete Linie sonst in die Wand
-    if(i%4===runde||dt===0)t.ok=!!o.frei(a[0]+(b[0]-a[0])*k+quer[j][0]*qk,a[2]+(b[2]-a[2])*k+quer[j][1]*qk,a[1]);
+    if(i%4===runde||dt===0)t.ok=!!o.frei(a[0]+(b[0]-a[0])*k+quer[j][0]*qk,a[2]+(b[2]-a[2])*k+quer[j][1]*qk,a[1]+(b[1]-a[1])*k);
     const x=pp[i*3]=a[0]+(b[0]-a[0])*k+quer[j][0]*q,z=pp[i*3+2]=a[2]+(b[2]-a[2])*k+quer[j][1]*q;pp[i*3+1]=hoch(j)*(1-k)+hoch(j+1)*k+Math.max(.02,TI+t.h*HO+WI*Math.sin(zeit*1.7+t.f));
     // Nichts dicht an, neben oder hinter der Figur, vom Blick der Kamera aus gesehen
     const dx=x-p[0],dz=z-p[2],ab1=Math.hypot(dx,dz),vd=dx*blick[0]+dz*blick[1],hinten=mitBlick?st(cl((vd-.5)/.7,0,1))*st(cl((vd/(ab1||1)-.2)/.3,0,1)):1;
@@ -1235,7 +1235,7 @@ const tippKnopf='<button class="btn zwei tk" data-tipp>Tipp</button>';
 $('bTipp').onclick=()=>!busy()&&tipp();
 // ---------- Goldspur: kürzester Fußweg über Straße, Treppen, Rows und Mauer ----------
 let spurAn=false;
-const SPUR=(()=>{const GS=goldspur({scene:STADT,renderer,punkte:TOUCH?200:320,frei:(x,z,y)=>!RAUM.schieb(x,z,y,.2).hit&&Math.abs(RAUM.boden(x,z,y)-y)<.05}),aus=()=>GS.lege(0,null);
+const SPUR=(()=>{const GS=goldspur({scene:STADT,renderer,punkte:TOUCH?200:320,frei:(x,z,y)=>!RAUM.schieb(x,z,y,.2).hit&&Math.abs(RAUM.boden(x,z,y)-y)<.15}),aus=()=>GS.lege(0,null);
   let fuer=null,Z=null,P=null,such=null,i=0,warte=0;const G=.7,DIR=[[1,0],[-1,0],[0,1],[0,-1],[.7071,.7071],[-.7071,.7071],[.7071,-.7071],[-.7071,-.7071]],key=(x,y,z)=>Math.round(x/G)+'|'+Math.round(z/G)+'|'+Math.round(y/1.3);
   const boden=k=>{const z=zielP(k);return k==='ella'||k==='koffer'||k==='rolle'&&S.rolle!==1?[z[0],MH,z[2]]:k==='seil'?[z[0],2.6,z[2]]:[z[0],0,z[2]]};
   const h=(x,y,z)=>(Math.hypot(x-Z[0],z-Z[2])+Math.abs(y-Z[1])*2)*1.1;
