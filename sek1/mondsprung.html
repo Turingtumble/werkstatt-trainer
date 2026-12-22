@@ -54,6 +54,12 @@
   .modcard .facts{display:flex;gap:14px;flex-wrap:wrap;margin:6px 0;padding:6px 10px;font-size:14px}
   .modcard .opts{grid-template-columns:repeat(4,1fr);margin:8px 0}.modcard .opts button{font-size:18px;padding:8px}
   @media (max-width:520px){.modcard .opts{grid-template-columns:repeat(2,1fr)}}
+  @media (max-height:520px) and (orientation:landscape){
+    #scrModule{justify-content:flex-end!important;align-items:flex-start!important;padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) 8px 8px!important}
+    .modcard{max-width:47vw;padding:10px 12px}.modcard h2{font-size:15px}.modcard p{font-size:13px}
+    .modcard .facts{font-size:13px;gap:8px;padding:4px 8px}.modcard .opts{grid-template-columns:repeat(2,1fr);gap:6px;margin:6px 0}.modcard .opts button{font-size:16px;padding:6px}
+    .modcard .opts button small{display:none} .modcard .happen{font-size:13px}
+  }
   label.tog{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--dim);cursor:pointer}
   @media (max-width:520px){h1{font-size:32px}.card{padding:16px}}
 </style>
@@ -343,8 +349,8 @@ function moduleLaunch(d){ const T=d/PHYS.VX; return PHYS.G*T/2; }
 
 /* ---------------- Spielzustand ---------------- */
 const cv=document.getElementById('c'), cx=cv.getContext('2d');
-let W=0,H=0,DPR=1,SCALE=40;
-function resize(){ DPR=Math.min(2,window.devicePixelRatio||1); W=innerWidth; H=innerHeight; cv.width=W*DPR; cv.height=H*DPR; cx.setTransform(DPR,0,0,DPR,0,0); SCALE=Math.max(12,Math.min(W/22, H/11)); }
+let W=0,H=0,DPR=1,SCALE=40,BASE=40,ZOOM=1;
+function resize(){ DPR=Math.min(2,window.devicePixelRatio||1); W=innerWidth; H=innerHeight; cv.width=W*DPR; cv.height=H*DPR; cx.setTransform(DPR,0,0,DPR,0,0); BASE=Math.max(12,Math.min(W/22, H/11)); SCALE=BASE*ZOOM; }
 addEventListener('resize',resize); resize();
 
 let save = load();
@@ -452,6 +458,8 @@ function spawn(){
   G.cam=G.p.x; G.camFollow=true; G.alpha=0; acc=0; G.input.held=false; G.input.press=false; G.deadT=0; try{ FINGER.clear(); TASTE=false; }catch(e){}
   // Proben, die nach dem Checkpoint liegen, wieder freigeben
   for(const k of [...G.runCollected]){ if(G.L.samples[k].x>c.x) G.runCollected.delete(k); }
+  // Sprungmodule hinter dem Checkpoint wieder freigeben, sonst läuft die Figur ungebremst in die Spalte
+  for(const m of G.L.modules){ if(m.x>c.x) G.moduleSolvedRun.delete(m.id); }
   audioSync();
 }
 function hint(t){ const h=$('hint'); h.textContent=t||''; show('hint',!!t); clearTimeout(hint.to); if(t) hint.to=setTimeout(()=>show('hint',false),5000); }
@@ -629,9 +637,14 @@ function update(dt){
 // Darstellungsposition zwischen zwei Physikschritten (verhindert Ruckeln bei 60/120 Hz)
 function rpos(){ const p=G.p, a=G.moduleActive&&!G.modFlight?1:Math.min(1,G.alpha||0);
   const px=p.px??p.x, py=p.py??p.y; return {x:px+(p.x-px)*a, y:py+(p.y-py)*a}; }
+// Flache Bildschirme (Handy quer): Modulkarte steht rechts, die Spalte wird links ganz gezeigt
+function flach(){ return H<520 && W>H; }
 function camera(dt){
-  const m=G.moduleActive, vw=W/SCALE;
-  if(m){ const target=m.x + m.zone[1]/2 - vw/2 + 0.3*vw; G.cam += (target-G.cam)*Math.min(1,dt*2.5); G.camFollow=false; }
+  const m=G.moduleActive;
+  const zz = m && flach() ? Math.min(1,(W*0.5)/((m.zone[1]+2.5)*BASE)) : 1;
+  ZOOM += (zz-ZOOM)*Math.min(1,dt*3); SCALE=BASE*ZOOM;
+  const vw=W/SCALE;
+  if(m){ const target = flach() ? m.x - 1.2 + 0.3*vw : m.x + m.zone[1]/2 - vw/2 + 0.3*vw; G.cam += (target-G.cam)*Math.min(1,dt*2.5); G.camFollow=false; }
   else { const t=rpos().x; if(G.camFollow) G.cam=t; else { G.cam+=(t-G.cam)*Math.min(1,dt*6); if(Math.abs(t-G.cam)<0.05) G.camFollow=true; } }
 }
 function spawnAtModule(m){ G.p=newPlayer(m.x,0); G.moduleActive=m; }
