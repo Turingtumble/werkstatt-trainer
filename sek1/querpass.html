@@ -48,9 +48,11 @@ kbd{background:#2b3642;border-radius:5px;padding:1px 6px;font-size:13px;border-b
 .gruen{color:#7fe0a5}
 .kacheln{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0 6px}
 .kachel{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:4px;background:#243140;color:#eef2f6;box-shadow:0 2px 0 #121a22;padding:12px 14px;min-height:84px}
-.kachel b{font-size:17px}.kachel span{font-size:13px;font-weight:500;color:#aebdcb}
+.kachel b{font-size:17px;overflow-wrap:anywhere;hyphens:manual}.kachel span{font-size:13px;font-weight:500;color:#aebdcb}
 .kachel.gross{background:#ff8a1f;color:#1b1206;box-shadow:0 2px 0 #b75a00}.kachel.gross span{color:#3b2508}
 @media(max-width:620px){.kacheln{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:420px){.kachel{padding:10px 10px}.kachel b{font-size:15px}}
+.hinweis.warn{color:#ffd29a}
 @media(max-height:460px){.nutzen{display:none}.karte .inhalt{padding:12px 16px 6px}.karte .fuss{padding:8px 16px 10px}h2{font-size:19px;margin-bottom:6px}.wahl{gap:6px;margin:6px 0}.wahl button{min-height:38px;padding:6px 10px}.frage{font-size:15px;margin:6px 0}.hinweis{margin:6px 0}.kachel{min-height:60px;padding:8px 10px}.kachel span{display:none}h1{font-size:28px}.sanne{font-size:13px;margin:6px 0}}
 .tab{width:100%;border-collapse:collapse;margin:8px 0;font-size:15px}
 .tab td,.tab th{padding:5px 4px;border-bottom:1px solid #2a3643;text-align:left}.tab td:last-child{text-align:right;font-weight:700}
@@ -97,7 +99,10 @@ kbd{background:#2b3642;border-radius:5px;padding:1px 6px;font-size:13px;border-b
 body.touch #rad{bottom:auto;top:max(52px,env(safe-area-inset-top))}
 body.touch #funk{bottom:auto;top:max(56px,env(safe-area-inset-top))}
 @media(max-height:500px){body.touch .joy{width:120px;height:120px}body.touch #rad{transform:scale(.8);transform-origin:top left}}
-@media(max-width:560px){#hud{top:max(56px,calc(env(safe-area-inset-top) + 50px))}body.touch #rad{top:max(104px,calc(env(safe-area-inset-top) + 98px))}#score{font-size:15px}#lvlTxt{display:none}#tTurbo,#tKick{right:max(26px,env(safe-area-inset-right));width:62px;height:62px}#tTurbo{bottom:190px}#tKick{bottom:262px}}
+#knoepfe button.aus{opacity:.45}
+@media(max-width:900px){#knoepfe .tx{display:none}#knoepfe button{min-width:44px}}
+@media(max-width:700px){#hud{top:max(56px,calc(env(safe-area-inset-top) + 50px))}#lvlTxt{display:none}body.touch #rad{top:max(104px,calc(env(safe-area-inset-top) + 98px))}body.touch #funk{top:max(104px,calc(env(safe-area-inset-top) + 98px));left:auto;right:max(10px,env(safe-area-inset-right));transform:none;max-width:calc(100% - 210px)}}
+@media(max-width:560px){body.touch #funk{top:250px;left:50%;right:auto;transform:translateX(-50%);max-width:92%}#score{font-size:15px}#lvlTxt{display:none}#tTurbo,#tKick{right:max(26px,env(safe-area-inset-right));width:62px;height:62px}#tTurbo{bottom:190px}#tKick{bottom:262px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -107,9 +112,10 @@ body.touch #funk{bottom:auto;top:max(56px,env(safe-area-inset-top))}
 <div id="lvlTxt" class="hide"></div>
 <div id="hud" class="hide"><div id="score"></div><div id="zeit"></div></div>
 <div id="knoepfe" class="hide">
-  <button class="grau klein" id="bKam" title="Kamera wechseln (C)">Kamera</button>
+  <button class="grau klein" id="bKam" title="Kamera wechseln (C)"><span class="ic">📷</span><span class="tx"> Kamera</span></button>
   <button class="grau klein" id="bHappen" title="Wissenshappen">💡</button>
-  <button class="klein" id="bPause" title="Pause und Menü (Esc)">☰ Menü</button>
+  <button class="grau klein" id="bBall" title="Ball zurück zum Anstoß. Geht, sobald der Ball kurz ruht."><span class="ic">⟲</span><span class="tx"> Ball</span></button>
+  <button class="klein" id="bPause" title="Pause und Menü (Esc)"><span class="ic">☰</span><span class="tx"> Menü</span></button>
 </div>
 <div id="rad" class="hide" title="Motorleistung der vier Mecanum-Räder in Prozent, wie in MicroBlocks, und Akku"></div>
 <div id="rad2" class="hide"></div>
@@ -153,7 +159,7 @@ body.touch #funk{bottom:auto;top:max(56px,env(safe-area-inset-top))}
 //  three.js-Welt: X = x, Z = −y, Y = oben.
 // =====================================================================
 const $ = id => document.getElementById(id);
-const FASSUNG = 'querpass-v1.0';
+const FASSUNG = 'querpass-v1.1';
 const SPEICHER = 'sek1-querpass';
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const zahl = (v, n = 0) => (Math.round(v * 10 ** n) / 10 ** n).toString().replace('.', ',').replace('-', '−');
@@ -182,6 +188,7 @@ const ST = (() => { let roh = null; try { roh = localStorage.getItem(SPEICHER); 
   ST.training = ST.training || {};
   if (ST.kamera !== 'roboter') ST.kamera = 'halle';
   ST.titel = ST.titel || 0;
+  if (!['leicht', 'mittel', 'schwer'].includes(ST.niveau)) ST.niveau = ST.liga && (ST.liga.tag > 0 || ST.liga.saison > 1) ? 'mittel' : 'leicht';
   ST.freund = Object.assign({ format: 2, staerke: 2, zeit: 150 }, ST.freund);
   ST.duo = Object.assign({ art: 'gegen' }, ST.duo);
   ST.serie = ST.serie || 0; // Niederlagen in Folge in der Liga (Fahrhilfe)
@@ -245,7 +252,8 @@ function wandKollision(o, r, e, istBall) {
       const vn = o.v[0] * dx + o.v[1] * dy;
       if (vn < 0) {
         if (istBall) { bandeTreffer(o, dx, dy, vn); if (-vn > 1.2) ton('bande', Math.min(1, -vn / 10)) }
-        o.v[0] -= (1 + e) * vn * dx; o.v[1] -= (1 + e) * vn * dy;
+        if (istBall && -vn > 0.5) { o.v[0] = e * (o.v[0] - 2 * vn * dx); o.v[1] = e * (o.v[1] - 2 * vn * dy) } // Einfallswinkel = Ausfallswinkel
+        else { o.v[0] -= (1 + e) * vn * dx; o.v[1] -= (1 + e) * vn * dy }
       }
     }
   }
@@ -367,7 +375,48 @@ function klemmPruefen(ball, dt) {
     ball.v[0] += tx * 3.2; ball.v[1] += ty * 3.2; ball.klemmT = 0; ball.letzter = null; ton('tock', 0.5);
   }
 }
-function neuerBall() { return { p: [0, 0], v: [0, 0], letzter: null, seitBeruehrung: 9, klemm: [], klemmT: 0 } }
+// Eingeklemmt: zwei Berührungen aus fast entgegengesetzten Richtungen
+function klemmGegen(ball) { const K = ball.klemm; for (let i = 0; i < K.length; i++) for (let j = i + 1; j < K.length; j++) if (K[i][0] * K[j][0] + K[i][1] * K[j][1] < -0.3) return true; return false }
+function neuerBall() { return { p: [0, 0], v: [0, 0], letzter: null, seitBeruehrung: 9, klemm: [], klemmT: 0, sicher: [0, 0] } }
+
+// Liegt der Punkt im Spielfeld (Feld samt Torräumen)? Strahltest gegen das Feld-Vieleck.
+function imFeld(x, y) {
+  let innen = false;
+  for (let i = 0, j = POLY.length - 1; i < POLY.length; j = i++) {
+    const [xi, yi] = POLY[i], [xj, yj] = POLY[j];
+    if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) innen = !innen;
+  }
+  return innen;
+}
+// Roboter weicht dem Ball, wenn die Wand den Ball nicht weiter ausweichen lässt
+function roboterVomBall(ball, r) {
+  const c = Math.cos(r.th), s = Math.sin(r.th);
+  const rx = ball.p[0] - r.p[0], ry = ball.p[1] - r.p[1];
+  const lx = c * rx + s * ry, ly = -s * rx + c * ry;
+  const qx = clamp(lx, -ROB_A, ROB_A), qy = clamp(ly, -ROB_B, ROB_B);
+  let nx = lx - qx, ny = ly - qy, d = Math.hypot(nx, ny);
+  if (d >= BALL_R) return false;
+  if (d < 1e-6) { const ex = ROB_A - Math.abs(lx), ey = ROB_B - Math.abs(ly); if (ex < ey) { nx = Math.sign(lx) || 1; ny = 0; d = -ex } else { nx = 0; ny = Math.sign(ly) || 1; d = -ey } }
+  else { nx /= d; ny /= d }
+  const wx = c * nx - s * ny, wy = s * nx + c * ny, pen = BALL_R - d;
+  r.p[0] -= wx * pen; r.p[1] -= wy * pen;
+  const vn = r.v[0] * wx + r.v[1] * wy; if (vn > 0) { r.v[0] -= vn * wx; r.v[1] -= vn * wy }
+  return true;
+}
+// Die Wand gewinnt immer: Ball zurück aus der Wand, Roboter weichen, zuletzt Sicherheitsnetz
+function ballEinschliessen(ball, R) {
+  for (let it = 0; it < 3; it++) {
+    const x0 = ball.p[0], y0 = ball.p[1];
+    wandKollision(ball, BALL_R, 0.72, true);
+    // Nur wenn die Wand den Ball verschoben hat, müssen Roboter weichen; Zweikämpfe ohne Wand bleiben wie bisher
+    if (Math.abs(ball.p[0] - x0) + Math.abs(ball.p[1] - y0) < 1e-7) break;
+    let frei = true;
+    for (const r of R) if (roboterVomBall(ball, r)) { frei = false; wandKollision(r, ROB_R, 0.1, false) }
+    if (frei) break;
+  }
+  if (imFeld(ball.p[0], ball.p[1])) { ball.sicher[0] = ball.p[0]; ball.sicher[1] = ball.p[1] }
+  else { ball.p[0] = ball.sicher[0]; ball.p[1] = ball.sicher[1]; ball.v[0] *= -0.3; ball.v[1] *= -0.3 }
+}
 
 // Bahn des Balls bis zum Tor (gerade, bis zu sprungMax Abpraller an den Seitenbanden)
 function bahn(p, dir, laenge, sprungMax) {
@@ -627,10 +676,32 @@ function roboterMesh(r) {
 // ---------------- Ball, Visier, Marker, Jubel ----------------
 let ballMesh, visierLinie;
 const MARKER = new THREE.Group(); scene.add(MARKER);
+// Klassischer Fußball: 12 schwarze Fünfecke, 20 weiße Sechsecke (abgestumpftes Ikosaeder auf die Kugel gelegt).
+// Jedes Dreieck bekommt die Farbe der Fläche, die ein Strahl vom Mittelpunkt zuerst trifft; schmale Nähte dazwischen.
+function fussballGeo(r) {
+  const geo = new THREE.IcosahedronGeometry(r, 22), pos = geo.attributes.position, n = pos.count;
+  const ph = (1 + Math.sqrt(5)) / 2, ik = [];
+  [[-1, ph, 0], [1, ph, 0], [-1, -ph, 0], [1, -ph, 0], [0, -1, ph], [0, 1, ph], [0, -1, -ph], [0, 1, -ph], [ph, 0, -1], [ph, 0, 1], [-ph, 0, -1], [-ph, 0, 1]].forEach(v => ik.push(new THREE.Vector3(...v).normalize()));
+  const fl = [];
+  ik.forEach(v => fl.push({ n: v, d: 2.32744, f: 0 })); // Fünfecke über den Ecken des Ikosaeders
+  // Sechsecke über den Flächenmitten: je drei paarweise benachbarte Ecken
+  const nah = ik[0].dot(ik[1]) > 0.4 ? ik[0].dot(ik[1]) - 0.01 : 0.44;
+  for (let i = 0; i < 12; i++) for (let j = i + 1; j < 12; j++) for (let k = j + 1; k < 12; k++)
+    if (ik[i].dot(ik[j]) > nah && ik[j].dot(ik[k]) > nah && ik[i].dot(ik[k]) > nah) fl.push({ n: ik[i].clone().add(ik[j]).add(ik[k]).normalize(), d: 2.26728, f: 1 });
+  const farbe = new Float32Array(n * 3), m = new THREE.Vector3(), t = new THREE.Vector3();
+  const SCHWARZ = [0.07, 0.07, 0.08], WEISS = [0.96, 0.96, 0.94], NAHT = [0.55, 0.56, 0.58];
+  for (let i = 0; i < n; i += 3) {
+    m.set(0, 0, 0); for (let k = 0; k < 3; k++) m.add(t.fromBufferAttribute(pos, i + k)); m.normalize();
+    let b1 = -1, b2 = -1, f = 0; fl.forEach(F => { const w = m.dot(F.n) / F.d; if (w > b1) { b2 = b1; b1 = w; f = F.f } else if (w > b2) b2 = w });
+    const c = (b1 - b2) / b1 < 0.006 ? NAHT : f ? WEISS : SCHWARZ;
+    for (let k = 0; k < 3; k++) farbe.set(c, (i + k) * 3);
+  }
+  geo.setAttribute('color', new THREE.BufferAttribute(farbe, 3));
+  return geo;
+}
 function grundszene() {
   halle(); banden();
-  const cv = document.createElement('canvas'); cv.width = 128; cv.height = 64; const g = cv.getContext('2d'); g.fillStyle = '#f4f4f2'; g.fillRect(0, 0, 128, 64); g.fillStyle = '#ff8a1f'; for (let i = 0; i < 4; i++) g.fillRect(i * 32, 0, 12, 64);
-  ballMesh = new THREE.Mesh(new THREE.SphereGeometry(BALL_R, 24, 16), new THREE.MeshLambertMaterial({ map: new THREE.CanvasTexture(cv) }));
+  ballMesh = new THREE.Mesh(fussballGeo(BALL_R), new THREE.MeshLambertMaterial({ vertexColors: true }));
   ballMesh.castShadow = true; scene.add(ballMesh);
   const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(3 * 4), 3));
   visierLinie = new THREE.Line(lg, new THREE.LineDashedMaterial({ color: 0xffffff, dashSize: 0.25, gapSize: 0.18, transparent: true, opacity: 0.9 }));
@@ -723,12 +794,15 @@ const DT = 1 / 120;
 
 // ---------------- AG-Liga ----------------
 const LIGA = [
-  { id: 'achs', name: 'Achsbruch', staerke: [0.45], text: '1 gegen 1. Langsam, aber stur.' },
-  { id: 'loet', name: 'Lötzinn', staerke: [0.6], text: '1 gegen 1. Fährt immer hinter den Ball.' },
+  { id: 'achs', name: 'Achsbruch', staerke: [0.3], text: '1 gegen 1. Langsam, aber stur. Der richtige Gegner für das erste Spiel.' },
+  { id: 'loet', name: 'Lötzinn', staerke: [0.5], text: '1 gegen 1. Fährt immer hinter den Ball.' },
   { id: 'servo', name: 'Servo 5', staerke: [0.6, 0.5], text: '2 gegen 2. Dein Teambot hält hinten dicht.' },
   { id: 'kurz', name: 'Kurzschluss', staerke: [0.72, 0.62], text: '2 gegen 2. Schnell und mit Turbo.' },
   { id: 'schraub', name: 'Schraubzwinge', staerke: [0.76, 0.66], text: '2 gegen 2 mit Kicker. Ab hier braucht ihr ein Modul aus der Werkstatt.', kicker: true, braucht: 1 }
 ];
+// Niveau der Liga: verändert nur die Bots in deinen Spielen, gemerkt in ST.niveau
+const NIVEAU = { leicht: { name: 'Leicht', f: s => s * 0.75 }, mittel: { name: 'Mittel', f: s => s }, schwer: { name: 'Schwer', f: s => Math.min(0.95, s + 0.1) } };
+const niveauVon = () => NIVEAU[ST.niveau] || NIVEAU.leicht;
 // Spielplan: an Spieltag i spielt ihr gegen LIGA[i], die anderen vier Teams spielen untereinander (jedes Paar genau einmal)
 const PLAN = [[['loet', 'servo'], ['kurz', 'schraub']], [['achs', 'kurz'], ['servo', 'schraub']], [['achs', 'schraub'], ['loet', 'kurz']], [['achs', 'servo'], ['loet', 'schraub']], [['achs', 'loet'], ['servo', 'kurz']]];
 const teamName = id => id === 'du' ? ST.garage.name : (LIGA.find(t => t.id === id) || {}).name || id;
@@ -812,14 +886,38 @@ function aufstellen() {
   for (const r of SP.robots) { const k = pos[r.team][z[r.team]++]; r.p = [k[0], k[1]]; r.th = r.team === 0 ? 0 : Math.PI; r.v = [0, 0]; r.w = 0; r.ai.haengt = 0; r.ai.zurueck = 0; r.akku = 1; r.turbo = false }
   const b = SP.ball; b.p = [0, 0]; b.v = [0, 0]; b.letzter = null; b.klemmT = 0;
 }
+// Ball zurück: im Spiel neuer Anstoß ohne Tor (nur wenn der Ball ruht, damit es keinen Vorteil bringt)
+function ballZurueckErlaubt() { if (!SP || SP.phase !== 'spiel' || SP.prog || SP.ohneBall) return false; if (SP.modus === 'training') return !(SP.training && SP.training.tor > 0); const b = SP.ball; return (SP.ballRuhe || 0) > 2.5 && !SP.robots.some(r => Math.hypot(r.p[0] - b.p[0], r.p[1] - b.p[1]) < 2.2 && !klemmGegen(b)) }
+function ballZurueck(auto) {
+  if (!SP || SP.phase !== 'spiel' || SP.prog || SP.ohneBall) return;
+  SP.ballRuhe = 0;
+  if (SP.modus === 'training') {
+    if (SP.training && SP.training.id === 'aufwaermen') { if (SP.training.tor > 0) return; meldung('Ball zurück'); return aufwaermenStufe() }
+    const b = SP.ball; b.p = [0, 0]; b.v = [0, 0]; b.sicher = [0, 0]; b.klemmT = 0; meldung('Ball zurück'); return;
+  }
+  aufstellen(); SP.ball.sicher = [0, 0]; anstoss(auto ? 'Ball steckte fest' : 'Ball zurück');
+}
 function anstoss(t) { SP.phase = 'anstoss'; SP.phaseT = 1.3; meldung(t) }
 const kamModus = () => !SP || SP.modus === 'duo' || SP.prog ? 'halle' : ST.kamera;
 
 // ---------------- Training aufbauen ----------------
+// Aufwärmen vor dem ersten Ligaspiel: drei leere Tore, jedes gelingt sicher, nichts wird geschenkt
+const AUFWAERMEN = [
+  { du: [3.2, 0, 0], ball: [5.2, 0], tipp: () => `Der Ball liegt direkt vor dem leeren Tor. ${kamModus() === 'halle' ? (istTouch ? 'Schieb den linken Stick nach rechts' : 'Halte <kbd>D</kbd>') : (istTouch ? 'Schieb den linken Stick nach oben' : 'Halte <kbd>W</kbd>')} und fahr einfach dagegen.` },
+  { du: [2, -2.6, 0], ball: [4.6, -1.2], tipp: () => `Jetzt schräg: ${kamModus() === 'halle' ? (istTouch ? 'linker Stick nach rechts oben' : '<kbd>D</kbd> und <kbd>W</kbd> zusammen') : (istTouch ? 'linker Stick nach links oben' : '<kbd>W</kbd> und <kbd>A</kbd> zusammen')}. Mecanum-Räder fahren in jede Richtung, ohne zu drehen.` },
+  { du: [-1.5, 1.6, -0.6], ball: [2.5, 0.4], tipp: () => `Letztes Tor, diesmal schaut dein Roboter schief. ${istTouch ? 'Mit dem rechten Stick drehst du ihn' : 'Mit <kbd>Q</kbd> und <kbd>E</kbd> drehst du ihn'}. Erst die Front zum Tor drehen, dann hinter den Ball fahren und schieben.` }
+];
+function aufwaermenStufe() {
+  const T = SP.training, S = AUFWAERMEN[T.stufe], du = SP.du, b = SP.ball;
+  du.p = [S.du[0], S.du[1]]; du.th = S.du[2]; du.v = [0, 0]; du.w = 0;
+  b.p = S.ball.slice(); b.v = [0, 0]; b.sicher = b.p.slice(); T.seit = 0; T.tor = 0;
+  funk('<b>Sanne:</b> ' + S.tipp(), 12);
+}
 function trainingAufbau(id) {
   const T = SP.training = { id, t: 0, fertig: false };
   const du = SP.du, b = SP.ball;
   SP.zeit = 0;
+  if (id === 'aufwaermen') { T.stufe = 0; aufwaermenStufe() }
   if (id === 'frei') { du.p = [-3, 0]; funk('<b>Sanne:</b> Kein Gegner, keine Uhr. Probier, wie sich Seitwärts und Drehen gleichzeitig anfühlen.', 7) }
   if (id === 'slalom') {
     SP.ohneBall = true; b.p = [0, -60];
@@ -864,6 +962,14 @@ function trainingSchritt(dt) {
     // Ball im Tor? zurück in die Mitte
     if (Math.abs(b.p[0]) > FX + BALL_R) { b.p = [0, 0]; b.v = [0, 0] }
   }
+  if (T.id === 'aufwaermen') {
+    T.seit += dt;
+    $('lvlTxt').innerHTML = `Aufwärmen · Tor ${Math.min(3, T.stufe + 1)} von 3`;
+    if (T.tor) { T.tor -= dt; if (T.tor <= 0) { T.stufe++; if (T.stufe >= AUFWAERMEN.length) return aufwaermenFertig(); aufwaermenStufe() } return }
+    if (b.p[0] > FX + BALL_R && Math.abs(b.p[1]) < TOR) { T.tor = 1.4; jubel(FX, [0xffd000, 0xff8a1f, 0xffffff]); ton('tor', 1); meldung('Tor!', `${T.stufe + 1} von 3`) }
+    else if (b.p[0] < -FX - BALL_R) { meldung('Nochmal', 'Ball und Roboter stehen wieder bereit'); aufwaermenStufe() }
+    else if (T.seit > 20) { T.seit = 0; funk('<b>Sanne:</b> ' + AUFWAERMEN[T.stufe].tipp() + ' Steckt der Ball fest, hilft „⟲ Ball“.', 10) }
+  }
   if (T.id === 'slalom') $('lvlTxt').innerHTML = `Seitwärts-Slalom · Tor ${Math.min(5, T.naechstes + 1)} von 5`;
 }
 function trainingFertig(zeit, info) {
@@ -875,6 +981,20 @@ function trainingFertig(zeit, info) {
   melden({ typ: 'training', id: T.id, sterne });
   jubel(SP.du.p[0], [0xffd000, 0xff8a1f, 0xffffff]); ton('tor', 1);
   const jetzt = SP; setTimeout(() => { if (SP === jetzt) trainingBericht(D, sterne, zeit, info, alt) }, 1100);
+}
+
+function aufwaermenFertig() {
+  const T = SP.training; T.fertig = true; SP.phase = 'ende'; $('knoepfe').classList.add('hide');
+  ST.aufgewaermt = true; sichern(); melden({ typ: 'training', id: 'aufwaermen', sterne: 0 });
+  const jetzt = SP; setTimeout(() => {
+    if (SP !== jetzt) return;
+    zeigeSpiel(false);
+    const G = LIGA[0];
+    karte(`<h2>Aufgewärmt</h2><p>Drei von drei. So fühlt sich ein Tor an.</p>
+      <div class="sanne"><b>Sanne:</b> Jetzt gilt es: ${esc(G.name)} ist langsam, steht aber im Weg. Fahr hinter den Ball, dann schieb ihn Richtung Tor. Die anderen Teams der Liga werden von Spieltag zu Spieltag stärker.</div>`,
+      knopf('aLos', 'Zum ersten Spieltag') + knopf('aNochmal', 'Nochmal aufwärmen', 'grau') + knopf('aMenu', 'Menü', 'grau'));
+    auf('aLos', ligaMenue); auf('aNochmal', () => spielStart({ modus: 'training', id: 'aufwaermen' })); auf('aMenu', menue);
+  }, 1300);
 }
 
 // ---------------- Programm ausführen ----------------
@@ -995,6 +1115,7 @@ const IM_SPIEL = () => SP && ['spiel', 'anstoss', 'tor'].includes(SP.phase);
 addEventListener('keydown', e => {
   if (e.target && e.target.tagName === 'INPUT') return;
   tasten[e.code] = true;
+  if (e.code === 'KeyR' && IM_SPIEL() && !pausiert) ballKnopf();
   if (e.code === 'KeyC' && IM_SPIEL() && !pausiert && SP.modus !== 'duo' && !SP.prog) kameraWechsel();
   if ((e.code === 'Escape' || e.code === 'KeyP') && SP && SP.phase !== 'ende' && $('ovKarte').classList.contains('hide')) pausieren(!pausiert);
   if (/^Arrow|Space|Enter|NumpadEnter/.test(e.code) && IM_SPIEL()) e.preventDefault();
@@ -1047,7 +1168,7 @@ function menschSteuern(r, inp) {
   if (inp.kick) kicken(SP.ball, r);
 }
 // Für automatische Tests: Eingabe von außen
-let testEingabe = null;
+let testSteuer = null, testEingabe = null;
 
 // ---------------- Schritt ----------------
 function schritt(dt) {
@@ -1068,19 +1189,26 @@ function schritt(dt) {
       else if (SP.golden && SP.zeit <= 0) { if (SP.cfg.pokal) { SP.zeit = 60; meldung('Golden Goal', 'Im Finale gibt es kein Unentschieden') } else return spielEnde() }
     }
   }
+  if (testSteuer) testSteuer(SP);
   if (SP.phase === 'ausfuehren') progSchritt(dt);
   for (const r of R) if (!(SP.prog && r === SP.du)) roboterSchritt(r, dt, SP.hilfe);
   for (let i = 0; i < R.length; i++) for (let j = i + 1; j < R.length; j++) roboterGegenRoboter(R[i], R[j]);
+  for (const r of R) { wandKollision(r, ROB_R, 0.1, false); if (imFeld(r.p[0], r.p[1])) r.sicher = [r.p[0], r.p[1]]; else if (r.sicher) { r.p[0] = r.sicher[0]; r.p[1] = r.sicher[1]; r.v[0] = r.v[1] = 0 } }
   if (!SP.ohneBall) {
     b.klemm = [];
-    for (let k = 0; k < 2; k++) { ballSchritt(b, dt / 2); for (const r of R) ballGegenRoboter(b, r) }
+    for (let k = 0; k < 2; k++) { ballSchritt(b, dt / 2); for (const r of R) ballGegenRoboter(b, r); ballEinschliessen(b, R) }
     klemmPruefen(b, dt);
     if (b.letzter && b.letzter.spieler === 0 && b.seitBeruehrung > 0.08 && b.seitBeruehrung < 0.1 && !b.klemm.length) STAT.schussMax = Math.max(STAT.schussMax, Math.hypot(b.v[0], b.v[1]));
+  }
+  // Netz unter der Wandphysik: ruht der Ball eingeklemmt oder liegt er doch draußen, kommt er zum Anstoß zurück
+  if (SP.phase === 'spiel' && !SP.ohneBall && !SP.prog) {
+    SP.ballRuhe = Math.hypot(b.v[0], b.v[1]) < 0.6 ? (SP.ballRuhe || 0) + dt : 0;
+    if ((SP.ballRuhe > 5 && klemmGegen(b)) || !imFeld(b.p[0], b.p[1])) ballZurueck(true);
   }
   if (SP.modus === 'training') return trainingSchritt(dt);
   if (SP.phase === 'spiel') {
     schussPruefen();
-    if (b.p[0] > FX + BALL_R) torGefallen(0); else if (b.p[0] < -FX - BALL_R) torGefallen(1);
+    if (Math.abs(b.p[1]) < TOR && b.p[0] > FX + BALL_R) torGefallen(0); else if (Math.abs(b.p[1]) < TOR && b.p[0] < -FX - BALL_R) torGefallen(1);
   }
 }
 
@@ -1138,7 +1266,7 @@ function menue() {
     <div class="sanne"><b>Sanne:</b> ${erst ? 'Hi, ich bin Sanne aus Doetinchem und diese Woche zu Gast in eurer Robotik-AG. Bei uns fahren solche Roboter mit Mecanum-Rädern. Die können seitwärts, schräg und auf der Stelle drehen. Fang einfach an, die Bots sind nicht klug, aber sie geben nie auf.' : wahl(['Halle ist frei.', 'Akkus sind geladen.', 'Die Bots warten schon. Die warten immer.', 'Was steht heute an?'])}</div>
     <div class="kacheln">
       <button class="kachel gross" id="mLiga"><b>🏆 AG-Liga</b><span>${ligaInfo}</span></button>
-      <button class="kachel" id="mFreund"><b>⚽ Freundschaftsspiel</b><span>Gegner, Stärke und Zeit selbst wählen</span></button>
+      <button class="kachel" id="mFreund"><b>⚽ Freundschafts&shy;spiel</b><span>Gegner, Stärke und Zeit selbst wählen</span></button>
       <button class="kachel" id="mDuo"><b>👥 Zu zweit</b><span>An einem Gerät, gegeneinander oder zusammen</span></button>
       <button class="kachel" id="mTraining"><b>🎯 Training</b><span>Slalom, Zielschießen, Programmieren · ${tSum} von 15 ★</span></button>
       <button class="kachel" id="mWerk"><b>🔧 Werkstatt</b><span>Module: ${modulZahl()} von 4 eingebaut</span></button>
@@ -1172,14 +1300,18 @@ function ligaMenue() {
     const G = LIGA[L.tag], gesperrt = G.braucht && modulZahl() < G.braucht;
     info = `<div class="naechst"><b>Spieltag ${L.tag + 1}: gegen ${esc(G.name)}</b><br>${G.text}${SP_HILFE()}</div>`;
     if (gesperrt) info += `<div class="sanne"><b>Sanne:</b> ${esc(G.name)} spielt mit Kicker. Ohne mindestens ein Modul aus der Werkstatt lasse ich euch da nicht ran. Such dir eins aus, alle vier helfen.</div>`;
-    fuss = (gesperrt ? knopf('lWerk', '🔧 Zur Werkstatt') : knopf('lStart', 'Anpfiff')) + knopf('lZu', 'Zurück', 'grau');
+    const erst = L.saison === 1 && ((!ST.aufgewaermt && L.tag === 0) || ST.serie >= 1);
+    if (erst) info += `<div class="sanne"><b>Sanne:</b> ${L.tag === 0 && !ST.aufgewaermt ? 'Erstes Spiel? Dann wärm dich vorher eine Minute auf' : 'Letztes Spiel verloren? Eine Minute Aufwärmen hilft'}: drei Schüsse aufs leere Tor, ohne Gegner und ohne Uhr.</div>`;
+    fuss = (gesperrt ? knopf('lWerk', '🔧 Zur Werkstatt') : erst ? knopf('lAuf', 'Aufwärmen (1 Min.)') + knopf('lStart', 'Direkt anpfeifen', 'grau') : knopf('lStart', 'Anpfiff')) + knopf('lZu', 'Zurück', 'grau');
   }
-  karte(`<h2>🏆 AG-Liga · Saison ${L.saison}${ST.titel ? ` · ${ST.titel}× Pokal` : ''}</h2>${info}${tabelleHTML()}
+  const niv = `<div class="reihe"><span>Niveau</span><div class="seg">${Object.keys(NIVEAU).map(k => `<button data-niv="${k}" class="${niveauVon() === NIVEAU[k] ? 'an' : ''}">${NIVEAU[k].name}</button>`).join('')}</div></div>`;
+  karte(`<h2>🏆 AG-Liga · Saison ${L.saison}${ST.titel ? ` · ${ST.titel}× Pokal` : ''}</h2>${info}${niv}<p class="hinweis">Leicht: Gegner 25 % langsamer. Schwer: Gegner schneller und klüger. Jederzeit änderbar.</p>${tabelleHTML()}
     <p class="hinweis">3 Punkte für einen Sieg, 1 für ein Unentschieden. Bei Punktgleichheit zählt die Tordifferenz: geschossene minus kassierte Tore. Die zwei Besten spielen das Pokalfinale. Ein Spiel, das du abbrichst, zählt nicht.</p>`, fuss, true);
-  auf('lZu', menue); auf('lWerk', () => werkstatt());
+  $('karteInhalt').querySelectorAll('[data-niv]').forEach(b => b.onclick = () => { ST.niveau = b.dataset.niv; sichern(); ligaMenue() });
+  auf('lZu', menue); auf('lWerk', () => werkstatt()); auf('lAuf', () => spielStart({ modus: 'training', id: 'aufwaermen' }));
   auf('lNeu', () => { ligaNeu(L.saison + 1); ligaMenue() });
-  auf('lStart', () => { const G = LIGA[L.tag]; spielStart({ modus: 'liga', tag: L.tag, gegner: G.id, bots: G.staerke.map(s => Math.min(0.95, s + saisonPlus())), botKicker: !!G.kicker, zeit: 150, golden: false }) });
-  auf('lPokal', () => { const s = staerke(L.pokal.gegner) + 0.02; spielStart({ modus: 'liga', pokal: true, tag: 5, gegner: L.pokal.gegner, bots: [s, s - 0.08, s - 0.12].map(v => clamp(v, 0.4, 0.95)), botKicker: true, zeit: 150, golden: true }) });
+  auf('lStart', () => { const G = LIGA[L.tag]; spielStart({ modus: 'liga', tag: L.tag, gegner: G.id, bots: G.staerke.map(s => niveauVon().f(Math.min(0.95, s + saisonPlus()))), botKicker: !!G.kicker, zeit: 150, golden: false }) });
+  auf('lPokal', () => { const s = staerke(L.pokal.gegner) + 0.02; spielStart({ modus: 'liga', pokal: true, tag: 5, gegner: L.pokal.gegner, bots: [s, s - 0.08, s - 0.12].map(v => niveauVon().f(clamp(v, 0.4, 0.95))), botKicker: true, zeit: 150, golden: true }) });
 }
 const SP_HILFE = () => ST.serie >= 3 ? '<br><span class="gruen">Fahrhilfe an: Die Bots fahren 20 % langsamer, bis ihr wieder gewinnt.</span>' : '';
 
@@ -1210,16 +1342,17 @@ function duoMenue() {
       <tr><td>Turbo</td><td><kbd>F</kbd></td><td><kbd>Shift rechts</kbd></td></tr>
       <tr><td>Kick (mit Modul)</td><td><kbd>Leertaste</kbd></td><td><kbd>Enter</kbd></td></tr>
       <tr><td>Gamepad</td><td>erstes Gamepad</td><td>zweites Gamepad</td></tr></table>
-    <p class="hinweis">Beide steuern so, wie sie auf den Bildschirm schauen: oben ist oben. Auf dem Tablet geht „Zu zweit“ nur mit Tastatur oder zwei Gamepads.</p>`,
+    <p class="hinweis">Beide steuern so, wie sie auf den Bildschirm schauen: oben ist oben.</p>${istTouch ? '<p class="hinweis warn" id="dWarn">Auf Handy und Tablet gibt es für „Zu zweit“ keine Touch-Steuerung. Es geht nur mit angeschlossener Tastatur oder zwei Gamepads.</p>' : ''}`,
     knopf('dStart', 'Anpfiff') + knopf('dZu', 'Zurück', 'grau'));
   $('karteInhalt').querySelectorAll('[data-d]').forEach(b => b.onclick = () => { D.art = b.dataset.d; sichern(); duoMenue() });
   auf('dZu', menue);
-  auf('dStart', () => spielStart({ modus: 'duo', art: D.art === 'zusammen' ? 'zusammen' : 'gegen', mitBots: D.art === 'gegenBots', zeit: 150, golden: true }));
+  let gewarnt = !istTouch;
+  auf('dStart', () => { if (!gewarnt) { gewarnt = true; $('dStart').textContent = 'Trotzdem starten'; $('dWarn').scrollIntoView({ block: 'nearest' }); return } spielStart({ modus: 'duo', art: D.art === 'zusammen' ? 'zusammen' : 'gegen', mitBots: D.art === 'gegenBots', zeit: 150, golden: true }) });
 }
 
 // ---------------- Training ----------------
 function trainingMenue() {
-  karte(`<h2>🎯 Training</h2><div class="liste">${TRAINING.map(t => {
+  karte(`<h2>🎯 Training</h2><div class="liste"><div class="zeile2"><div><b>Aufwärmen</b><br><span>Drei Schüsse aufs leere Tor, ohne Gegner. Gut vor dem ersten Ligaspiel.</span></div><button data-t="aufwaermen">Los</button></div>${TRAINING.map(t => {
     const s = ST.training[t.id] || 0;
     return `<div class="zeile2"><div><b>${t.name}</b> ${t.sterne || t.bloecke ? `<span class="sterne">${sterneTxt(s)}</span>` : ''}<br><span>${t.text}</span></div><button data-t="${t.id}">${s ? 'Nochmal' : 'Los'}</button></div>`
   }).join('')}</div><p class="hinweis">Sterne gibt es für Zeit (Slalom, Zielschießen) oder für kurze Programme (Programmieren).</p>`, knopf('tZu', 'Zurück', 'grau'));
@@ -1290,6 +1423,7 @@ function steuerung(zurueck) {
       <tr><td>Turbo (kostet Akku)</td><td><kbd>F</kbd> oder <kbd>Shift</kbd></td></tr>
       <tr><td>Kick (Modul aus der Werkstatt)</td><td><kbd>Leertaste</kbd></td></tr>
       <tr><td>Kamera wechseln</td><td><kbd>C</kbd></td></tr>
+      <tr><td>Ball zurück zum Anstoß (wenn er ruht und kein Roboter in der Nähe ist)</td><td><kbd>R</kbd> oder Knopf „⟲ Ball“</td></tr>
       <tr><td>Pause und Menü</td><td><kbd>Esc</kbd> oder Knopf „☰ Menü“</td></tr>
       <tr><td>Gamepad</td><td>linker Stick fahren, rechter Stick drehen, A Kick, RB Turbo</td></tr>
       <tr><td>Tablet</td><td>linker Kreis fahren, rechter Kreis drehen, Knöpfe für Turbo und Kick</td></tr>
@@ -1360,7 +1494,7 @@ const MODULE = {
       return { frage: `${eigen ? `Dein härtester Ballkontakt im letzten Spiel: ${zahl(ST.werte.schussLetzt, 1)} m/s, gerundet ${v} m/s.` : `Ein Ball rollt mit ${v} m/s.`} Wie weit kommt er in ${zahl(t, 1)} s (ohne Abbremsen)?`, richtig: r, opts: [r, v + t, Math.round(v / t * 10) / 10, r * 2], einheit: 'm', warum: ['Weg = Geschwindigkeit · Zeit', 'Weg = Geschwindigkeit + Zeit', 'Weg = Geschwindigkeit ÷ Zeit'], tipp: `In 1 s rollt der Ball ${v} m. Wie viel ist das in ${zahl(t, 1)} s?`, loesung: `${v} m/s · ${zahl(t, 1)} s = ${zahl(r, 1)} m.` };
     }, () => {
       const [d, v] = wahl([[8, 4], [6, 4], [8, 5], [6, 8], [8, 10], [4, 8]]), r = d / v;
-      return { frage: `Vom Mittelpunkt bis zum Tor sind es ${d} m. Dein Schuss rollt mit ${v} m/s. Wie lange braucht der Ball (ohne Abbremsen)?`, richtig: r, opts: [r, d * v, d - v, v / d], einheit: 's', warum: ['Zeit = Weg ÷ Geschwindigkeit', 'Zeit = Weg · Geschwindigkeit', 'Zeit = Weg − Geschwindigkeit'], tipp: `Wie oft passen ${v} m in ${d} m? So viele Sekunden.`, loesung: `${d} m ÷ ${v} m/s = ${zahl(r, 2)} s.` };
+      return { frage: `Dein Roboter steht ${d} m vor dem Tor. Dein Schuss rollt mit ${v} m/s. Wie lange braucht der Ball (ohne Abbremsen)?`, richtig: r, opts: [r, d * v, d + v, v / d], einheit: 's', warum: ['Zeit = Weg ÷ Geschwindigkeit', 'Zeit = Weg · Geschwindigkeit', 'Zeit = Weg − Geschwindigkeit'], tipp: `Wie oft passen ${v} m in ${d} m? So viele Sekunden.`, loesung: `${d} m ÷ ${v} m/s = ${zahl(r, 2)} s.` };
     }]
   },
   visier: {
@@ -1379,10 +1513,10 @@ const MODULE = {
     happen: () => `<b>Übersetzung.</b> Greifen zwei Zahnräder ineinander, drehen sie im umgekehrten Verhältnis ihrer Zähne. Ein kleines Rad mit 12 Zähnen treibt ein großes mit 36 Zähnen: Das große ist 3-mal so groß, also dreht es 3-mal langsamer, aber mit mehr Kraft.${SVG(300, 120, zahnrad(95, 60, 22, 12, '#ffb15c') + zahnrad(175, 60, 52, 36, '#8fc7ff') + '<text x="95" y="112" font-size="12" text-anchor="middle">12 Zähne</text><text x="230" y="112" font-size="12" text-anchor="middle">36 Zähne</text>')}`,
     aufgaben: [() => {
       const m = wahl([10, 12, 15, 20]), k = wahl([2, 3, 4]), a = m * k, U = wahl([240, 360, 480, 600]), r = U / k;
-      return { frage: `Das Motorrad hat ${m} Zähne und treibt ein Achsrad mit ${a} Zähnen. Der Motor dreht ${U}-mal pro Minute. Wie oft dreht sich das Achsrad pro Minute?`, richtig: r, opts: [r, U * k, U, U - a], einheit: '', warum: [`Das Achsrad ist ${k}-mal so groß, also braucht es ${k} Motorumdrehungen für eine eigene`, 'Größere Zahnräder drehen sich immer schneller', 'Man zieht die Zähne von der Drehzahl ab'], tipp: `Wie oft passt ${m} in ${a}? So viel langsamer dreht das große Rad.`, loesung: `${a} ÷ ${m} = ${k}, also ${U} ÷ ${k} = ${r} Umdrehungen pro Minute.` };
+      return { frage: `Das Motorritzel hat ${m} Zähne und treibt ein Achsrad mit ${a} Zähnen. Der Motor dreht ${U}-mal pro Minute. Wie oft dreht sich das Achsrad pro Minute?`, richtig: r, opts: [r, U * k, U, U - a], einheit: '', warum: [`Das Achsrad ist ${k}-mal so groß, also braucht es ${k} Motorumdrehungen für eine eigene`, 'Größere Zahnräder drehen sich immer schneller', 'Man zieht die Zähne von der Drehzahl ab'], tipp: `Wie oft passt ${m} in ${a}? So viel langsamer dreht das große Rad.`, loesung: `${a} ÷ ${m} = ${k}, also ${U} ÷ ${k} = ${r} Umdrehungen pro Minute.` };
     }, () => {
       const f = wahl([2, 3]), m = wahl([24, 30, 36, 48]), r = m / f;
-      return { frage: `Für das Tempo-Getriebe soll sich das Achsrad ${f === 2 ? 'doppelt' : 'dreimal'} so schnell drehen wie das Motorrad. Das Motorrad hat ${m} Zähne. Wie viele Zähne braucht das Achsrad?`, richtig: r, opts: [r, m * f, m + f, m - f], einheit: '', warum: [`Ein Rad mit ${f === 2 ? 'halb' : 'einem Drittel so'} vielen Zähnen dreht sich ${f === 2 ? 'doppelt' : 'dreimal'} so oft`, 'Mehr Zähne machen das Rad schneller', 'Beide Räder brauchen gleich viele Zähne'], tipp: 'Kleineres Rad = schnelleres Rad. Wie groß muss es im Vergleich sein?', loesung: `${m} ÷ ${f} = ${r} Zähne: Bei jeder Motorumdrehung dreht sich das kleine Rad ${f}-mal.` };
+      return { frage: `Für das Tempo-Getriebe soll sich das Achsrad ${f === 2 ? 'doppelt' : 'dreimal'} so schnell drehen wie das Motorrad. Das Motorritzel hat ${m} Zähne. Wie viele Zähne braucht das Achsrad?`, richtig: r, opts: [r, m * f, m + f, m - f], einheit: '', warum: [`Ein Rad mit ${f === 2 ? 'halb' : 'einem Drittel so'} vielen Zähnen dreht sich ${f === 2 ? 'doppelt' : 'dreimal'} so oft`, 'Mehr Zähne machen das Rad schneller', 'Beide Räder brauchen gleich viele Zähne'], tipp: 'Kleineres Rad = schnelleres Rad. Wie groß muss es im Vergleich sein?', loesung: `${m} ÷ ${f} = ${r} Zähne: Bei jeder Motorumdrehung dreht sich das kleine Rad ${f}-mal.` };
     }]
   },
   akku: {
@@ -1480,7 +1614,7 @@ function scoreZeigen() {
   const a = duo ? 'Spieler 1' : esc(ST.garage.name), b = duo ? 'Spieler 2' : SP.modus === 'liga' ? esc(teamName(SP.cfg.gegner)) : 'Bots';
   $('score').innerHTML = `<span class="du">${a} ${SP.tore[0]}</span> : <span class="bot">${SP.tore[1]} ${b}</span>`;
 }
-function zeitText() { if (!SP) return ''; if (SP.modus === 'training') return SP.training && SP.training.id !== 'frei' && !SP.prog ? zahl(SP.training.t, 1) + ' s' : ''; const z = Math.max(0, Math.ceil(SP.zeit)); return SP.golden ? 'Golden Goal' : `${Math.floor(z / 60)}:${String(z % 60).padStart(2, '0')}` }
+function zeitText() { if (!SP) return ''; if (SP.modus === 'training') return SP.training && SP.training.id !== 'frei' && SP.training.id !== 'aufwaermen' && !SP.prog ? zahl(SP.training.t, 1) + ' s' : ''; const z = Math.max(0, Math.ceil(SP.zeit)); return SP.golden ? 'Golden Goal' : `${Math.floor(z / 60)}:${String(z % 60).padStart(2, '0')}` }
 function zeigeSpiel(an) {
   ['hud', 'knoepfe', 'rad', 'lvlTxt'].forEach(i => $(i).classList.toggle('hide', !an));
   const touch = an && istTouch && !(SP && (SP.prog || SP.modus === 'duo'));
@@ -1494,7 +1628,7 @@ function zeigeSpiel(an) {
 }
 function hudTitel() {
   if (!SP) return; const c = SP.cfg;
-  $('lvlTxt').textContent = SP.modus === 'liga' ? (c.pokal ? 'Pokalfinale' : `AG-Liga · Spieltag ${c.tag + 1}`) + (SP.hilfe ? ' · Fahrhilfe' : '') : SP.modus === 'freund' ? 'Freundschaftsspiel' : SP.modus === 'duo' ? 'Zu zweit' : TRAINING.find(t => t.id === c.id).name;
+  $('lvlTxt').textContent = SP.modus === 'liga' ? (c.pokal ? 'Pokalfinale' : `AG-Liga · Spieltag ${c.tag + 1}`) + (SP.hilfe ? ' · Fahrhilfe' : '') : SP.modus === 'freund' ? 'Freundschaftsspiel' : SP.modus === 'duo' ? 'Zu zweit' : (TRAINING.find(t => t.id === c.id) || { name: 'Aufwärmen' }).name;
 }
 function radAnzeige() {
   const r = SP.du.rad, A = SP.du.akku;
@@ -1508,7 +1642,7 @@ let radT = 0, zeitT = 0;
 function ui(dt) {
   if (meldT > 0) { meldT -= dt; if (meldT <= 0) $('meldung').classList.add('hide') }
   if (funkT > 0) { funkT -= dt; if (funkT <= 0) $('funk').classList.add('hide') }
-  radT -= dt; if (radT <= 0 && SP && SP.phase !== 'ende') { radT = 0.07; radAnzeige() }
+  radT -= dt; if (radT <= 0 && SP && SP.phase !== 'ende') { radT = 0.07; radAnzeige(); $('bBall').classList.toggle('aus', !ballZurueckErlaubt()); $('bBall').classList.toggle('hide', !!SP.prog || !!SP.ohneBall) }
   zeitT -= dt; if (zeitT <= 0) {
     zeitT = 0.25; const z = zeitText(); $('zeit').textContent = z; $('zeit').classList.toggle('hide', !z);
     if (SP && SP.modus !== 'training') tafelZeigen(`${SP.tore[0]} : ${SP.tore[1]}`, z); else tafelZeigen('ROBOTIK-AG', SP && SP.modus === 'training' ? 'Training' : 'Querpass');
@@ -1543,7 +1677,9 @@ function abbrechen(was, f) {
 $('bNeu').onclick = () => abbrechen('bNeu', () => { const c = SP && SP.cfg; pausieren(false); if (c) spielStart(c) });
 $('bMenu').onclick = () => abbrechen('bMenu', () => { pausieren(false); menue() });
 $('bKam').onclick = () => kameraWechsel();
-function kameraWechsel() { ST.kamera = ST.kamera === 'halle' ? 'roboter' : 'halle'; sichern(); funk(ST.kamera === 'halle' ? 'Hallenkamera: Oben auf dem Bildschirm ist oben.' : 'Roboterkamera: Vorn ist die Front des Roboters.', 3) }
+function ballKnopf() { if (ballZurueckErlaubt()) ballZurueck(false); else if (SP && SP.phase === 'spiel' && !SP.prog) funk('Ball zurück geht, wenn der Ball ein paar Sekunden ruht und kein Roboter in der Nähe ist. Ein festgeklemmter Ball kommt von selbst zurück.', 4) }
+$('bBall').onclick = ballKnopf;
+function kameraWechsel() { ST.kamera = ST.kamera === 'halle' ? 'roboter' : 'halle'; sichern(); funk(ST.kamera === 'halle' ? 'Hallenkamera: Oben auf dem Bildschirm ist oben.' : 'Roboterkamera: Vorn ist die Front des Roboters.', 3); if (SP && SP.training && SP.training.id === 'aufwaermen' && !SP.training.fertig) { const st = SP.training.stufe; setTimeout(() => { if (SP && SP.training && SP.training.stufe === st && !SP.training.fertig) funk('<b>Sanne:</b> ' + AUFWAERMEN[st].tipp(), 10) }, 3000) } }
 
 // ---------------- Ton (WebAudio) ----------------
 let AC = null;
@@ -1564,6 +1700,7 @@ window.__qp = {
   physik(n) { for (let i = 0; i < n; i++) schritt(DT) },
   zustand: () => SP && ({ phase: SP.phase, modus: SP.modus, tore: SP.tore.slice(), zeit: SP.zeit, du: { p: SP.du.p.slice(), th: SP.du.th, akku: SP.du.akku }, ball: { p: SP.ball.p.slice(), v: SP.ball.v.slice() }, stat: STAT, robots: SP.robots.map(r => ({ team: r.team, p: r.p.slice(), spieler: r.spieler })), training: SP.training && { id: SP.training.id, fertig: SP.training.fertig, t: SP.training.t } }),
   eingabe(o) { testEingabe = o ? Object.assign({ fx: 0, fy: 0, rot: 0, turbo: false, kick: false }, o) : null },
+  steuer(f) { testSteuer = f },
   ST, spielStart, menue, werkstatt, ligaMenue, spielEnde, progStart, setze(f) { f(SP) }, AUF: () => AUF, LIGA, tabelle
 };
 menue(); kameraSetzen(0, true, 'menu');
