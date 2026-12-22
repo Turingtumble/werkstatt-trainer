@@ -48,6 +48,7 @@
   #radio{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);max-width:min(620px,92vw);background:var(--panel);border:1px solid #2a3346;border-radius:12px;padding:10px 14px;font-size:15px;pointer-events:none;transition:opacity .3s}
   #helpbar{position:fixed;left:50%;top:70px;transform:translateX(-50%);background:var(--panel);border:1px solid var(--acc);border-radius:12px;padding:10px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center;max-width:92vw}
   #hint{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);color:var(--dim);font-size:14px;pointer-events:none;text-align:center}
+  @media (max-width:560px){#hint{bottom:118px}}
   .tiny{font-size:12px;color:var(--dim)}
   .modcard{max-width:640px;padding:14px 18px}.modcard h2{font-size:17px;margin-bottom:4px}.modcard p{font-size:14px;margin:4px 0}
   .modcard .facts{display:flex;gap:14px;flex-wrap:wrap;margin:6px 0;padding:6px 10px;font-size:14px}
@@ -634,24 +635,29 @@ function draw(dt){
   // Himmel
   const sky=cx.createLinearGradient(0,0,0,H);
   if(bgIdx===2){ sky.addColorStop(0,'#030305'); sky.addColorStop(1,'#120c0a'); }
-  else { sky.addColorStop(0,'#02030a'); sky.addColorStop(1,'#0b1222'); }
+  else { sky.addColorStop(0,'#010207'); sky.addColorStop(1,'#060913'); }   // keine Luft, also fast schwarz bis zum Horizont
   cx.fillStyle=sky; cx.fillRect(0,0,W,H);
   const camX = L ? G.cam - 0.3*(W/SCALE) : performance.now()/1000*3;
   const groundY = H*0.7;
   const sx = x => (x-camX)*SCALE, sy = y => groundY - y*SCALE;
   // Sterne + Erde
   if(bgIdx!==2){
-    for(const s of STARS){ const x=((s.x*W - camX*SCALE*0.03)%W+W)%W; cx.globalAlpha=0.5+0.5*Math.sin(G.t*1.5+s.p); cx.fillStyle='#fff'; cx.fillRect(x,s.y*H,s.s,s.s); }
+    for(const s of STARS){ const x=s.x*W; cx.globalAlpha=0.5+0.5*Math.sin(G.t*1.5+s.p); cx.fillStyle='#fff'; cx.fillRect(x,s.y*H,s.s,s.s); }
     cx.globalAlpha=1;
-    const ex=W*0.8, er=Math.max(30,Math.min(W,H)*0.1), ey=Math.max(H*0.18,er+56);
+    // Sterne und Erde sind so weit weg, dass sie beim Laufen stehen bleiben. Nur die Hügel ziehen vorbei.
+    const er=Math.max(13,Math.min(26,Math.min(W,H)*0.034)), ex=W*0.72, ey=Math.max(H*0.27,er+70);
     // Erdbild: „Blue Marble“ (NASA, gemeinfrei) mit gerechneten Wolken, fertig als Kugel mit Tag-Nacht-Grenze. Ein Bild je Durchgang, sonst nichts zu rechnen.
-    cx.fillStyle='#02040b'; cx.beginPath(); cx.arc(ex,ey,er,0,7); cx.fill();
-    if(ERDE.complete&&ERDE.naturalWidth){ cx.globalCompositeOperation='lighter'; const d=er/0.93; cx.drawImage(ERDE,ex-d,ey-d,2*d,2*d); cx.globalCompositeOperation='source-over'; }
+    cx.fillStyle='#02030a'; cx.beginPath(); cx.arc(ex,ey,er,0,7); cx.fill();
+    if(ERDE.complete&&ERDE.naturalWidth){ cx.globalCompositeOperation='lighter'; const d=er/0.93; cx.imageSmoothingQuality='high'; cx.drawImage(ERDE,ex-d,ey-d,2*d,2*d); cx.globalCompositeOperation='source-over'; }
     // Hügel
     for(const [par,col,base,seed] of [[0.15,'#141821',0.62,1],[0.35,'#1d222d',0.66,4]]){
       cx.fillStyle=col; cx.beginPath(); cx.moveTo(0,H);
       for(let x=0;x<=W+8;x+=8){ cx.lineTo(x,H*base-hill(x+camX*SCALE*par,seed)*Math.min(1,H/600)); }
       cx.lineTo(W,H); cx.fill();
+      // Sonne von links oben wie auf der Erde am Himmel: Hänge, die nach links zeigen, bekommen eine helle Kante
+      cx.strokeStyle=par<0.2?'rgba(150,160,184,.30)':'rgba(176,186,208,.42)'; cx.lineWidth=2; cx.beginPath();
+      let ya=null; for(let x=0;x<=W+8;x+=8){ const y=H*base-hill(x+camX*SCALE*par,seed)*Math.min(1,H/600)+1; if(ya!==null&&y<ya-0.4){ cx.moveTo(x-8,ya); cx.lineTo(x,y); } ya=y; }
+      cx.stroke();
     }
   } else {
     cx.fillStyle='#0d0a09'; cx.fillRect(0,0,W,H*0.25);

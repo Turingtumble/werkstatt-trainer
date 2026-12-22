@@ -1158,19 +1158,19 @@ const DB6=()=>{const X=o=>Object.assign({h:Infinity},o||{});DB(62,'Seil','rope',
    Mathe formt die Welt: Die Eingabe erzeugt das Bauwerk / die Bestellung. Falsch gerechnet → sichtbar falsches Ergebnis.
    Ablauf: Ziel-Kamerafahrt → Wozu? → Daten in der Welt holen → rechnen → Welt reagiert → Warum-Frage. */
 const MIS=[
- {id:'schmiede',stufe:'P',kl:'6/7',nm:'Modul Ziegelofen',tag:'Proportional · Dreisatz',npc:'Schmied Brumm',ic:'⚒️',x:118,z:92,gr:7,tex:'furnace',ch:'a'},
- {id:'bewaesserung',stufe:'P',kl:'7',nm:'Modul Pumpstation',tag:'Antiproportional',npc:'Bäuerin Lotte',ic:'💧',x:101,z:74,gr:7,tex:'water',ch:'e'},
- {id:'fackelweg',stufe:'P',kl:'6/7',nm:'Modul Kabel und Licht',tag:'Term aufstellen',npc:'Nachtwächter Olaf',ic:'🔥',x:55,z:120,gr:7,tex:'torch',ch:'j'},
- {id:'schatzkarte',stufe:'P',kl:'5/6',nm:'Modul Vermessung',tag:'Koordinaten · Maßstab',npc:'Kartograph Jonas',ic:'🗺️',x:158,z:103,gr:8,tex:'chestS',ch:'p'},
- {id:'glashaendler',stufe:'P',kl:'5/6',nm:'Modul Gewächshaus',tag:'Umfang und Fläche',npc:'Glashändlerin Ada',ic:'🪟',x:164,z:119,gr:8,tex:'glass',ch:'i'},
- {id:'zisterne',stufe:'P',kl:'6',nm:'Modul Wassertank',tag:'Quader · Volumen und Oberfläche',npc:'Brunnenbauer Selim',ic:'🪣',x:101,z:62,gr:7,tex:'kbrick',ch:'c'},
- {id:'spiegeltor',stufe:'Z',kl:'5/6',nm:'Modul Luftschleuse',tag:'Achsenspiegelung',npc:'Steinmetz Tarik',ic:'⛩️',x:55,z:129,gr:7,tex:'bricks',ch:'m'},
- {id:'bergtreppe',stufe:'E',kl:'7/8',nm:'Modul Pflanzbeete',tag:'Dreieck · Parallelogramm · Trapez',npc:'Bergbäuerin Kira',ic:'⛰️',x:168,z:102,gr:8,tex:'wheat',ch:'f'},
- {id:'schluchtbruecke',stufe:'E',kl:'8',nm:'Modul Verbindungsgang',tag:'Prisma · Volumen',npc:'Brückenbauer Mo',ic:'🌉',x:166,z:124,gr:8,tex:'planks',ch:'b'},
- {id:'mosaikplatz',stufe:'E',kl:'8',nm:'Modul Landeplatz',tag:'Binomische Formel als Fläche',npc:'Pflasterer Enzo',ic:'🟥',x:150,z:86,gr:8,tex:'kbrick',ch:'k'},
- {id:'wachturm',stufe:'X',kl:'9/10',nm:'Modul Funkmast',tag:'Ähnlichkeit · Schattenmethode',npc:'Baumeister Gregor',ic:'🗼',x:134,z:124,gr:8,tex:'bricks',ch:'q'},
- {id:'pyramidendach',stufe:'X',kl:'9/10',nm:'Modul Schutzdach',tag:'Volumen der Pyramide',npc:'Dachroboter Rob',ic:'🔺',x:136,z:116,gr:8,tex:'hay',ch:'h'}];
-const STUFE={P:{n:'Startfreigabe',sub:'Grundausstattung deiner Mondstation',col:'#f2c21a'},Z:{n:'Zusatzmission',sub:'optional – für alle empfohlen',col:'#3ddc84'},E:{n:'Sondermission · Erkundung',sub:'optional',col:'#4f86ff'},X:{n:'Sondermission · Expedition',sub:'optional',col:'#c77dff'}};
+ {id:'schmiede',stufe:'P',kl:'6/7',nm:'Die Schmiede',tag:'Proportional · Dreisatz',npc:'Schmied Brumm',ic:'⚒️',x:118,z:92,gr:7,tex:'furnace',ch:'a'},
+ {id:'bewaesserung',stufe:'P',kl:'7',nm:'Die Bewässerung',tag:'Antiproportional',npc:'Bäuerin Lotte',ic:'💧',x:101,z:74,gr:7,tex:'water',ch:'e'},
+ {id:'fackelweg',stufe:'P',kl:'6/7',nm:'Der Fackelweg',tag:'Term aufstellen',npc:'Nachtwächter Olaf',ic:'🔥',x:55,z:120,gr:7,tex:'torch',ch:'j'},
+ {id:'schatzkarte',stufe:'P',kl:'5/6',nm:'Die Schatzkarte',tag:'Koordinaten · Maßstab',npc:'Kartograph Jonas',ic:'🗺️',x:158,z:103,gr:8,tex:'chestS',ch:'p'},
+ {id:'glashaendler',stufe:'P',kl:'5/6',nm:'Der Glashändler',tag:'Umfang und Fläche',npc:'Glashändlerin Ada',ic:'🪟',x:164,z:119,gr:8,tex:'glass',ch:'i'},
+ {id:'zisterne',stufe:'P',kl:'6',nm:'Die Zisterne',tag:'Quader · Volumen und Oberfläche',npc:'Brunnenbauer Selim',ic:'🪣',x:101,z:62,gr:7,tex:'kbrick',ch:'c'},
+ {id:'spiegeltor',stufe:'Z',kl:'5/6',nm:'Das Spiegeltor',tag:'Achsenspiegelung',npc:'Steinmetz Tarik',ic:'⛩️',x:55,z:129,gr:7,tex:'bricks',ch:'m'},
+ {id:'bergtreppe',stufe:'E',kl:'7/8',nm:'Die Bergtreppe',tag:'Dreieck · Parallelogramm · Trapez',npc:'Bergbäuerin Kira',ic:'⛰️',x:168,z:102,gr:8,tex:'wheat',ch:'f'},
+ {id:'schluchtbruecke',stufe:'E',kl:'8',nm:'Die Schluchtbrücke',tag:'Prisma · Volumen',npc:'Brückenbauer Mo',ic:'🌉',x:166,z:124,gr:8,tex:'planks',ch:'b'},
+ {id:'mosaikplatz',stufe:'E',kl:'8',nm:'Der Mosaikplatz',tag:'Binomische Formel als Fläche',npc:'Pflasterer Enzo',ic:'🟥',x:150,z:86,gr:8,tex:'kbrick',ch:'k'},
+ {id:'wachturm',stufe:'X',kl:'9/10',nm:'Der Wachturm',tag:'Ähnlichkeit · Schattenmethode',npc:'Baumeister Gregor',ic:'🗼',x:134,z:124,gr:8,tex:'bricks',ch:'q'},
+ {id:'pyramidendach',stufe:'X',kl:'9/10',nm:'Das Pyramidendach',tag:'Volumen der Pyramide',npc:'Dachroboter Rob',ic:'🔺',x:136,z:116,gr:8,tex:'hay',ch:'h'}];
+const STUFE={P:{n:'Basis',sub:'die sechs wichtigsten Missionen',col:'#f2c21a'},Z:{n:'Zusatzmission',sub:'optional – für alle empfohlen',col:'#3ddc84'},E:{n:'Sondermission · Erkundung',sub:'optional',col:'#4f86ff'},X:{n:'Sondermission · Expedition',sub:'optional',col:'#c77dff'}};
 const MQ=id=>MIS.find(q=>q.id===id);
 const misRec=q=>{const pr=Sek1.profil()||'startfreigabe';return q.stufe==='P'||q.stufe==='Z'||(q.stufe==='E'&&pr!=='startfreigabe')||(q.stufe==='X'&&pr==='expedition')};
 const MBEL={spiegeltor:'outfit-spiegelglanz',bergtreppe:'sprintschuhe',schluchtbruecke:'sprungduesen',mosaikplatz:'outfit-mosaik',wachturm:'fernglas',pyramidendach:'messband-plus'};
@@ -1235,7 +1235,7 @@ schmiede:{cam:[119.5,G+7,97.5,119.5,G,89],
   gen(){const r=RNDp([[4,6,2],[2,5,1],[4,10,2]]),N=RNDp([6,10,14]);return {N,rn:r[0],re:r[1],rk:r[2],E:N*r[1]/r[0],K:N*r[2]/r[0]}},
   sol:p=>[p.E,p.K],box:()=>[112,127,G,G+3,88,90],
   setup(p){const l=[];for(let i=0;i<p.N;i++)l.push([113+i,G,89,64]);setMany(l)},
-  wozu:p=>['Für den Ziegelofen der Station: Aus allen Rohlingen sollen fertige Werkstücke für die Stationshülle werden – ohne dass Material fehlt oder übrig bleibt.','Proportionale Zuordnung: doppelt so viele Werkstücke brauchen doppelt so viel Material. Mit dem Dreisatz rechnest du jede Menge aus.'],
+  wozu:p=>['Aus allen Rohlingen sollen fertige Werkstücke werden – ohne dass Material fehlt oder übrig bleibt.','Proportionale Zuordnung: doppelt so viele Werkstücke brauchen doppelt so viel Material. Mit dem Dreisatz rechnest du jede Menge aus.'],
   story:p=>`„Auf meinem Amboss liegen <b>${p.N} Rohlinge</b>. Daraus schmiede ich Platten für den Rumpf. Fordere im Lager genau so viel <b>Eisen</b> und <b>Kohle</b> an, wie ich dafür brauche. Mein Rezept hängt an der <b>Rezepttafel</b> gleich nebenan.“`,
   daten:p=>'Rezept an der Rezepttafel (Werkbank rechts neben den Öfen) nachsehen. Rohlinge auf dem Amboss zählen.',
   fields:p=>[{lab:'Eisenbarren',unit:'Stück',min:0,max:99},{lab:'Kohle',unit:'Stück',min:0,max:99}],
@@ -1252,7 +1252,7 @@ bewaesserung:{cam:[108.5,G+9,84,108.5,G,73],
   sol:p=>[p.n],box:()=>[103,113,G-1,G+1,70,77],
   cells(){const c=[];for(let z=FLD.z0;z<=FLD.z1;z++)for(let x=FLD.x0;x<=FLD.x1;x++)c.push([x,z]);return c},
   setup(p){setMany([[104,G,70,66]])},
-  wozu:p=>['Probelauf für die Pumpstation: Das ganze Feld soll nass sein, bevor die Sonne untergeht – mit so wenigen Pumpen wie möglich.','Antiproportionale Zuordnung: Doppelt so viele Pumpen brauchen nur halb so lange. Das Produkt Pumpen · Zeit bleibt gleich.'],
+  wozu:p=>['Das ganze Feld soll nass sein, bevor die Sonne untergeht – mit so wenigen Pumpen wie möglich.','Antiproportionale Zuordnung: Doppelt so viele Pumpen brauchen nur halb so lange. Das Produkt Pumpen · Zeit bleibt gleich.'],
   story:p=>`„In <b>${p.t} Minuten</b> geht die Sonne unter. Bis dahin muss mein Feld nass sein, sonst vertrocknet die Saat. Ich habe erst <b>eine</b> Pumpe am Graben. Miss selbst, wie lange sie allein braucht – und sag mir dann, <b>wie viele Pumpen</b> ich insgesamt aufstellen muss.“`,
   daten:p=>'Probelauf starten und die Stoppuhr ablesen: Wie lange braucht 1 Pumpe für das ganze Feld?',
   extra(p,a){return `<div class="row"><button class="btn ghost" type="button" id="mprobe">▶ Probelauf mit 1 Pumpe</button>${a.T1?`<span class="small">Dein Messwert: 1 Pumpe braucht <b>${p.T1} min</b>.</span>`:''}</div>`},
@@ -1273,7 +1273,7 @@ fackelweg:{cam:[FW.x0-5,G+7,FW.z+7,FW.x0+16,G,FW.z],
   gen(){const c=RNDp([[4,24],[6,24],[6,30],[4,28],[5,30],[5,25],[3,24],[4,20]]);return {a:c[0],L:c[1],n:c[1]/c[0]+1}},
   sol:p=>[p.n],box:()=>[56,90,G,G+3,119,126],
   setup(p){const l=[];for(const z of [FW.z-2,FW.z+3]){l.push([FW.x0+p.L,G,z,11],[FW.x0+p.L,G+1,z,11],[FW.x0+p.L,G+2,z,59],[FW.x0,G,z,11],[FW.x0,G+1,z,58])}for(let k=0;k<3;k++)l.push([FW.x0+p.a*k,G,FW.z,55]);setMany(l)},
-  wozu:p=>['Probelauf für Kabel und Licht der Station: Der Weg vom Startpfosten (blau) bis zum Zielpfosten (gelb) soll nachts durchgehend beleuchtet sein.','Aus einem Muster eine Regel machen: Du stellst einen Term auf, mit dem man die Fackelzahl für jede Weglänge ausrechnen kann.'],
+  wozu:p=>['Der Weg vom Startpfosten (blau) bis zum Zielpfosten (gelb) soll nachts durchgehend beleuchtet sein.','Aus einem Muster eine Regel machen: Du stellst einen Term auf, mit dem man die Fackelzahl für jede Weglänge ausrechnen kann.'],
   story:p=>`„Die ersten drei Fackeln habe ich schon gesetzt – immer im gleichen Abstand. So soll es weitergehen bis zum <b>gelben Zielpfosten</b>, und genau dort steht die letzte. Wie viele Fackeln stehen dann <b>insgesamt</b> am Weg? Ich hole genau so viele aus dem Lager.“`,
   daten:p=>'Abstand der ersten drei Fackeln messen oder abschreiten. Länge des Weges vom blauen Startpfosten bis zum gelben Zielpfosten messen (Messband oder X-Koordinaten).',
   fields:p=>[{lab:'Fackeln insgesamt',unit:'Stück',min:3,max:30,int:true}],
@@ -1289,7 +1289,7 @@ schatzkarte:{cam:[158.5,G+8,112,158.5,G,103],
     return {X0,Z0,k:4,i:4,j:9,x:140,z:112,y:G-3}},
   sol:p=>[p.x,p.z],box:()=>null,
   setup(p){setMany([[p.x,p.y,p.z,61]])},
-  wozu:p=>['Vermessung üben wie auf dem Bauplatz: Finde die vergrabene Kiste mit Dichtungen für die Luftschleuse – auf der Karte ist sie nur als Kreuz eingezeichnet.','Koordinaten und Maßstab: Einen Punkt aus einer Karte in die echte Welt umrechnen.'],
+  wozu:p=>['Finde die vergrabene Kiste – auf der Karte ist sie nur als Kreuz eingezeichnet.','Koordinaten und Maßstab: Einen Punkt aus einer Karte in die echte Welt umrechnen.'],
   story:p=>`„Diese Karte ist ein Gitternetz. Die linke untere Ecke liegt bei <b>X ${p.X0} | Z ${p.Z0}</b>. Maßstab: <b>1 Kästchen ≙ ${p.k} Blöcke</b>. Rechne aus, bei welchen Weltkoordinaten das Kreuz liegt – dort wird gegraben, <b>3 Blöcke tief</b>.“`,
   fig:p=>svgKarte(p),
   daten:p=>'Kästchen auf der Karte zählen (nach rechts → X, nach oben → Z). Deine eigene Position steht oben links im Bild.',
@@ -1310,7 +1310,7 @@ glashaendler:{cam:[159.5,G+5,125,159.5,G+3,112],
   edges(p){const xa=152,xb=152+p.wA+2,y=G+1,e=[],walk=P=>{for(let i=0;i<P.length;i++){const [x1,y1]=P[i],[x2,y2]=P[(i+1)%P.length],n=Math.abs(x2-x1)+Math.abs(y2-y1),dx=Math.sign(x2-x1),dy=Math.sign(y2-y1);for(let k=0;k<n;k++)e.push([x1+dx*k,y1+dy*k,x1+dx*(k+1),y1+dy*(k+1)])}};
     walk([[xa,y],[xa+p.wA,y],[xa+p.wA,y+p.hA],[xa,y+p.hA]]);walk([[xb,y],[xb+p.wB,y],[xb+p.wB,y+p.hB-p.ch],[xb+p.wB-p.cw,y+p.hB-p.ch],[xb+p.wB-p.cw,y+p.hB],[xb,y+p.hB]]);return e},
   setup(p){setMany(this.cells(p).map(([x,y])=>[x,y,GHS.z,0]))},
-  wozu:p=>['Das Gewächshaus liefert frisches Grün für die Crew auf dem Mond. Seine Fensteröffnungen brauchen Glas und einen Holzrahmen rundherum.','Fläche und Umfang: Glas bedeckt die Fläche (m²), der Rahmen läuft um den Rand (m). Die zweite Öffnung ist aus zwei Rechtecken zusammengesetzt.'],
+  wozu:p=>['Das Gewächshaus liefert frisches Grün für das ganze Dorf. Seine Fensteröffnungen brauchen Glas und einen Holzrahmen rundherum.','Fläche und Umfang: Glas bedeckt die Fläche (m²), der Rahmen läuft um den Rand (m). Die zweite Öffnung ist aus zwei Rechtecken zusammengesetzt.'],
   story:p=>`„Mein Gewächshaus hat zwei Fensteröffnungen: ein Rechteck und eine Öffnung in <b>L-Form</b>. Bestell bei mir das <b>Glas</b> (1 Scheibe = 1 m²) für beide Öffnungen zusammen – und das <b>Rahmenholz</b> (in Metern), das einmal um jede Öffnung herumläuft. Miss selbst nach, ich habe keinen Plan mehr.“`,
   daten:p=>'Beide Öffnungen an der Südwand des Gewächshauses ausmessen: Breiten mit dem Messband, Höhen abzählen (1 Block = 1 m). Die L-Form in zwei Rechtecke zerlegen.',
   fields:p=>[{lab:'Glas',unit:'m²',min:0,max:200,int:true},{lab:'Rahmenholz',unit:'m',min:0,max:200,int:true}],
@@ -1327,7 +1327,7 @@ zisterne:{cam:[107,G+9,71,107,G-2,62],
   gen(){const c=RNDp([[4,3,24],[5,3,30],[4,4,48],[5,4,40],[3,3,27],[6,3,36],[6,4,48],[5,2,30]]),T=c[2]/(c[0]*c[1]);return {l:c[0],b:c[1],V:c[2],T,K:c[0]*c[1]+2*T*(c[0]+c[1])}},
   sol:p=>[p.T,p.K],box:()=>[102,112,G-8,G+2,58,66],
   setup(p){const l=[];for(let x=0;x<p.l;x++)for(let z=0;z<p.b;z++)l.push([ZI.x+x,G-1,ZI.z+z,8]);setMany(l)},
-  wozu:p=>['Probestück für den Wassertank: Ein Wasserbecken speichert genau die Menge, die Lottes Feld für eine Bewässerung braucht – und es ist rundum dicht ausgekleidet.','Quader: Das Volumen (Länge · Breite · Tiefe) sagt, wie viel hineinpasst. Die Oberfläche (hier ohne Deckel) sagt, wie viele Platten man braucht. 1 m³ = 1000 Liter = 1 Block Wasser.'],
+  wozu:p=>['Ein Wasserbecken speichert genau die Menge, die Lottes Feld für eine Bewässerung braucht – und es ist rundum dicht ausgekleidet.','Quader: Das Volumen (Länge · Breite · Tiefe) sagt, wie viel hineinpasst. Die Oberfläche (hier ohne Deckel) sagt, wie viele Platten man braucht. 1 m³ = 1000 Liter = 1 Block Wasser.'],
   story:p=>`„Die helle Sandfläche ist der Grundriss des Beckens. Wie viel Wasser hinein muss, zeigt die <b>Wasseruhr</b> an Lottes Pumpe. Sag mir, wie <b>tief</b> ich graben soll, damit genau diese Menge hineinpasst – und wie viele <b>Platten</b> (1 m × 1 m) ich für Boden und Wände brauche. Einen Deckel gibt es nicht.“`,
   daten:p=>'Länge und Breite der Sandfläche messen. Wasserbedarf an der Wasseruhr neben Lottes Pumpe ablesen (in Litern).',
   fig:p=>svgNetz(),
@@ -1350,7 +1350,7 @@ spiegeltor:{cam:[60,G+5,GT.ax,51,G+3,GT.ax],
   half(p){const c=[];for(let y=0;y<6;y++)c.push([3,y,y===5?58:11]);for(let y=0;y<p.h4;y++)c.push([4,y,11]);for(let y=0;y<p.h5;y++)c.push([5,y,y===p.h5-1?59:11]);c.push([1,4,11],[2,4,11],[1,5,11]);return c},
   sol:p=>[5,p.h5,3,6],box:()=>[GT.x,GT.x,G,G+9,116,134],
   setup(p){setMany(this.half(p).map(([c,y,id])=>[GT.x,G+y,GT.ax-c,id]))},
-  wozu:p=>['Probestück für die Luftschleuse: Das Westtor soll nachts mit einem Fallgitter schließen. Das Gitter gleitet nur, wenn beide Torhälften genau spiegelbildlich sind.','Achsenspiegelung: Jeder Punkt hat einen Spiegelpunkt – gleich weit von der Achse entfernt, auf gleicher Höhe, auf der anderen Seite.'],
+  wozu:p=>['Das Westtor soll nachts mit einem Fallgitter schließen. Das Gitter gleitet nur, wenn beide Torhälften genau spiegelbildlich sind.','Achsenspiegelung: Jeder Punkt hat einen Spiegelpunkt – gleich weit von der Achse entfernt, auf gleicher Höhe, auf der anderen Seite.'],
   story:p=>`„Eine Torhälfte steht schon. Die rote Linie ist die <b>Spiegelachse</b>. Meine Leute bauen die zweite Hälfte nach deiner Angabe: Sag mir, wohin der <b>gelbe Block A</b> und der <b>blaue Block B</b> gespiegelt werden. Spalten zähle ich von der Achse aus (1 = direkt neben der Achse), Reihen vom Boden aus (1 = unterste Reihe).“`,
   daten:p=>'An der fertigen Torhälfte abzählen: In welcher Spalte (von der Achse aus) und in welcher Reihe (vom Boden aus) sitzen der gelbe und der blaue Block?',
   fields:p=>[{lab:'A′ Spalte',unit:'',min:1,max:9,int:true},{lab:'A′ Reihe',unit:'',min:1,max:9,int:true},{lab:'B′ Spalte',unit:'',min:1,max:9,int:true},{lab:'B′ Reihe',unit:'',min:1,max:9,int:true}],
@@ -1371,7 +1371,7 @@ bergtreppe:{cam:[170,G+17,99,170,G,85],
   polys(p){const [g,h,ax]=p.t,[g2,h2,sf]=p.q,[a,c,h3,o]=p.r;return [[[160,93],[160+g,93],[160+ax,93-h]],[[172,93],[172+g2,93],[172+g2+sf,93-h2],[172+sf,93-h2]],[[162,84],[162+a,84],[162+o+c,84-h3],[162+o,84-h3]]]},
   sol:p=>p.A.slice(),box:()=>[158,182,G-1,G+3,76,94],
   setup(p){const l=[];this.polys(p).forEach(P=>polyCells(P).forEach(([x,z])=>l.push([x,G-1,z,70])));setMany(l)},
-  wozu:p=>['Probelauf für die Pflanzbeete: Drei Terrassenfelder am Berg sollen gleichmäßig eingesät werden. Im Lager liegt genau so viel Saatgut, wie alle drei zusammen brauchen.','Flächeninhalt von Dreieck, Parallelogramm und Trapez: immer Grundseite und zugehörige Höhe – beim Dreieck die Hälfte, beim Trapez der Mittelwert der parallelen Seiten.'],
+  wozu:p=>['Drei Terrassenfelder am Berg sollen gleichmäßig eingesät werden. Im Lager liegt genau so viel Saatgut, wie alle drei zusammen brauchen.','Flächeninhalt von Dreieck, Parallelogramm und Trapez: immer Grundseite und zugehörige Höhe – beim Dreieck die Hälfte, beim Trapez der Mittelwert der parallelen Seiten.'],
   story:p=>`„Drei Felder, drei Formen: ein <b>Dreieck</b>, ein <b>Parallelogramm</b> und ein <b>Trapez</b> (hinten). Pro Quadratmeter brauche ich <b>1 Sack Saat</b>. Im Lager liegt genau die Menge für alle drei Felder. Sag mir für jedes Feld, wie viele Säcke ich holen soll – wer zu viel nimmt, dem fehlt es später.“`,
   daten:p=>'Die Felder liegen nördlich des Kieswegs. Gelbe Linien zeigen den Rand, blaue gestrichelte Linien die Höhen. Grundseiten und Höhen mit dem Messband messen oder abschreiten.',
   fields:p=>[{lab:'Dreieck',unit:'Säcke',min:0,max:200},{lab:'Parallelogramm',unit:'Säcke',min:0,max:200},{lab:'Trapez',unit:'Säcke',min:0,max:200}],
@@ -1389,7 +1389,7 @@ schluchtbruecke:{cam:[166,G+7,135,179,G-2,124],
   gen(){const ln=RNDp(['n','s']),h=RNDp([2,3]),L=BR[ln].L;return {ln,z0:BR[ln].z,L,w:4,h,A:4+2*h,V:(4+2*h)*L,O:4*L}},
   sol:p=>[p.A,p.V,p.O],box:()=>[168,190,G-2,G+4,117,131],
   setup(p){const l=[];for(let z=0;z<4;z++)l.push([169,G+p.h,p.z0+z,7]);for(let y=0;y<p.h;y++)l.push([169,G+y,p.z0-1,58]);l.push([BR.x0-1,G,p.z0-1,59],[BR.x0+p.L,G,p.z0-1,59]);setMany(l)},
-  wozu:p=>['Probestück für den Verbindungsgang: Eine Brücke über die Schlucht – genau so lang wie die Spannweite, aus genau so viel Holz wie nötig.','Prisma: Ein Körper, der überall denselben Querschnitt hat. Volumen = Querschnittsfläche · Länge. Der Querschnitt ist hier zusammengesetzt: Rechteck (Fahrbahn) plus Dreieck (Träger).'],
+  wozu:p=>['Eine Brücke über die Schlucht – genau so lang wie die Spannweite, aus genau so viel Holz wie nötig.','Prisma: Ein Körper, der überall denselben Querschnitt hat. Volumen = Querschnittsfläche · Länge. Der Querschnitt ist hier zusammengesetzt: Rechteck (Fahrbahn) plus Dreieck (Träger).'],
   story:p=>`„Am Ufer steht ein <b>Musterstück</b>, 1 m lang: oben die Fahrbahn (ein Balken, 1 m dick), darunter der Dreiecksträger. Genau so sieht die Brücke überall aus. Sie soll von der Kante bis zur Kante reichen (gelbe Pfosten, ${p.ln==='n'?'Nordspur':'Südspur'}). Sag mir: Wie groß ist die <b>Querschnittsfläche</b>? Wie viel <b>Holz</b> bestelle ich? Und wie viel <b>Schutzfarbe</b> für die Oberseite der Fahrbahn (1 Eimer pro m²)?“`,
   daten:p=>'Am Musterstück: Breite der Fahrbahn messen, Höhe des Dreiecksträgers am blauen Pfosten abzählen. Spannweite der Schlucht zwischen den gelben Pfosten messen (von Kante zu Kante).',
   fields:p=>[{lab:'Querschnitt',unit:'m²',min:0,max:99},{lab:'Holz',unit:'m³',min:0,max:999},{lab:'Schutzfarbe',unit:'m²',min:0,max:999}],
@@ -1409,7 +1409,7 @@ mosaikplatz:{cam:[150.5,G+14,90,150.5,G,78],
   sol:p=>[p.T],box:()=>[144,156,G-1,G+3,72,84],
   cells(p){const c=[],{a,b}=p,s=a+b,put=(f,id)=>{for(let z=0;z<s;z++)for(let x=0;x<s;x++)if(f(x,z))c.push([MO.x+x,MO.z+z,id])};put((x,z)=>x<a&&z<a,67);put((x,z)=>x>=a&&z>=a,60);put((x,z)=>x>=a&&z<a,71);put((x,z)=>x<a&&z>=a,71);return c},
   setup(p){const l=[],s=p.a+p.b;for(let i=0;i<s;i++){for(let j=0;j<s;j++)l.push([MO.x+i,G-1,MO.z+j,53]);l.push([MO.x+i,G-1,MO.z-1,i<p.a?59:58],[MO.x-1,G-1,MO.z+i,i<p.a?59:58])}setMany(l)},
-  wozu:p=>['Probestück für den Landeplatz: Der quadratische Dorfplatz bekommt ein Mosaik aus vier Feldern: ein großes Quadrat, ein kleines Quadrat und zwei Rechtecke.','Binomische Formel als Fläche: (a + b)² ist mehr als a² + b². Das Flächenbild zeigt, was dazwischen liegt.'],
+  wozu:p=>['Der quadratische Dorfplatz bekommt ein Mosaik aus vier Feldern: ein großes Quadrat, ein kleines Quadrat und zwei Rechtecke.','Binomische Formel als Fläche: (a + b)² ist mehr als a² + b². Das Flächenbild zeigt, was dazwischen liegt.'],
   story:p=>`„Der Platz ist ein Quadrat. Am Rand siehst du die Teilung: ein <b>gelbes</b> Stück (Länge a) und ein <b>blaues</b> Stück (Länge b). Daraus entstehen vier Felder. Jede Platte ist 1 m × 1 m. Wie viele Platten brauche ich für den <b>ganzen Platz</b>? Ich lege erst die beiden Quadrate, dann die Rechtecke.“`,
   daten:p=>'Gelbes und blaues Randstück messen oder abzählen (a und b).',
   fig:p=>svgBinom(),
@@ -1424,7 +1424,7 @@ wachturm:{cam:[149,G+10,135,142,G+4,124],
   gen(){const c=RNDp([[3,2,8],[3,2,6],[2,1,5],[2,1,6],[4,2,5]]);return {hs:c[0],ss:c[1],S:c[2],H:c[2]*c[0]/c[1]}},
   sol:p=>[p.H],box:()=>[138,150,G-1,G+16,118,131],
   setup(p){const l=[];for(let x=139;x<=141;x++)for(let z=123;z<=125;z++){for(let y=0;y<p.H;y++)l.push([x,G+y,z,11]);for(let i=0;i<p.S;i++)l.push([142+i,G-1,z,63])}for(let y=0;y<p.hs;y++)l.push([145,G+y,119,37]);for(let i=0;i<p.ss;i++)l.push([146+i,G-1,119,63]);setMany(l)},
-  wozu:p=>['Probestück für den Funkmast: Oben auf dem Wachturm soll ein Leuchtfeuer brennen. Hinauf kommt man nur mit einem Kletterseil, das genau vom Turmrand bis zum Boden reicht.','Ähnlichkeit: Zur selben Zeit werfen alle Gegenstände Schatten im gleichen Verhältnis. Mit einem Stab und zwei Schatten bestimmt man eine Höhe, die man nicht messen kann.'],
+  wozu:p=>['Oben auf dem Wachturm soll ein Leuchtfeuer brennen. Hinauf kommt man nur mit einem Kletterseil, das genau vom Turmrand bis zum Boden reicht.','Ähnlichkeit: Zur selben Zeit werfen alle Gegenstände Schatten im gleichen Verhältnis. Mit einem Stab und zwei Schatten bestimmt man eine Höhe, die man nicht messen kann.'],
   story:p=>`„Niemand weiß mehr, wie hoch der alte Turm ist – und hinauf kommt keiner. Aber die Sonne hilft: Der Turm wirft einen <b>Schatten</b>, und der Messstab daneben auch. Bestell mir ein <b>Seil</b>, das genau vom oberen Rand bis zum Boden reicht.“`,
   daten:p=>'Höhe des Messstabs abzählen. Länge seines Schattens und des Turmschattens messen (dunkle Streifen am Boden, jeweils vom Fuß bis zur Schattenspitze).',
   fields:p=>[{lab:'Seillänge',unit:'m',min:1,max:30,int:true}],
@@ -1441,7 +1441,7 @@ pyramidendach:{cam:[126,G+9,121,136,G+4,110],
   gen(){const h=RNDp([3,4,5,6]);return {k:6,h,V:12*h}},
   sol:p=>[p.V],box:()=>[131,146,G,G+12,104,118],
   setup(p){const l=[];for(let y=0;y<3+p.h;y++)l.push([132,G+y,113,y<3?4:58]);setMany(l)},
-  wozu:p=>['Probestück für das Schutzdach: Das Haus bekommt ein Pyramidendach, das mit Dämmstroh gefüllt wird – damit es drinnen warm bleibt wie hinter einem Hitzeschild.','Volumen der Pyramide: ein Drittel von Grundfläche · Höhe. Sie fasst also nur ein Drittel des Quaders, in den sie genau hineinpasst.'],
+  wozu:p=>['Das Haus bekommt ein Pyramidendach, das mit Dämmstroh gefüllt wird – damit es drinnen warm bleibt.','Volumen der Pyramide: ein Drittel von Grundfläche · Höhe. Sie fasst also nur ein Drittel des Quaders, in den sie genau hineinpasst.'],
   story:p=>`„Das Dach ist eine <b>Pyramide</b> mit quadratischer Grundfläche – so breit wie das Haus. Die Messlatte an der Hausecke zeigt die Höhe: Der <b>blaue</b> Teil ist so hoch wie das Dach. Stroh gibt es in Ballen zu je <b>1 m³</b>. Wie viele Ballen bestelle ich, damit das Dach genau voll wird?“`,
   daten:p=>'Grundkante des Hauses messen. Blaue Blöcke der Messlatte zählen (Dachhöhe).',
   fields:p=>[{lab:'Strohballen',unit:'m³',min:0,max:400}],
@@ -1498,7 +1498,8 @@ function misComplete(id){const m=MS(id);if(m.st==='done')return;const before=pfl
 const MONDMOD={schmiede:'Ziegelofen',bewaesserung:'Pumpstation',fackelweg:'Kabel und Licht',schatzkarte:'Vermessung',glashaendler:'Gewächshaus',zisterne:'Wassertank',spiegeltor:'Luftschleuse',bergtreppe:'Pflanzbeete',schluchtbruecke:'Verbindungsgang',mosaikplatz:'Landeplatz',wachturm:'Funkmast',pyramidendach:'Schutzdach'};
 const mondOk=()=>typeof Sek1!=='undefined'&&Sek1&&typeof Sek1.belohnung==='function';
 const mondFertig=id=>!!(S.mis&&S.mis[id]&&S.mis[id].st==='done');
-function mondPlaene(stumm){const neu=[];if(!mondOk())return neu;
+const MOND_RAHMEN=false;/* Schalter, siehe quelle/neutral.py: neue Mond-Belohnungen ruhen, vorhandene bleiben gespeichert */
+function mondPlaene(stumm){const neu=[];if(!MOND_RAHMEN||!mondOk())return neu;
   try{MIS.forEach(q=>{if(!mondFertig(q.id))return;if(Sek1.belohnung('mond-modulbau-'+q.id))neu.push(MONDMOD[q.id]||q.nm);
       const m=S.mis[q.id];if(m.fk!=null&&m.fk>.3)Sek1.belohnung('mond-modulbau-'+q.id+'-meisterstueck')});
     const p=MIS.filter(q=>q.stufe==='P'),bp=p.length&&p.every(q=>mondFertig(q.id))&&Sek1.belohnung('mond-modulbau-bauplan'),
@@ -1507,7 +1508,7 @@ function mondPlaene(stumm){const neu=[];if(!mondOk())return neu;
       if(bp)toast('🌗 Grundausstattung komplett: Auf dem Mond bekommst du einen <b>größeren Bauplatz</b>.');if(dr)toast('🔄 Alle zwölf Module bestanden: Auf dem Mond kannst du Module jetzt <b>drehen</b>.')}
   }catch(e){}return neu}
 /* Rückrichtung (vorbereitet): Was die Station gebaut hat ('mond-station-<modul>'), nur lesen. */
-function mondStationLesen(){try{return mondOk()?Sek1.belohnungen().filter(b=>b.indexOf('mond-station-')===0).map(b=>b.slice(13)):[]}catch(e){return []}}
+function mondStationLesen(){try{return MOND_RAHMEN&&mondOk()?Sek1.belohnungen().filter(b=>b.indexOf('mond-station-')===0).map(b=>b.slice(13)):[]}catch(e){return []}}
 
 /* ---------- Bau-Ablauf: Kamerafahrt + Blöcke erscheinen nach und nach ---------- */
 let CINE=null,FORCETOD=null,FAST=false,FT=0,flyT=0;
@@ -1581,7 +1582,7 @@ function travel(s){P.x=s.x+.5;P.z=s.z+3.2;P.y=G+1;P.vy=0;P.yaw=0;P.pitch=-.15;le
 function openMissions(){const row=q=>{const I=misInfo(q.id),d=misDone(q.id),rec=misRec(q);return `<div class="card mrow ${rec?'rec':'norec'}${d?' done':''}"><div class="mhd"><b>${q.ic} ${q.nm}</b><span class="small">${q.tag}${rec&&!d?' · <b class="recb">empfohlen</b>':''}</span></div>${mBar(I.pct)}<p class="small" style="margin:6px 0">${d?'✅ Geschafft!':'➜ '+I.next}</p>
    <div class="row"><button class="btn${d||!rec?' ghost':''}" type="button" data-mo="${q.id}">Öffnen</button><button class="btn ghost" type="button" data-mg="${q.id}">Hinreisen</button>${d?'':`<button class="btn ghost" type="button" data-mt="${q.id}">🧭 Kompass</button>`}</div></div>`};
   const grp=k=>{const l=MIS.filter(q=>q.stufe===k),s=STUFE[k];return `<h3 style="border-left:8px solid ${s.col};padding-left:10px;margin-top:18px">${s.n} <span class="small">· ${s.sub}${k==='P'?` · ${pflichtDone()} von ${PFLICHT}`:''}</span></h3>${l.map(row).join('')}`};const pr=Sek1.profil()||'startfreigabe';
-  openOv(`${XB}<p class="eb">Missionstafel · ${esc(S.name)} · Profil: ${PROFN[pr]}</p><h2>📖 Missionen</h2>${mBar(totalPct())}<p class="small">Du darfst jede Mission spielen. <b>Leuchtend</b> umrandet sind die, die zu deinem Profil passen. Für die Grundausstattung deiner Station zählt nur die Startfreigabe.</p>
+  openOv(`${XB}<p class="eb">Missionstafel · ${esc(S.name)} · Profil: ${PROFN[pr]}</p><h2>📖 Missionen</h2>${mBar(totalPct())}<p class="small">Du darfst jede Mission spielen. <b>Leuchtend</b> umrandet sind die, die zu deinem Profil passen. Am wichtigsten sind die sechs Missionen der Basis.</p>
    ${grp('P')}${grp('Z')}${grp('E')}${grp('X')}
    <h3>🤝 Koop-Sondermissionen</h3><div class="card"><p class="small">Zu zweit, jeder in seiner Welt – Siegel tauschen, Funkcodes austauschen.</p><button class="btn ghost" type="button" id="mkoop">Koop-Tafel öffnen</button></div>
    <div class="card"><h3>Kompass</h3><div class="row"><button class="btn ${S.mis.comp!=='st'?'':'ghost'}" type="button" id="cm">zeigt auf Missionen</button><button class="btn ${S.mis.comp==='st'?'':'ghost'}" type="button" id="cs">zeigt auf Übungsstationen</button></div></div>`);
@@ -1873,7 +1874,7 @@ function airTick(dt){const a=AIRC();if(!a.on)return;if(S.bank==null)S.bank=a.sta
   if(S.bank<=0){S.bank=0;drawAir();openRiddle(true)}}
 function showRules(then){const a=AIRC(),m=s=>s%60?fmt(s/60):s/60;
   openOv(`<p class="eb">Bevor es losgeht</p><h2>⏱ So funktioniert dein Zeitkonto</h2>
-   <div class="card"><p style="margin:0 0 8px">Ohne Matheaufgaben kannst du die Welt nur <b>${m(a.start)} Minute${a.start===60?'':'n'}</b> lang frei erkunden. Danach ist dein Zeitkonto leer: Dir geht die Luft aus, und eine Aufgabe ist Pflicht.</p>
+   <div class="card"><p style="margin:0 0 8px">Ohne Matheaufgaben kannst du die Welt nur <b>${m(a.start)} Minute${a.start===60?'':'n'}</b> lang frei erkunden. Danach ist dein Zeitkonto leer: Dir geht die Luft aus. Mit einer Aufgabe geht es weiter.</p>
    <p style="margin:0 0 8px"><b>Jede richtig gelöste Aufgabe zahlt Spielzeit auf dein Konto ein</b> – je schwerer, desto mehr:</p>
    <ul style="margin:0 0 8px;padding-left:22px"><li>leicht: <b>+${m(a.pay.L)} min</b></li><li>mittel: <b>+${m(a.pay.M)} min</b></li><li>schwer: <b>+${m(a.pay.S)} min</b></li><li>Quest-Schritt: +${m(a.pay.L)} min · Prüfungshalle: +30 s pro Punkt</li></ul>
    <p style="margin:0">Die Zeit sammelt sich auf deinem Konto (höchstens ${m(a.cap)} min). Dein Kontostand steht unten im Bild. Tipp: Mit <b>R</b> startest du jederzeit ein Rätsel und wählst selbst, wie schwer es sein soll.</p></div>
@@ -2160,7 +2161,7 @@ function drawParent(){const box=$('#parent');if(!box)return;const a=AIRC(),m=s=>
   const sg=(vals,cur,fn)=>`<div class="topic">${vals.map(([v,l],i)=>`<button type="button" data-p="${fn}" data-i="${i}" class="${JSON.stringify(v)===JSON.stringify(cur)?'on':''}">${l}</button>`).join('')}</div>`;
   const ON=[[true,'an'],[false,'aus']],ST0=[[60,'1 min'],[120,'2 min'],[180,'3 min'],[300,'5 min']],PAY=[[{L:30,M:60,S:120},'streng: ½ / 1 / 2 min'],[{L:60,M:120,S:180},'normal: 1 / 2 / 3 min'],[{L:120,M:180,S:300},'großzügig: 2 / 3 / 5 min']],CAP=[[600,'10 min'],[1200,'20 min'],[1800,'30 min'],[3600,'60 min']];
   box.innerHTML=`<h3>Eltern-Bereich: Zeitkonto</h3><p class="small">Gezählt wird nur reine Spielzeit (bei geöffneten Aufgaben und im Hintergrund läuft die Uhr nicht). Kontostand gerade: <b>${mmss(S.bank||0)}</b>.</p>
-   <p style="margin:8px 0 4px"><b>Mathe-Pflicht</b></p>${sg(ON,a.on,'on')}<p style="margin:12px 0 4px"><b>Startguthaben ohne Mathe</b></p>${sg(ST0,a.start,'start')}<p style="margin:12px 0 4px"><b>Gutschrift pro Aufgabe (leicht / mittel / schwer)</b></p>${sg(PAY,a.pay,'pay')}<p style="margin:12px 0 4px"><b>Höchstens auf dem Konto</b></p>${sg(CAP,a.cap,'cap')}
+   <p style="margin:8px 0 4px"><b>Mathe-Zeitkonto</b></p>${sg(ON,a.on,'on')}<p style="margin:12px 0 4px"><b>Startguthaben ohne Mathe</b></p>${sg(ST0,a.start,'start')}<p style="margin:12px 0 4px"><b>Gutschrift pro Aufgabe (leicht / mittel / schwer)</b></p>${sg(PAY,a.pay,'pay')}<p style="margin:12px 0 4px"><b>Höchstens auf dem Konto</b></p>${sg(CAP,a.cap,'cap')}
    <div class="row"><button class="btn ghost" id="bankreset" type="button">Konto auf Startguthaben setzen</button><button class="btn ghost" id="rulesagain" type="button">Regeln beim nächsten Start nochmal zeigen</button><button class="btn ghost" id="pinreset" type="button">PIN ändern</button></div>`;
   box.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const k=b.dataset.p,i=+b.dataset.i,air=Object.assign({},AIRC());
     if(k==='on')air.on=ON[i][0];if(k==='start')air.start=ST0[i][0];if(k==='pay')air.pay=PAY[i][0];if(k==='cap')air.cap=CAP[i][0];OPT.air=air;saveOpt();if((S.bank||0)>air.cap)S.bank=air.cap;airWarned=false;drawAir();drawParent()});
@@ -2172,14 +2173,14 @@ function openStation(id){if(X6ST[id])return X6ST[id]();if(id==='koop')return ope
 /* Mathe-Rätsel (freiwillig mit R oder als Pflicht, wenn die Luft ausgeht) */
 const riddleLevel=()=>S.pick>=3?pick(['M','S']):S.pick>=2?'M':pick(['L','M']);
 function openRiddle(forced,lvl){const A=AIRC(),m=s=>s%60?fmt(s/60):s/60;
-  if(!lvl){openOv(`${forced?'':XB}<p class="eb">${forced?'Mathe-Pflicht':'Mathe-Rätsel'}</p><h2>${forced?'Dein Zeitkonto ist leer – dir geht die Luft aus!':'Spielzeit verdienen'}</h2>
+  if(!lvl){openOv(`${forced?'':XB}<p class="eb">${forced?'Mathe-Zeitkonto':'Mathe-Rätsel'}</p><h2>${forced?'Dein Zeitkonto ist leer – dir geht die Luft aus!':'Spielzeit verdienen'}</h2>
      <div class="air-big${forced?' empty':''}">${'<i></i>'.repeat(10)}</div>
      <p>${forced?'Löse eine Aufgabe, dann geht es weiter.':'Jede richtig gelöste Aufgabe zahlt Spielzeit auf dein Konto ein.'} Kontostand: <b>⏱ ${mmss(S.bank||0)}</b>. Wie schwer soll die Aufgabe sein?</p>
      <div class="row">${['L','M','S'].map(l=>`<button class="btn${l==='M'?'':' ghost'}" type="button" data-lv="${l}">${LV[l]} · +${m(A.pay[l])} min</button>`).join('')}</div>`,{nolose:forced});
     $('#ov').classList.add('ovair');if(forced){beep(300,.25,'sawtooth',.04);setTimeout(()=>beep(220,.3,'sawtooth',.04),260)}
     $('#panel').querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>openRiddle(forced,b.dataset.lv));return}
   const all=GEN(S.grade||7)().filter(i=>i.lvl===lvl),nm=all.filter(i=>i.kind==='num'||i.kind==='nums'),it=pick(forced&&nm.length?nm:all);
-  openOv(`${forced?'':XB}<p class="eb">${forced?'Mathe-Pflicht':'Mathe-Rätsel'} · ${LV[lvl]} · +${m(A.pay[lvl])} min</p><h2>${forced?'Hol dir Luft!':'Rätsel für dein Zeitkonto'}</h2>
+  openOv(`${forced?'':XB}<p class="eb">${forced?'Mathe-Zeitkonto':'Mathe-Rätsel'} · ${LV[lvl]} · +${m(A.pay[lvl])} min</p><h2>${forced?'Hol dir Luft!':'Rätsel für dein Zeitkonto'}</h2>
    <p>${forced?'Bei einem Fehler bekommst du eine leichtere Aufgabe.':'Richtig gelöst? Dann wandert die Zeit auf dein Konto.'}</p><div id="rt"></div>`,{nolose:forced});
   $('#ov').classList.add('ovair');
   askItem(it,$('#rt'),forced?'Luft holen!':'Lösen!',(ok,card)=>{
@@ -2347,8 +2348,8 @@ function fortWin(gr){
 }
 
 /* ================= Blockwelt: Spielfigur, Belohnungen, Mond, Splitter, Messband, Touch, Menü ================= */
-const PROFN={startfreigabe:'Startfreigabe',erkundung:'Erkundung',expedition:'Expedition'};
-const PROFT={startfreigabe:'Das Wichtigste für deine Station: die sechs Module der Grundausstattung.',erkundung:'Dazu die Sondermissionen „Erkundung“.',expedition:'Alles – auch die kniffligsten Sondermissionen „Expedition“.'};
+const PROFN={startfreigabe:'Basis',erkundung:'Erkundung',expedition:'Expedition'};
+const PROFT={startfreigabe:'Das Wichtigste: die sechs Missionen der Basis.',erkundung:'Dazu die Sondermissionen „Erkundung“.',expedition:'Alles – auch die kniffligsten Sondermissionen „Expedition“.'};
 
 /* ---------- Klänge (Kenney, CC0) ---------- */
 const SBUF={};let sndReady=false;
@@ -2363,9 +2364,9 @@ let capT=0;function showCap(t,ms){const el=$('#cap');clearTimeout(capT);el.inner
 const BELTXT={sprintschuhe:{n:'Sprintschuhe',ic:'👟',t:'Du läufst schneller.'},sprungduesen:{n:'Sprungdüsen',ic:'🚀',t:'In der Luft noch einmal springen (Doppelsprung).'},fernglas:{n:'Fernglas mit Minikarte',ic:'🔭',t:'Oben rechts erscheint eine Karte der Umgebung.'},
  'messband-plus':{n:'Messband-Upgrade',ic:'📏',t:'Das Messband zeigt jetzt auch Höhenunterschiede.'},taschenlampe:{n:'Taschenlampe',ic:'🔦',t:'Licht in Höhlen und bei Nacht.'},'outfit-spiegelglanz':{n:'Outfit „Spiegelglanz“',ic:'🪞',t:'In der Garderobe (Menü) wählbar.'},'outfit-mosaik':{n:'Outfit „Mosaik“',ic:'🟥',t:'In der Garderobe (Menü) wählbar.'}};
 let BEL={};function refreshBel(){BEL={};Sek1.belohnungen().forEach(b=>BEL[b]=1);const mm=$('#mini');if(mm)mm.style.display=BEL.fernglas&&started?'block':'none'}
-const belName=b=>{if(BELTXT[b])return BELTXT[b].n;if(b.indexOf('outfit-')===0)return 'Outfit „'+b.slice(7)+'“';if(b.indexOf('mond-modulbau-')===0){const k=b.slice(14),mk=k.replace(/-meisterstueck$/,'');if(k==='bauplan')return 'Mond: größerer Bauplatz';if(k==='drehen')return 'Mond: Module drehen';if(typeof MONDMOD!=='undefined'&&MONDMOD[mk])return 'Bauplan '+MONDMOD[mk]+(k!==mk?' (Meisterstück)':'')}if(b.indexOf('mond-')===0)return 'Mondstation: '+b.slice(5);return b};
+const belName=b=>{if(BELTXT[b])return BELTXT[b].n;if(b.indexOf('outfit-')===0)return 'Outfit „'+b.slice(7)+'“';if(b.indexOf('mond-modulbau-')===0){const k=b.slice(14),mk=k.replace(/-meisterstueck$/,'');if(k==='bauplan')return 'Basis komplett';if(k==='drehen')return 'Alle zwölf Missionen';if(typeof MONDMOD!=='undefined'&&MONDMOD[mk])return 'Mission „'+((MIS.find(q=>q.id===mk)||{}).nm||MONDMOD[mk])+'“'+(k!==mk?' (Meisterstück)':'')}if(b.indexOf('mond-rover-')===0)return 'Fahrzeugteil: '+({fahrtenschreiber:'Fahrtenschreiber',getriebe:'Getriebe',reichweite:'Reichweite'}[b.slice(11)]||b.slice(11));if(b.indexOf('mond-')===0)return 'Sondermission: '+b.slice(5);return b};
 function feier(B,id){refreshBel();snd('win');const el=$('#feier');el.innerHTML=`<div><span>${B.ic||'🎁'}</span><b>Neu: ${esc(B.n||belName(id))}</b><small>${esc(B.t||'')} Gilt in allen Welten.</small></div>`;el.classList.add('show');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('show'),4600)}
-function systemBereit(){motiv(.24);openOv(`<p class="eb">Startfreigabe · Blockwelt</p><h1>🌗 Grundausstattung geplant</h1><div class="story">Alle sechs Grundmodule haben den Simulator bestanden: Ziegelofen, Pumpen, Kabel und Licht, Vermessung, Gewächshaus und Wassertank. Léos Team gibt die Baupläne frei. Am Himmel wartet der Mond, auf dem deine Station entsteht.</div>
+function systemBereit(){motiv(.24);openOv(`<p class="eb">Basis · Blockwelt</p><h1>🏆 Basis geschafft</h1><div class="story">Alle sechs Missionen der Basis sind geschafft: Schmiede, Bewässerung, Fackelweg, Schatzkarte, Glashändler und Zisterne.</div>
   <div class="card"><p style="margin:0">Du kannst hier weiterbauen und die optionalen Sondermissionen spielen – jede bringt eine Belohnung, die in allen Welten gilt.</p></div><div class="row"><button class="btn" data-close type="button">Weiter</button></div>`)}
 
 /* ---------- SPIELFIGUR: alles Aussehen der eigenen Figur an EINER Stelle ----------
@@ -2494,13 +2495,13 @@ const WOIST=()=>`<div class="card"><h3>Wo ist was?</h3><div class="keys"><span>�
   <span>📏 ${TOUCH?'Knopf „Messband“':'<kbd>T</kbd>'}</span><span><b>Messband</b> – zwei Punkte anklicken, die Länge erscheint oben. Es misst Längen am Boden; Höhen zählst du in Blöcken (1 Block = 1 m). Flächen und Rauminhalte rechnest du selbst.</span>
   <span>☰ ${TOUCH?'Knopf „Menü“':'<kbd>M</kbd>'}</span><span><b>Menü</b> – Spielstand-Code, Garderobe, Einstellungen, diese Einführung.</span>
   ${AIRC().on?`<span>⏱</span><span><b>Zeitkonto</b> unten im Bild – jede Mission und jedes Rätsel${TOUCH?'':' (<kbd>R</kbd>)'} zahlt Spielzeit ein.</span>`:''}
-  <span>🌙</span><span>Der blasse Mond am Himmel ist das Ziel: Dort entsteht deine Station aus den Modulen, die hier bestehen.</span></div>${weltSvg()}<p class="small">Gelb: Startfreigabe · Grün: Zusatz · Blau: Erkundung · Violett: Expedition. Jede Mission läuft gleich ab: Ziel ansehen → Daten in der Welt holen → rechnen → die Welt zeigt dir, ob es stimmt.</p></div>`;
+  </div>${weltSvg()}<p class="small">Gelb: Basis · Grün: Zusatz · Blau: Erkundung · Violett: Expedition. Jede Mission läuft gleich ab: Ziel ansehen → Daten in der Welt holen → rechnen → die Welt zeigt dir, ob es stimmt.</p></div>`;
 function openIntro(first,then){const fest=Sek1.profilFest(),pr=Sek1.profil(),fg=Sek1.figur();
   const figs=`<div class="card"><h3>Deine Spielfigur</h3><p class="small">Dieselbe Figur begleitet dich durch alle Welten.</p><div class="figrow">${['junge','maedchen'].map(f=>`<button type="button" class="figb${fg===f?' on':''}" data-fig="${f}"><img alt="" src="${figurBild({figur:f,outfit:'standard'})}"><b>${f==='junge'?'Junge':'Mädchen'}</b></button>`).join('')}</div></div>`;
   const prof=`<div class="card"><h3>Dein Profil</h3>${fest?`<p>Deine Lehrkraft hat das Profil festgelegt: <b>${PROFN[pr]}</b>.</p>`:`<p class="small">Das Profil legt nur fest, welche Missionen dir <b>empfohlen</b> werden. Gesperrt ist nichts, und du kannst es im Menü jederzeit ändern.</p><div class="opts">${Sek1.PROFILE.map(k=>`<button type="button" class="opt${pr===k?' sel':''}" data-prof="${k}"><b>${PROFN[k]}</b> – ${PROFT[k]}</button>`).join('')}</div>`}</div>`;
   openOv(`${first?'':XB}<p class="eb">Blockwelt · Bauen und Messen</p><h2>${first?'Willkommen in der Blockwelt':'Einführung'}</h2>
-   <div class="story">Willkommen im Bausimulator von Léos Team in Nîmes. Hier planst du die Module für deine eigene Station auf dem Mond: Jede Mission baut ein Modul erst als Probestück auf der Erde. Deine Rechnung bestimmt, was gebaut wird. Was im Simulator hält, geht später an die Station. Sechs Missionen ergeben die <b>Grundausstattung</b>.</div>
-   ${first?`<div class="card"><h3>Wie heißt du?</h3><input class="in" id="iname" maxlength="16" style="width:12em;text-align:left" value="${esc(S.name==='Spieler'?'':S.name)}" placeholder="Name" aria-label="Name"></div>`:''}${!fg?figs:first?`<div class="card"><h3>Deine Spielfigur</h3><div class="figrow"><button type="button" class="figb on" disabled><img alt="" src="${figurBild({figur:fg,outfit:'standard'})}"><b>${fg==='junge'?'Junge':'Mädchen'}</b></button></div><p class="small">Das ist deine Figur vom Mond. Sie begleitet dich durch alle Welten.</p></div>`:''}${!pr?prof:''}${WOIST()}
+   <div class="story">Willkommen in der Blockwelt! Die Leute hier brauchen Hilfe beim Bauen. Deine Rechnung bestimmt, was gebaut wird, und die Welt zeigt dir, ob es hält. Sechs Missionen ergeben die <b>Basis</b>, alle anderen sind optional.</div>
+   ${first?`<div class="card"><h3>Wie heißt du?</h3><input class="in" id="iname" maxlength="16" style="width:12em;text-align:left" value="${esc(S.name==='Spieler'?'':S.name)}" placeholder="Name" aria-label="Name"></div>`:''}${!fg?figs:first?`<div class="card"><h3>Deine Spielfigur</h3><div class="figrow"><button type="button" class="figb on" disabled><img alt="" src="${figurBild({figur:fg,outfit:'standard'})}"><b>${fg==='junge'?'Junge':'Mädchen'}</b></button></div><p class="small">Das ist deine Figur. Sie begleitet dich durch alle Welten.</p></div>`:''}${!pr?prof:''}${WOIST()}
    <div class="card"><h3>Steuerung</h3>${TOUCH?CTRLT:CTRL}</div><div class="row"><button class="btn" type="button" id="igo">${first?'Los geht’s!':'Schließen'}</button><span class="small" id="imsg"></span></div>`,{nolose:first});
   const pn=$('#panel');pn.querySelectorAll('[data-fig]').forEach(b=>b.onclick=()=>{Sek1.setzeFigur(b.dataset.fig);pn.querySelectorAll('[data-fig]').forEach(x=>x.classList.toggle('on',x===b))});
   pn.querySelectorAll('[data-prof]').forEach(b=>b.onclick=()=>{Sek1.setzeProfil(b.dataset.prof);pn.querySelectorAll('[data-prof]').forEach(x=>x.classList.toggle('sel',x===b))});
@@ -2515,7 +2516,7 @@ function openCode(msg){const Z=Sek1.zeichen?Sek1.zeichen():null,c=Z||!Sek1.zeich
   const zok=$('#zok');if(zok){const zset=()=>{const v=$('#zin').value.trim().toUpperCase(),f=$('#zfb');if(!Sek1.pruefeZeichen(v)){f.className='fb show bad';f.textContent='Bitte 3 bis 8 Zeichen, nur Buchstaben und Ziffern ohne I, O, 0 und 1.';sBad();return}if(!Sek1.setzeZeichen(v)){f.className='fb show bad';f.textContent='Auf diesem Gerät ist schon ein Zeichen gespeichert.';return}sOk();openCode('Dein Spielerzeichen ist gespeichert. Merk es dir gut!')};zok.onclick=zset;$('#zin').addEventListener('keydown',e=>{if(e.key==='Enter')zset()})}
   const go=()=>{const zi=$('#czin').value.trim().toUpperCase()||undefined,r=Sek1.ladeCode($('#cin').value,zi),f=$('#cfb');if(!r.ok){f.className='fb show bad';f.textContent=r.fehler+(r.grund==='zeichen'?' Gib dein Spielerzeichen im zweiten Feld ein.':'');if(r.grund==='zeichen'){$('#czrow').style.display='flex';$('#czin').focus()}sBad();return}const n=syncVonSek1();refreshBel();SPL.got=Sek1.hatSplitter('blockwelt');if(SPL.m)SPL.m.visible=!SPL.got;sOk();openCode(`Code eingelesen: ${r.neu} neue Einträge${n?`, davon ${n} Blockwelt-Missionen`:''}.`)};$('#cok').onclick=go;$('#cin').addEventListener('keydown',e=>{if(e.key==='Enter')go()});$('#czin').addEventListener('keydown',e=>{if(e.key==='Enter')go()})}
 function openGarderobe(){const st=meinStil(),outs=['standard'].concat(Sek1.belohnungen().filter(b=>b.indexOf('outfit-')===0).map(b=>b.slice(7)));
-  openOv(`${XB}<p class="eb">Garderobe</p><h2>👕 Outfits</h2><p class="small">Outfits bekommst du als Belohnung für optionale Missionen – in allen Welten. Mondabzeichen und orange Streifen gehören immer dazu.</p><div class="figrow">${outs.map(o=>`<button type="button" class="figb${st.outfit===o?' on':''}" data-out="${esc(o)}"><img alt="" src="${figurBild({figur:st.figur,outfit:o})}"><b>${esc(outfitDef(o).n)}</b></button>`).join('')}</div>
+  openOv(`${XB}<p class="eb">Garderobe</p><h2>👕 Outfits</h2><p class="small">Outfits bekommst du als Belohnung für optionale Missionen – in allen Welten. Abzeichen und orange Streifen gehören immer dazu.</p><div class="figrow">${outs.map(o=>`<button type="button" class="figb${st.outfit===o?' on':''}" data-out="${esc(o)}"><img alt="" src="${figurBild({figur:st.figur,outfit:o})}"><b>${esc(outfitDef(o).n)}</b></button>`).join('')}</div>
    <div class="card"><h3>Belohnungen</h3>${Sek1.belohnungen().length?Sek1.belohnungen().map(b=>`<p style="margin:4px 0">${(BELTXT[b]||{}).ic||'🎁'} <b>${esc(belName(b))}</b> <span class="small">${esc((BELTXT[b]||{t:''}).t)}</span></p>`).join(''):'<p class="small">Noch keine. Jede optionale Mission bringt eine.</p>'}</div>
    <div class="row"><button class="btn ghost" type="button" id="gv">${PV?'Ich-Ansicht':'Außenansicht'} einschalten${TOUCH?'':' (V)'}</button><button class="btn ghost" type="button" id="gb">Zurück zum Menü</button></div>`);
   $('#panel').querySelectorAll('[data-out]').forEach(b=>b.onclick=()=>{S.outfit=b.dataset.out;save();openGarderobe()});$('#gv').onclick=()=>{PV=!PV;openGarderobe()};$('#gb').onclick=openMap}
@@ -2524,7 +2525,7 @@ function openLehrer(){if(!lehrerOK){openOv(`${XB}<p class="eb">Lehrkraft</p><h2>
   const L=LEHRER,pr=Sek1.profil(),fest=Sek1.profilFest();
   openOv(`${XB}<p class="eb">Lehrkraft</p><h2>Einstellungen und Übersicht</h2>
    <div class="card"><h3>Profil</h3><p>Aktuell: <b>${PROFN[pr]||'noch nicht gewählt'}</b> · ${fest?'<b>fest vorgegeben</b> (Spieler können es nicht ändern)':'frei wählbar'}</p><div class="row">${Sek1.PROFILE.map(k=>`<button class="btn ghost" type="button" data-pf="${k}">„${PROFN[k]}“ fest vorgeben</button>`).join('')}<button class="btn ghost" type="button" id="lfrei">Profil freigeben</button></div><p class="small">Gilt für alle Sek-1-Welten auf diesem Gerät und wandert im Spielstand-Code mit.</p></div>
-   <div class="card"><h3>Lehrer-Übersicht</h3><div class="scroll"><table class="t"><tr><th>Mission</th><th>Stufe</th><th>Jahrgang</th><th>Mathe</th><th>Stand</th><th>Musterlösung (aktuelle Zahlen)</th></tr>${MIS.map(q=>`<tr><td style="text-align:left">${q.nm}</td><td>${q.stufe==='P'?'Pflicht':q.stufe==='Z'?'Zusatz':q.stufe==='E'?'Erkundung':'Expedition'}</td><td>${q.kl}</td><td style="text-align:left;white-space:normal">${q.tag}</td><td>${misDone(q.id)?'✔':misInfo(q.id).pct+' %'}</td><td style="text-align:left;white-space:normal">${MDEF[q.id].loes(misP(q.id))}</td></tr>`).join('')}</table></div><p class="small">Fehlversuche bisher: ${S.wrong||0} · Tipps: ${S.hints||0}</p></div>
+   <div class="card"><h3>Lehrer-Übersicht</h3><div class="scroll"><table class="t"><tr><th>Mission</th><th>Stufe</th><th>Jahrgang</th><th>Mathe</th><th>Stand</th><th>Musterlösung (aktuelle Zahlen)</th></tr>${MIS.map(q=>`<tr><td style="text-align:left">${q.nm}</td><td>${q.stufe==='P'?'Basis':q.stufe==='Z'?'Zusatz':q.stufe==='E'?'Erkundung':'Expedition'}</td><td>${q.kl}</td><td style="text-align:left;white-space:normal">${q.tag}</td><td>${misDone(q.id)?'✔':misInfo(q.id).pct+' %'}</td><td style="text-align:left;white-space:normal">${MDEF[q.id].loes(misP(q.id))}</td></tr>`).join('')}</table></div><p class="small">Fehlversuche bisher: ${S.wrong||0} · Tipps: ${S.hints||0}</p></div>
    <div class="card"><h3>Stand dieser Welt zurücksetzen</h3><p class="small">Löscht die Blockwelt-Missionen aus dem gemeinsamen Spielstand, den Mondsplitter der Blockwelt und den Blockwelt-Spielstand auf diesem Gerät. Andere Welten, Profil, Figur und Belohnungen bleiben.</p><button class="btn ghost" type="button" id="lreset">Blockwelt zurücksetzen</button></div><div class="row"><button class="btn ghost" type="button" id="lback">Zurück zum Menü</button></div>`);
   $('#panel').querySelectorAll('[data-pf]').forEach(b=>b.onclick=()=>{L.profilVorgeben(b.dataset.pf);openLehrer()});$('#lfrei').onclick=()=>{L.profilFreigeben();openLehrer()};$('#lback').onclick=openMap;
   $('#lreset').onclick=()=>{const b=$('#lreset');if(!b.dataset.sure){b.dataset.sure='1';b.textContent='Wirklich alles der Blockwelt löschen? Nochmal klicken';return}L.weltZuruecksetzen('blockwelt');wipeLocal()}}
@@ -2532,7 +2533,7 @@ function wipeLocal(){started=false;try{IDX.list.forEach(p=>localStorage.removeIt
 function openMap(){const pr=Sek1.profil()||'startfreigabe',fest=Sek1.profilFest(),row=s=>{const d=stDone(s);return `<div class="srow"><div><b>${s.name}</b> · <span class="small">${s.sub}</span> ${d===true?'<span class="chip ok">geschafft</span>':''}</div><div class="seg"><button class="segb" data-go="${s.id}" type="button">Hinreisen</button><button class="segb on" data-open="${s.id}" type="button">Öffnen</button></div></div>`};
   openOv(`${XB}<p class="eb">Menü · ${esc(S.name)}</p><h2>Blockwelt</h2>
    <div class="menugrid"><button class="btn" type="button" id="xm">📖 Missionen</button><button class="btn ghost" type="button" id="xi">❔ Einführung „Wo ist was?“</button><button class="btn" type="button" id="xb">🧱 Bauaufträge</button><button class="btn ghost" type="button" id="xw">⚡ Aufwärmrunde</button><button class="btn ghost" type="button" id="xc">🔑 Spielstand-Code</button><button class="btn ghost" type="button" id="xg">👕 Garderobe</button><button class="btn ghost" type="button" id="xk">🤝 Koop</button><button class="btn ghost" type="button" id="xr">🧩 Rätsel</button><button class="btn ghost" type="button" id="xo">⚙️ Einstellungen</button><button class="btn ghost" type="button" id="xl">🎓 Lehrkraft</button></div>
-   <div class="card"><div class="npcrow"><img class="avatar" alt="" src="${figurBild(meinStil())}"><div><p style="margin:0 0 6px"><b>Grundausstattung der Station: ${pflichtDone()} von ${PFLICHT}</b> · alle Missionen: ${totalPct()} %</p>${mBar(Math.round(pflichtDone()/PFLICHT*100))}
+   <div class="card"><div class="npcrow"><img class="avatar" alt="" src="${figurBild(meinStil())}"><div><p style="margin:0 0 6px"><b>Basis: ${pflichtDone()} von ${PFLICHT}</b> · alle Missionen: ${totalPct()} %</p>${mBar(Math.round(pflichtDone()/PFLICHT*100))}
      <p class="small" style="margin:6px 0 0">Mondsplitter: ${Sek1.hatSplitter('blockwelt')?'gefunden':'–'} · Level ${Math.floor(S.xp/30)} · ${S.pick?PICKS[S.pick-1].n:'noch keine Spitzhacke'}</p></div></div></div>
    <div class="card"><h3>Profil: ${PROFN[pr]}</h3>${fest?'<p class="small">Von deiner Lehrkraft festgelegt.</p>':`<div class="topic">${Sek1.PROFILE.map(k=>`<button type="button" data-prof="${k}" class="${pr===k?'on':''}">${PROFN[k]}</button>`).join('')}</div><p class="small" style="margin:8px 0 0">Bestimmt nur, welche Missionen empfohlen werden.</p>`}</div>
    <details class="card"><summary>Übungsstationen: Zuordnungen, Werkbank, Mine</summary>${STATIONS.filter(s=>!s.mis&&!s.nomap).map(row).join('')}</details>
@@ -2545,7 +2546,7 @@ function openMap(){const pr=Sek1.profil()||'startfreigabe',fest=Sek1.profilFest(
 const CTRLT=`<div class="keys"><span>🕹 links</span><span>laufen (ganz nach vorn drücken: sprinten)</span><span>👆 wischen</span><span>umschauen</span><span>⤒</span><span>springen, schwimmen, am Seil klettern</span><span>⛏</span><span>halten: Block abbauen · mit Messband: Punkt setzen</span><span>▣</span><span>Block setzen</span><span>✋</span><span>Aktion: mit Leuten reden, Station öffnen</span><span>📏</span><span>Messband an/aus</span><span>Leiste unten</span><span>Block wählen (antippen)</span><span>🕊 / 👁</span><span>Fliegen an/aus · Außenansicht</span><span>Zombie im Visier</span><span>Ergebnis seiner Rechnung auf dem Ziffernfeld tippen, 👊 = Schlag (nur richtig gerechnet wirkt er)</span><span>☰ Menü</span><span>🧱 Bauaufträge · ⚡ Aufwärmrunde für Schlagkraft</span></div>`;
 function openStart(){const has=IDX.cur&&readProfile(IDX.cur);let old=false;try{old=!!localStorage.getItem('blockwelt2-index')}catch(e){}
   openOv(`<p class="eb">Sek 1 · Mathe-Welten</p><h1>Blockwelt</h1><h3 style="margin:6px 0 12px">Bauen und Messen</h3>
-  <p>Der Bausimulator für deine Mondstation: eine große Würfelwelt zum Erkunden, Abbauen und Bauen. In den Missionen baust du Probestücke deiner Module, und deine Rechnung formt die Welt: Was du ausrechnest, wird genau so gebaut – ob es hält, siehst du dann selbst.</p>
+  <p>Eine große Würfelwelt zum Erkunden, Abbauen und Bauen. In den Missionen formt deine Rechnung die Welt: Was du ausrechnest, wird genau so gebaut – ob es hält, siehst du dann selbst.</p>
   <div class="row"><button class="btn" id="sgo" type="button">${has?'Weiterspielen':'Neues Spiel beginnen'}</button><button class="btn ghost" id="sopt" type="button">Einstellungen</button></div>
   ${Sek1.speicherOk()?'':'<p class="fb show bad">Dieser Browser erlaubt hier kein Speichern. Du kannst spielen, aber der Stand geht beim Schließen verloren – notiere dir am Ende den Spielstand-Code (Menü).</p>'}
   ${old&&!has?'<p class="small">Dein Spielstand aus Blockwelt 5 bleibt unberührt – Blockwelt ist eine neue Welt mit neuen Missionen.</p>':''}`,{nolose:true});
