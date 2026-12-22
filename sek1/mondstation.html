@@ -254,7 +254,7 @@ const TYP = {
   akku:{name:'Akku', ic:'🔋', w:1,h:1, last:0, frei:'grund',
     kurz:'Strom durch die Mondnacht',
     par:[],
-    aufgabe:(p,c)=>`Nachts braucht deine Station gerade <b>${fmt(c.nacht)} kW</b> (ohne Solarstrom). Die Mondnacht dauert etwa 14 Erdtage. Wie viele kWh soll dieser Akku speichern? (Mehrere Akkus addieren sich.)`,
+    aufgabe:(p,c)=>`Nachts braucht deine Station gerade <b>${fmt(c.nacht)} kW</b> (ohne Solarstrom). Die Mondnacht dauert etwa 14 Erdtage. Wie viele kWh soll dieser Akku speichern?${c.akkuSchon>0?` Deine anderen Akkus speichern schon <b>${fmt(c.akkuSchon,0)} kWh</b>, dieser Akku muss nur den Rest abdecken.`:' (Mehrere Akkus addieren sich.)'}`,
     T:(p,c)=>Math.max(0,c.nacht*NACHT_H - c.akkuSchon), einheit:'kWh',
     happen:'Energie = Leistung mal Zeit. kW mal Stunden ergibt kWh. Ein Tag hat 24 Stunden.',
     bau(p,E){ return {kosten:2+Math.ceil(E/250), kap:E}; },
@@ -270,7 +270,7 @@ const TYP = {
     aufgabe:()=>`Die Versorgungsrakete füllt genau so viel Wasser ein, wie du ausrechnest. Wie viele Liter fasst der Tank? (1 m³ = 1000 L) Die Crew braucht ${Math.round(CREW*AUFENTHALT*WASSER_PP*(HAT['mond-modulbau-bewaesserung']?0.9:1))} L für ${AUFENTHALT} Tage.`,
     T:p=>(p.form===0?Math.PI*p.r*p.r*p.h:p.a*p.b*p.h)*1000, einheit:'L',
     happen:'Zylinder: Grundfläche π·r² mal Höhe. Quader: Länge mal Breite mal Höhe. Danach m³ in Liter umrechnen.',
-    bau(p,E){ const T=this.T(p); return {kosten:3+Math.ceil(T/300), wasser:Math.min(E,T), ueberlauf:Math.max(0,E-T)}; },
+    bau(p,E){ const T=this.T(p); return {kosten:3+Math.ceil(T/300), wasser:Math.min(E,T), ueberlauf:(E-T>=0.5)?E-T:0}; },
     info(m){ const L=[`Fassungsvermögen nach Bauzeichnung, befüllt nach deiner Rechnung: ${fmt(m.E,0)} L`];
       if(m.b.ueberlauf>0) L.push(`⚠ Beim Befüllen liefen ${fmt(m.b.ueberlauf,0)} L über.`); return L; },
     warum:{q:'Warum kann man Wasser nicht einfach bei jeder Landung frisch mitbringen?', o:['Jedes Kilogramm mehr macht Start und Landung schwerer und teurer.','Wasser gefriert im Raumschiff immer.','Wasser darf nicht in Raketen.'], ok:0, erk:'Masse ist in der Raumfahrt das Teuerste. Ein guter Tank spart Fracht.'}},
@@ -288,14 +288,14 @@ const TYP = {
       if(m.b.hEff<m.p.h-0.05) L.push(m.b.hEff<=0?'⚠ Die Seile reichen nicht bis zum Boden. Der Mast liegt.':`⚠ Die Seile ziehen den Mast schief. Er steht nur noch ${fmt(m.b.hEff)} m hoch.`);
       if(m.b.wackel) L.push('⚠ Die Seile hängen durch. Der Mast wackelt, ein Drittel der Funksprüche geht verloren.');
       return L; },
-    warum:{q:'Warum reicht Funk auf dem Mond von einem hohen Mast weiter?', o:['Der Mond ist gekrümmt; von oben sieht man weiter über den Horizont.','Oben ist die Luft dünner.','Hohe Masten bekommen mehr Strom.'], ok:0, erk:'Funk braucht Sichtverbindung. Der Mond ist klein und stark gekrümmt, der Horizont ist nah.'}},
+    warum:{q:'Warum reicht Funk auf dem Mond von einem hohen Mast weiter?', o:['Der Mond ist gekrümmt; von oben sieht man weiter über den Horizont.','Oben ist die Luft dünner.','Hohe Masten bekommen mehr Strom.'], ok:0, erk:'Funk braucht Sichtverbindung. Der Mond ist klein und stark gekrümmt, der Horizont ist nah. Im Spiel wächst die Reichweite vereinfacht gleichmäßig mit der Höhe.'}},
   pad:{name:'Landeplatz', ic:'🛬', w:3,h:3, last:0, frei:'werkstatt',
     kurz:'Hier landet die Crew',
     par:[{k:'r',l:'Radius des runden Landeplatzes',min:4,max:7.5,step:0.5,def:7,u:'m'}],
     aufgabe:p=>`Bestellt werden genau so viele m² Bodenplatten, wie du ausrechnest. Wie groß ist die Fläche? Der Lander braucht mindestens ${PAD_MIN_R} m Radius. Halte ${STAUB_FELDER} Felder (${STAUB_FELDER*FELD_M} m) Abstand zu Solarfeldern, sonst schmirgelt der Staub.`,
     T:p=>Math.PI*p.r*p.r, einheit:'m²',
     happen:'Kreisfläche: π mal Radius mal Radius. π ist etwa 3,14.',
-    bau(p,E){ const T=this.T(p), fl=Math.min(E,T); return {kosten:Math.ceil(E/15), rEff:Math.sqrt(fl/Math.PI), rest:Math.max(0,E-T)}; },
+    bau(p,E){ const T=this.T(p), fl=(E>=T*0.985)?T:Math.min(E,T); return {kosten:Math.ceil(E/15), rEff:Math.sqrt(fl/Math.PI), rest:(E-T>=0.5)?E-T:0}; },   // Rundung unter 1,5 % (z. B. π = 3,14) zählt als voll
     info(m){ const L=[`Geplant: Radius ${fmt(m.p.r)} m. Platten verlegt für ${fmt(Math.PI*m.b.rEff*m.b.rEff,0)} m²`];
       if(m.b.rEff < m.p.r-0.05) L.push(`⚠ Die Platten reichen nur bis ${fmt(m.b.rEff)} m Radius.`);
       if(m.b.rest>0) L.push(`⚠ ${fmt(m.b.rest,0)} m² Platten blieben übrig.`); return L; },
@@ -316,22 +316,22 @@ const TYP = {
     aufgabe:p=>`Der Rover hat Proben gebracht. Eisengehalt in %: <b>${p.proben.map(x=>fmt(x)).join(' · ')}</b>. Das Messgerät wird auf den Mittelwert geeicht, den du ausrechnest. (auf 0,1)`,
     T:p=>p.proben.reduce((s,x)=>s+x,0)/p.proben.length, einheit:'%',
     happen:'Mittelwert: alle Werte addieren und durch die Anzahl der Werte teilen.',
-    bau(p,E){ const T=this.T(p); return {kosten:6, qual:Math.max(0,100-Math.round(25*Math.abs(E-T)))}; },
+    bau(p,E){ const T=this.T(p); return {kosten:6, qual:Math.max(0,100-Math.round(25*Math.max(0,Math.abs(E-T)-0.05)))}; },   // Rundung auf 0,1 zählt nicht
     info(m){ const L=[`Geeicht auf ${fmt(m.E)} %. Datenqualität ${m.b.qual} %`]; if(m.b.qual<100) L.push('⚠ Die Eichung weicht ab. Die Messwerte sind verschoben.'); return L; },
     warum:{q:'Warum eicht man ein Messgerät auf den Mittelwert vieler Proben statt auf eine einzelne?', o:['Einzelne Proben streuen; der Mittelwert gleicht Zufälle aus.','Der Mittelwert ist immer die größte Zahl.','Weil eine Probe zu klein ist zum Messen.'], ok:0, erk:'Gestein ist unterschiedlich. Erst viele Proben zusammen zeigen, was typisch ist.'}},
   /* ---- Spezialteile ---- */
   last:{name:'Lastmanager', ic:'🎛', w:1,h:1, last:0, frei:'chester',
     kurz:'Nachts nur so viel Strom, wie der Akku hergibt',
     par:[],
-    aufgabe:(p,c)=>`Der Lastmanager begrenzt nachts die Leistung auf L kW und schaltet zuerst das Labor ab. Dein Akku speichert <b>${fmt(c.akku,0)} kWh</b>, die Nacht dauert ${NACHT_H} h. Stelle die Gleichung ${fmt(c.akku,0)} = L · ${NACHT_H} auf und löse nach L. Auf welche Grenze L (kW, auf 0,1) stellst du ein?`,
+    aufgabe:(p,c)=>`Der Lastmanager begrenzt nachts die Leistung auf L kW und schaltet zuerst das Labor ab. Dein Akku speichert <b>${fmt(c.akku,0)} kWh</b>, die Nacht dauert ${NACHT_H} h. Stelle die Gleichung ${fmt(c.akku,0)} = L · ${NACHT_H} auf und löse nach L. Auf welche Grenze L stellst du ein? (kW, auf 0,1 <b>abrunden</b>)`,
     T:(p,c)=>c.akku/NACHT_H, einheit:'kW',
-    happen:'Wenn Energie = Leistung · Zeit, dann Leistung = Energie : Zeit.',
+    happen:'Wenn Energie = Leistung · Zeit, dann Leistung = Energie : Zeit. Hier wird abgerundet: Ist die Grenze nur ein bisschen zu hoch, ist der Akku vor dem Morgen leer.',
     bau(p,E){ return {kosten:5, grenze:E}; },
     info(m){ return [`Nachtgrenze ${fmt(m.E)} kW. Was darüber liegt, wird nachts abgeschaltet (Labor zuerst).`]; }},
   relais:{name:'Funkrelais', ic:'📶', w:1,h:1, last:0.3, frei:'doetinchem',
     kurz:'verlängert den Funk',
     par:[{k:'h',l:'Höhe des Relais',min:1,max:8,step:1,def:4,u:'m'}],
-    aufgabe:p=>`Für das Relais gilt: Reichweite r(h) = 0,5 · h + 2 (in Feldern). Die Antenne wird auf die Reichweite ausgerichtet, die du ausrechnest. Wie groß ist r bei h = ${p.h} m?`,
+    aufgabe:p=>`Für das Relais gilt: Reichweite r(h) = 0,5 · h + 2 (in Feldern, vereinfachte Kennlinie). Die Antenne wird auf die Reichweite ausgerichtet, die du ausrechnest. Wie groß ist r bei h = ${p.h} m?`,
     T:p=>0.5*p.h+2, einheit:'Felder',
     happen:'Setze die Höhe für h ein: erst mal 0,5, dann plus 2.',
     bau(p,E){ const T=this.T(p); return {kosten:4, radius:Math.min(E,T), flackert:E>T+0.05}; },
@@ -666,7 +666,7 @@ function zeigeModul(m){
   if(m.typ==='basis'){ dlg(`<h3>🏠 Basismodul</h3><div class="sub">Herz der Station: Wohnen, Steuerung, kleiner Funk (2,5 Felder). Braucht ${t.last} kW. Alles mit Strombedarf muss über Kabel oder direkt daran hängen.</div><div class="btns"><button onclick="zu()">OK</button></div>`); return; }
   const K=berechne(); const L=(t.info?t.info.call(t,m):[]);
   if((t.last>0||m.typ==='solar'||m.typ==='akku'||m.typ==='last') && !K.netz.has(m.id)) L.push('⚠ Nicht am Stromnetz. Verbinde es über Kabel mit dem Basismodul.');
-  if(m.typ==='solar'&&m.staub) L.push(`⚠ Zu nah am Landeplatz: Staub kostet ${HAT['mond-ball-feinsteuerung']?'12':'25'} % Leistung.`);
+  if(m.typ==='solar'&&m.staub) L.push(`⚠ Zu nah am Landeplatz: Staub kostet ${HAT['mond-ball-feinsteuerung']?'12,5':'25'} % Leistung.`);
   if(m.typ==='labor'){ const c=mitte(m); if(!K.inFunk(c.x,c.y)) L.push('⚠ Kein Funk: Die Daten kommen nicht zur Erde.'); }
   if(m.typ==='kabel'){ dlg(`<h3>〰️ Kabel</h3><div class="btns"><button onclick="zu()">OK</button><button id="bAb">Abreißen</button></div>`); $('#bAb').onclick=()=>{zu();abreissen(m);}; return; }
   const pot=potenzial(m,K);
