@@ -143,7 +143,8 @@ const PHYS = {
   G: 10.8,          // Spiel-Mondschwerkraft (geglättet, damit 1 Grundsprung = 8 m)
   JV: 5.4,          // Absprunggeschwindigkeit
   HOLD: 0.30,       // so lange wirkt „halten“
-  BOOST: 4.6,       // Schubstoß
+  BOOST: 6.0,       // Schubstoß: mindestens diese Steiggeschwindigkeit …
+  BOOST_ADD: 3.0,   // … und immer spürbar mehr als vorher (auch bei schnellem Doppeltipp)
   HW: 0.35, H: 1.6, // halbe Breite, Höhe der Figur
   DT: 1/120
 };
@@ -208,9 +209,11 @@ const SECTIONS = [
    intro:'Neu: Schubstoß. In der Luft nochmal drücken.',
    build(B){
     B.cp('Kraterfeld').say('Neu: Schubstoß. In der Luft nochmal drücken, einmal pro Sprung.',1)
-     .ground(8)
+     .ground(6)
+     .cp('Felsstufe').say('Zu hoch zum Springen: springen, oben nochmal drücken. Das ist der Schubstoß.',0).ground(2)
+     .rock(2.2,3,0).ground(5)
      .gap(1.5).ground(2).gap(1.5).ground(4)
-     .plat(1.6,1.5,0.5).sample(1.25,3.2).spike(3,0).ground(3)
+     .plat(2.2,1.5,0.5).sample(1.25,3.6).spike(3,0).ground(3)
      .ground(3).rock(0.9,1.5,0).rock(1.8,1.5,1.5).ground(3).sample(2.25,3.6).ground(2).gap(1.5).ground(4)
      .cp('Nordhang').ground(3)
      .gap(1).plat(1.6,1,0).gap(1).plat(2.6,1,0).gap(1).plat(1.8,1,0).gap(1).ground(4).sample(-2.5,4)
@@ -218,7 +221,7 @@ const SECTIONS = [
      .ground(2).rock(0.9,1,0).rock(1.5,1,1).ground(5.5)
      .gap(2).ground(4).sample(-1.6,3.2)
      .cp('Kraterboden').ground(3)
-     .plat(1.5,1,1).plat(2.9,1,2.5).sample(3,4.6).spike(4,0.5).ground(5)
+     .plat(2,1,1).plat(3.4,1,2.5).sample(3,4.8).spike(4,0.5).ground(5)
      .gap(1.5).ground(1.5).gap(1.5).ground(4)
      .end(6);
    }},
@@ -229,7 +232,7 @@ const SECTIONS = [
      .ground(8)
      .rock(1,1,0).ground(3).spike(1,0.5).ground(3)
      .gap(1.5).ground(2).rock(1.6,1,0).ground(4).sample(0.5,3.4)
-     .plat(1.6,1,1).plat(3.1,1,2.4).glass(2.9,4.5).gap(0).spike(3.5,0.5).ground(5)
+     .plat(2.4,1,1).plat(4.2,1,2.4).glass(2.9,5.4).gap(0).spike(3.5,0.5).ground(5)
      .cp('Kammer').ground(3)
      .gap(1).ground(1).gap(1.5).ground(1).gap(2).ground(4).sample(-3,3.2)
      .rock(0.8,0.5,0).rock(1.6,0.5,1).rock(2.3,1,2).ground(4).sample(2.5,4.3)
@@ -294,7 +297,7 @@ function step(L,p,inp,help,vxOverride){
   const G = PHYS.G*(help?HELP.grav:1);
   if(inp.press){
     if(p.onGround){ p.vy=PHYS.JV; p.onGround=false; p.holdT=0; p.jumpHeld=true; p.airT=0; }
-    else if(L.boost && !p.boostUsed){ p.vy=Math.max(p.vy,PHYS.BOOST); p.boostUsed=true; p.jumpHeld=false; p.boosted=0.25; }
+    else if(L.boost && !p.boostUsed){ p.vy=Math.max(p.vy+PHYS.BOOST_ADD,PHYS.BOOST); p.boostUsed=true; p.jumpHeld=false; p.boosted=0.45; }
   }
   if(!inp.held) p.jumpHeld=false;
   let g=G; if(p.jumpHeld && p.vy>0 && p.holdT<PHYS.HOLD){ g*=0.5; p.holdT+=dt; }
@@ -446,7 +449,7 @@ function startSection(i){
 }
 function spawn(){
   const c=G.L.cps[G.cp]; G.p=newPlayer(c.x, supportAt(G.L,c.x,0)??0);
-  G.cam=G.p.x; G.camFollow=true; G.alpha=0; acc=0; G.input.held=false; G.input.press=false; G.deadT=0;
+  G.cam=G.p.x; G.camFollow=true; G.alpha=0; acc=0; G.input.held=false; G.input.press=false; G.deadT=0; try{ FINGER.clear(); TASTE=false; }catch(e){}
   // Proben, die nach dem Checkpoint liegen, wieder freigeben
   for(const k of [...G.runCollected]){ if(G.L.samples[k].x>c.x) G.runCollected.delete(k); }
   audioSync();
@@ -553,13 +556,19 @@ function moduleResult(){
 }
 
 /* ---------------- Eingabe ---------------- */
+// Jeder neue Finger bzw. jeder neue Tastendruck ist ein Druck (auch ein zweiter Finger, während der erste noch hält).
+const FINGER=new Set(); let TASTE=false;
 function down(e){
   if(G.state!=='play'||G.moduleActive) return;
   if(e && e.target && e.target.closest && e.target.closest('button,#helpbar')) return;
   audioInit();
-  if(!G.input.held) G.input.press=true; G.input.held=true;
+  if(e && e.pointerId!=null) FINGER.add(e.pointerId); else TASTE=true;
+  G.input.press=true; G.input.held=true;
 }
-function up(){ G.input.held=false; }
+function up(e){
+  if(e && e.pointerId!=null) FINGER.delete(e.pointerId); else TASTE=false;
+  G.input.held = FINGER.size>0 || TASTE;
+}
 addEventListener('keydown',e=>{
   if(e.repeat) return;
   if(e.code==='Space'||e.code==='ArrowUp'||e.code==='KeyW'){ e.preventDefault(); down(); }
@@ -567,6 +576,7 @@ addEventListener('keydown',e=>{
   else if(e.code==='KeyM'){ $('btnMute').click(); }
 });
 addEventListener('keyup',e=>{ if(e.code==='Space'||e.code==='ArrowUp'||e.code==='KeyW') up(); });
+addEventListener('blur',()=>{ FINGER.clear(); TASTE=false; G.input.held=false; });
 cv.addEventListener('pointerdown',e=>{ e.preventDefault(); down(e); });
 addEventListener('pointerup',up); addEventListener('pointercancel',up);
 document.addEventListener('visibilitychange',()=>{ if(document.hidden) pause(); });
@@ -597,7 +607,7 @@ function update(dt){
     const wasGround=p.onGround, wasBoost=p.boostUsed;
     p.px=p.x; p.py=p.y;
     step(L,p,inp,G.help && !G.modFlight, G.modFlight?PHYS.VX:null);
-    if(inp.press){ if(wasGround) sfx('jump'); else if(!wasBoost&&p.boostUsed){ sfx('boost'); burst(p.x,p.y,8,'#ffb36b'); } }
+    if(inp.press){ if(wasGround) sfx('jump'); else if(!wasBoost&&p.boostUsed){ sfx('boost'); burst(p.x,p.y,16,'#ffb36b'); } }
     G.input.press=false;
     if(p.justLanded){ p.justLanded=false; if(p.lastLandVy<-3) burst(p.x,p.y,Math.min(14,Math.round(-p.lastLandVy*2)),'#9ca3ad');
       if(G.modFlight && !p.dead){ G.moduleActive=null; moduleResult(); } }
@@ -758,7 +768,7 @@ function drawPlayer(sx,sy){
   // Akku auf dem Rücken mit Leuchtbalken, daraus kommt auch der Schubstoß
   cx.fillStyle='#2a3042'; roundRect(-0.47*s,-1.3*s,0.2*s,0.5*s,0.05*s); cx.fill();
   cx.fillStyle='#74e9ff'; cx.fillRect(-0.44*s,-1.2*s,0.045*s,0.3*s);
-  if(p.boosted>0){ cx.fillStyle='#ffb36b'; cx.globalAlpha=p.boosted*4; cx.beginPath(); cx.moveTo(-0.46*s,-0.8*s); cx.lineTo(-0.37*s,-0.25*s); cx.lineTo(-0.28*s,-0.8*s); cx.fill(); cx.globalAlpha=1; }
+  if(p.boosted>0){ cx.fillStyle='#ffb36b'; cx.globalAlpha=Math.min(1,p.boosted*3); const fl=0.35+p.boosted*1.6+Math.random()*0.15; cx.beginPath(); cx.moveTo(-0.5*s,-0.8*s); cx.lineTo(-0.37*s,(-0.8+fl)*s); cx.lineTo(-0.24*s,-0.8*s); cx.fill(); cx.fillStyle='#fff3c4'; cx.beginPath(); cx.moveTo(-0.44*s,-0.8*s); cx.lineTo(-0.37*s,(-0.8+fl*0.55)*s); cx.lineTo(-0.3*s,-0.8*s); cx.fill(); cx.globalAlpha=1; }
   // Taille, Becken, Brust
   cx.fillStyle='#2a3042'; roundRect(-0.14*s,-0.98*s,0.28*s,0.24*s,0.04*s); cx.fill();
   cx.fillStyle='#e2e6ee'; roundRect(-0.2*s,-0.84*s,0.4*s,0.19*s,0.08*s); cx.fill();
