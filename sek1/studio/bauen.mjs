@@ -71,6 +71,13 @@ const ERSETZEN = [
   ['nrw', 'https://claude.ai/artifact/UEcEKhG6QGuSBTMb2cSqfw', '../spiel.html?s=parabel'],
 ];
 
+// Diese Seiten sind im Studio schon weiter als im Hauptspiel und werden nicht überschrieben.
+// [Spiel]: Prüfsumme der herausgelösten Fassung, auf der die neuere beruht. Ändert sie sich, muss jemand entscheiden:
+// Steckt der neue Stand jetzt im Hauptspiel, die Zeile löschen. Sonst die neuere Fassung auf die neue Vorlage übertragen und die Prüfsumme anpassen.
+const VORAUS = {
+  block: 'ad95e6d4054e87f7', // Bau-Missionen mit Figuren und Szenen, 22.12.2026
+};
+
 for (const [id, quelle] of Object.entries(GAMES)) {
   if (id === 'querpass') continue; // liegt als eigene Seite ../querpass.html im Studio, mit demselben Spielstand
   let n = 0;
@@ -80,6 +87,11 @@ for (const [id, quelle] of Object.entries(GAMES)) {
     html = html.replace(alt, () => neu);
   }
   if (html.includes("getElementById('three-src')")) throw new Error(id + ': three.js-Lader nicht ersetzt');
+  if (VORAUS[id]) {
+    if (createHash('sha256').update(html).digest('hex').slice(0, 16) !== VORAUS[id]) throw new Error(id + ': im Hauptspiel geändert, siehe VORAUS');
+    console.log(id.padEnd(10), 'bleibt, im Studio liegt die neuere Fassung');
+    continue;
+  }
   writeFileSync(join(HIER, id + '.html'), html);
   console.log(id.padEnd(10), (html.length / 1024).toFixed(0).padStart(5), 'KB, three.js-Lader ersetzt:', n);
 }

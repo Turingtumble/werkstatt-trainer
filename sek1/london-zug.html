@@ -1182,7 +1182,7 @@ const ORTSLISTE=[
  {id:'markt',n:'Abendmarkt',i:'🥧',p:[108,-159.5],w:1,d:3,k:[102.5,2.1,-160,110,1.6,-167],t:'Ein warmer pie für unterwegs! „Two, please!“ Der Markt baut gleich ab.'},
  {id:'county',n:'Straßenmusik am Fluss',i:'🎸',p:[66,-117.5],w:1,d:1,k:[65.2,2,-112.5,62.6,1.7,-121],t:'Erkennst du das Lied? „London Bridge is falling down“. Kennt hier jedes Kind.'},
  {id:'ostufer',n:'Blick aufs Parlament',i:'🌆',p:[63.5,74],w:3,d:1,k:[64,3.4,96,-80,34,62],t:'Von hier drüben siehst du die ganze Front der Houses of Parliament. Und wie sie sich im Wasser spiegelt!'},
- {id:'boudica',n:'Boudica',i:'🐎',p:[-66,-9],w:1,d:1,k:[-72.5,1.7,-13.8,-66.4,4.2,-13.8],t:'Boudica war eine Königin der Kelten. Sie hat einen Aufstand gegen die Römer angeführt.'},
+ {id:'boudica',n:'Boudica',i:'🐎',p:[-66,-9],w:1,d:1,k:[-74.3,1.7,-17,-66.2,4.3,-13.6],l:[-70.4,6.4,-16.6,1.7,12],t:'Boudica war eine Königin der Kelten. Sie hat einen Aufstand gegen die Römer angeführt.'},
  {id:'bigben',n:'Big Ben',i:'🕰️',p:[-107,8.4],w:2,d:1,k:[-62,2.4,-6.5,-108,44,24],t:'„Big Ben“ ist eigentlich nur die große Glocke. Der Turm heißt seit 2012 Elizabeth Tower und ist 96 Meter hoch.'},
  {id:'square',n:'Parliament Square',i:'🗽',p:[-174,17.5],w:1,d:1,k:[-186,2.6,9,-150,24,28],t:'Hier stehen Churchill, Gandhi und Nelson Mandela. Und seit 2018 Millicent Fawcett, die für das Frauenwahlrecht gekämpft hat.'},
  {id:'abbey',n:'Westminster Abbey',i:'⛪',p:[-205,103],w:3,d:2,k:[-204,3,76,-223,33,126],t:'In der Westminster Abbey werden seit fast tausend Jahren die Königinnen und Könige gekrönt.'},
@@ -1995,8 +1995,9 @@ async function einleitung(){zustand='lauf';const s=LON.car;await cutscene([
   {dur:5,sub:['Rhys','Ella wünscht sich Postkarten von allen schönen Orten. Mal sehen, wie viele wir schaffen!'],cam(k){camAt(V(s.x+lerp(5,3,k),2.1,s.z-lerp(6,4.5,k)),V(s.x+0.6,1.4,s.z))}}]);los()}
 let schnapp=null;   // Ort, dessen Postkarte beim nächsten Bild aufgenommen wird
 function act(){if(zustand==='mission')return actM();if(busy()||!nah)return;sfx.init();const n=nah;prompt(null);n.bahn?ankunft():besuch(n.o)}
-async function besuch(o){const a=A;a.karten.push(o.id);a.protokoll.push({t:a.t,id:o.id});let da=false;const t0=a.t;
+async function besuch(o){const a=A;a.karten.push(o.id);a.protokoll.push({t:a.t,id:o.id});let da=false;const t0=a.t;if(o.l){GL.position.set(o.l[0],o.l[1],o.l[2]);GL.intensity=o.l[3];GL.distance=o.l[4]}
   await cutscene([{dur:clamp(o.t.length*0.062,4,8),sub:['Rhys',o.t],cam(k){const[x,y,z,X,Y,Z]=o.k,w=(sm(k)-0.5)*1.6,l=Math.hypot(X-x,Z-z);camAt(V(x+(Z-z)/l*w,y,z-(X-x)/l*w),V(X,Y,Z));a.t=t0+o.d*Math.min(1,k*1.6);if(k>0.3&&!da){da=true;schnapp=o.id;sfx.foto()}},end(){a.t=t0+o.d;if(!da){da=true;this.cam(0.5);a.t=t0+o.d;schnapp=o.id}}}]);
+  GL.intensity=0;GL.distance=9;
   toast(o.i+' '+o.n,'+'+mehr(punkte(a,o.id),'Punkt','Punkte')+(a.wunsch.includes(o.id)?' (Ellas Wunsch zählt doppelt)':''),2.4);sfx.ok();hud();if(A===a&&zustand==='lauf')ereignisse(t0)}
 function nimmBild(id){const c=document.createElement('canvas');c.width=320;c.height=200;const s=renderer.domElement,q=Math.min(s.width/320,s.height/200),w=320*q,h=200*q;c.getContext('2d').drawImage(s,(s.width-w)/2,(s.height-h)/2,w,h,0,0,320,200);A.bilder[id]=c.toDataURL('image/jpeg',0.72)}
 function ereignisse(t0){const c=LON.car,r=A.bis-A.t,um=(m,k,f)=>{if(t0<m&&A.t>=m&&!A.meld[k]){A.meld[k]=1;f()}};

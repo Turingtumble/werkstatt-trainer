@@ -754,7 +754,7 @@ IC.eimer=pix(["........",".S....S.","S.SSSS.S","SlbbbblS",".SlbbbS.",".SllllS.",
 IC.schiene=pix(["s.....s.","sWWWWWsW","s.....s.","sWWWWWsW","s.....s.","sWWWWWsW","s.....s.","sWWWWWsW"]);
 IC.karte=pix(["........",".pPpppP.",".pRp.pp.",".ppRpRp.",".pp.Rpp.",".pPpRpP.",".pppppp.","........"]);
 const RES=['kohle','kupfer','eisen','gold','diamant','smaragd','weizen','redstone'];
-const ITEMS={erde:'Erde',stein:'Bruchstein',sand:'Sand',holz:'Holz',bretter:'Bretter',glas:'Glas',ziegel:'Ziegel',lampe:'Lampe',fackel:'Fackeln',kohle:'Kohle',kupfer:'Kupferbarren',eisen:'Eisenbarren',gold:'Goldbarren',diamant:'Diamant',smaragd:'Smaragd',weizen:'Weizen',redstone:'Redstone',eimer:'Wassereimer',schiene:'Schienen',karte:'Schatzkarte'};
+const ITEMS={erde:'Erde',stein:'Bruchstein',sand:'Sand',holz:'Holz',bretter:'Bretter',glas:'Glas',ziegel:'Ziegel',lampe:'Lampe',fackel:'Fackeln',kohle:'Kohle',kupfer:'Kupferbarren',eisen:'Eisenbarren',gold:'Goldbarren',diamant:'Diamant',smaragd:'Smaragd',weizen:'Weizen',redstone:'Funkenstaub',eimer:'Wassereimer',schiene:'Schienen',karte:'Schatzkarte'};
 const HOT=['erde','stein','sand','holz','bretter','glas','ziegel','lampe','fackel','eimer'];
 const BIMG={};
 const icon=(k,sz=30)=>BIMG[k]?`<img class="px" src="${BIMG[k]}" width="${sz}" height="${sz}" alt="">`:(IC[k]||'').replace(/width="30" height="30"/,`width="${sz}" height="${sz}"`);
@@ -802,19 +802,19 @@ const BIOMES=[
   fields:[{a:4,diag:v=>v===3?'Mit 3 Spielern dauert es 33,3 Minuten – zu lang. Aufrunden!':(near(v,3.33,.02)?'Rechnung stimmt, aber es gibt keine Drittel-Spieler. Aufrunden!':null)}],hint:'100 : 30 = 3,33… Reichen 3 Spieler?',ok:'100 : 30 ≈ 3,33. Mit 3 Spielern wären es über 33 Minuten, also 4 Spieler.'},
  {type:'mc',q:'Vertiefung: Warum berührt die Hyperbel y = 60 : x nie die Achsen?',opts:['Weil x · y immer 60 ist – wäre x oder y gleich 0, wäre das Produkt 0.','Weil man sie nicht genau genug zeichnen kann.','Weil es höchstens 10 Spieler gibt.'],c:0,why:{1:'Es liegt an der Rechnung, nicht an der Zeichnung.',2:'Auch mit 1000 Spielern wäre y = 0,06 – nie 0.'},hint:'Was ist 0 · y?',ok:'Das Produkt muss immer 60 sein – mit einer 0 geht das nie.'}
  ]},
-{id:'nether',name:'Das Nether-Portal',k:'Proportional und rationale Zahlen',rew:{gold:1},tex:'portal',
- story:'Im Spiel gilt: <b>1 Block im Nether entspricht 8 Blöcken in der Oberwelt.</b> Wer durch den Nether reist, ist 8-mal schneller am Ziel. Koordinaten können negativ sein!',
+{id:'nether',name:'Das Achtel-Tor',k:'Proportional und rationale Zahlen',rew:{gold:1},tex:'portal',
+ story:'Hinter dem Tor liegt die Achtelwelt: <b>1 Block dort entspricht 8 Blöcken in der Hauptwelt.</b> Wer durch die Achtelwelt reist, ist 8-mal schneller am Ziel. Koordinaten können negativ sein!',
  steps:[
- {type:'fill',q:'Ergänze die Tabelle.',tpl:`<div class="scroll"><table class="t"><tr><th>Oberwelt (Blöcke)</th><td>8</td><td>80</td><td>1000</td><td>2000</td><td>[[4]]</td></tr><tr><th>Nether (Blöcke)</th><td>[[0]]</td><td>[[1]]</td><td>[[2]]</td><td>[[3]]</td><td>37,5</td></tr></table></div>`,
-  fields:[{a:1},{a:10},{a:125},{a:250},{a:300,diag:v=>near(v,4.69,.02)?'Nether → Oberwelt: mal 8!':null}],hint:'Oberwelt → Nether: durch 8. Nether → Oberwelt: mal 8.',ok:'Proportional mit k = 1/8 = 0,125.'},
- {type:'fill',kb:'text',q:'Koordinaten umrechnen – die Vorzeichen bleiben!',tpl:`<p>Deine Basis in der Oberwelt: x = −1200, z = 480.<br>Portal im Nether bauen bei: x = [[0]], z = [[1]]</p><p>Eine Nether-Festung liegt bei x = −35, z = −12,5.<br>Das entspricht in der Oberwelt: x = [[2]], z = [[3]]</p>`,
-  fields:[{a:-150,diag:v=>v===150?'Vorzeichen! Minus durch Plus bleibt Minus.':null},{a:60},{a:-280},{a:-100,diag:v=>v===100?'(−12,5) · 8 ist negativ.':null}],hint:'(−1200) : 8 = −150. (−35) · 8 = −280.',ok:'Basis-Portal bei (−150 | 60), Festung in der Oberwelt bei (−280 | −100).'},
+ {type:'fill',q:'Ergänze die Tabelle.',tpl:`<div class="scroll"><table class="t"><tr><th>Hauptwelt (Blöcke)</th><td>8</td><td>80</td><td>1000</td><td>2000</td><td>[[4]]</td></tr><tr><th>Achtelwelt (Blöcke)</th><td>[[0]]</td><td>[[1]]</td><td>[[2]]</td><td>[[3]]</td><td>37,5</td></tr></table></div>`,
+  fields:[{a:1},{a:10},{a:125},{a:250},{a:300,diag:v=>near(v,4.69,.02)?'Achtelwelt → Hauptwelt: mal 8!':null}],hint:'Hauptwelt → Achtelwelt: durch 8. Achtelwelt → Hauptwelt: mal 8.',ok:'Proportional mit k = 1/8 = 0,125.'},
+ {type:'fill',kb:'text',q:'Koordinaten umrechnen – die Vorzeichen bleiben!',tpl:`<p>Deine Basis in der Hauptwelt: x = −1200, z = 480.<br>Tor in der Achtelwelt bauen bei: x = [[0]], z = [[1]]</p><p>Eine Festung in der Achtelwelt liegt bei x = −35, z = −12,5.<br>Das entspricht in der Hauptwelt: x = [[2]], z = [[3]]</p>`,
+  fields:[{a:-150,diag:v=>v===150?'Vorzeichen! Minus durch Plus bleibt Minus.':null},{a:60},{a:-280},{a:-100,diag:v=>v===100?'(−12,5) · 8 ist negativ.':null}],hint:'(−1200) : 8 = −150. (−35) · 8 = −280.',ok:'Basis-Tor bei (−150 | 60), Festung in der Hauptwelt bei (−280 | −100).'},
  {type:'fill',kb:'text',q:'Lava-Parkour! Jede richtige Rechnung macht einen Lavablock zu Stein. Ohne Taschenrechner.',
   tpl:`<div class="lava">${'<i></i>'.repeat(5)}</div><div class="calc"><div>a) <span class="m">(−2400) : 8 =</span> [[0]]</div><div>b) <span class="m">(−0,5) · (−0,5) · (−4) =</span> [[1]]</div><div>c) <span class="m">−${fr(3,4)} + ${fr(5,6)} =</span> [[2]]</div><div>d) <span class="m">${fr(2,5)} : (−${fr(4,15)}) =</span> [[3]]</div><div>e) <span class="m">(−3) · (−3) − 2 · (−4) =</span> [[4]]</div></div>`,
   fields:[{a:-300},{a:-1,diag:v=>v===1?'Drei Minuszeichen beim Malnehmen: Das Ergebnis ist negativ.':null},{a:1/12,tol:.006},{a:-1.5,tol:.006},{a:17,diag:v=>v===1?'−2 · (−4) = +8, und das wird addiert: 9 + 8.':null}],
   hint:'c) Hauptnenner 12: −9/12 + 10/12. d) Durch einen Bruch teilen = mit dem Kehrwert malnehmen: 2/5 · (−15/4).',ok:'a) −300 · b) −1 · c) 1/12 · d) −30/20 = −3/2 = −1,5 · e) 9 + 8 = 17',
   onCheck:(el,oks)=>el.querySelectorAll('.lava i').forEach((b,i)=>b.classList.toggle('on',!!oks[i]))},
- {type:'mc',q:'Warum ist die Zuordnung Oberwelt-Strecke → Nether-Strecke proportional?',opts:['Weil der Quotient Nether : Oberwelt immer 1/8 = 0,125 ist.','Weil gilt: je weiter, desto weiter.','Weil man immer 8 abzieht.'],c:0,why:{1:'Das stimmt, reicht aber als Begründung nicht.',2:'Prüfe: 80 − 8 = 72, es sind aber 10 Nether-Blöcke.'},hint:'Begründe mit einer festen Zahl.',ok:'Gleicher Quotient → proportional.'}
+ {type:'mc',q:'Warum ist die Zuordnung Hauptwelt-Strecke → Achtelwelt-Strecke proportional?',opts:['Weil der Quotient Achtelwelt : Hauptwelt immer 1/8 = 0,125 ist.','Weil gilt: je weiter, desto weiter.','Weil man immer 8 abzieht.'],c:0,why:{1:'Das stimmt, reicht aber als Begründung nicht.',2:'Prüfe: 80 − 8 = 72, es sind aber 10 Achtelwelt-Blöcke.'},hint:'Begründe mit einer festen Zahl.',ok:'Gleicher Quotient → proportional.'}
  ]},
 {id:'farm',name:'Die Weizenfarm',k:'Graphen auswerten und zeichnen',rew:{weizen:2,holz:1},tex:'wheat',
  story:'Der Graph zeigt, wie viel Weizen in deiner Truhe liegt. Ein Tag im Spiel dauert 20 echte Minuten – nachts erntest du nicht.',
@@ -827,12 +827,12 @@ const BIOMES=[
  {type:'mc',q:'Vertiefung: Für ein eigenes Diagramm willst du Werte bis 64 (ein voller Stack) eintragen. Nach oben hast du 8 Kästchen Platz. Welche Einteilung ist am besten?',opts:['1 Kästchen = 8','1 Kästchen = 5','1 Kästchen = 10','1 Kästchen = 1'],c:0,why:{1:'8 · 5 = 40 – die 64 passt nicht drauf.',2:'Passt, aber du nutzt nur 6,4 Kästchen, und 64 liegt zwischen zwei Linien.',3:'Dann bräuchtest du 64 Kästchen.'},hint:'Größter Wert : Anzahl Kästchen.',ok:'64 : 8 = 8. So wird der Platz voll genutzt und 64 liegt genau auf einer Linie.'},
  {type:'fill',q:'Ein Spieltag dauert 20 echte Minuten.',tpl:'<p>80 Minuten sind [[0]] Spieltage.</p><p>7 Spieltage dauern [[1]] Minuten.</p>',fields:[{a:4},{a:140}],hint:'80 : 20 und 7 · 20.',ok:'Proportional mit k = 20 Minuten pro Tag.'}
  ]},
-{id:'labor',name:'Das Redstone-Labor',k:'Erkennen und Problemlösen',rew:{redstone:2},tex:'redstone',
+{id:'labor',name:'Das Funkenlabor',k:'Erkennen und Problemlösen',rew:{redstone:2},tex:'redstone',
  story:'Im Labor wird getüftelt. Hier musst du entscheiden, welche Zuordnung vorliegt – und schwierigere Probleme lösen.',
  steps:[
  {type:'sort',q:'Proportional, antiproportional oder keins von beiden?',items:[
   {t:'Anzahl Fackeln → benötigte Kohle (1 Kohle ergibt 4 Fackeln)',a:0},{t:'Anzahl gleich schneller Spieler → Zeit, um 64 Blöcke abzubauen',a:1},{t:'Anzahl Stacks → Anzahl Blöcke (64 pro Stack)',a:0},{t:'Anzahl Öfen → Zeit, um 64 Erze zu schmelzen',a:1},
-  {t:'Uhrzeit im Spiel → Anzahl Monster in der Nähe',a:2},{t:'Fallhöhe in Blöcken → Schaden (Höhe − 3)',a:2},{t:'Anzahl Spieler, die 60 Diamanten gerecht teilen → Diamanten pro Spieler',a:1},{t:'Strecke in der Oberwelt → Strecke im Nether',a:0}],
+  {t:'Uhrzeit im Spiel → Anzahl Monster in der Nähe',a:2},{t:'Fallhöhe in Blöcken → Schaden (Höhe − 3)',a:2},{t:'Anzahl Spieler, die 60 Diamanten gerecht teilen → Diamanten pro Spieler',a:1},{t:'Strecke in der Hauptwelt → Strecke in der Achtelwelt',a:0}],
   hint:'Teste: Was passiert, wenn x verdoppelt wird? Bei „Höhe − 3“: 10 Blöcke → 7, 20 Blöcke → 17.',ok:'Fallschaden ist die Falle: doppelte Höhe bringt nicht doppelten Schaden – keins von beiden.'},
  {type:'fill',q:'Im Spiel gilt: Fallschaden = Fallhöhe − 3 (in Lebenspunkten). Du hast 20 Lebenspunkte.',tpl:`<div class="scroll"><table class="t"><tr><th>Fallhöhe (Blöcke)</th><td>4</td><td>10</td><td>15</td></tr><tr><th>Schaden</th><td>[[0]]</td><td>[[1]]</td><td>[[2]]</td></tr></table></div><p>Ab welcher Fallhöhe verlierst du alle 20 Lebenspunkte? [[3]] Blöcke</p>`,
   fields:[{a:1},{a:7},{a:12},{a:23,diag:v=>v===17?'Andersherum: Höhe − 3 = 20, also Höhe = 20 + 3.':null}],hint:'Rückwärts: Höhe − 3 = 20.',ok:'Schaden 1, 7, 12. Bei 23 Blöcken sind es 20 Schaden.'},
@@ -1031,13 +1031,13 @@ DB(9,'Wasser','water',{kind:'blend',solid:false,opaque:false,h:Infinity});DB(10,
 DB(11,'Steinziegel','bricks',{h:3,pick:true,tier:1,drop:'ziegel'});DB(12,'Obsidian','obs',{h:15,pick:true,tier:4});
 DB(13,'Portal','portal',{kind:'glow',solid:false,opaque:false,h:Infinity});DB(14,'Ofen',['cobble','cobble','stone','stone','cobble','furnace'],{h:3,pick:true,tier:1,drop:'stein'});
 DB(15,'Werkbank',['craftS','craftS','planks','craftT','craftS','craftS'],{h:Infinity,station:true});DB(16,'Bücherregal',['shelf','shelf','planks','planks','shelf','shelf'],{h:Infinity,station:true});
-DB(17,'Redstone-Block','redb',{h:3,pick:true,tier:1,drop:'redstone'});DB(18,'Lampe','lamp',{kind:'glow',h:.5,drop:'lampe',light:1});
+DB(17,'Funkenblock','redb',{h:3,pick:true,tier:1,drop:'redstone'});DB(18,'Lampe','lamp',{kind:'glow',h:.5,drop:'lampe',light:1});
 DB(19,'Ackerboden',['dirt','dirt','dirt','farm','dirt','dirt'],{drop:'erde'});DB(20,'Weizen','wheat',CROSS({drop:'weizen'}));
-DB(21,'Netherrack','nrack',{h:1.5,pick:true,tier:1,drop:'stein'});DB(22,'Gitter','gate',NOB);DB(23,'Grundgestein','bedrock',NOB);
+DB(21,'Glutstein','nrack',{h:1.5,pick:true,tier:1,drop:'stein'});DB(22,'Gitter','gate',NOB);DB(23,'Grundgestein','bedrock',NOB);
 DB(24,'Verschneites Gras',['sside','sside','dirt','snow','sside','sside'],{drop:'erde'});
 DB(25,'Kohleerz','coal',{h:3.5,pick:true,tier:1,ore:'L',res:'kohle'});DB(26,'Eisenerz','iron',{h:4,pick:true,tier:2,ore:'M',res:'eisen'});
 DB(27,'Golderz','gold',{h:4.5,pick:true,tier:3,ore:'M',res:'gold'});DB(28,'Diamanterz','dia',{h:5,pick:true,tier:3,ore:'S',res:'diamant'});
-DB(29,'Smaragderz','eme',{h:4.5,pick:true,tier:3,ore:'S',res:'smaragd'});DB(30,'Redstone-Erz','redo',{h:4.5,pick:true,tier:3,ore:'M',res:'redstone'});
+DB(29,'Smaragderz','eme',{h:4.5,pick:true,tier:3,ore:'S',res:'smaragd'});DB(30,'Funkenerz','redo',{h:4.5,pick:true,tier:3,ore:'M',res:'redstone'});
 DB(31,'Questblock','altar',{kind:'glow',h:Infinity,station:true,light:1});
 DB(32,'Mohn','rose',CROSS());DB(33,'Löwenzahn','dand',CROSS());DB(34,'Gras','tgrass',CROSS());
 DB(35,'Birkenstamm',LOG('blog','blogt'),{h:2,drop:'holz'});DB(36,'Birkenlaub','bleaves',{kind:'cutout',opaque:false,h:.3});
@@ -1047,7 +1047,7 @@ DB(41,'Sandstein',['sst','sst','ssb','ssb','sst','sst'],{h:2,pick:true,tier:1,dr
 DB(43,'Toter Busch','dbush',CROSS());DB(44,'Zuckerrohr','cane',CROSS());DB(45,'Schnee','snowb',{h:.5});
 DB(46,'Tiefenschiefer','deep',{h:4.5,pick:true,tier:1,drop:'stein'});
 DB(47,'Tiefenschiefer-Eisenerz','diron',{h:5,pick:true,tier:2,ore:'M',res:'eisen'});DB(48,'Tiefenschiefer-Golderz','dgold',{h:5,pick:true,tier:3,ore:'M',res:'gold'});
-DB(49,'Tiefenschiefer-Diamanterz','ddia',{h:6,pick:true,tier:3,ore:'S',res:'diamant'});DB(50,'Tiefenschiefer-Redstone-Erz','dred',{h:5,pick:true,tier:3,ore:'M',res:'redstone'});
+DB(49,'Tiefenschiefer-Diamanterz','ddia',{h:6,pick:true,tier:3,ore:'S',res:'diamant'});DB(50,'Tiefenschiefer-Funkenerz','dred',{h:5,pick:true,tier:3,ore:'M',res:'redstone'});
 DB(51,'Kupfererz','copper',{h:3.5,pick:true,tier:2,ore:'L',res:'kupfer'});DB(52,'Lava','lava',{kind:'glow',solid:false,opaque:false,h:Infinity});
 DB(53,'Kies','gravel',{h:.7,drop:'stein'});DB(54,'Trampelpfad',['pside','pside','dirt','ptop','pside','pside'],{drop:'erde'});
 DB(55,'Fackel','torch',CROSS({glow:true,drop:'fackel',light:1}));DB(56,'Taiga-Gras',['tside','tside','dirt','ttop','tside','tside'],{drop:'erde'});DB(57,'Rosa Blüten','pinkf',CROSS());
@@ -1140,7 +1140,7 @@ const STATIONS=[
  {id:'werkbank',name:'Werkbank',sub:'Spitzhacken & Blöcke',x:94,z:95,block:15,gr:0},{id:'rezept',name:'Rezeptbuch',sub:'Merkwissen 7 & 8',x:98,z:95,block:16,gr:0},
  {id:'dorf',name:'Das Dorf',sub:'Proportional',x:80,z:88,gr:7},{id:'ofen',name:'Die Schmelzerei',sub:'Formel & Graph',x:110,z:88,gr:7},
  {id:'hoehle',name:'Die Höhle',sub:'Antiproportional',x:83,z:111,gr:7},{id:'farm',name:'Die Weizenfarm',sub:'Graphen',x:90,z:105,gr:7},
- {id:'nether',name:'Das Nether-Portal',sub:'Rationale Zahlen',x:114,z:105,gr:7},{id:'labor',name:'Das Redstone-Labor',sub:'Erkennen',x:110,z:110,gr:7},
+ {id:'nether',name:'Das Achtel-Tor',sub:'Rationale Zahlen',x:114,z:105,gr:7},{id:'labor',name:'Das Funkenlabor',sub:'Erkennen',x:110,z:110,gr:7},
  {id:'mine',name:'Die Mine',sub:'Endlos-Training',x:96,z:81,gr:0},{id:'festung',name:'Die Festung',sub:'Endkampf',x:96,z:113,gr:7},
  {id:'pruef7',name:'Prüfungshalle',sub:'Test mit Auswertung',x:90,z:98,gr:7},
  {id:'lore',name:'Die Lorenbahn',sub:'Steigung',x:136,z:86,gr:8},{id:'bergpass',name:'Der Bergpass',sub:'Graphen zeichnen',x:152,z:80,gr:8},
@@ -1236,14 +1236,16 @@ schmiede:{cam:[119.5,G+7,97.5,119.5,G,89],
   sol:p=>[p.E,p.K],box:()=>[112,127,G,G+3,88,90],
   setup(p){const l=[];for(let i=0;i<p.N;i++)l.push([113+i,G,89,64]);setMany(l)},
   wozu:p=>['Aus allen Rohlingen sollen fertige Werkstücke werden – ohne dass Material fehlt oder übrig bleibt.','Proportionale Zuordnung: doppelt so viele Werkstücke brauchen doppelt so viel Material. Mit dem Dreisatz rechnest du jede Menge aus.'],
-  story:p=>`„Auf meinem Amboss liegen <b>${p.N} Rohlinge</b>. Daraus schmiede ich Platten für den Rumpf. Fordere im Lager genau so viel <b>Eisen</b> und <b>Kohle</b> an, wie ich dafür brauche. Mein Rezept hängt an der <b>Rezepttafel</b> gleich nebenan.“`,
-  daten:p=>'Rezept an der Rezepttafel (Werkbank rechts neben den Öfen) nachsehen. Rohlinge auf dem Amboss zählen.',
+  story:p=>`„<b>${p.N} Rohlinge</b> liegen auf dem Amboss, und Tarik wartet auf die Beschläge für sein Tor. Hol mir aus dem Lager genau so viel <b>Eisen</b> und <b>Kohle</b>, wie ich dafür brauche. Zu wenig, und ich steh dumm da. Zu viel, und es fehlt den anderen. Mein Rezept hängt an der <b>Rezepttafel</b> nebenan.“`,
+  daten:p=>'Rezepttafel antippen (die Werkbank rechts neben den Öfen), das Rezept landet in deinen Notizen. Rohlinge auf dem Amboss zählen.',
   fields:p=>[{lab:'Eisenbarren',unit:'Stück',min:0,max:99},{lab:'Kohle',unit:'Stück',min:0,max:99}],
-  apply(p,[e,k]){const fin=Math.max(0,Math.min(p.N,Math.floor(Math.min(e*p.rn/p.re,k*p.rn/p.rk)+1e-9))),st=[];for(let i=0;i<fin;i++){st.push([113+i,G,89,65]);st.push({w:140,s:'metal'})}
+  apply(p,[e,k],a){const fin=Math.max(0,Math.min(p.N,Math.floor(Math.min(e*p.rn/p.re,k*p.rn/p.rk)+1e-9))),st=[];for(let i=0;i<fin;i++){st.push([113+i,G,89,65]);st.push({w:140,s:'metal'})}
     const eR=e-fin*p.re/p.rn,kR=k-fin*p.rk/p.rn,ok=e===p.E&&k===p.K;if(fin===p.N&&!ok)pile(eR+kR,113,88,12,1,75,12).forEach(s=>st.push(s));
-    let res=`Brumm schmiedet <b>${fin} von ${p.N}</b> Werkstücken. `;if(fin<p.N)res+=`${pl(p.N-fin,'Rohling bleibt','Rohlinge bleiben')} liegen – ${eR*p.rn/p.re<kR*p.rn/p.rk||k>=p.K?'das Eisen':'die Kohle'} ist ausgegangen. `;else if(!ok)res+=`Alle fertig – aber es ${eR+kR===1?'bleibt':'bleiben'} ${eR?pl(eR,'Eisenbarren','Eisenbarren'):''}${eR&&kR?' und ':''}${kR?pl(kR,'Kohle','Kohle'):''} übrig (die Kisten am Amboss). Das fehlt jetzt anderen im Lager. `;
+    const eis=eR*p.rn/p.re<kR*p.rn/p.rk||k>=p.K,sp=sag(fin<p.N?(eis?'sm_eisen':'sm_kohle'):ok?'sm_ok':'sm_rest',a);
+    st.push({npc:[[119.6,91.3],[Math.min(125.5,113.5+fin),90.6]]},{warte:1},{say:sp,w:2500,hop:ok?1:0});
+    let res=zit('schmiede',sp)+`Brumm schmiedet <b>${fin} von ${p.N}</b> Werkstücken. `;if(fin<p.N)res+=`Der Rest bleibt liegen – ${eis?'das Eisen':'die Kohle'} ist ausgegangen. `.replace(/das Eisen ist|die Kohle ist/,x=>Math.abs(eR)<1e-9&&Math.abs(kR)<1e-9?'Eisen und Kohle sind':x);else if(!ok)res+=`Alle fertig – aber es bleibt ${eR&&kR?'Eisen und Kohle':eR?'Eisen':'Kohle'} übrig (die Kisten am Amboss). Das fehlt jetzt anderen im Lager. `;
     if(e===p.re+(p.N-p.rn)&&e!==p.E)res+=`<br>Schau genau: Von ${p.rn} auf ${p.N} Werkstücke hast du ${p.N-p.rn} dazugezählt – und beim Eisen auch nur ${p.N-p.rn}. Die Menge wächst aber nicht durch Dazuzählen, sondern durch <b>Vervielfachen</b>.`;return {ok,st,res}},
-  why:p=>({q:`Für ${p.rn} Werkstücke braucht Brumm ${p.re} Eisenbarren. Warum sind es für ${p.N} Werkstücke ${p.E} – und nicht ${p.re+(p.N-p.rn)}?`,opts:[`Weil ${p.N} das ${fmt(p.N/p.rn)}-Fache von ${p.rn} ist – also braucht er auch das ${fmt(p.N/p.rn)}-Fache an Eisen.`,'Weil für jedes weitere Werkstück genau 1 Barren dazukommt.','Weil man immer großzügig aufrundet, damit es sicher reicht.','Weil bei mehr Werkstücken jedes einzelne weniger Eisen braucht.'],exp:'Proportional heißt: Beide Größen werden mit derselben Zahl vervielfacht.'}),
+  why:p=>({q:`Für ${p.rn} Werkstücke braucht Brumm ${p.re} Eisenbarren. Warum sind es für ${p.N} Werkstücke ${p.E} – und nicht ${p.re+(p.N-p.rn)}?`,opts:[`Weil ${p.N} das ${fmt(p.N/p.rn)}-Fache von ${p.rn} ist, braucht er auch das ${fmt(p.N/p.rn)}-Fache an Eisen.`,'Weil für jedes weitere Werkstück immer genau 1 Barren Eisen dazukommt.','Weil man im Lager großzügig aufrundet, damit es am Ende sicher reicht.','Weil bei mehr Werkstücken jedes einzelne etwas weniger Eisen braucht.'],exp:'Proportional heißt: Beide Größen werden mit derselben Zahl vervielfacht.'}),
   tips:p=>['Lies das Rezept an der Rezepttafel: Für wie viele Werkstücke gilt es?',`Rechne zuerst auf 1 Werkstück herunter (durch ${p.rn} teilen), dann auf ${p.N} hoch (mal ${p.N}).`,`Dreisatz fürs Eisen: ${p.rn} Stück → ${p.re} Barren · 1 Stück → ${fmt(p.re/p.rn)} · ${p.N} Stück → ?`],
   loes:p=>`Eisen: ${p.re} : ${p.rn} · ${p.N} = <b>${p.E}</b> · Kohle: ${p.rk} : ${p.rn} · ${p.N} = <b>${p.K}</b>`},
 
@@ -1253,19 +1255,20 @@ bewaesserung:{cam:[108.5,G+9,84,108.5,G,73],
   cells(){const c=[];for(let z=FLD.z0;z<=FLD.z1;z++)for(let x=FLD.x0;x<=FLD.x1;x++)c.push([x,z]);return c},
   setup(p){setMany([[104,G,70,66]])},
   wozu:p=>['Das ganze Feld soll nass sein, bevor die Sonne untergeht – mit so wenigen Pumpen wie möglich.','Antiproportionale Zuordnung: Doppelt so viele Pumpen brauchen nur halb so lange. Das Produkt Pumpen · Zeit bleibt gleich.'],
-  story:p=>`„In <b>${p.t} Minuten</b> geht die Sonne unter. Bis dahin muss mein Feld nass sein, sonst vertrocknet die Saat. Ich habe erst <b>eine</b> Pumpe am Graben. Miss selbst, wie lange sie allein braucht – und sag mir dann, <b>wie viele Pumpen</b> ich insgesamt aufstellen muss.“`,
-  daten:p=>'Probelauf starten und die Stoppuhr ablesen: Wie lange braucht 1 Pumpe für das ganze Feld?',
+  story:p=>`„Die Saat braucht heute noch Wasser, und in <b>${p.t} Minuten</b> ist die Sonne weg. Eine Pumpe hab ich. Wie lange die allein braucht? Keine Ahnung. Probieren wir’s – und dann sagst du mir, <b>wie viele Pumpen</b> ich aufstelle.${misDone('zisterne')?' Selims Speicher ist übrigens voll. Die Trockenwochen machen mir keine Angst mehr.':''}“`,
+  daten:p=>'Probelauf starten: Lotte wirft die Pumpe an, die Stoppuhr läuft mit, bis das ganze Feld nass ist.',
   extra(p,a){return `<div class="row"><button class="btn ghost" type="button" id="mprobe">▶ Probelauf mit 1 Pumpe</button>${a.T1?`<span class="small">Dein Messwert: 1 Pumpe braucht <b>${p.T1} min</b>.</span>`:''}</div>`},
-  bind(p,a,id){const b=$('#mprobe');if(b)b.onclick=()=>{const st=[{tod:.45}],c=this.cells();c.forEach(([x,z],i)=>{st.push([x,G-1,z,19]);if(i%3===2)st.push({cap:`⏱ Stoppuhr: ${Math.round((i+1)/c.length*p.T1)} min`,w:260})});st.push({cap:`⏱ Stoppuhr: ${p.T1} min – das Feld ist nass.`,w:1800});
-      runBuild(id,st,()=>{resetBox(this.box(p));this.setup(p);a.T1=true;save();openMission(id)},'Probelauf: 1 Pumpe')}},
+  bind(p,a,id){const b=$('#mprobe');if(b)b.onclick=()=>{const st=[{tod:.45},{npc:[103.5,71.5]},{warte:1},{say:'Dann mal los. Die Uhr läuft.',w:1400}],c=this.cells();c.forEach(([x,z],i)=>{st.push([x,G-1,z,19]);if(i%3===2)st.push({cap:`⏱ Stoppuhr: ${Math.round((i+1)/c.length*p.T1)} min`,w:260})});st.push({cap:`⏱ Stoppuhr: ${p.T1} min – das Feld ist nass.`,w:1600},{say:`${p.T1} Minuten. Mit einer Pumpe. Die Sonne wartet aber nur ${p.t}.`,w:2200});
+      runBuild(id,st,()=>{resetBox(this.box(p));this.setup(p);a.T1=true;misNote(id,'sonne',`🌇 Bis Sonnenuntergang: ${p.t} min`,true);misNote(id,'t1',`⏱ 1 Pumpe braucht ${p.T1} min für das ganze Feld`);openMission(id)},'Probelauf: 1 Pumpe')}},
   fields:p=>[{lab:'Pumpen insgesamt',unit:'Stück',min:1,max:9,int:true}],
-  apply(p,[n]){const c=this.cells(),time=p.T1/n,st=[{tod:.5}],ok=n===p.n;for(let i=0;i<n;i++)st.push([104+i,G,70,66]);const wet=time<=p.t?c.length:Math.floor(c.length*p.t/time);
+  apply(p,[n],a){const c=this.cells(),time=p.T1/n,st=[{tod:.5}],ok=n===p.n;for(let i=0;i<n;i++)st.push([104+i,G,70,66]);const wet=time<=p.t?c.length:Math.floor(c.length*p.t/time);
     c.forEach(([x,z],i)=>{if(i<wet){st.push([x,G-1,z,19]);if(i%3===2)st.push({cap:`⏱ ${fmt(Math.round((i+1)/c.length*time*10)/10)} min von ${p.t} min`,w:70,tod:.5+.26*Math.min(1,(i+1)/c.length*time/p.t)})}});
-    if(time>p.t){st.push({tod:.76,cap:'🌇 Sonnenuntergang – der Rest bleibt trocken.',w:900});c.slice(wet).forEach(([x,z])=>st.push([x,G,z,43]))}
-    else if(time<p.t){st.push({cap:'🌊 Viel zu viel Wasser auf einmal!',w:500});c.forEach(([x,z])=>st.push([x,G,z,9]))}
-    else{st.push({cap:'🌱 Genau rechtzeitig!',w:400});c.forEach(([x,z])=>st.push([x,G,z,20]))}
-    const res=`Mit ${pl(n,'Pumpe','Pumpen')} dauert es ${p.T1} : ${n} = <b>${fmt(Math.round(time*100)/100)} min</b>. `+(time>p.t?`Die Sonne geht nach ${p.t} min unter – ${c.length-wet} von ${c.length} Feldern bleiben trocken und <b>vertrocknen</b>.${n<p.n&&Math.abs(n-p.t/ (p.T1/p.t))<.01?'':''} Denk dran: <b>mehr</b> Pumpen → <b>weniger</b> Zeit.`:time<p.t?`Das ist schneller als nötig: ${n-p.n} ${n-p.n===1?'Pumpe':'Pumpen'} zu viel – das Feld ist <b>überschwemmt</b> und der Graben leergepumpt.`:'Das Feld ist genau zum Sonnenuntergang nass. Der Weizen wächst!');return {ok,st,res}},
-  why:p=>({q:`1 Pumpe braucht ${p.T1} min, ${p.n} Pumpen brauchen ${p.t} min. Was steckt dahinter?`,opts:[`Die Arbeit bleibt gleich: Pumpen · Minuten ergibt immer ${p.T1}. Mehr Pumpen → entsprechend weniger Zeit.`,'Pumpen : Minuten ist immer gleich – mehr Pumpen, mehr Minuten.','Jede zusätzliche Pumpe spart immer gleich viele Minuten.','Mit mehr Pumpen geht die Sonne später unter.'],exp:'Antiproportional: Das Produkt bleibt gleich (Produktgleichheit).'}),
+    const sp=sag(time>p.t?'bw_wenig':time<p.t?'bw_viel':'bw_ok',a);
+    if(time>p.t){st.push({tod:.76,cap:'🌇 Sonnenuntergang – der Rest bleibt trocken.',w:900});c.slice(wet).forEach(([x,z])=>st.push([x,G,z,43]));st.push({npc:[[103,77.6],[110.5,77.6]]},{warte:1},{say:sp,w:2600})}
+    else if(time<p.t){st.push({cap:'🌊 Das ist deutlich zu viel Wasser.',w:500});c.forEach(([x,z])=>st.push([x,G,z,9]));st.push({npc:[106.5,74.5]},{warte:1},{say:sp,hop:1,w:2400})}
+    else{st.push({cap:'🌱 Genau zum Sonnenuntergang.',w:400});c.forEach(([x,z])=>st.push([x,G,z,20]));st.push({npc:[[103,77.6],[104.5,77.6]]},{warte:1},{say:sp,hop:1,w:2400})}
+    const res=`<i>Lotte: „${sp}“</i><br>Mit ${pl(n,'Pumpe','Pumpen')} dauert es <b>${fmt(Math.round(time*100)/100)} min</b>. `+(time>p.t?`Die Sonne geht nach ${p.t} min unter – ein Teil des Feldes bleibt trocken und <b>vertrocknet</b>. Denk dran: <b>mehr</b> Pumpen → <b>weniger</b> Zeit.`:time<p.t?`Das ist schneller als nötig – das Feld ist <b>überschwemmt</b> und der Graben leergepumpt. Weniger Pumpen hätten gereicht.`:'Das Feld ist genau zum Sonnenuntergang nass. Der Weizen wächst.');return {ok,st,res}},
+  why:p=>({q:`1 Pumpe braucht ${p.T1} min, ${p.n} Pumpen brauchen ${p.t} min. Was steckt dahinter?`,opts:[`Pumpen · Minuten ergibt immer ${p.T1}. Mehr Pumpen heißt entsprechend weniger Zeit.`,'Pumpen : Minuten ergibt immer dasselbe. Mehr Pumpen heißt deshalb mehr Minuten.','Jede zusätzliche Pumpe spart gleich viele Minuten, egal wie viele schon laufen.','Je mehr Pumpen laufen, desto später geht für das Feld die Sonne unter.'],exp:'Antiproportional: Das Produkt bleibt gleich (Produktgleichheit).'}),
   tips:p=>['Erst messen: Probelauf starten und die Stoppuhr ablesen.','Je mehr Pumpen, desto kürzer dauert es. 2 Pumpen: halbe Zeit, 3 Pumpen: ein Drittel der Zeit.',`Pumpen · Minuten bleibt gleich. Gesucht: ? · ${p.t} = ${p.T1}.`],
   loes:p=>`1 Pumpe: ${p.T1} min. ${p.T1} : ${p.t} = <b>${p.n} Pumpen</b> (Probe: ${p.n} · ${p.t} = ${p.T1}).`},
 
@@ -1274,11 +1277,12 @@ fackelweg:{cam:[FW.x0-5,G+7,FW.z+7,FW.x0+16,G,FW.z],
   sol:p=>[p.n],box:()=>[56,90,G,G+3,119,126],
   setup(p){const l=[];for(const z of [FW.z-2,FW.z+3]){l.push([FW.x0+p.L,G,z,11],[FW.x0+p.L,G+1,z,11],[FW.x0+p.L,G+2,z,59],[FW.x0,G,z,11],[FW.x0,G+1,z,58])}for(let k=0;k<3;k++)l.push([FW.x0+p.a*k,G,FW.z,55]);setMany(l)},
   wozu:p=>['Der Weg vom Startpfosten (blau) bis zum Zielpfosten (gelb) soll nachts durchgehend beleuchtet sein.','Aus einem Muster eine Regel machen: Du stellst einen Term auf, mit dem man die Fackelzahl für jede Weglänge ausrechnen kann.'],
-  story:p=>`„Die ersten drei Fackeln habe ich schon gesetzt – immer im gleichen Abstand. So soll es weitergehen bis zum <b>gelben Zielpfosten</b>, und genau dort steht die letzte. Wie viele Fackeln stehen dann <b>insgesamt</b> am Weg? Ich hole genau so viele aus dem Lager.“`,
+  story:p=>`„Letzte Nacht bin ich im Dunkeln in den Graben getreten. Nie wieder. Drei Fackeln stehen schon, immer im gleichen Abstand. So soll es weitergehen bis zum <b>gelben Zielpfosten</b>, und genau dort steht die letzte. Wie viele Fackeln stehen dann <b>insgesamt</b> am Weg? Genau so viele hole ich aus dem Lager.“`,
   daten:p=>'Abstand der ersten drei Fackeln messen oder abschreiten. Länge des Weges vom blauen Startpfosten bis zum gelben Zielpfosten messen (Messband oder X-Koordinaten).',
+  mess:true,
   fields:p=>[{lab:'Fackeln insgesamt',unit:'Stück',min:3,max:30,int:true}],
-  apply(p,[n]){const st=[{tod:.92,w:500}];let out=0;for(let k=3;k<n;k++){const x=FW.x0+p.a*k;if(x>FW.x0+p.L){out++;const bx=FW.x0+p.L+out;if(bx<=90)st.push([bx,G,FW.z-1,55])}else st.push([x,G,FW.z,55]);st.push({w:160,s:'place'})}const last=(n-1)*p.a,ok=n===p.n;
-    const res=n<p.n?`Die letzte Fackel steht ${last} m hinter dem Start. Die letzten <b>${p.L-last} m</b> bis zum Zielpfosten bleiben <b>dunkel</b>.${n===p.L/p.a?` Du hast die ${p.L/p.a} Abstände gezählt – aber am Anfang <b>und</b> am Ende steht eine Fackel.`:''}`:n>p.n?`${pl(out,'Fackel steht','Fackeln stehen')} hinter dem Zielpfosten im Gebüsch – zu viele bestellt.`:'Vom Start bis zum Ziel ist der Weg hell. Olaf ist zufrieden.';return {ok,st,res,night:true}},
+  apply(p,[n],a){const st=[{tod:.92,w:500},{npc:[[57,121.5],[FW.x0+Math.min(Math.max(0,n-1)*p.a,p.L)+.5,121.5]],v:4.2}];let out=0;for(let k=3;k<n;k++){const x=FW.x0+p.a*k;if(x>FW.x0+p.L){out++;const bx=FW.x0+p.L+out;if(bx<=90)st.push([bx,G,FW.z-1,55])}else st.push([x,G,FW.z,55]);st.push({w:160,s:'place'})}const ok=n===p.n,sp=sag(n<p.n?'fw_dunkel':n>p.n?'fw_viel':'fw_ok',a);st.push({warte:1},{say:sp,w:2600,hop:ok?1:0});
+    const res=zit('fackelweg',sp)+(n<p.n?`Das letzte Stück bis zum Zielpfosten bleibt <b>dunkel</b>.${n===p.L/p.a?' Hast du die Abstände gezählt? Schau nach: Wie viele Fackeln stehen an drei Abständen?':''}`:n>p.n?'Hinter dem Zielpfosten stehen Fackeln im Gebüsch – zu viele bestellt.':'Vom Start bis zum Ziel ist der Weg hell.');return {ok,st,res,night:true}},
   why:p=>({q:'Olaf will künftig jeden Weg ausrechnen. L ist die Weglänge, a der Abstand der Fackeln. Welcher Term liefert die Fackelzahl?',opts:['L : a + 1','L : a','L · a + 1','(L + 1) : a'],exp:`L : a zählt die Abstände. Weil am Anfang und am Ende eine Fackel steht, ist es eine Fackel mehr. Probe: ${p.L} : ${p.a} + 1 = ${p.n}.`}),
   tips:p=>['Miss den Abstand zwischen zwei Fackeln (Messband: Fackel antippen, nächste Fackel antippen).','Wie oft passt der Abstand in die Weglänge? Das ist die Zahl der Lücken zwischen den Fackeln.','Zeichne 3 Lücken auf: Wie viele Fackeln stehen an 3 Lücken? Immer eine mehr.'],
   loes:p=>`Weg ${p.L} m, Abstand ${p.a} m: ${p.L} : ${p.a} = ${p.L/p.a} Abstände, plus 1 → <b>${p.n} Fackeln</b>.`},
@@ -1290,16 +1294,16 @@ schatzkarte:{cam:[158.5,G+8,112,158.5,G,103],
   sol:p=>[p.x,p.z],box:()=>null,
   setup(p){setMany([[p.x,p.y,p.z,61]])},
   wozu:p=>['Finde die vergrabene Kiste – auf der Karte ist sie nur als Kreuz eingezeichnet.','Koordinaten und Maßstab: Einen Punkt aus einer Karte in die echte Welt umrechnen.'],
-  story:p=>`„Diese Karte ist ein Gitternetz. Die linke untere Ecke liegt bei <b>X ${p.X0} | Z ${p.Z0}</b>. Maßstab: <b>1 Kästchen ≙ ${p.k} Blöcke</b>. Rechne aus, bei welchen Weltkoordinaten das Kreuz liegt – dort wird gegraben, <b>3 Blöcke tief</b>.“`,
+  story:p=>`„Meine Großmutter hat hier vor fünfzig Jahren eine Kiste vergraben und weiß nicht mehr, wo. Sie hat mir nur diese Karte gegeben. Typisch. Die Karte ist ein Gitternetz, die linke untere Ecke liegt bei <b>X ${p.X0} | Z ${p.Z0}</b>. Maßstab: <b>1 Kästchen ≙ ${p.k} Blöcke</b>. Rechne aus, bei welchen Weltkoordinaten das Kreuz liegt. Dort gräbst du, <b>3 Blöcke tief</b>. Ich hab’s im Rücken.“`,
   fig:p=>svgKarte(p),
   daten:p=>'Kästchen auf der Karte zählen (nach rechts → X, nach oben → Z). Deine eigene Position steht oben links im Bild.',
   fields:p=>[{lab:'X',unit:'',min:4,max:187,int:true},{lab:'Z',unit:'',min:4,max:187,int:true}],
   apply(p,[X,Z],a){a.top=topY(X,Z);a.empty=false;a.site=inSite(X,Z)||getB(X,a.top+1,Z)===9;return {ok:X===p.x&&Z===p.z,st:[],wait:!a.site,res:''}},
   waitTxt:(p,a)=>`Dein Kreuz steht bei <b>X ${a.v[0]} | Z ${a.v[1]}</b> (rote Markierung, der Kompass zeigt hin). Geh hin und grab genau dort <b>3 Blöcke tief</b>.`,
-  resTxt(p,a){const [X,Z]=a.v;if(a.ok)return 'Treffer! Unter deinem Kreuz lag die Kiste.';let h='';if(a.site)return `Bei X ${X} | Z ${Z} ist eine Baustelle oder Wasser – dort hat niemand etwas vergraben. Zähl die Kästchen auf der Karte noch einmal und denk an Maßstab und Ecke.`;if(X===p.X0+p.j*p.k&&Z===p.Z0+p.i*p.k)h='Du hast X und Z vertauscht: erst nach rechts (X), dann nach oben (Z).';else if(X===p.X0+p.i&&Z===p.Z0+p.j)h=`Du hast den Maßstab vergessen: 1 Kästchen steht für ${p.k} Blöcke, nicht für 1.`;else if(X===p.i*p.k&&Z===p.j*p.k)h=`Der Maßstab stimmt – aber die Karte beginnt nicht bei 0 | 0, sondern bei X ${p.X0} | Z ${p.Z0}.`;else if(X===p.x)h='X stimmt, Z noch nicht.';else if(Z===p.z)h='Z stimmt, X noch nicht.';
-    return `Du gräbst bei X ${X} | Z ${Z} – <b>nichts</b>. Nur Erde und Steine. Das Loch bleibt. ${h}`},
+  resTxt(p,a){const [X,Z]=a.v;if(a.ok)return zit('schatzkarte',sag('sk_ok',a))+'Treffer! Unter deinem Kreuz lag die Kiste.';let h='';if(a.site)return `Bei X ${X} | Z ${Z} ist eine Baustelle oder Wasser – dort hat niemand etwas vergraben. Zähl die Kästchen auf der Karte noch einmal und denk an Maßstab und Ecke.`;if(X===p.X0+p.j*p.k&&Z===p.Z0+p.i*p.k)h='Du hast X und Z vertauscht: erst nach rechts (X), dann nach oben (Z).';else if(X===p.X0+p.i&&Z===p.Z0+p.j)h=`Du hast den Maßstab vergessen: 1 Kästchen steht für ${p.k} Blöcke, nicht für 1.`;else if(X===p.i*p.k&&Z===p.j*p.k)h=`Der Maßstab stimmt – aber die Karte beginnt nicht bei 0 | 0, sondern bei X ${p.X0} | Z ${p.Z0}.`;else if(X===p.x)h='X stimmt, Z noch nicht.';else if(Z===p.z)h='Z stimmt, X noch nicht.';
+    return zit('schatzkarte',sag('sk_leer',a))+`Du gräbst bei X ${X} | Z ${Z} – <b>nichts</b>. Nur Erde und Steine. Das Loch bleibt. ${h}`},
   target:(p,a)=>a.v?{x:a.v[0],z:a.v[1],name:'Dein Kreuz'}:null,
-  why:p=>({q:`Das Kreuz liegt ${p.i} Kästchen rechts von der Ecke. Warum ist X nicht einfach ${p.X0} + ${p.i}?`,opts:[`Weil 1 Kästchen für ${p.k} Blöcke steht: erst ${p.i} · ${p.k} rechnen, dann zur Ecke ${p.X0} addieren.`,'Weil auf Karten X und Z immer vertauscht sind.','Weil man die Kästchen von der Kartenmitte aus zählt.',`Weil man durch ${p.k} teilen muss – Karten sind größer als die Welt.`],exp:`X = ${p.X0} + ${p.i} · ${p.k} = ${p.x}, Z = ${p.Z0} + ${p.j} · ${p.k} = ${p.z}.`}),
+  why:p=>({q:`Das Kreuz liegt ${p.i} Kästchen rechts von der Ecke. Warum ist X nicht einfach ${p.X0} + ${p.i}?`,opts:[`Weil 1 Kästchen für ${p.k} Blöcke steht: erst ${p.i} · ${p.k}, dann zur Ecke ${p.X0} addieren.`,'Weil auf Karten X und Z vertauscht sind: Man zählt erst nach oben, dann nach rechts.','Weil man die Kästchen von der Kartenmitte aus zählt und nicht von der Ecke.',`Weil man durch ${p.k} teilen muss: Karten zeigen alles größer, als es in der Welt ist.`],exp:`X = ${p.X0} + ${p.i} · ${p.k} = ${p.x}, Z = ${p.Z0} + ${p.j} · ${p.k} = ${p.z}.`}),
   tips:p=>['Zähle die Kästchen von der linken unteren Ecke: erst nach rechts, dann nach oben.',`Jedes Kästchen ist ${p.k} Blöcke breit. Rechne Kästchen · ${p.k}.`,`Die Ecke liegt nicht bei 0: Zähle ${p.X0} (für X) bzw. ${p.Z0} (für Z) dazu.`],
   loes:p=>`X = ${p.X0} + ${p.i} · ${p.k} = <b>${p.x}</b> · Z = ${p.Z0} + ${p.j} · ${p.k} = <b>${p.z}</b>`},
 
@@ -1311,15 +1315,17 @@ glashaendler:{cam:[159.5,G+5,125,159.5,G+3,112],
     walk([[xa,y],[xa+p.wA,y],[xa+p.wA,y+p.hA],[xa,y+p.hA]]);walk([[xb,y],[xb+p.wB,y],[xb+p.wB,y+p.hB-p.ch],[xb+p.wB-p.cw,y+p.hB-p.ch],[xb+p.wB-p.cw,y+p.hB],[xb,y+p.hB]]);return e},
   setup(p){setMany(this.cells(p).map(([x,y])=>[x,y,GHS.z,0]))},
   wozu:p=>['Das Gewächshaus liefert frisches Grün für das ganze Dorf. Seine Fensteröffnungen brauchen Glas und einen Holzrahmen rundherum.','Fläche und Umfang: Glas bedeckt die Fläche (m²), der Rahmen läuft um den Rand (m). Die zweite Öffnung ist aus zwei Rechtecken zusammengesetzt.'],
-  story:p=>`„Mein Gewächshaus hat zwei Fensteröffnungen: ein Rechteck und eine Öffnung in <b>L-Form</b>. Bestell bei mir das <b>Glas</b> (1 Scheibe = 1 m²) für beide Öffnungen zusammen – und das <b>Rahmenholz</b> (in Metern), das einmal um jede Öffnung herumläuft. Miss selbst nach, ich habe keinen Plan mehr.“`,
+  story:p=>`„Der erste Frost kommt, und mein Gewächshaus hat zwei Löcher in der Wand: ein Rechteck und eins in <b>L-Form</b>. Bestell bei mir das <b>Glas</b> (1 Scheibe = 1 m²) für beide zusammen und das <b>Rahmenholz</b> (in Metern), das einmal um jede Öffnung läuft. Den Plan hat die Ziege gefressen. Miss also selbst nach.“`,
   daten:p=>'Beide Öffnungen an der Südwand des Gewächshauses ausmessen: Breiten mit dem Messband, Höhen abzählen (1 Block = 1 m). Die L-Form in zwei Rechtecke zerlegen.',
+  mess:true,
   fields:p=>[{lab:'Glas',unit:'m²',min:0,max:200,int:true},{lab:'Rahmenholz',unit:'m',min:0,max:200,int:true}],
-  apply(p,[g,r]){const c=this.cells(p),st=[];c.slice(0,g).forEach(([x,y],i)=>{st.push([x,y,GHS.z,10]);if(i%4===3)st.push({w:60,s:'glass'})});pile(g-p.GA,150,115,8,1,10,24).forEach(s=>st.push(s));pile(r-p.U,160,115,8,1,73,24).forEach(s=>st.push(s));st.push({w:600});
-    const ok=g===p.GA&&r===p.U;let res=g<p.GA?`Das Glas reicht nicht: <b>${p.GA-g} m²</b> bleiben offen – es zieht, die Pflanzen erfrieren. `:g>p.GA?`${g-p.GA} Scheiben Glas liegen übrig vor der Wand. `:'Alle Öffnungen sind verglast. ';
-    res+=r<p.U?`Der Rahmen hat eine Lücke: es fehlen <b>${p.U-r} m</b> Holz.`:r>p.U?`<b>${r-p.U} m</b> Rahmenholz liegen übrig.`:'Der Rahmen läuft genau einmal um beide Öffnungen.';
+  apply(p,[g,r],a){const c=this.cells(p),st=[];c.slice(0,g).forEach(([x,y],i)=>{st.push([x,y,GHS.z,10]);if(i%4===3)st.push({w:60,s:'glass'})});pile(g-p.GA,150,115,8,1,10,24).forEach(s=>st.push(s));pile(r-p.U,160,115,8,1,73,24).forEach(s=>st.push(s));st.push({w:600});
+    const ok=g===p.GA&&r===p.U,sp=sag(g<p.GA?'gl_zug':r<p.U?'gl_rahmen':g>p.GA?'gl_rest':r>p.U?'gl_holz':'gl_ok',a);st.push({npc:[[158.5,117.2],[158.5,114.5]]},{warte:1},{say:sp,w:2500,hop:ok?1:0});
+    let res=zit('glashaendler',sp)+(g<p.GA?'Das Glas reicht nicht: Ein Teil bleibt offen – es zieht, die Pflanzen erfrieren. ':g>p.GA?'Vor der Wand liegen Scheiben übrig. ':'Alle Öffnungen sind verglast. ');
+    res+=r<p.U?'Der Rahmen hat eine <b>Lücke</b>: Das Holz reicht nicht ganz herum.':r>p.U?'Es liegt Rahmenholz übrig.':'Der Rahmen läuft genau einmal um beide Öffnungen.';
     if(g===p.U&&r===p.GA)res+='<br>Du hast die beiden Zahlen vertauscht: Glas füllt die <b>Fläche</b> (m²), der Rahmen läuft um den <b>Rand</b> (Umfang, m).';return {ok,st,res}},
   mesh(p,a,add){if(!a.v)return;this.edges(p).slice(0,a.v[1]).forEach(([x1,y1,x2,y2])=>add(bar3(x1,y1,GHS.z+1.04,x2,y2,GHS.z+1.04,0x8a4b2a,.14)))},
-  why:p=>({q:`Das rechteckige Fenster ist ${p.wA} m breit und ${p.hA} m hoch. Warum braucht es ${p.wA*p.hA} m² Glas, aber nur ${2*(p.wA+p.hA)} m Rahmen?`,opts:['Glas bedeckt die Fläche (Breite · Höhe). Der Rahmen läuft einmal um den Rand (2 · Breite + 2 · Höhe).','Der Rahmen bedeckt die Fläche, das Glas läuft um den Rand.','Beim Umfang rechnet man Breite · Höhe und verdoppelt dann.','Glas wird immer großzügiger bestellt als Holz.'],exp:'Fläche in m², Umfang in m – zwei verschiedene Größen.'}),
+  why:p=>({q:`Das rechteckige Fenster ist ${p.wA} m breit und ${p.hA} m hoch. Warum braucht es ${p.wA*p.hA} m² Glas, aber nur ${2*(p.wA+p.hA)} m Rahmen?`,opts:['Glas bedeckt die Fläche (Breite · Höhe). Der Rahmen läuft einmal um den Rand.','Der Rahmen bedeckt die ganze Fläche. Das Glas läuft nur einmal um den Rand.','Für den Umfang rechnet man Breite · Höhe und verdoppelt das Ergebnis am Ende.','Glas wird in Quadratmetern verkauft und deshalb großzügiger bestellt als Holz.'],exp:'Fläche in m², Umfang in m – zwei verschiedene Größen.'}),
   tips:p=>['Fläche = Breite · Höhe (Ergebnis in m²). Umfang = einmal außen herum (Ergebnis in m).','Zerlege die L-Form in zwei Rechtecke und addiere ihre Flächen.','Für den Umfang der L-Form: Geh in Gedanken alle sechs Kanten ab und addiere ihre Längen.'],
   loes:p=>`Glas: ${p.wA} · ${p.hA} + (${p.wB} · ${p.hB} − ${p.cw} · ${p.ch}) = ${p.wA*p.hA} + ${p.wB*p.hB-p.cw*p.ch} = <b>${p.GA} m²</b> · Rahmen: 2 · (${p.wA} + ${p.hA}) + 2 · (${p.wB} + ${p.hB}) = ${2*(p.wA+p.hA)} + ${2*(p.wB+p.hB)} = <b>${p.U} m</b>`},
 
@@ -1327,21 +1333,29 @@ zisterne:{cam:[107,G+9,71,107,G-2,62],
   gen(){const c=RNDp([[4,3,24],[5,3,30],[4,4,48],[5,4,40],[3,3,27],[6,3,36],[6,4,48],[5,2,30]]),T=c[2]/(c[0]*c[1]);return {l:c[0],b:c[1],V:c[2],T,K:c[0]*c[1]+2*T*(c[0]+c[1])}},
   sol:p=>[p.T,p.K],box:()=>[102,112,G-8,G+2,58,66],
   setup(p){const l=[];for(let x=0;x<p.l;x++)for(let z=0;z<p.b;z++)l.push([ZI.x+x,G-1,ZI.z+z,8]);setMany(l)},
-  wozu:p=>['Ein Wasserbecken speichert genau die Menge, die Lottes Feld für eine Bewässerung braucht – und es ist rundum dicht ausgekleidet.','Quader: Das Volumen (Länge · Breite · Tiefe) sagt, wie viel hineinpasst. Die Oberfläche (hier ohne Deckel) sagt, wie viele Platten man braucht. 1 m³ = 1000 Liter = 1 Block Wasser.'],
-  story:p=>`„Die helle Sandfläche ist der Grundriss des Beckens. Wie viel Wasser hinein muss, zeigt die <b>Wasseruhr</b> an Lottes Pumpe. Sag mir, wie <b>tief</b> ich graben soll, damit genau diese Menge hineinpasst – und wie viele <b>Platten</b> (1 m × 1 m) ich für Boden und Wände brauche. Einen Deckel gibt es nicht.“`,
-  daten:p=>'Länge und Breite der Sandfläche messen. Wasserbedarf an der Wasseruhr neben Lottes Pumpe ablesen (in Litern).',
+  wozu:p=>['Der Dorfspeicher soll genau so viel Wasser fassen, wie Lottes Feld in den Trockenwochen braucht – und rundum dicht sein.','Quader: Das Volumen (Länge · Breite · Tiefe) sagt, wie viel hineinpasst. Die Oberfläche (hier ohne Deckel) sagt, wie viele Platten man braucht. 1 m³ = 1000 Liter = 1 Block Wasser.'],
+  story:p=>`„Im Sommer kommen Wochen ohne Regen. Dafür bau ich einen Speicher, eine Zisterne. Die helle Sandfläche ist der Grundriss. Wie viel rein muss, zeigt die <b>Wasseruhr</b> an Lottes Pumpe. Sag mir, wie <b>tief</b> ich grabe und wie viele <b>Platten</b> (1 m × 1 m) ich für Boden und Wände brauche. Deckel gibt’s keinen.“`,
+  daten:p=>'Wasseruhr an Lottes Pumpe antippen (der Wert landet in deinen Notizen). Länge und Breite der Sandfläche mit dem Messband messen.',
+  mess:true,
+  est:p=>({q:'Bevor du rechnest: Wie tief wird der Speicher ungefähr?',opts:['hüfttief (etwa 1 m)','etwa so tief, wie Selim groß ist (2 m)','über Selims Kopf (3 m)','so tief wie ein Haus hoch (6 m)'],ok:p.T<=1?0:p.T===2?1:p.T===3?2:3}),
   fig:p=>svgNetz(),
   fields:p=>[{lab:'Tiefe',unit:'m',min:1,max:6,int:true},{lab:'Platten',unit:'Stück',min:0,max:300,int:true}],
-  apply(p,[t,k]){const st=[],x0=ZI.x,z0=ZI.z,x1=x0+p.l-1,z1=z0+p.b-1,lin=[];for(let y=G-1;y>=G-t;y--){for(let x=x0;x<=x1;x++)for(let z=z0;z<=z1;z++)st.push([x,y,z,0]);st.push({w:260,s:'dig'})}
+  apply(p,[t,k],a){const st=[],x0=ZI.x,z0=ZI.z,x1=x0+p.l-1,z1=z0+p.b-1,lin=[];for(let y=G-1;y>=G-t;y--){for(let x=x0;x<=x1;x++)for(let z=z0;z<=z1;z++)st.push([x,y,z,0]);st.push({w:260,s:'dig'})}
     for(let x=x0;x<=x1;x++)for(let z=z0;z<=z1;z++)lin.push([x,G-t-1,z]);for(let y=G-t;y<=G-1;y++){for(let x=x0;x<=x1;x++)lin.push([x,y,z0-1],[x,y,z1+1]);for(let z=z0;z<=z1;z++)lin.push([x0-1,y,z],[x1+1,y,z])}
     const need=lin.length;lin.slice(0,k).forEach((c,i)=>{st.push([c[0],c[1],c[2],67]);if(i%6===5)st.push({w:60,s:'place'})});pile(k-need,103,65,8,1,75,16).forEach(s=>st.push(s));st.push({w:500,cap:`💧 ${fmt(p.V*1000)} Liter laufen ein …`});
     const cap=p.l*p.b*t;let w=0;for(let y=G-t;y<=G-1&&w<p.V;y++){for(let z=z0;z<=z1&&w<p.V;z++)for(let x=x0;x<=x1&&w<p.V;x++){st.push([x,y,z,9]);w++}st.push({w:300,s:'water'})}
     if(p.V>cap){let o=Math.min(40,p.V-cap);for(let r=1;r<=3&&o>0;r++)for(let x=x0-r;x<=x1+r&&o>0;x++)for(let z=z0-r;z<=z1+r&&o>0;z++)if(x===x0-r||x===x1+r||z===z0-r||z===z1+r){st.push([x,G,z,9]);o--}}
-    st.push({w:700});const ok=t===p.T&&k===p.K;let res=`Das Becken ist ${p.l} m · ${p.b} m · ${t} m groß und fasst <b>${cap} m³</b> = ${fmt(cap*1000)} Liter. Gebraucht werden ${fmt(p.V*1000)} Liter. `;
-    res+=cap<p.V?`Es <b>läuft über</b>: ${fmt((p.V-cap)*1000)} Liter stehen auf der Wiese. `:cap>p.V?`Es ist tiefer als nötig – das Wasser steht nur ${fmt(Math.round(p.V/(p.l*p.b)*100)/100)} m hoch, ${cap-p.V} m³ umsonst gegraben. `:'Das passt genau. ';
-    res+=k<need?`Die Auskleidung hat <b>Lücken</b>: ${need-k} Platten fehlen, dort versickert das Wasser.`:k>need?`${k-need} Platten liegen übrig (Kisten).`:'Boden und Wände sind lückenlos ausgekleidet.';
-    if(k===p.l*p.b*t&&k!==need)res+='<br>Deine Plattenzahl ist genau das <b>Volumen</b>. Platten bedecken aber nur die <b>Flächen</b>: den Boden und die vier Wände.';return {ok,st,res}},
-  why:p=>({q:'Warum rechnet man für das Wasser Länge · Breite · Tiefe, für die Platten aber Boden plus vier Wände?',opts:['Wasser füllt den ganzen Raum (Volumen). Platten bedecken nur die Flächen, die das Wasser berührt (Oberfläche ohne Deckel).','Weil Volumen und Oberfläche bei jedem Quader gleich groß sind.','Weil man für die Oberfläche alle Kantenlängen addiert.','Weil Platten kleiner sind als Wasserblöcke.'],exp:`Volumen ${p.l} · ${p.b} · ${p.T} = ${p.V} m³. Oberfläche ohne Deckel: ${p.l*p.b} + 2 · ${p.T} · (${p.l} + ${p.b}) = ${p.K} m².`}),
+    st.push({w:700});const okT=t===p.T,okK=k===p.K,ok=okT&&okK,sg=[],H=[ZI.x-1.5,ZI.z+1];
+    if(cap<p.V){sg.push(sag('zi_flach',a));st.push({npc:[ZI.x-1.5,ZI.z+p.b+1.6]},{warte:1},{say:sg[sg.length-1],w:2400})}
+    else if(cap>p.V){sg.push(sag('zi_tief',a));st.push({npc:[[ZI.x-1.5,ZI.z-1.6],[ZI.x+.5,ZI.z-1.6]]},{warte:1},{say:sg[sg.length-1],w:2600})}
+    if(k<need){sg.push(sag('zi_luecke',a));st.push({say:sg[sg.length-1],w:2400})}else if(k>need){sg.push(sag('zi_rest',a));st.push({say:sg[sg.length-1],w:2000})}
+    if(ok){sg.push(sag('zi_ok',a));st.push({npc:H},{warte:1},{say:sg[sg.length-1],hop:1,w:2400})}
+    let res=sg.map(x=>`<i>Selim: „${x}“</i><br>`).join('')+(okT?`Das Becken ist ${p.l} m · ${p.b} m · ${t} m groß und fasst <b>${cap} m³</b> = ${fmt(cap*1000)} Liter. Gebraucht werden ${fmt(p.V*1000)} Liter. `:`Das Becken fasst jetzt <b>${fmt(cap*1000)} Liter</b>. Gebraucht werden ${fmt(p.V*1000)} Liter. `);
+    res+=cap<p.V?`Es <b>läuft über</b>, das restliche Wasser steht auf der Wiese. `:cap>p.V?`Es ist <b>tiefer als nötig</b> – das Wasser reicht nicht bis zum Rand, ein Teil ist umsonst gegraben. `:'Das passt genau. ';
+    res+=k<need?`Die Auskleidung hat <b>Lücken</b>, dort versickert das Wasser.`:k>need?`Es bleiben <b>Platten übrig</b> (die Kisten am Rand).`:'Boden und Wände sind lückenlos ausgekleidet.';
+    if(k===p.l*p.b*t&&k!==need)res+='<br>Deine Plattenzahl ist genau das <b>Volumen</b>. Platten bedecken aber nur die <b>Flächen</b>: den Boden und die vier Wände.';
+    if(a&&a.est!=null&&this.est&&okT){const E=this.est(p);res+=a.est===E.ok?'<br><span class="small">Deine Schätzung vorhin passte. Gutes Augenmaß.</span>':`<br><span class="small">Geschätzt hattest du „${E.opts[a.est]}“. Jetzt weißt du’s genau.</span>`}return {ok,st,res}},
+  why:p=>({q:'Warum rechnet man für das Wasser Länge · Breite · Tiefe, für die Platten aber Boden plus vier Wände?',opts:['Weil Wasser den ganzen Raum füllt (Volumen), Platten aber nur Boden und Wände bedecken.','Weil Volumen und Oberfläche bei jedem Quader gleich groß sind, nur die Einheit ist anders.','Weil man für die Oberfläche alle zwölf Kantenlängen des Quaders zusammenzählt.','Weil eine Platte kleiner ist als ein Wasserblock und man deshalb mehr davon braucht.'],exp:`Volumen ${p.l} · ${p.b} · ${p.T} = ${p.V} m³. Oberfläche ohne Deckel: ${p.l*p.b} + 2 · ${p.T} · (${p.l} + ${p.b}) = ${p.K} m².`}),
   tips:p=>['1 m³ = 1000 Liter. Rechne den Wasserbedarf zuerst in m³ um.',`Volumen = Länge · Breite · Tiefe. Die Grundfläche kennst du – wie tief muss es sein, damit ${'das Volumen'} passt?`,'Platten: Zeichne das Netz – 1 Boden, 2 lange Wände, 2 kurze Wände. Jede Wand ist so hoch wie das Becken tief ist.'],
   loes:p=>`${fmt(p.V*1000)} l = ${p.V} m³ · Tiefe: ${p.V} : (${p.l} · ${p.b}) = <b>${p.T} m</b> · Platten: ${p.l} · ${p.b} + 2 · ${p.l} · ${p.T} + 2 · ${p.b} · ${p.T} = <b>${p.K}</b>`},
 
@@ -1351,37 +1365,40 @@ spiegeltor:{cam:[60,G+5,GT.ax,51,G+3,GT.ax],
   sol:p=>[5,p.h5,3,6],box:()=>[GT.x,GT.x,G,G+9,116,134],
   setup(p){setMany(this.half(p).map(([c,y,id])=>[GT.x,G+y,GT.ax-c,id]))},
   wozu:p=>['Das Westtor soll nachts mit einem Fallgitter schließen. Das Gitter gleitet nur, wenn beide Torhälften genau spiegelbildlich sind.','Achsenspiegelung: Jeder Punkt hat einen Spiegelpunkt – gleich weit von der Achse entfernt, auf gleicher Höhe, auf der anderen Seite.'],
-  story:p=>`„Eine Torhälfte steht schon. Die rote Linie ist die <b>Spiegelachse</b>. Meine Leute bauen die zweite Hälfte nach deiner Angabe: Sag mir, wohin der <b>gelbe Block A</b> und der <b>blaue Block B</b> gespiegelt werden. Spalten zähle ich von der Achse aus (1 = direkt neben der Achse), Reihen vom Boden aus (1 = unterste Reihe).“`,
+  story:p=>`„Seit Wochen steht unser Westtor nachts offen. Das Fallgitter gleitet nämlich nur, wenn beide Torhälften genau spiegelbildlich sind. Eine Hälfte steht. Die rote Linie ist die <b>Spiegelachse</b>. Sag meinen Leuten, wohin der <b>gelbe Block A</b> und der <b>blaue Block B</b> gespiegelt werden. Spalten zähle ich von der Achse aus (1 = direkt neben der Achse), Reihen vom Boden aus (1 = unterste Reihe).“`,
+  bsp:p=>'Ein Block in Spalte 2, Reihe 4 landet beim Spiegeln in <b>Spalte 2, Reihe 4</b> auf der anderen Seite der Achse. Ein Block in Spalte 7, Reihe 1 landet in <b>Spalte 7, Reihe 1</b>. Abstand zur Achse und Höhe bleiben, nur die Seite wechselt.',
   daten:p=>'An der fertigen Torhälfte abzählen: In welcher Spalte (von der Achse aus) und in welcher Reihe (vom Boden aus) sitzen der gelbe und der blaue Block?',
   fields:p=>[{lab:'A′ Spalte',unit:'',min:1,max:9,int:true},{lab:'A′ Reihe',unit:'',min:1,max:9,int:true},{lab:'B′ Spalte',unit:'',min:1,max:9,int:true},{lab:'B′ Reihe',unit:'',min:1,max:9,int:true}],
   built(p,v){const [ac,ar,bc,br]=v,out=[];for(const [c,y,id] of this.half(p)){const f=(5-c)/2,s=Math.round(ac+f*(bc-ac)),yy=y+Math.round((ar-p.h5)+f*((br-6)-(ar-p.h5)));if(s>=1&&s<=10&&yy>=0&&yy<=8)out.push([s,yy,id])}return out},
-  apply(p,v){const B=this.built(p,v),st=[],key=c=>c[0]+','+c[1],want=new Set(this.half(p).map(key)),got=new Set(B.map(key));B.sort((a,b)=>a[1]-b[1]||a[0]-b[0]).forEach((c,i)=>{st.push([GT.x,G+c[1],GT.ax-1+c[0],c[2]]);if(i%3===2)st.push({w:90,s:'place'})});
+  apply(p,v,a){const B=this.built(p,v),st=[],key=c=>c[0]+','+c[1],want=new Set(this.half(p).map(key)),got=new Set(B.map(key));B.sort((a,b)=>a[1]-b[1]||a[0]-b[0]).forEach((c,i)=>{st.push([GT.x,G+c[1],GT.ax-1+c[0],c[2]]);if(i%3===2)st.push({w:90,s:'place'})});
     const ok=want.size===got.size&&[...want].every(k=>got.has(k));st.push({w:500,cap:'⛓ Das Fallgitter fährt herunter …'});
     if(ok)for(let y=3;y>=0;y--){for(let z=GT.ax-2;z<=GT.ax+1;z++)st.push([GT.x,G+y,z,22]);st.push({w:260,s:'metal'})}
     else{for(let z=GT.ax-2;z<=GT.ax-1;z++)st.push([GT.x,G+3,z,22]);st.push({w:300,s:'metal'},{cap:'💥 Es klemmt!',w:900,s:'error'})}
-    const [ac,ar,bc,br]=v;let res=ok?'Beide Hälften sind spiegelbildlich – das Fallgitter gleitet sauber bis zum Boden.':'Das Fallgitter <b>klemmt</b>: Die zweite Hälfte passt nicht zur ersten. ';
+    const [ac,ar,bc,br]=v,sp=sag(ok?'sp_ok':'sp_klemmt',a);st.push({npc:[54.2,124.5]},{warte:1},{say:sp,w:2500,hop:ok?1:0});let res=zit('spiegeltor',sp)+(ok?'Beide Hälften sind spiegelbildlich – das Fallgitter gleitet sauber bis zum Boden.':'Das Fallgitter <b>klemmt</b>: Die zweite Hälfte passt nicht zur ersten. ');
     if(!ok){if(ac===1&&bc===3)res+='Du hast die Hälfte <b>verschoben</b> statt gespiegelt: Der Eckturm steht jetzt direkt an der Achse und versperrt die Durchfahrt. Beim Spiegeln bleibt der Abstand zur Achse gleich.';else if(ar!==p.h5||br!==6)res+='Beim Spiegeln an einer senkrechten Achse ändert sich die <b>Höhe</b> nicht – die Reihe bleibt dieselbe.';else res+='Der Spiegelpunkt liegt genauso weit von der Achse entfernt wie das Original – nur auf der anderen Seite.'}return {ok,st,res}},
   mesh(p,a,add){add(bar3(GT.x-.06,G+.03,GT.ax,GT.x+1.06,G+.03,GT.ax,0xff3030,.1));add(bar3(GT.x+1.06,G,GT.ax,GT.x+1.06,G+7,GT.ax,0xff3030,.07))},
-  why:p=>({q:'Woran erkennst du, dass zwei Hälften achsensymmetrisch (gespiegelt) sind?',opts:['Jeder Punkt und sein Spiegelpunkt liegen gleich weit von der Achse entfernt und auf gleicher Höhe – wie umgeklappt.','Jeder Punkt wird um gleich viele Spalten in dieselbe Richtung verschoben.','Spiegelpunkte liegen immer doppelt so weit von der Achse entfernt.','Die Figur wird gedreht, sodass oben und unten vertauscht sind.'],exp:'Spiegeln = Umklappen an der Achse. Verschieben ist eine andere Abbildung.'}),
+  why:p=>({q:'Woran erkennst du, dass zwei Hälften achsensymmetrisch (gespiegelt) sind?',opts:['Punkt und Spiegelpunkt liegen gleich weit von der Achse entfernt, auf gleicher Höhe.','Jeder Punkt wird um gleich viele Spalten in dieselbe Richtung weitergeschoben.','Der Spiegelpunkt liegt immer doppelt so weit von der Achse entfernt wie das Original.','Die Figur wird um die Achse gedreht, sodass oben und unten vertauscht sind.'],exp:'Spiegeln = Umklappen an der Achse. Verschieben ist eine andere Abbildung.'}),
   tips:p=>['Zähle die Spalten von der roten Achse aus nach außen: 1, 2, 3 …','Stell dir vor, du klappst die fertige Hälfte an der roten Linie um wie eine Buchseite.','Der Spiegelpunkt hat dieselbe Spaltennummer (auf der anderen Seite) und dieselbe Reihe.'],
   loes:p=>`A sitzt in Spalte 5, Reihe ${p.h5} → A′: <b>Spalte 5, Reihe ${p.h5}</b> · B sitzt in Spalte 3, Reihe 6 → B′: <b>Spalte 3, Reihe 6</b> (auf der anderen Seite der Achse)`},
 
 bergtreppe:{cam:[170,G+17,99,170,G,85],
-  gen(){const t=RNDp([[8,6,3],[10,4,4],[6,6,2]]),q=RNDp([[6,4,2],[7,4,2],[5,6,3]]),r=RNDp([[10,4,4,3],[8,4,6,2],[9,5,4,2]]);return {t,q,r,A:[t[0]*t[1]/2,q[0]*q[1],(r[0]+r[1])/2*r[2]]}},
+  gen(){const t=RNDp([[8,6,3],[10,4,3],[6,6,1]]),q=RNDp([[6,4,2],[7,4,2],[5,6,3]]),r=RNDp([[10,4,4,3],[8,4,6,2],[9,5,4,2]]);return {t,q,r,A:[t[0]*t[1]/2,q[0]*q[1],(r[0]+r[1])/2*r[2]]}},
   polys(p){const [g,h,ax]=p.t,[g2,h2,sf]=p.q,[a,c,h3,o]=p.r;return [[[160,93],[160+g,93],[160+ax,93-h]],[[172,93],[172+g2,93],[172+g2+sf,93-h2],[172+sf,93-h2]],[[162,84],[162+a,84],[162+o+c,84-h3],[162+o,84-h3]]]},
   sol:p=>p.A.slice(),box:()=>[158,182,G-1,G+3,76,94],
   setup(p){const l=[];this.polys(p).forEach(P=>polyCells(P).forEach(([x,z])=>l.push([x,G-1,z,70])));setMany(l)},
   wozu:p=>['Drei Terrassenfelder am Berg sollen gleichmäßig eingesät werden. Im Lager liegt genau so viel Saatgut, wie alle drei zusammen brauchen.','Flächeninhalt von Dreieck, Parallelogramm und Trapez: immer Grundseite und zugehörige Höhe – beim Dreieck die Hälfte, beim Trapez der Mittelwert der parallelen Seiten.'],
-  story:p=>`„Drei Felder, drei Formen: ein <b>Dreieck</b>, ein <b>Parallelogramm</b> und ein <b>Trapez</b> (hinten). Pro Quadratmeter brauche ich <b>1 Sack Saat</b>. Im Lager liegt genau die Menge für alle drei Felder. Sag mir für jedes Feld, wie viele Säcke ich holen soll – wer zu viel nimmt, dem fehlt es später.“`,
+  story:p=>`„Drei Terrassen hab ich in den Berg gegraben: ein <b>Dreieck</b>, ein <b>Parallelogramm</b> und ein <b>Trapez</b> (hinten). Pro Quadratmeter brauche ich <b>1 Sack Saat</b>, und im Lager liegt genau die Menge für alle drei. Sag mir für jedes Feld, wie viele Säcke ich hole. Nimmst du für eins zu viel, fehlt es beim nächsten.“`,
   daten:p=>'Die Felder liegen nördlich des Kieswegs. Gelbe Linien zeigen den Rand, blaue gestrichelte Linien die Höhen. Grundseiten und Höhen mit dem Messband messen oder abschreiten.',
+  mess:true,
+  est:p=>({q:'Bevor du rechnest: Welches Feld braucht wohl am meisten Saat?',opts:['das Dreieck','das Parallelogramm','das Trapez'],ok:[0,1,2].filter(i=>p.A[i]===Math.max(...p.A))}),
   fields:p=>[{lab:'Dreieck',unit:'Säcke',min:0,max:200},{lab:'Parallelogramm',unit:'Säcke',min:0,max:200},{lab:'Trapez',unit:'Säcke',min:0,max:200}],
-  apply(p,v){const st=[],N=['Dreieck','Parallelogramm','Trapez'],P=this.polys(p);let stock=p.A[0]+p.A[1]+p.A[2],res='';const ok=v.every((x,i)=>Math.abs(x-p.A[i])<1e-9);
+  apply(p,v,a){const st=[],N=['Dreieck','Parallelogramm','Trapez'],P=this.polys(p);let stock=p.A[0]+p.A[1]+p.A[2],res='',kahl=0,dicht=0;const ok=v.every((x,i)=>Math.abs(x-p.A[i])<1e-9);
     P.forEach((poly,i)=>{const c=polyCells(poly),take=Math.min(v[i],stock);stock-=take;const f=Math.min(1,take/p.A[i]),n=Math.round(f*c.length);c.slice(0,n).forEach(([x,z],j)=>{st.push([x,G-1,z,19],[x,G,z,20]);if(j%4===3)st.push({w:50})});st.push({w:350,s:'place'});
-      res+=`<b>${N[i]}</b> (${fmt(p.A[i])} m²): ${fmt(v[i])} Säcke verlangt${take<v[i]?`, im Lager waren nur noch ${fmt(take)}`:''} – ${take<p.A[i]-1e-9?`reicht nur für ${Math.round(f*100)} %, der Rest bleibt <b>kahl</b>.`:take>p.A[i]+1e-9?`${fmt(take-p.A[i])} Säcke zu viel, viel zu dicht gesät.`:'passt genau.'}${Math.abs(v[i]-2*p.A[i])<1e-9&&i!==1?' Das ist genau das Doppelte: die <b>Hälfte</b> vergessen?':''}<br>`});
-    pile(stock,160,94,10,1,69,20).forEach(s=>st.push(s));if(stock>1e-9)res+=`Im Lager bleiben ${fmt(stock)} Säcke liegen.`;return {ok,st,res}},
+      res+=`<b>${N[i]}</b>: ${fmt(v[i])} Säcke verlangt${take<v[i]?', so viele lagen gar nicht mehr im Lager':''} – ${take<p.A[i]-1e-9?'das reicht nicht, ein Teil bleibt <b>kahl</b>.':take>p.A[i]+1e-9?'das ist zu viel, viel zu dicht gesät.':v[i]>p.A[i]+1e-9?'für das Feld hat es gerade noch gereicht, aber du hast mehr verlangt, als es braucht.':'passt genau.'}${Math.abs(v[i]-2*p.A[i])<1e-9&&i!==1?' Hast du an die <b>Hälfte</b> gedacht?':''}<br>`;if(take<p.A[i]-1e-9)kahl++;else if(take>p.A[i]+1e-9)dicht++});
+    pile(stock,160,94,10,1,69,20).forEach(s=>st.push(s));if(stock>1e-9)res+='Im Lager bleiben Säcke liegen.';const sp=sag(ok?'bt_ok':kahl?'bt_kahl':dicht?'bt_dicht':'bt_leer',a);st.push({npc:[171.5,94.6]},{warte:1},{say:sp,w:2500,hop:ok?1:0});res=zit('bergtreppe',sp)+res+(ok?estKom(this,p,a):'');return {ok,st,res}},
   mesh(p,a,add){const y=G+.04,P=this.polys(p);P.forEach(poly=>poly.forEach((q,i)=>{const r=poly[(i+1)%poly.length];add(bar3(q[0],y,q[1],r[0],y,r[1],0xffd23a,.09))}));
     const dash=(x,z0,z1)=>{for(let z=Math.min(z0,z1);z<Math.max(z0,z1);z+=.5)add(bar3(x,y,z,x,y,z+.28,0x3aa0ff,.08))};dash(P[0][2][0],93,P[0][2][1]);dash(P[1][3][0],93,P[1][3][1]);dash(P[2][3][0],84,P[2][3][1])},
-  why:p=>({q:'Warum ist die Fläche eines Dreiecks nur die Hälfte von Grundseite · Höhe?',opts:['Zwei gleiche Dreiecke ergeben zusammen ein Parallelogramm mit derselben Grundseite und Höhe.','Weil ein Dreieck nur drei statt vier Seiten hat.','Weil die Höhe im Dreieck schräg gemessen wird.','Weil man beim Dreieck den Umfang halbiert.'],exp:'Parallelogramm: g · h. Dreieck: g · h : 2. Trapez: (a + c) : 2 · h.'}),
+  why:p=>({q:'Warum ist die Fläche eines Dreiecks nur die Hälfte von Grundseite · Höhe?',opts:['Zwei gleiche Dreiecke bilden ein Parallelogramm mit derselben Grundseite und Höhe.','Ein Dreieck hat nur drei Seiten statt vier, deshalb fehlt genau die Hälfte der Fläche.','Die Höhe wird im Dreieck schräg gemessen und kommt deshalb doppelt so lang heraus.','Beim Dreieck rechnet man zuerst den Umfang aus und halbiert ihn dann für die Fläche.'],exp:'Parallelogramm: g · h. Dreieck: g · h : 2. Trapez: (a + c) : 2 · h.'}),
   tips:p=>['Parallelogramm: Grundseite · Höhe. Die Höhe steht senkrecht auf der Grundseite (blaue Linie) – die schräge Seite brauchst du nicht.','Dreieck: Grundseite · Höhe, dann halbieren.','Trapez: Die beiden parallelen Seiten addieren, halbieren, mal Höhe.'],
   loes:p=>`Dreieck: ${p.t[0]} · ${p.t[1]} : 2 = <b>${fmt(p.A[0])}</b> · Parallelogramm: ${p.q[0]} · ${p.q[1]} = <b>${fmt(p.A[1])}</b> · Trapez: (${p.r[0]} + ${p.r[1]}) : 2 · ${p.r[2]} = <b>${fmt(p.A[2])}</b>`},
 
@@ -1390,17 +1407,20 @@ schluchtbruecke:{cam:[166,G+7,135,179,G-2,124],
   sol:p=>[p.A,p.V,p.O],box:()=>[168,190,G-2,G+4,117,131],
   setup(p){const l=[];for(let z=0;z<4;z++)l.push([169,G+p.h,p.z0+z,7]);for(let y=0;y<p.h;y++)l.push([169,G+y,p.z0-1,58]);l.push([BR.x0-1,G,p.z0-1,59],[BR.x0+p.L,G,p.z0-1,59]);setMany(l)},
   wozu:p=>['Eine Brücke über die Schlucht – genau so lang wie die Spannweite, aus genau so viel Holz wie nötig.','Prisma: Ein Körper, der überall denselben Querschnitt hat. Volumen = Querschnittsfläche · Länge. Der Querschnitt ist hier zusammengesetzt: Rechteck (Fahrbahn) plus Dreieck (Träger).'],
-  story:p=>`„Am Ufer steht ein <b>Musterstück</b>, 1 m lang: oben die Fahrbahn (ein Balken, 1 m dick), darunter der Dreiecksträger. Genau so sieht die Brücke überall aus. Sie soll von der Kante bis zur Kante reichen (gelbe Pfosten, ${p.ln==='n'?'Nordspur':'Südspur'}). Sag mir: Wie groß ist die <b>Querschnittsfläche</b>? Wie viel <b>Holz</b> bestelle ich? Und wie viel <b>Schutzfarbe</b> für die Oberseite der Fahrbahn (1 Eimer pro m²)?“`,
+  story:p=>`„Seit dem Hochwasser ist die alte Brücke weg, und die Leute von drüben laufen einen halben Tag außen herum. Am Ufer steht mein <b>Musterstück</b>, 1 m lang: oben die Fahrbahn (ein Balken, 1 m dick), darunter der Dreiecksträger. So sieht die Brücke überall aus, von Kante zu Kante (gelbe Pfosten, ${p.ln==='n'?'Nordspur':'Südspur'}). Sag mir: Wie groß ist die <b>Querschnittsfläche</b>? Wie viel <b>Holz</b> bestelle ich? Und wie viel <b>Schutzfarbe</b> für die Oberseite der Fahrbahn (1 Eimer pro m²)?“`,
   daten:p=>'Am Musterstück: Breite der Fahrbahn messen, Höhe des Dreiecksträgers am blauen Pfosten abzählen. Spannweite der Schlucht zwischen den gelben Pfosten messen (von Kante zu Kante).',
+  mess:true,
   fields:p=>[{lab:'Querschnitt',unit:'m²',min:0,max:99},{lab:'Holz',unit:'m³',min:0,max:999},{lab:'Schutzfarbe',unit:'m²',min:0,max:999}],
-  apply(p,[A,V,O]){const st=[],n=Math.max(0,Math.floor(V/p.A+1e-9)),len=Math.min(n,p.L);for(let i=0;i<len;i++){for(let z=0;z<4;z++)st.push([BR.x0+i,G-1,p.z0+z,i*4+z<O?73:7]);st.push({w:170,s:'wood'})}
+  apply(p,[A,V,O],a){const st=[],n=Math.max(0,Math.floor(V/p.A+1e-9)),len=Math.min(n,p.L);for(let i=0;i<len;i++){for(let z=0;z<4;z++)st.push([BR.x0+i,G-1,p.z0+z,i*4+z<O?73:7]);st.push({w:170,s:'wood'})}
     pile(Math.max(0,V-p.A*p.L),169,p.z0+5,2,1,75,10).forEach(s=>st.push(s));st.push({w:500});const ok=A===p.A&&V===p.V&&O===p.O;
-    let res=`Aus ${fmt(V)} m³ Holz werden ${fmt(Math.round(V/p.A*100)/100)} m Brücke (jeder Meter braucht ${p.A} m³). `;res+=n<p.L?`Die Schlucht ist ${p.L} m breit – die Brücke <b>endet ${p.L-len} m vor der Kante</b>. `:V>p.V?`Sie reicht hinüber, aber ${fmt(V-p.V)} m³ Holz liegen übrig. `:'Sie reicht genau von Kante zu Kante. ';
+    const zz=p.z0+2,sp=sag(n<p.L?'br_kurz':ok?'br_ok':V>p.V?'br_rest':O<p.O?'br_farbe':O>p.O?'br_eimer':'br_quer',a);
+    st.push({npc:[...(p.ln==='n'?[[168.5,123.5],[171,123.5]]:[[171,124.6]]),[172.4,zz],[n<p.L?Math.max(172.4,BR.x0+len-.6):ok?BR.x0+p.L+1.5:172.4,zz]],v:3.6},{warte:1},{say:sp,w:2600,hop:ok?1:0});
+    let res=zit('schluchtbruecke',sp)+(n<p.L?'Das Holz reicht nicht: Die Brücke <b>endet vor der Kante</b>. ':V>p.V?'Sie reicht hinüber, aber es liegt Holz übrig. ':'Sie reicht genau von Kante zu Kante. ');
     if(A!==p.A)res+=`Deine Querschnittsfläche stimmt nicht: ${A===p.w?'Du hast nur die Fahrbahn gerechnet – der Dreiecksträger fehlt.':A===p.w+p.w*p.h?'Beim Dreieck fehlt die Hälfte.':'Rechteck (Fahrbahn) plus Dreieck (Träger).'} `;
-    res+=O<p.O?`Die Farbe reicht nur für ${fmt(O)} von ${p.O} m² Fahrbahn.`:O>p.O?`${fmt(O-p.O)} Eimer Farbe bleiben übrig.`:'Die Fahrbahn ist komplett gestrichen.';return {ok,st,res}},
+    res+=O<p.O?'Die Farbe reicht nicht für die ganze Fahrbahn.':O>p.O?'Es bleibt Farbe übrig.':'Die Fahrbahn ist komplett gestrichen.';return {ok,st,res}},
   mesh(p,a,add){add(prism3(169,170,p.z0,G+p.h,p.w,p.h,0x9a6a3a));if(a.v){const n=Math.min(p.L,Math.max(0,Math.floor(a.v[1]/p.A+1e-9)));if(n>0)add(prism3(BR.x0,BR.x0+n,p.z0,G-1,p.w,p.h,0x9a6a3a))}},
   after:(p)=>({txt:'Die Brücke steht – geh hinüber auf die andere Seite!',test:()=>P.x>=BR.x0+p.L+.5&&P.z>p.z0-1&&P.z<p.z0+5&&P.y>=G-.6,tgt:{x:BR.x0+p.L+2,z:p.z0+2,name:'Andere Seite'}}),
-  why:p=>({q:'Warum ist das Volumen der Brücke Querschnittsfläche · Länge?',opts:['Weil die Brücke überall denselben Querschnitt hat: Jeder Meter ist eine gleiche Scheibe.','Weil man bei jedem Körper einfach alle Kantenlängen malnimmt.','Weil die Länge doppelt zählt – hin und zurück.','Weil ein Prisma immer ein Drittel eines Quaders ist.'],exp:`Querschnitt ${p.A} m², Länge ${p.L} m → ${p.V} m³.`}),
+  why:p=>({q:'Warum ist das Volumen der Brücke Querschnittsfläche · Länge?',opts:['Die Brücke hat überall denselben Querschnitt: Jeder Meter ist eine gleiche Scheibe.','Bei jedem Körper bekommt man das Volumen, indem man alle Kantenlängen malnimmt.','Die Länge zählt bei einer Brücke doppelt, weil man hin und auch wieder zurück geht.','Ein Prisma ist immer ein Drittel des Quaders, in den es genau hineinpasst.'],exp:`Querschnitt ${p.A} m², Länge ${p.L} m → ${p.V} m³.`}),
   tips:p=>['Zerlege den Querschnitt: Rechteck (Fahrbahn, 1 m dick) und Dreieck (Träger).','Dreieck: Grundseite · Höhe : 2. Die Grundseite ist so breit wie die Fahrbahn.','Volumen = Querschnittsfläche · Spannweite. Oberseite der Fahrbahn = Breite · Spannweite.'],
   loes:p=>`Querschnitt: ${p.w} · 1 + ${p.w} · ${p.h} : 2 = <b>${p.A} m²</b> · Holz: ${p.A} · ${p.L} = <b>${p.V} m³</b> · Farbe: ${p.w} · ${p.L} = <b>${p.O} m²</b>`},
 
@@ -1410,30 +1430,33 @@ mosaikplatz:{cam:[150.5,G+14,90,150.5,G,78],
   cells(p){const c=[],{a,b}=p,s=a+b,put=(f,id)=>{for(let z=0;z<s;z++)for(let x=0;x<s;x++)if(f(x,z))c.push([MO.x+x,MO.z+z,id])};put((x,z)=>x<a&&z<a,67);put((x,z)=>x>=a&&z>=a,60);put((x,z)=>x>=a&&z<a,71);put((x,z)=>x<a&&z>=a,71);return c},
   setup(p){const l=[],s=p.a+p.b;for(let i=0;i<s;i++){for(let j=0;j<s;j++)l.push([MO.x+i,G-1,MO.z+j,53]);l.push([MO.x+i,G-1,MO.z-1,i<p.a?59:58],[MO.x-1,G-1,MO.z+i,i<p.a?59:58])}setMany(l)},
   wozu:p=>['Der quadratische Dorfplatz bekommt ein Mosaik aus vier Feldern: ein großes Quadrat, ein kleines Quadrat und zwei Rechtecke.','Binomische Formel als Fläche: (a + b)² ist mehr als a² + b². Das Flächenbild zeigt, was dazwischen liegt.'],
-  story:p=>`„Der Platz ist ein Quadrat. Am Rand siehst du die Teilung: ein <b>gelbes</b> Stück (Länge a) und ein <b>blaues</b> Stück (Länge b). Daraus entstehen vier Felder. Jede Platte ist 1 m × 1 m. Wie viele Platten brauche ich für den <b>ganzen Platz</b>? Ich lege erst die beiden Quadrate, dann die Rechtecke.“`,
+  story:p=>`„In drei Tagen ist Dorffest, und mein Platz ist noch Schotter. Er ist ein Quadrat. Am Rand siehst du die Teilung: ein <b>gelbes</b> Stück (Länge a) und ein <b>blaues</b> Stück (Länge b). Daraus werden vier Felder. Jede Platte ist 1 m × 1 m. Wie viele Platten brauche ich für den <b>ganzen Platz</b>? Ich lege erst die beiden Quadrate, dann die Rechtecke.“`,
   daten:p=>'Gelbes und blaues Randstück messen oder abzählen (a und b).',
+  mess:true,
   fig:p=>svgBinom(),
   fields:p=>[{lab:'Platten insgesamt',unit:'Stück',min:0,max:400,int:true}],
-  apply(p,[n]){const c=this.cells(p),st=[];c.slice(0,n).forEach(([x,z,id],i)=>{st.push([x,G-1,z,id]);if(i%5===4)st.push({w:60,s:'place'})});pile(n-p.T,146,84,10,1,75,20).forEach(s=>st.push(s));st.push({w:500});const {a,b}=p,ok=n===p.T;
-    const res=n===a*a+b*b?`Die beiden Quadrate sind gepflastert (${a*a} + ${b*b} Platten) – aber die <b>zwei Rechtecke bleiben Schotter</b>. Jedes ist ${a} m · ${b} m groß: Es fehlen 2 · ${a} · ${b} = ${2*a*b} Platten.`:n<p.T?`Die Platten reichen nicht: ${p.T-n} m² bleiben Schotter.`:n>p.T?`Der Platz ist fertig, aber ${n-p.T} Platten liegen übrig.`:`Alle vier Felder sind gepflastert: ${a*a} + ${a*b} + ${a*b} + ${b*b} = ${p.T} Platten.`;return {ok,st,res}},
+  apply(p,[n],A2){const c=this.cells(p),st=[];c.slice(0,n).forEach(([x,z,id],i)=>{st.push([x,G-1,z,id]);if(i%5===4)st.push({w:60,s:'place'})});pile(n-p.T,146,84,10,1,75,20).forEach(s=>st.push(s));st.push({w:500});const {a,b}=p,ok=n===p.T,sp=sag(n===a*a+b*b?'mo_quadrate':n<p.T?'mo_wenig':n>p.T?'mo_viel':'mo_ok',A2);st.push({npc:[[156.4,85.4],[156.4,83.3]]},{warte:1},{say:sp,w:2500,hop:ok?1:0});
+    const res=zit('mosaikplatz',sp)+(n===a*a+b*b?`Die beiden Quadrate sind gepflastert (${a*a} + ${b*b} Platten) – aber die <b>zwei Rechtecke bleiben Schotter</b>. Wie groß ist jedes davon?`:n<p.T?'Die Platten reichen nicht: Ein Teil des Platzes bleibt Schotter.':n>p.T?'Der Platz ist fertig, aber es liegen Platten übrig.':`Alle vier Felder sind gepflastert: ${a*a} + ${a*b} + ${a*b} + ${b*b} = ${p.T} Platten.`);return {ok,st,res}},
   why:p=>({q:'Der Platz hat die Seitenlänge a + b. Welche Formel beschreibt seine Fläche – passend zu den vier Feldern?',opts:['(a + b)² = a² + 2ab + b²','(a + b)² = a² + b²','(a + b)² = a² + ab + b²','(a + b)² = 2a + 2b'],exp:`Zwei Quadrate (a², b²) und zwei gleiche Rechtecke (je a · b). Hier: ${p.a*p.a} + 2 · ${p.a*p.b} + ${p.b*p.b} = ${p.T}.`}),
   tips:p=>['Wie lang ist eine Seite des ganzen Platzes? Gelb plus Blau.','Rechne jedes der vier Felder einzeln aus und addiere.','Die zwei Rechtecke sind gleich groß: jedes a · b.'],
   loes:p=>`(${p.a} + ${p.b})² = ${p.a}² + 2 · ${p.a} · ${p.b} + ${p.b}² = ${p.a*p.a} + ${2*p.a*p.b} + ${p.b*p.b} = <b>${p.T}</b>`},
 
 wachturm:{cam:[149,G+10,135,142,G+4,124],
-  gen(){const c=RNDp([[3,2,8],[3,2,6],[2,1,5],[2,1,6],[4,2,5]]);return {hs:c[0],ss:c[1],S:c[2],H:c[2]*c[0]/c[1]}},
+  gen(){const c=RNDp([[3,2,8],[3,2,6],[2,1,5],[2,1,6],[4,2,5],[3,4,8],[2,4,8]]);return {hs:c[0],ss:c[1],S:c[2],H:c[2]*c[0]/c[1]}},
   sol:p=>[p.H],box:()=>[138,150,G-1,G+16,118,131],
   setup(p){const l=[];for(let x=139;x<=141;x++)for(let z=123;z<=125;z++){for(let y=0;y<p.H;y++)l.push([x,G+y,z,11]);for(let i=0;i<p.S;i++)l.push([142+i,G-1,z,63])}for(let y=0;y<p.hs;y++)l.push([145,G+y,119,37]);for(let i=0;i<p.ss;i++)l.push([146+i,G-1,119,63]);setMany(l)},
   wozu:p=>['Oben auf dem Wachturm soll ein Leuchtfeuer brennen. Hinauf kommt man nur mit einem Kletterseil, das genau vom Turmrand bis zum Boden reicht.','Ähnlichkeit: Zur selben Zeit werfen alle Gegenstände Schatten im gleichen Verhältnis. Mit einem Stab und zwei Schatten bestimmt man eine Höhe, die man nicht messen kann.'],
-  story:p=>`„Niemand weiß mehr, wie hoch der alte Turm ist – und hinauf kommt keiner. Aber die Sonne hilft: Der Turm wirft einen <b>Schatten</b>, und der Messstab daneben auch. Bestell mir ein <b>Seil</b>, das genau vom oberen Rand bis zum Boden reicht.“`,
+  story:p=>`„Wenn oben das Leuchtfeuer brennt, finden die Hirten nachts vom Berg heim. Aber die Leiter ist morsch, und wie hoch der alte Turm ist, weiß keiner mehr. Die Sonne hilft: Der Turm wirft einen <b>Schatten</b>, der Messstab daneben auch. Bestell mir ein <b>Seil</b>, das genau vom oberen Rand bis zum Boden reicht.“`,
   daten:p=>'Höhe des Messstabs abzählen. Länge seines Schattens und des Turmschattens messen (dunkle Streifen am Boden, jeweils vom Fuß bis zur Schattenspitze).',
+  mess:true,
+  est:p=>({q:'Bevor du rechnest: Wie hoch ist der Turm wohl?',opts:['niedriger, als sein Schatten lang ist','ungefähr so hoch, wie sein Schatten lang ist','deutlich höher, als sein Schatten lang ist'],ok:p.H>p.S*1.2?2:p.H<p.S*.8?0:1}),
   fields:p=>[{lab:'Seillänge',unit:'m',min:1,max:30,int:true}],
-  apply(p,[v]){const st=[],n=Math.min(v,p.H);for(let i=0;i<n;i++){st.push([140,G+p.H-1-i,126,62]);st.push({w:110})}for(let j=0;j<Math.min(6,v-p.H);j++)st.push([140,G,127+j,62]);st.push({w:600});const ok=v===p.H;
-    let res=v<p.H?`Das Seil ist ${v} m lang, der Turm aber höher: Es <b>endet ${p.H-v} m über dem Boden</b> – da kommt keiner dran.`:v>p.H?`Das Seil ist ${v-p.H} m zu lang: Der Rest liegt auf dem Boden herum. Bestell es passend.`:'Das Seil reicht genau bis zum Boden.';
-    if(Math.abs(v-p.S*p.ss/p.hs)<1&&!ok)res+=` Du hast das Verhältnis <b>umgekehrt</b>: Der Stab ist ${fmt(p.hs/p.ss)}-mal so hoch wie sein Schatten lang – also ist auch der Turm ${fmt(p.hs/p.ss)}-mal so hoch wie sein Schatten.`;return {ok,st,res}},
+  apply(p,[v],a){const st=[],n=Math.min(v,p.H);for(let i=0;i<n;i++){st.push([140,G+p.H-1-i,126,62]);st.push({w:110})}for(let j=0;j<Math.min(6,v-p.H);j++)st.push([140,G,127+j,62]);st.push({w:600});const ok=v===p.H,sp=sag(v<p.H?'wt_kurz':v>p.H?'wt_lang':'wt_ok',a);st.push({npc:[138.5,127.5]},{warte:1},{say:sp,w:2500,hop:ok?1:0});
+    let res=zit('wachturm',sp)+(v<p.H?'Das Seil ist zu kurz: Es <b>endet über dem Boden</b> – da kommt keiner dran.':v>p.H?'Das Seil ist zu lang: Der Rest liegt auf dem Boden herum. Bestell es passend.':'Das Seil reicht genau bis zum Boden.')+(ok?estKom(this,p,a):'');
+    if(Math.abs(v-p.S*p.ss/p.hs)<1&&!ok)res+=' Prüf dein Verhältnis: Ist der Stab höher oder niedriger, als sein Schatten lang ist? Beim Turm ist es genauso.';return {ok,st,res}},
   after:p=>({txt:'Das Seil passt – kletter hinauf (am Seil nach vorn laufen oder Springen halten) und entzünde das Leuchtfeuer!',test:()=>P.y>=G+p.H-.2&&Math.abs(P.x-140.5)<1.7&&Math.abs(P.z-124.5)<1.7,tgt:{x:140,z:126,name:'Kletterseil'}}),
   onDone(p){const y=G+p.H;setMany([[140,y,124,18],[139,y,123,55],[141,y,123,55],[139,y,125,55],[141,y,125,55]]);S.tod=.86},
-  why:p=>({q:'Warum darf man die Turmhöhe aus den Schatten berechnen?',opts:['Die Sonnenstrahlen fallen parallel ein: Stab und Turm bilden mit ihren Schatten ähnliche Dreiecke – Höhe : Schatten ist bei beiden gleich.','Weil Höhe + Schatten bei beiden gleich groß ist.','Weil Schatten immer halb so lang sind wie der Gegenstand.','Weil Turm und Stab gleich weit von der Sonne entfernt sind.'],exp:`Stab: ${p.hs} : ${p.ss} = ${fmt(p.hs/p.ss)}. Turm: ${p.S} · ${fmt(p.hs/p.ss)} = ${p.H} m.`}),
+  why:p=>({q:'Warum darf man die Turmhöhe aus den Schatten berechnen?',opts:['Die Sonnenstrahlen fallen parallel: Höhe : Schatten ist bei Stab und Turm gleich.','Höhe plus Schatten ergibt bei Stab und Turm immer genau dieselbe Länge.','Ein Schatten ist zu jeder Tageszeit halb so lang wie der Gegenstand, der ihn wirft.','Turm und Stab sind gleich weit von der Sonne entfernt, also sind die Schatten gleich.'],exp:`Stab: ${p.hs} : ${p.ss} = ${fmt(p.hs/p.ss)}. Turm: ${p.S} · ${fmt(p.hs/p.ss)} = ${p.H} m.`}),
   tips:p=>['Vergleiche beim Stab: Wie hoch ist er, wie lang ist sein Schatten?','Bilde das Verhältnis Höhe : Schatten beim Stab. Beim Turm ist es dasselbe.',`Turmhöhe = Turmschatten · (Stabhöhe : Stabschatten).`],
   loes:p=>`Stab ${p.hs} m, Schatten ${p.ss} m → Höhe : Schatten = ${fmt(p.hs/p.ss)}. Turmschatten ${p.S} m → ${p.S} · ${fmt(p.hs/p.ss)} = <b>${p.H} m</b>`},
 
@@ -1442,16 +1465,19 @@ pyramidendach:{cam:[126,G+9,121,136,G+4,110],
   sol:p=>[p.V],box:()=>[131,146,G,G+12,104,118],
   setup(p){const l=[];for(let y=0;y<3+p.h;y++)l.push([132,G+y,113,y<3?4:58]);setMany(l)},
   wozu:p=>['Das Haus bekommt ein Pyramidendach, das mit Dämmstroh gefüllt wird – damit es drinnen warm bleibt.','Volumen der Pyramide: ein Drittel von Grundfläche · Höhe. Sie fasst also nur ein Drittel des Quaders, in den sie genau hineinpasst.'],
-  story:p=>`„Das Dach ist eine <b>Pyramide</b> mit quadratischer Grundfläche – so breit wie das Haus. Die Messlatte an der Hausecke zeigt die Höhe: Der <b>blaue</b> Teil ist so hoch wie das Dach. Stroh gibt es in Ballen zu je <b>1 m³</b>. Wie viele Ballen bestelle ich, damit das Dach genau voll wird?“`,
+  story:p=>`„Analyse: Der Winter kommt in zwölf Tagen. Dieses Haus hat kein Dach. Geplant ist eine <b>Pyramide</b> mit quadratischer Grundfläche, so breit wie das Haus, gefüllt mit Dämmstroh. Die Messlatte an der Hausecke zeigt die Höhe: Der <b>blaue</b> Teil ist so hoch wie das Dach. Stroh gibt es in Ballen zu je <b>1 m³</b>. Wie viele Ballen bestelle ich, damit das Dach genau voll wird?“`,
   daten:p=>'Grundkante des Hauses messen. Blaue Blöcke der Messlatte zählen (Dachhöhe).',
+  mess:true,
+  est:p=>({q:'Bevor du rechnest: Wie viel Stroh passt in das Dach, verglichen mit einer gleich hohen Kiste auf dem Haus?',opts:['genauso viel wie in die Kiste','etwa die Hälfte','etwa ein Drittel','etwa ein Viertel'],ok:2}),
   fields:p=>[{lab:'Strohballen',unit:'m³',min:0,max:400}],
-  apply(p,[v]){const st=[{w:900,cap:'🌾 Das Stroh wird eingefüllt …'}],e=v-p.V,l=[];if(e>0){for(let y=0;y<4;y++)for(let z=113;z<=115;z++)for(let x=133;x<=138;x++)l.push([x,G+y,z,68]);for(let y=0;y<4;y++)for(let x=140;x<=144;x++)for(let z=106;z<=110;z++)l.push([x,G+y,z,68]);l.slice(0,Math.min(Math.ceil(e),l.length)).forEach((c,i)=>{st.push(c);if(i%8===7)st.push({w:50})})}st.push({w:500});
-    const ok=Math.abs(v-p.V)<1e-9;let res=v<p.V?`Das Stroh reicht nur für ${Math.round(v/p.V*100)} % des Dachs – oben bleibt ein <b>Hohlraum</b>, durch den die Kälte zieht.`:v>p.V?`Das Dach ist voll, aber <b>${fmt(e)} Ballen</b> passen nicht hinein. Sie stapeln sich vor der Tür – das Lager ist blockiert.`:'Das Dach ist bis in die Spitze gefüllt – kein Ballen übrig.';
-    if(Math.abs(v-3*p.V)<1e-9)res+=` Du hast den <b>Quader</b> berechnet (${p.k} · ${p.k} · ${p.h}). Die Pyramide fasst nur ein <b>Drittel</b> davon.`;return {ok,st,res}},
+  apply(p,[v],a){const st=[{w:900,cap:'🌾 Das Stroh wird eingefüllt …'}],e=v-p.V,l=[];if(e>0){for(let y=0;y<4;y++)for(let z=113;z<=115;z++)for(let x=133;x<=138;x++)l.push([x,G+y,z,68]);for(let y=0;y<4;y++)for(let x=140;x<=144;x++)for(let z=106;z<=110;z++)l.push([x,G+y,z,68]);l.slice(0,Math.min(Math.ceil(e),l.length)).forEach((c,i)=>{st.push(c);if(i%8===7)st.push({w:50})})}st.push({w:500});
+    const ok=Math.abs(v-p.V)<1e-9,sp=sag(v<p.V?'py_hohl':v>p.V?'py_viel':'py_ok',a);st.push({npc:[[139.6,116.5],[139.6,114.6]]},{warte:1},{say:sp,w:2500,hop:ok?1:0});
+    let res=zit('pyramidendach',sp)+(v<p.V?'Das Stroh reicht nicht: Oben bleibt ein <b>Hohlraum</b>, durch den die Kälte zieht.':v>p.V?'Das Dach ist voll, aber ein Teil der Ballen passt nicht hinein. Sie stapeln sich vor der Tür.':'Das Dach ist bis in die Spitze gefüllt – kein Ballen übrig.')+(ok?estKom(this,p,a):'');
+    if(Math.abs(v-3*p.V)<1e-9)res+=` Du hast den <b>Quader</b> berechnet (${p.k} · ${p.k} · ${p.h}). Eine Pyramide fasst weniger. Wie viel weniger?`;return {ok,st,res}},
   mesh(p,a,add){const cx=PY.x0+3,cz=PY.z0+3,y0=G+3,R=p.k/Math.SQRT2;const sh=new THREE.Mesh(new THREE.ConeGeometry(R,p.h,4),new THREE.MeshLambertMaterial({color:0xd9a066,transparent:true,opacity:.38,depthWrite:false}));sh.rotation.y=Math.PI/4;sh.position.set(cx,y0+p.h/2,cz);add(sh);
     const ed=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.ConeGeometry(R,p.h,4)),new THREE.LineBasicMaterial({color:0x5a3a1a}));ed.rotation.y=Math.PI/4;ed.position.copy(sh.position);add(ed);
     if(a.v&&a.v[0]>0){const f=Math.min(1,a.v[0]/p.V),s=Math.cbrt(1-f),hh=Math.max(.05,p.h*(1-s));const fm=new THREE.Mesh(new THREE.CylinderGeometry(R*s*.985,R*.985,hh,4),new THREE.MeshLambertMaterial({color:0xe8c547}));fm.rotation.y=Math.PI/4;fm.position.set(cx,y0+hh/2,cz);add(fm)}},
-  why:p=>({q:`Der Quader mit gleicher Grundfläche und Höhe hätte ${p.k} · ${p.k} · ${p.h} = ${3*p.V} m³. Warum fasst die Pyramide nur ${p.V} m³?`,opts:['Eine Pyramide fasst genau ein Drittel des Quaders mit gleicher Grundfläche und gleicher Höhe.','Weil die Spitze genau die Hälfte wegnimmt.','Weil man bei spitzen Körpern durch die Zahl der Ecken teilt.','Weil eine Pyramide drei Seitenflächen weniger hat als ein Quader.'],exp:'V = ⅓ · G · h. Drei Pyramidenfüllungen passen genau in den Quader.'}),
+  why:p=>({q:`Der Quader mit gleicher Grundfläche und Höhe hätte ${p.k} · ${p.k} · ${p.h} = ${3*p.V} m³. Warum fasst die Pyramide nur ${p.V} m³?`,opts:['Eine Pyramide fasst ein Drittel des Quaders mit gleicher Grundfläche und Höhe.','Die Spitze nimmt genau die Hälfte des Quaders weg, übrig bleibt die andere Hälfte.','Bei spitzen Körpern teilt man das Volumen des Quaders durch die Zahl der Ecken.','Eine Pyramide hat weniger Seitenflächen als ein Quader und fasst deshalb weniger.'],exp:'V = ⅓ · G · h. Drei Pyramidenfüllungen passen genau in den Quader.'}),
   tips:p=>['Grundfläche: Kantenlänge · Kantenlänge.','Stell dir den Quader vor, in den das Dach genau hineinpasst: Grundfläche · Höhe.','Die Pyramide fasst nur ein Drittel davon: V = Grundfläche · Höhe : 3.'],
   loes:p=>`V = ${p.k} · ${p.k} · ${p.h} : 3 = ${p.k*p.k*p.h} : 3 = <b>${p.V} m³</b>`}
 };
@@ -1481,12 +1507,12 @@ const pflichtDone=()=>MIS.filter(q=>q.stufe==='P'&&misDone(q.id)).length,PFLICHT
 const totalPct=()=>Math.round(MIS.reduce((s,q)=>s+misInfo(q.id).pct,0)/MIS.length);
 
 /* Belohnungen (Material, Erfahrung, Spielzeit) */
-const MREW={schmiede:{x:30,s:300,g:{fackel:8,kohle:2},t:'Die Rumpfplatten sind geschmiedet.'},bewaesserung:{x:35,s:360,g:{weizen:8},t:'Das Feld ist rechtzeitig nass – der Weizen wächst.'},fackelweg:{x:30,s:300,g:{lampe:4,bretter:8},t:'Der Weg leuchtet vom Start bis zum Ziel.'},
- schatzkarte:{x:40,s:420,g:{diamant:2,gold:3},t:'In der Kiste lagen die Dichtungen für den Hitzeschild.'},glashaendler:{x:40,s:420,g:{glas:8,smaragd:2},t:'Das Gewächshaus ist dicht.'},zisterne:{x:45,s:480,g:{eimer:4,ziegel:8},t:'Die Zisterne fasst genau eine Bewässerung.'},
+const MREW={schmiede:{x:30,s:300,g:{fackel:8,kohle:2},t:'Die Beschläge für das Westtor sind geschmiedet.'},bewaesserung:{x:35,s:360,g:{weizen:8},t:'Das Feld ist rechtzeitig nass – der Weizen wächst.'},fackelweg:{x:30,s:300,g:{lampe:4,bretter:8},t:'Der Weg leuchtet vom Start bis zum Ziel.'},
+ schatzkarte:{x:40,s:420,g:{diamant:2,gold:3},t:'In der Kiste lag das Vermessungsbesteck von Jonas’ Großmutter.'},glashaendler:{x:40,s:420,g:{glas:8,smaragd:2},t:'Das Gewächshaus ist dicht.'},zisterne:{x:45,s:480,g:{eimer:4,ziegel:8},t:'Der Speicher fasst genau den Vorrat für die Trockenwochen.'},
  spiegeltor:{x:35,s:360,g:{ziegel:8,lampe:2},t:'Das Fallgitter schließt – das Tor ist symmetrisch.'},bergtreppe:{x:50,s:480,g:{weizen:12,smaragd:2},t:'Alle drei Terrassenfelder sind eingesät.'},schluchtbruecke:{x:55,s:540,g:{bretter:16,diamant:2},t:'Die Brücke trägt – der Weg über die Schlucht ist frei.'},
  mosaikplatz:{x:50,s:480,g:{ziegel:12,gold:2},t:'Der Platz ist gepflastert: vier Felder, eine Formel.'},wachturm:{x:60,s:600,g:{lampe:4,diamant:2},t:'Das Leuchtfeuer brennt.'},pyramidendach:{x:60,s:600,g:{diamant:3,smaragd:3},t:'Das Dach ist gefüllt bis in die Spitze.'}};
 function misComplete(id){const m=MS(id);if(m.st==='done')return;const before=pflichtDone(),q=MQ(id),D=MDEF[id];m.st='done';if(typeof MISK!=='undefined'&&MISK[id]!=null)kMark(MISK[id],true);flugPlus(60);if(D.onDone)D.onDone(m.p);FORCETOD=null;Sek1.erledigt('blockwelt',id);save();const r0=MREW[id],ma=m.a||{},fw=ma.w||0,ft=ma.tip||0,fk=ma.sol?.3:Math.max(.4,(fw||ft?1:1.25)-.15*fw-.1*ft),r={x:Math.round(r0.x*fk),s:Math.round(r0.s*fk/10)*10,g:Object.fromEntries(Object.entries(r0.g||{}).map(([k,v])=>[k,Math.max(1,Math.round(v*fk))])),t:r0.t};m.fk=fk;
-  setTimeout(()=>{give(r.g);addXP(r.x);credit(null,r.s,'Mission');snd('win')},50);toast(`<b>✅ Mission geschafft: ${q.nm}</b>`);toast(r.t);toast(fk>1?'🌟 Beim ersten Versuch ohne Tipp: Belohnung +25 %':ma.sol?'Mit Lösungsweg: nur 30 % der Belohnung. Nächstes Mal selbst rechnen!':`Belohnung ${Math.round(fk*100)} % (${fw} Fehlversuch${fw===1?'':'e'}, ${ft} Tipp${ft===1?'':'s'})`);refreshLabels();
+  setTimeout(()=>{give(r.g);addXP(r.x);credit(null,r.s,'Mission');snd('win')},50);toast(`<b>✅ Mission geschafft: ${q.nm}</b>`);toast(r.t);{const tx=fk>1?'🌟 Erster Versuch, ohne Tipp: Extra-Belohnung.':ma.sol?'Mit Lösungsweg gab es weniger Belohnung.':'';if(tx)toast(tx)}refreshLabels();
   const bel=MBEL[id];if(bel&&Sek1.belohnung(bel))setTimeout(()=>feier(BELTXT[bel]||{n:bel,t:''},bel),900);
   if(q.stufe==='P'&&before<PFLICHT&&pflichtDone()===PFLICHT)setTimeout(systemBereit,bel?5200:1100);
   setTimeout(()=>mondPlaene(false),1600)}
@@ -1513,20 +1539,115 @@ function mondStationLesen(){try{return mondOk()?Sek1.belohnungen().filter(b=>b.i
 /* ---------- Bau-Ablauf: Kamerafahrt + Blöcke erscheinen nach und nach ---------- */
 let CINE=null,FORCETOD=null,FAST=false,FT=0,flyT=0;
 function runBuild(id,steps,cb,cap){const D=MDEF[id];if(FAST){const l=[];steps.forEach(s=>{if(Array.isArray(s))l.push(s);else if(s.tod!=null)FORCETOD=s.tod});setMany(l);cb();return}
-  closeOv(false);$('#hint').style.display='none';CINE={cam:D.cam,t0:performance.now()};showCap(cap||'');let i=0;const step=()=>{if(!CINE)return;let l=[],wait=0;while(i<steps.length){const s=steps[i++];if(Array.isArray(s)){l.push(s);continue}if(s.tod!=null)FORCETOD=s.tod;if(s.cap!=null)showCap(s.cap);if(s.s)snd(s.s);if(s.w){wait=s.w;break}}
-    if(l.length)setMany(l);if(i>=steps.length&&!wait)wait=900;if(i>=steps.length){setTimeout(()=>{CINE=null;showCap('');cb()},wait+500);return}setTimeout(step,wait||30)};setTimeout(step,700)}
+  closeOv(false);$('#hint').style.display='none';CINE={cam:D.cam,t0:performance.now()};showCap(cap||'');let i=0;const step=()=>{if(!CINE)return;let l=[],wait=0;while(i<steps.length){const s=steps[i++];if(Array.isArray(s)){l.push(s);continue}if(s.warte&&npcBusy(id)&&!CINE.skip&&performance.now()-(s._t||(s._t=performance.now()))<7000){i--;wait=150;break}if(s.tod!=null)FORCETOD=s.tod;if(s.cap!=null)showCap(s.cap);if(s.npc)npcGo(id,s.npc,s.v);if(s.say!=null)npcSay(id,s.say);if(s.hop)npcHop(id);if(s.s)snd(s.s);if(s.w){wait=CINE.skip?Math.min(s.w,40):s.say!=null&&((MS(id).a.n||0)>1)?Math.max(1800,Math.round(s.w*.6)):s.w;break}}
+    if(l.length)setMany(l);if(i>=steps.length&&!wait)wait=900;if(i>=steps.length){setTimeout(()=>{CINE=null;showCap('');cb();npcBackLater(id,9000)},wait+500);return}setTimeout(step,wait||30)};setTimeout(step,700)}
 function cineOrbit(id,cb){if(FAST)return cb();const D=MDEF[id],c=D.cam;closeOv(false);$('#hint').style.display='none';CINE={orbit:[c[3],c[4],c[5]],r:Math.hypot(c[0]-c[3],c[2]-c[5]),h:c[1]-c[4],a0:Math.atan2(c[2]-c[5],c[0]-c[3]),t0:performance.now()};showCap('🎯 '+MDEF[id].wozu(MS(id).p)[0]);setTimeout(()=>{CINE=null;showCap('');cb()},4200)}
+
+/* ---------- Spannung (Ausbau 12/2026): Figuren laufen und reden, Notizen, Beispiel statt Lösung ----------
+   Alles additiv: Zustand nur in m.a (los, est, notes, bz, bsp). Grundabbild, IDs und Speicherformat bleiben. */
+const npcOf=id=>NPCS.find(n=>n.q.id===id);
+const npcName=id=>{const q=MQ(id);return q?q.npc.split(' ').pop():''};
+/* Wege: [x,z] oder [[x,z],[x,z],…]; die Figur bleibt stehen, wenn der Boden fehlt oder mehr als 1 Block springt */
+function npcGo(id,pts,v,heim){const n=npcOf(id);if(!n)return;clearTimeout(n.backT);const L=Array.isArray(pts[0])?pts.map(p=>p.slice()):[pts.slice()];n.path=L;n.go={x:L[0][0],z:L[0][1],v:v||3.2};if(!heim)n.weg=(n.weg||[]).concat(L.map(p=>p.slice()))}
+function npcHome(id){const n=npcOf(id);if(!n)return;clearTimeout(n.backT);n.go=null;n.path=[];n.hop=0;n.weg=[];if(!n.home)n.home=[n.q.x+1.6,n.q.z+.5];n.g.position.set(n.home[0],G,n.home[1])}
+function npcBack(id){const n=npcOf(id),q=MQ(id);if(!n||!q)return;if(CINE){n.backT=setTimeout(()=>npcBack(id),1500);return}const w=(n.weg||[]).slice(0,-1).reverse();n.weg=[];npcGo(id,[...w,n.home||[q.x+1.6,q.z+.5]],2.4,true)}
+function npcBackLater(id,ms){const n=npcOf(id);if(!n)return;clearTimeout(n.backT);n.backT=setTimeout(()=>npcBack(id),ms)}
+function npcHop(id){const n=npcOf(id);if(n&&!n.hop){n.y0=n.g.position.y;n.hop=.6}}
+function npcSay(id,t){showCap(`<b>${esc(npcName(id))}:</b> „${t}“`)}
+const npcBusy=id=>{const n=npcOf(id);return !!(n&&(n.go||n.hop))};
+function npcStep(n,dt,now){const g=n.g,P2=g.userData.parts;let walk=false;if(!n.home)n.home=[n.q.x+1.6,n.q.z+.5];
+  if(n.go&&!n.hop){const dx=n.go.x-g.position.x,dz=n.go.z-g.position.z,d=Math.hypot(dx,dz);
+    if(d<.06){g.position.x=n.go.x;g.position.z=n.go.z;n.path.shift();n.go=n.path.length?{x:n.path[0][0],z:n.path[0][1],v:n.go.v}:null}
+    else{const st=Math.min(d,n.go.v*(CINE&&CINE.skip?4:1)*Math.min(dt,.25)),nx=g.position.x+dx/d*st,nz=g.position.z+dz/d*st,
+        y=groundAt(Math.floor(nx),Math.floor(nz),Math.round(g.position.y));
+      if(y==null||Math.abs(y-g.position.y)>1.1){n.go=null;n.path=[]}
+      else{g.position.x=nx;g.position.z=nz;g.rotation.y=Math.atan2(dx,dz);walk=true;g.position.y+=(y-g.position.y)*Math.min(1,dt*12)}}}
+  if(P2&&P2['leg-left']){const sw=walk?Math.sin(now/105)*.55:0;P2['leg-left'].rotation.x=sw;P2['leg-right'].rotation.x=-sw}
+  if(CINE&&!walk&&!n.go){let dd=Math.atan2(camera.position.x-g.position.x,camera.position.z-g.position.z)-g.rotation.y;dd=Math.atan2(Math.sin(dd),Math.cos(dd));g.rotation.y+=dd*Math.min(1,dt*6)}
+  if(n.hop){n.hop=Math.max(0,n.hop-dt);g.position.y=n.y0+Math.sin((1-n.hop/.6)*Math.PI)*.45;if(!n.hop)g.position.y=n.y0}
+  return walk||!!n.hop}
+/* Szenen: Klick oder Taste überspringt die Wartezeiten (gebaut wird trotzdem alles) */
+addEventListener('pointerdown',()=>{if(CINE&&!CINE.orbit&&performance.now()-CINE.t0>900)CINE.skip=true},true);
+addEventListener('keydown',e=>{if(CINE&&!CINE.orbit&&performance.now()-CINE.t0>900&&(e.key===' '||e.key==='Enter'||e.key==='Escape'))CINE.skip=true},true);
+/* Sprüche: mehrere Varianten, gewählt nach Versuchszahl */
+const sag=(k,a)=>{const v=SAG[k];if(!Array.isArray(v))return v;return v[((a&&a.n)||1)%v.length]};
+const SAG={
+  bw_wenig:['Den Rest mach ich mit dem Eimer. Bis morgen früh, ungefähr.','Halb nass ist auch trocken. Sagt meine Oma.','Die Sonne ist weg. Mein trockenes Feld leider nicht.'],
+  bw_viel:['Knietief. Danke auch.','Ich wollte ein Feld, keinen Teich.','Meine Saat schwimmt gerade Richtung Dorf.'],
+  bw_ok:['Punktlandung. Das Feld trinkt, die Sonne geht.','Genau so. Kein Tropfen zu viel.'],
+  zi_flach:['Meine Stiefel schwimmen. Nur so als Info.','Der Speicher ist voll. Die Wiese leider auch.'],
+  zi_tief:['Viel Loch, wenig Wasser. Mit dem Eimer komm ich da nicht mehr ran.','Schön tief. Leider auch schön leer.'],
+  zi_luecke:['Hörst du das Gluckern? Da versickert unser Vorrat.','Dicht ist anders.'],
+  zi_rest:['Die übrigen Platten nehm ich als Hocker.','Platten übrig. Ich bau mir eine Bank.'],
+  zi_ok:['Dicht und randvoll. Fehlt nur noch eine Ente.','Randvoll und dicht. So sieht ein Sommer ohne Sorgen aus.']};
+/* Notizen: Messwerte landen bei der Mission, auf deren Baustelle gemessen wurde */
+function misNote(id,key,txt,still){const a=MS(id).a;a.notes=a.notes||{};if(a.notes[key]===txt)return;delete a.notes[key];a.notes[key]=txt;
+  const mk=Object.keys(a.notes).filter(k=>k[0]==='m');while(mk.length>12)delete a.notes[mk.shift()];save();if(!still)toast('📝 Notiert: '+txt)}
+const notesHtml=a=>{const n=a.notes||{},k=Object.keys(n);return k.length?`<div class="card"><h3>📝 Deine Notizen</h3>${k.map(x=>`<p style="margin:2px 0">${n[x]}${x[0]==='m'?` <button type="button" class="btn ghost" data-ndel="${esc(x)}" title="Messung löschen" style="padding:0 8px;min-height:0">✕</button>`:''}</p>`).join('')}</div>`:''};
+function misAt(x,z){if(!S.mis)return null;const q=MIS.find(q=>{const m=S.mis[q.id];if(!m||!m.p||m.st==='done')return false;const b=MDEF[q.id].box(m.p);return b&&x>=b[0]-3&&x<=b[1]+3&&z>=b[4]-3&&z<=b[5]+3});
+  if(q)return q.id;const l=S.mis.lastOpen;if(l&&MQ(l)&&!misDone(l)&&Math.hypot(P.x-MQ(l).x,P.z-MQ(l).z)<25)return l;return null}
+function mbNote(){if(!MB.a||!MB.b)return;const id=misAt((MB.a[0]+MB.b[0])/2,(MB.a[2]+MB.b[2])/2);if(!id)return;
+  const dx=Math.abs(MB.b[0]-MB.a[0]),dy=Math.abs(MB.b[1]-MB.a[1]),dz=Math.abs(MB.b[2]-MB.a[2]),h=Math.hypot(dx,dz);if(!h)return;
+  let t=dx&&dz?`📏 ${fmt(Math.round(h*100)/100)} m schräg (${fmt(dx)} m und ${fmt(dz)} m)`:`📏 ${fmt(h)} m`;if(dy&&BEL['messband-plus']&&dy<=6)t+=`, Höhe ${fmt(dy)} m`;misNote(id,'m'+t,t)}
+/* Beispiel mit anderen Zahlen: jede Komponente der Lösung muss sich unterscheiden; eigene Beispiele über D.bsp(p) */
+function misBeispiel(id){const m=MS(id),a=m.a,D=MDEF[id];if(D.bsp)return D.bsp(m.p);
+  if(!a.bsp){const s0=D.sol(m.p).map(v=>JSON.stringify(v));for(let k=0;k<300&&!a.bsp;k++){const p2=D.gen(),s2=D.sol(p2).map(v=>JSON.stringify(v));if(s2.every((v,i)=>v!==s0[i]))a.bsp=p2}save()}
+  return a.bsp?D.loes(a.bsp):'Für diese Aufgabe gibt es gerade kein passendes zweites Beispiel. Nimm die Tipps oben.'}
+
+/* ---------- Ausbau der zwölf Missionen: Zitate, Schätzkommentar, Sprüche ---------- */
+const zit=(id,t)=>`<i>${esc(npcName(id))}: „${t}“</i><br>`;
+const estKom=(D,p,a)=>{if(!a||a.est==null||!D.est)return '';const E=D.est(p),ok=Array.isArray(E.ok)?E.ok.includes(a.est):a.est===E.ok;return ok?'<br><span class="small">Deine Schätzung vorhin passte. Gutes Augenmaß.</span>':`<br><span class="small">Geschätzt hattest du „${E.opts[a.est]}“. Jetzt weißt du’s genau.</span>`};
+Object.assign(SAG,{
+  sm_eisen:['Eisen alle. Und jetzt? Soll ich die Rohlinge streicheln?','Kein Eisen mehr. Der Hammer hat Feierabend, bevor ich ihn hab.'],
+  sm_kohle:['Feuer aus. Ohne Kohle schmiede ich höchstens Pläne.','Die Glut ist weg. Kaltes Eisen formt man nur mit sehr viel Geduld.'],
+  sm_rest:['Alles fertig. Aber was da übrig liegt, fehlt jetzt drüben im Lager.','Fertig, ja. Aber das da hätte im Lager bleiben sollen.'],
+  sm_ok:['Passt aufs Stück. So bestellt nur, wer rechnen kann.','Kein Barren zu viel, keiner zu wenig. Tarik kriegt seine Beschläge.'],
+  fw_dunkel:['Ab hier seh ich die Hand vor Augen nicht. Und da hinten wohnt der Dachs.','Hier hört das Licht auf. Der Weg leider nicht.','Dunkel. Da geh ich nicht weiter. Ich bin Nachtwächter, kein Held.'],
+  fw_viel:['Fackeln im Gebüsch. Die Igel freuen sich.','Der Weg ist zu Ende, die Fackeln nicht.'],
+  fw_ok:['Hell bis zum letzten Pfosten. Heute Nacht tret ich in keinen Graben.','Vom Start bis zum Ziel. So mag ich meine Runde.'],
+  sk_ok:['Oma hatte also doch einen Plan.','Da ist sie! Und ich dachte schon, Oma hätte mich veräppelt.'],
+  sk_leer:['Nur Erde. Oma lacht sich zu Hause kaputt.','Wieder ein Loch. Bald sieht die Wiese aus wie ein Käse.'],
+  gl_zug:['Es zieht. Meine Tomaten tragen schon Schal.','Da pfeift der Wind durch. Die Gurken sind beleidigt.'],
+  gl_rahmen:['Ein Rahmen mit Lücke. Hält ungefähr so gut wie ein halber Knoten.','Der Rahmen hört einfach auf. Das Glas wackelt schon beim Hinsehen.'],
+  gl_rest:['Scheiben übrig. Die stell ich mir dann ins Wohnzimmer. Alle.','Glas übrig. Brauchst du zufällig ein Aquarium?'],
+  gl_holz:['Vom Restholz bau ich mir eine Bank. Eine lange.','Holz übrig. Das wird dann wohl ein sehr kleiner Zaun.'],
+  gl_ok:['Dicht, hell, warm. Die Tomaten winken dir zu.','Keine Scheibe zu viel, kein Meter zu wenig. Der Frost kann kommen.'],
+  sp_klemmt:['Klemmt. Das Gitter hängt da wie ein schiefer Zahn.','So kommt heute Nacht jeder rein. Sogar Adas Ziege.'],
+  sp_ok:['Rumms. So klingt ein Tor, das stimmt.','Gleitet wie Butter. Links wie rechts, so muss das.'],
+  bt_kahl:['Halb gesät ist ganz gehungert.','Da wächst dann wohl Luft.'],
+  bt_dicht:['So dicht gesät? Die Halme stehen sich gegenseitig auf den Füßen.','Zu viel Saat. Die Spatzen feiern heute.'],
+  bt_leer:['Lager leer, und du wolltest noch mehr. Rechne das letzte Feld nach.'],
+  bt_ok:['Drei Felder, kein Sack zu viel. Der Berg wird grün.','Genau aufgegangen. So was erzähl ich im Dorf.'],
+  br_kurz:['Hier ist Schluss. Der Rest wäre ein sehr kurzer Spaziergang nach unten.','Weiter geh ich nicht. Ich kann nämlich nicht fliegen.'],
+  br_rest:['Hält. Aber vom Restholz könnte ich gleich noch einen Steg bauen.','Sie steht. Und daneben liegt Holz, das keiner braucht.'],
+  br_farbe:['Nicht fertig gestrichen. Das blanke Stück fault dann eben zuerst.','Die Farbe ist alle, die Fahrbahn nicht.'],
+  br_eimer:['Farbe übrig. Dann streich ich eben noch das Geländer. Das es nicht gibt.','Zu viele Eimer. Ich hab jetzt sehr bunte Schuhe.'],
+  br_quer:['Die Brücke steht. Aber deine Querschnittszahl passt nicht zu meinem Musterstück.','Sie hält. Nur beim Querschnitt hast du dich verrechnet.'],
+  br_ok:['Hält. Ich hab es gerade mit meinem eigenen Gewicht geprüft.','Von Kante zu Kante. Ab heute läuft hier keiner mehr außen herum.'],
+  mo_quadrate:['Zwei schöne Quadrate. Und dazwischen Schotter. Kunst ist das nicht.','Die Quadrate liegen. Aber guck mal in die Ecken daneben.'],
+  mo_wenig:['Mosaik mit Schotterloch. Da stolpert beim Dorffest jeder.','Die Platten sind alle. Der Platz noch lange nicht.'],
+  mo_viel:['Platten übrig. Die schleppe ich jetzt alle wieder zurück. Allein.','Zu viele Platten. Mein Rücken bedankt sich.'],
+  mo_ok:['Vier Felder, keine Lücke. Das Dorffest kann kommen.','Liegt wie gemalt. Ich mach gleich den ersten Tanzschritt.'],
+  wt_kurz:['Da komm ich nicht dran. Und springen wollen meine Knie nicht mehr.','Das Seil baumelt da oben und lacht mich aus.'],
+  wt_lang:['Ein Seilhaufen am Boden. Da stolpert heute Nacht garantiert einer drüber. Ich.','Zu lang. Den Rest wickle ich dann wohl um mich selbst.'],
+  wt_ok:['Reicht genau bis zum Boden. Rauf mit dir, das Feuer wartet.','Auf den Meter. Die Sonne lügt nicht.'],
+  py_hohl:['Oben ist Luft. Luft ist kein Stroh. Bitte nachbestellen.','Hohlraum erkannt. Wärmeverlust: peinlich.'],
+  py_viel:['Tür blockiert. Bewohner gefangen. Ich hole Kekse.','Zu viel Stroh. Ich nenne es ab jetzt Vorgarten.'],
+  py_ok:['Füllstand: hundert Prozent. Ich empfinde so etwas wie Stolz.','Bis in die Spitze. Berechnung bestätigt. Piep.']});
 
 /* ---------- Missionsfenster ---------- */
 const mBar=p=>`<div class="mbar"><i style="width:${p}%"></i><b>${p} %</b></div>`;
 function misSteps(I){return `<ul class="msteps">${I.steps.map(([t,f])=>`<li class="${f>=1?'ok':f>0?'half':''}"><span>${f>=1?'✔':f>0?'…':'○'}</span>${t}</li>`).join('')}</ul>`}
-function openMission(id){const q=MQ(id),m=MS(id),a=m.a,D=MDEF[id],p=misP(id);
+function openMission(id){const q=MQ(id),m=MS(id),a=m.a,D=MDEF[id],p=misP(id);S.mis.lastOpen=id;const los=a.los||(a.n||0)>0;
   if(!a.seen){a.seen=true;S.mis.track=id;S.mis.comp='m';save();return cineOrbit(id,()=>openMission(id))}
   const I=misInfo(id),w=D.wozu(p),done=m.st==='done',rev=a.v&&a.rev!==false,af=D.after?D.after(p):null,st=STUFE[q.stufe];let body='';
-  const tips=D.tips(p),tipH=`<div class="mh">${(a.tip||0)>0?`<div class="fb show" style="background:#fff6d8;color:#5a4300;border-color:#b38f00">${tips.slice(0,a.tip).map((h,k)=>`<b>Tipp ${k+1}:</b> ${h}`).join('<br>')}${a.sol?`<br><b>Lösungsweg:</b> ${D.loes(p)}`:''}</div>`:''}</div>`;
-  const tipB=`<button class="btn ghost" type="button" id="mtip" ${(a.tip||0)>=tips.length?'disabled':''}>💡 Tipp${(a.tip||0)?' '+Math.min(tips.length,(a.tip||0)+1)+' von '+tips.length:''}</button>${(a.n||0)>=3&&!a.sol?'<button class="btn ghost" type="button" id="msol">Lösungsweg zeigen</button>':''}<span class="small" style="margin-left:8px">Belohnung jetzt: <b>${a.sol?30:Math.round(Math.max(.4,((a.w||0)||(a.tip||0)?1:1.25)-.15*(a.w||0)-.1*(a.tip||0))*100)} %</b> (erster Versuch ohne Tipp: 125 %)</span>`;
+  const tips=D.tips(p),tipH=`<div class="mh">${(a.tip||0)>0?`<div class="fb show" style="background:#fff6d8;color:#5a4300;border-color:#b38f00">${tips.slice(0,a.tip).map((h,k)=>`<b>Tipp ${k+1}:</b> ${h}`).join('<br>')}${a.bz||a.sol?`<br><b>Beispiel mit anderen Zahlen:</b> ${misBeispiel(id)}<br><span class="small">Jetzt du – mit deinen eigenen Zahlen.</span>`:''}</div>`:''}</div>`;
+  const tipB=`<button class="btn ghost" type="button" id="mtip" ${(a.tip||0)>=tips.length?'disabled':''}>💡 Tipp${(a.tip||0)?' '+Math.min(tips.length,(a.tip||0)+1)+' von '+tips.length:''}</button>${(a.n||0)>=3&&!a.sol&&!a.bz?'<button class="btn ghost" type="button" id="msol">Beispiel mit anderen Zahlen</button>':''}`;
   if(done)body=`<div class="card" style="border-left:8px solid #3ddc84"><h3>✅ Geschafft!</h3><p>${MREW[id].t}</p><p class="small">${D.loes(p)}</p>${MBEL[id]?`<p class="small">Belohnung: <b>${(BELTXT[MBEL[id]]||{}).n||MBEL[id]}</b> – gilt in allen Welten.</p>`:''}</div>`;
-  else if(!a.v){const F=D.fields(p);body=`<div class="card"><h3>1 · Daten holen</h3><p>${D.daten(p)}</p>${D.extra?D.extra(p,a):''}<p class="small">Messband: Taste <b>T</b> bzw. Knopf 📏 – zwei Punkte anklicken. ${D.fig?'':''}</p>${D.fig?D.fig(p):''}</div>
+  else if(!a.v&&!los&&D.stufe1!==false)body=`<div class="card"><h3>Erst mal hinsehen</h3><p>${D.daten(p)}</p>${D.extra?D.extra(p,a):''}${D.mess?'<p class="small">Messband: Taste <b>T</b> bzw. Knopf 📏 – zwei Punkte anklicken. Was du an der Baustelle misst, landet in deinen Notizen.</p>':''}${D.fig?D.fig(p):''}</div>${notesHtml(a)}
+     <div class="row"><button class="btn" type="button" id="mlos">🧮 Ich hab’s mir angesehen – jetzt rechnen</button><button class="btn ghost" type="button" data-close>Erst hinsehen gehen</button></div>`;
+  else if(!a.v&&D.est&&a.est==null&&!(a.n||0)){const E=D.est(p);body=`${notesHtml(a)}<div class="card"><h3>Kurz schätzen</h3><p>${E.q}</p><div class="opts">${E.opts.map((o,j)=>`<button type="button" class="opt" data-est="${j}">${o}</button>`).join('')}</div><p class="small">Nur ein Gefühl, keine Wertung.</p></div>`}
+  else if(!a.v){const F=D.fields(p);body=`${notesHtml(a)}<div class="card"><h3>1 · Daten holen</h3><p>${D.daten(p)}</p>${D.extra?D.extra(p,a):''}${D.mess?'<p class="small">Messband: Taste <b>T</b> bzw. Knopf 📏 – zwei Punkte anklicken. Was du an der Baustelle misst, landet in deinen Notizen.</p>':''}${D.fig?D.fig(p):''}</div>
      <div class="card mq"><h3>2 · Rechnen und eingeben</h3><div class="mform">${F.map((f,i)=>`<label><b>${f.lab}</b><input class="in" data-i="${i}" inputmode="decimal" autocomplete="off" value="${a.last&&a.last[i]!=null?esc(String(a.last[i]).replace('.',',')):''}"><span>${f.unit||''}</span></label>`).join('')}</div>
      <div class="row"><button class="btn" type="button" data-c>🔨 Abgeben – ${q.npc.split(' ').pop()} legt los</button>${tipB}</div><div class="fb" id="mfb"></div>${tipH}<p class="small">Deine Zahlen werden genau so umgesetzt. Ob sie stimmen, siehst du am Ergebnis in der Welt.</p></div>`}
   else if(!rev)body=`<div class="card"><h3>Jetzt in der Welt</h3><p>${D.waitTxt(p,a)}</p><div class="row"><button class="btn ghost" type="button" id="mredo">Andere Zahlen eingeben</button></div></div>`;
@@ -1535,13 +1656,15 @@ function openMission(id){const q=MQ(id),m=MS(id),a=m.a,D=MDEF[id],p=misP(id);
     else if(af&&!a.aft)body=`<div class="card" style="border-left:8px solid #3ddc84"><h3>Das ist passiert</h3><p>${res}</p><p><b>${af.txt}</b></p><div class="row"><button class="btn" type="button" data-close>Los!</button></div></div>`;
     else{const W=D.why(p),ord=a.ord||(a.ord=shuffle([0,1,2,3]));body=`<div class="card" style="border-left:8px solid #3ddc84"><h3>Das ist passiert</h3><p>${res}</p></div><div class="card"><h3>Warum?</h3><div class="q">${W.q}</div><div class="opts">${ord.map(j=>`<button type="button" class="opt" data-w="${j}">${W.opts[j]}</button>`).join('')}</div><div class="fb" id="wfb"></div></div>`}}
   openOv(`${XB}<p class="eb">${st.n} · ${q.tag}</p><h2>${q.ic} ${q.nm}</h2>${mBar(I.pct)}
-    <details class="wozu" ${a.wz?'':'open'}><summary>Wozu?</summary><p><b>Ziel:</b> ${w[0]}</p><p><b>Die Mathe dahinter:</b> ${w[1]}</p></details>
-    <div class="card npc"><div class="npcrow"><img class="avatar" alt="" src="${npcPic(q.ch)}"><div><b>${q.npc}:</b> ${D.story(p)}</div></div></div>${body}
+    <p class="small" style="margin:2px 0 8px"><b>Ziel:</b> ${w[0]}</p>
+    <div class="card npc"><div class="npcrow"><img class="avatar" alt="" src="${npcPic(q.ch)}"><div><b>${q.npc}:</b> ${D.story(p)}</div></div></div>${body}${(a.n||0)>0||done?`<details class="wozu"><summary>💡 Wissenshappen</summary><p>${w[1]}</p></details>`:''}
     <details><summary>Fortschritt</summary>${misSteps(I)}</details>
     <div class="row"><button class="btn ghost" type="button" id="mtr">🧭 Kompass hierhin</button><button class="btn ghost" type="button" id="mgo">Hinreisen</button><button class="btn ghost" type="button" id="mbook">📖 Missionstafel</button></div>`);
   a.wz=true;save();const pn=$('#panel'),re=()=>openMission(id);
   $('#mtr').onclick=()=>{S.mis.track=id;S.mis.comp='m';save();toast('Kompass zeigt auf: '+q.nm)};$('#mbook').onclick=openMissions;$('#mgo').onclick=()=>travel(stById('mis_'+id));
-  const tb=$('#mtip');if(tb)tb.onclick=()=>{keep();a.tip=Math.min(tips.length,(a.tip||0)+1);S.hints=(S.hints||0)+1;save();re()};const sb=$('#msol');if(sb)sb.onclick=()=>{keep();a.sol=true;a.tip=tips.length;save();re()};
+  const ml=$('#mlos');if(ml)ml.onclick=()=>{a.los=true;save();re()};pn.querySelectorAll('[data-est]').forEach(b=>b.onclick=()=>{a.est=+b.dataset.est;save();re()});
+  pn.querySelectorAll('[data-ndel]').forEach(b=>b.onclick=()=>{keep();if(a.notes)delete a.notes[b.dataset.ndel];save();re()});
+  const tb=$('#mtip');if(tb)tb.onclick=()=>{keep();a.tip=Math.min(tips.length,(a.tip||0)+1);S.hints=(S.hints||0)+1;save();re()};const sb=$('#msol');if(sb)sb.onclick=()=>{keep();a.bz=true;a.tip=tips.length+1;S.hints=(S.hints||0)+1;save();re()};
   const keep=()=>{const ins=[...pn.querySelectorAll('.mform input')];if(ins.length)a.last=ins.map(i=>i.value)};
   const rd=$('#mredo');if(rd)rd.onclick=()=>{misReset(id);re()};const lk=$('#mlook');if(lk)lk.onclick=()=>{const c=D.cam;P.x=c[0];P.y=G;P.z=c[2];P.vy=0;P.yaw=Math.atan2(-(c[3]-c[0]),-(c[5]-c[2]));P.pitch=-.15;let k=0;while(hits(P.x,P.y,P.z)&&k++<30)P.y++;camY=null;closeOv(true)};
   if(D.bind)D.bind(p,a,id);
@@ -1549,9 +1672,9 @@ function openMission(id){const q=MQ(id),m=MS(id),a=m.a,D=MDEF[id],p=misP(id);
     const go=()=>{const v=ins.map(i=>parseNum(i.value));for(let i=0;i<v.length;i++){const f=F[i];if(isNaN(v[i])){fb.className='fb show bad';fb.textContent=`Gib bei „${f.lab}“ eine Zahl ein.`;return}if(f.int&&!Number.isInteger(v[i])){fb.className='fb show bad';fb.textContent=`„${f.lab}“ geht nur in ganzen Zahlen.`;return}if(v[i]<f.min||v[i]>f.max){fb.className='fb show bad';fb.textContent=`„${f.lab}“: Das kann ${q.npc.split(' ').pop()} nicht umsetzen (möglich: ${f.min} bis ${f.max}).`;return}}
       misSubmit(id,v)};cb.onclick=go;ins.forEach(i=>i.addEventListener('keydown',e=>{if(e.key==='Enter')go()}))}
   pn.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{const W=D.why(p),f=$('#wfb');if(+b.dataset.w===0){pn.querySelectorAll('[data-w]').forEach(x=>x.disabled=true);b.classList.add('sel');f.className='fb show ok';f.innerHTML=`<b>Genau.</b> <span>${W.exp}</span>`;sOk();misComplete(id);setTimeout(()=>{if($('#wfb')===f)re()},2600)}else{b.disabled=true;f.className='fb show bad';f.innerHTML='Das ist es nicht – überleg noch einmal, was du in der Welt gesehen hast.';sBad();S.wrong=(S.wrong||0)+1}})}
-function misSubmit(id,v){const m=MS(id),a=m.a,D=MDEF[id],p=m.p;a.last=v.slice();a.n=(a.n||0)+1;if(D.box(p)){resetBox(D.box(p));D.setup(p)}const r=D.apply(p,v,a);a.v=v;a.ok=r.ok;a.res=r.res;a.rev=!r.wait;a.aft=false;a.ord=null;if(!r.ok){S.wrong=(S.wrong||0)+1;if(!r.wait)a.w=(a.w||0)+1;if(!r.wait&&typeof MISK!=='undefined'&&MISK[id]!=null&&(S.kOk||{})[MISK[id]])kMark(MISK[id],false)}save();
+function misSubmit(id,v){npcHome(id);const m=MS(id),a=m.a,D=MDEF[id],p=m.p;a.last=v.slice();a.n=(a.n||0)+1;if(D.box(p)){resetBox(D.box(p));D.setup(p)}const r=D.apply(p,v,a);a.v=v;a.ok=r.ok;a.res=r.res;a.rev=!r.wait;a.aft=false;a.ord=null;if(!r.ok){S.wrong=(S.wrong||0)+1;if(!r.wait)a.w=(a.w||0)+1;if(!r.wait&&typeof MISK!=='undefined'&&MISK[id]!=null&&(S.kOk||{})[MISK[id]])kMark(MISK[id],false)}save();
   runBuild(id,r.st,()=>{FT=performance.now();if(r.wait){toast('Rotes Kreuz gesetzt – folge dem Kompass.');closeOv(true);return}r.ok?sOk():sBad();openMission(id)},MQ(id).npc+' setzt deine Rechnung um …')}
-function misReset(id){const m=MS(id),D=MDEF[id];FORCETOD=null;if(D.box(m.p)){resetBox(D.box(m.p));D.setup(m.p)}m.a.v=null;m.a.ok=false;m.a.rev=true;m.a.aft=false;save()}
+function misReset(id){npcHome(id);const m=MS(id),D=MDEF[id];FORCETOD=null;if(D.box(m.p)){resetBox(D.box(m.p));D.setup(m.p)}m.a.v=null;m.a.ok=false;m.a.rev=true;m.a.aft=false;save()}
 function misTick(){const now=performance.now();if(now-misT<350)return;misT=now;if(!S||!S.mis)return;
   MIS.forEach(q=>{const m=MS(q.id),D=MDEF[q.id];if(m.st==='done'||!m.p||!m.a.ok||m.a.rev===false||m.a.aft||!D.after)return;if(D.after(m.p).test()){m.a.aft=true;save();snd('ok');toast(`<b>${q.nm}:</b> Es funktioniert!`);if(!ovOpen&&!CINE)setTimeout(()=>{if(!ovOpen&&!CINE)openMission(q.id)},900)}});
   if(FORCETOD!=null&&!CINE&&!ovOpen&&now-FT>40000)FORCETOD=null;
@@ -2242,7 +2365,7 @@ const RECIPES=[{n:'Bretter',in:{holz:1},out:{bretter:4}},{n:'Fackeln',in:{kohle:
 function openCraft(){
   const card=(p,i)=>{const have=S.pick>i,next=S.pick===i,ok=canCraft(i);
     const gr=[p.mat,p.mat,p.mat,null,'stick',null,null,'stick',null].map(m=>`<i>${m==='stick'?pix(["........","......W.",".....W..","....W...","...W....","..W.....",".W......","........"],26):m?icon(m==='stein'?'stein':m,26):''}</i>`).join('');
-    return `<div class="card${have?' done':''}"><div class="rb"><div class="craft">${gr}</div><div><h3>${pickIcon(p.h,28)} ${p.n}</h3><p style="margin:0 0 6px">Kosten: ${Object.entries(p.cost).map(([k,n])=>`${n} ${ITEMS[k]} (du hast ${S.inv[k]||0})`).join(' + ')}</p><p class="small">Schaltet frei: ${p.unlock}${i>=1?` · baut ${['','Eisenerz','Gold-, Redstone-, Smaragd- und Diamanterz','Obsidian'][i]} ab`:' · baut Stein und Kohleerz ab'}</p>
+    return `<div class="card${have?' done':''}"><div class="rb"><div class="craft">${gr}</div><div><h3>${pickIcon(p.h,28)} ${p.n}</h3><p style="margin:0 0 6px">Kosten: ${Object.entries(p.cost).map(([k,n])=>`${n} ${ITEMS[k]} (du hast ${S.inv[k]||0})`).join(' + ')}</p><p class="small">Schaltet frei: ${p.unlock}${i>=1?` · baut ${['','Eisenerz','Gold-, Funken-, Smaragd- und Diamanterz','Obsidian'][i]} ab`:' · baut Stein und Kohleerz ab'}</p>
      ${have?'<span class="chip ok">hergestellt</span>':next?`<button class="btn" data-craft="${i}" type="button" ${ok?'':'disabled'}>${ok?'Herstellen':'Zu wenig Material'}</button>`:'<span class="chip">erst die vorige Spitzhacke bauen</span>'}</div></div></div>`};
   const rec=(r,i)=>{const can=k=>Object.entries(r.in).every(([key,n])=>(S.inv[key]||0)>=n*k);const max=Math.min(...Object.entries(r.in).map(([k,n])=>Math.floor((S.inv[k]||0)/n)));
     return `<div class="recipe"><span>${Object.entries(r.in).map(([k,n])=>`${n} ${icon(k,26)} ${ITEMS[k]}`).join(' + ')} → <b>${Object.entries(r.out).map(([k,n])=>`${n} ${icon(k,26)} ${ITEMS[k]}`).join('')}</b></span><span class="seg"><button class="segb" data-rec="${i}" data-k="1" type="button" ${can(1)?'':'disabled'}>1×</button><button class="segb" data-rec="${i}" data-k="5" type="button" ${can(5)?'':'disabled'}>5×</button><button class="segb" data-rec="${i}" data-k="${max}" type="button" ${max>0?'':'disabled'}>alles (${max}×)</button></span></div>`};
@@ -2434,7 +2557,7 @@ function splitterTick(dt,now){const g=SPL.m;if(!g||!g.visible)return;g.rotation.
 const MB={on:false,a:null,b:null,g:null};
 function mbToggle(v){MB.on=v==null?!MB.on:v;MB.a=MB.b=null;mbDraw();const b=$('#tbMB');if(b)b.classList.toggle('on',MB.on);if(MB.on)toast('📏 Messband: zwei Punkte anklicken – Ecken und Kanten rasten ein.')}
 function mbPoint(){const t=raycast(9);if(!t)return null;const o=camera.position;return [o.x+RV.x*t.t,o.y+RV.y*t.t,o.z+RV.z*t.t].map(v=>Math.round(v*2)/2)}
-function mbClick(){const p=mbPoint();if(!p){toast('Zu weit weg – geh näher heran (höchstens 9 m).');return}if(!MB.a||MB.b){MB.a=p;MB.b=null}else MB.b=p;snd('click',.4);mbDraw()}
+function mbClick(){const p=mbPoint();if(!p){toast('Zu weit weg – geh näher heran (höchstens 9 m).');return}if(!MB.a||MB.b){MB.a=p;MB.b=null}else MB.b=p;snd('click',.4);mbDraw();if(MB.b)mbNote()}
 function mbText(){if(!MB.on)return '';if(!MB.a)return '📏 Messband: ersten Punkt anklicken';if(!MB.b)return '📏 Punkt 1 gesetzt – zweiten Punkt anklicken';const dx=Math.abs(MB.b[0]-MB.a[0]),dy=Math.abs(MB.b[1]-MB.a[1]),dz=Math.abs(MB.b[2]-MB.a[2]),h=Math.hypot(dx,dz);
   let s=dx&&dz?`📏 ${fmt(Math.round(h*100)/100)} m schräg <small>(${fmt(dx)} m und ${fmt(dz)} m)</small>`:`📏 <b>${fmt(h)} m</b>`;if(BEL['messband-plus'])s+=dy>6?' · Höhe: über 6 m – zu hoch für das Messband':` · Höhe <b>${fmt(dy)} m</b>`;else if(dy&&!h)s='📏 Das Messband misst nur waagerecht – Höhen zählst du Block für Block (1 Block = 1 m).';return s}
 function mbDraw(){if(MB.g){scene.remove(MB.g);MB.g=null}const el=$('#mbinfo');el.innerHTML=mbText();el.style.display=MB.on?'block':'none';if(!MB.on||!MB.a||!scene)return;const g=MB.g=new THREE.Group(),dot=p=>{const m=new THREE.Mesh(new THREE.SphereGeometry(.09,8,6),new THREE.MeshBasicMaterial({color:0xffe14d,depthTest:false}));m.position.set(p[0],p[1],p[2]);m.renderOrder=9;g.add(m)};dot(MB.a);
@@ -2456,7 +2579,7 @@ function x6Tick(dt,now){if(!scene)return;splitterTick(dt,now);
     if(meArm){meArm.visible=!PV&&!CINE&&!ovOpen;meArm.position.y=-.36+Math.sin(now/1000*9)*.01*walkAmt;meArm.rotation.x=-1.15+(brk?Math.sin(now/70)*.35:0)}
     if(lamp)lamp.intensity=BEL.taschenlampe?Math.max(1-DAY,P.y<G-5?1:0)*1.5:0;
     miniT+=dt;if(miniT>.25){miniT=0;miniDraw()}}
-  NPCS.forEach((n,i)=>{const d=Math.hypot(P.x-n.g.position.x,P.z-n.g.position.z);if(d>60){n.g.visible=false;return}n.g.visible=true;const P2=n.g.userData.parts;P2.torso.position.y=.7+Math.sin(now/600+i)*.012;P2['arm-left'].rotation.x=Math.sin(now/900+i)*.08;P2['arm-right'].rotation.x=-Math.sin(now/900+i)*.08;if(d<10){const a=Math.atan2(P.x-n.g.position.x,P.z-n.g.position.z);let dd=a-n.g.rotation.y;dd=Math.atan2(Math.sin(dd),Math.cos(dd));n.g.rotation.y+=dd*Math.min(1,dt*4)}})}
+  NPCS.forEach((n,i)=>{const d=Math.hypot(P.x-n.g.position.x,P.z-n.g.position.z);if(d>60&&!n.go){n.g.visible=false;return}n.g.visible=true;const NW=npcStep(n,dt,now);const P2=n.g.userData.parts;P2.torso.position.y=.7+Math.sin(now/600+i)*.012;P2['arm-left'].rotation.x=Math.sin(now/900+i)*.08;P2['arm-right'].rotation.x=-Math.sin(now/900+i)*.08;if(d<10&&!NW){const a=Math.atan2(P.x-n.g.position.x,P.z-n.g.position.z);let dd=a-n.g.rotation.y;dd=Math.atan2(Math.sin(dd),Math.cos(dd));n.g.rotation.y+=dd*Math.min(1,dt*4)}})}
 function cineCam(now){const c=CINE;if(c.orbit){const t=(now-c.t0)/4200,a=c.a0+(t-.5)*1.5;camera.position.set(c.orbit[0]+Math.cos(a)*c.r,c.orbit[1]+c.h,c.orbit[2]+Math.sin(a)*c.r);camera.lookAt(c.orbit[0],c.orbit[1]+1,c.orbit[2])}else{camera.position.set(c.cam[0],c.cam[1],c.cam[2]);camera.lookAt(c.cam[3],c.cam[4],c.cam[5])}}
 function pvCam(){const f=new THREE.Vector3(-Math.sin(P.yaw)*Math.cos(P.pitch),Math.sin(P.pitch),-Math.cos(P.yaw)*Math.cos(P.pitch)),h=new THREE.Vector3(P.x,P.y+1.5,P.z);let d=4.2;for(let s=.4;s<=4.2;s+=.3){if(solidAt(h.x-f.x*s,h.y-f.y*s+.3,h.z-f.z*s)){d=Math.max(.6,s-.4);break}}camera.position.copy(h).addScaledVector(f,-d);camera.position.y+=.35;camera.rotation.set(P.pitch,P.yaw,0,'YXZ')}
 /* jumpPress: siehe sec_zombie6.js */
@@ -2483,8 +2606,8 @@ function initTouch(){document.body.classList.add('touch');dragMode=true;const J=
   document.addEventListener('gesturestart',e=>e.preventDefault());document.addEventListener('dblclick',e=>e.preventDefault())}
 
 /* ---------- Stationen der Missionen ---------- */
-const X6ST={rez1(){const p=misP('schmiede');openOv(`${XB}<p class="eb">Rezepttafel</p><h2>⚒️ Brumms Rezept</h2><div class="card"><table class="mtab"><tr><th>Werkstücke</th><td>${p.rn}</td></tr><tr><th>Eisenbarren</th><td>${p.re}</td></tr><tr><th>Kohle</th><td>${p.rk}</td></tr></table><p class="small">„Mehr Werkstücke? Dann von allem entsprechend mehr.“</p></div>`)},
- wuhr(){const p=misP('zisterne');openOv(`${XB}<p class="eb">Wasseruhr an Lottes Pumpe</p><h2>💧 ${fmt(p.V*1000)} Liter</h2><div class="card"><p style="margin:0">So viel Wasser braucht das Feld für <b>eine</b> Bewässerung. Die Zisterne soll genau diese Menge speichern.</p></div>`)}};
+const X6ST={rez1(){const p=misP('schmiede');openOv(`${XB}<p class="eb">Rezepttafel</p><h2>⚒️ Brumms Rezept</h2><div class="card"><table class="mtab"><tr><th>Werkstücke</th><td>${p.rn}</td></tr><tr><th>Eisenbarren</th><td>${p.re}</td></tr><tr><th>Kohle</th><td>${p.rk}</td></tr></table><p class="small">„Mehr Werkstücke? Dann von allem entsprechend mehr.“</p></div>`);misNote('schmiede','rez',`📋 Rezept: ${p.rn} Werkstücke brauchen ${p.re} Eisenbarren und ${p.rk} Kohle`)},
+ wuhr(){const p=misP('zisterne');openOv(`${XB}<p class="eb">Wasseruhr an Lottes Pumpe</p><h2>💧 ${fmt(p.V*1000)} Liter</h2><div class="card"><p style="margin:0">So viel Wasser braucht Lottes Feld in den <b>Trockenwochen</b>. Selims Speicher soll genau diese Menge fassen.</p></div>`);misNote('zisterne','wuhr',`💧 Wasseruhr: ${fmt(p.V*1000)} Liter`)}};
 
 /* ---------- Menü, Einführung, Spielstand-Code, Garderobe, Lehrkraft ---------- */
 function syncVonSek1(){let n=0;MIS.forEach(q=>{if(Sek1.istErledigt('blockwelt',q.id)&&!misDone(q.id)){MS(q.id).st='done';MS(q.id).a.seen=true;n++}});if(n){save();if(renderer)refreshLabels()}return n}
