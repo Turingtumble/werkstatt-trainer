@@ -1786,9 +1786,9 @@ const KURS=1.17;   // erfundener Tageskurs der Wechselstube: £1 = €1,17
 const REISE=[
  {id:'wechsel',reise:1,icon:'💱',title:'Wechselstube',place:'Wechselstube an der Bridge Street',ort:[-130,-6.4],
   steps:[
-   {t:'num',story:`Sanne aus Amsterdam kommt Ella besuchen und will Euro tauschen. An der Tafel steht: £1 = €${de2(KURS)}.`,q:'Wie viel Euro sind £20? Und wie viel Pfund bekommt Sanne für €117?',f:[{l:'£20 in Euro',a:23.4,abs:0.01,u:'€'},{l:'€117 in Pfund',a:100,abs:0.01,u:'£'}],hint:`Pfund → Euro: mal ${de2(KURS)}. Euro → Pfund: geteilt durch ${de2(KURS)}.`,exp:`20 · ${de2(KURS)} = €23,40; 117 : ${de2(KURS)} = £100`},
+   {t:'num',story:`Sanne aus Doetinchem kommt Ella besuchen und will Euro tauschen. An der Tafel steht: £1 = €${de2(KURS)}.`,q:'Wie viel Euro sind £20? Und wie viel Pfund bekommt Sanne für €117?',f:[{l:'£20 in Euro',a:23.4,abs:0.01,u:'€'},{l:'€117 in Pfund',a:100,abs:0.01,u:'£'}],hint:`Pfund → Euro: mal ${de2(KURS)}. Euro → Pfund: geteilt durch ${de2(KURS)}.`,exp:`20 · ${de2(KURS)} = €23,40; 117 : ${de2(KURS)} = £100`},
    {t:'choice',q:'Die Wechselstube nimmt zusätzlich £3 Gebühr pro Tausch. Ist der Zusammenhang zwischen Euro und ausgezahlten Pfund dann noch proportional?',opts:['Ja, der Kurs bleibt ja gleich','Nein: Bei €0 bekäme man −£3, die Gerade geht nicht mehr durch den Ursprung','Ja, Gebühren ändern daran nichts','Nur bei großen Beträgen'],a:1,hint:'Proportional heißt: doppelt so viel Euro, doppelt so viel Pfund, und 0 gehört zu 0.',exp:'Mit Gebühr: Pfund = Euro : 1,17 − 3. Das ist linear, aber nicht proportional.'}],
-  outro:[['Ella','Sanne sagt Danke. Und dass Amsterdam billiger ist.']]},
+  outro:[['Ella','Sanne sagt Danke. Und dass Doetinchem billiger ist.']]},
  {id:'mph',reise:1,icon:'🚦',title:'Tempo 20',place:'Westminster Bridge',ort:[40,-7.2],
   steps:[
    {t:'num',story:'Auf der Brücke steht ein Schild „20“. In Großbritannien misst man Geschwindigkeit in Meilen pro Stunde (mph). 1 Meile sind 1,609 km.',q:'Wie viel km/h sind 20 mph? (auf eine Stelle nach dem Komma)',f:[{l:'20 mph',a:32.2,abs:0.06,u:'km/h'}],hint:'20 · 1,609',exp:'20 · 1,609 = 32,18 ≈ 32,2 km/h'},
@@ -1913,7 +1913,7 @@ AI('kabeldaempfung2').mk=m=>{const P0=pick([48,64,80,96]),Lh=pick([200,250,300])
 // ---- Reise ----
 RI('wechsel').mk=m=>{const p=pick([20,30,40,50,60]),e=pick([117,234,351,585]),f=pick([2,3,4]);
   return[
-   {t:'num',story:`Sanne aus Amsterdam kommt Ella besuchen und will Euro tauschen. An der Tafel steht: £1 = €${de2(KURS)}.`,q:`Wie viel Euro sind £${p}? Und wie viel Pfund bekommt Sanne für €${e}?`,f:[{l:`£${p} in Euro`,a:Math.round(p*KURS*100)/100,abs:0.01,u:'€'},{l:`€${e} in Pfund`,a:e/KURS,abs:0.01,u:'£'}],hint:`Pfund → Euro: mal ${de2(KURS)}. Euro → Pfund: geteilt durch ${de2(KURS)}.`,exp:`${p} · ${de2(KURS)} = €${de2(p*KURS,2)}; ${e} : ${de2(KURS)} = £${de2(e/KURS)}`},
+   {t:'num',story:`Sanne aus Doetinchem kommt Ella besuchen und will Euro tauschen. An der Tafel steht: £1 = €${de2(KURS)}.`,q:`Wie viel Euro sind £${p}? Und wie viel Pfund bekommt Sanne für €${e}?`,f:[{l:`£${p} in Euro`,a:Math.round(p*KURS*100)/100,abs:0.01,u:'€'},{l:`€${e} in Pfund`,a:e/KURS,abs:0.01,u:'£'}],hint:`Pfund → Euro: mal ${de2(KURS)}. Euro → Pfund: geteilt durch ${de2(KURS)}.`,exp:`${p} · ${de2(KURS)} = €${de2(p*KURS,2)}; ${e} : ${de2(KURS)} = £${de2(e/KURS)}`},
    {t:'choice',q:`Die Wechselstube nimmt zusätzlich £${f} Gebühr pro Tausch. Ist der Zusammenhang zwischen Euro und ausgezahlten Pfund dann noch proportional?`,opts:['Ja, der Kurs bleibt ja gleich',`Nein: Bei €0 bekäme man −£${f}, die Gerade geht nicht mehr durch den Ursprung`,'Ja, Gebühren ändern daran nichts','Nur bei großen Beträgen'],a:1,hint:'Proportional heißt: doppelt so viel Euro, doppelt so viel Pfund, und 0 gehört zu 0.',exp:`Mit Gebühr: Pfund = Euro : ${de2(KURS)} − ${f}. Das ist linear, aber nicht proportional.`}]};
 RI('mph').mk=m=>{const k=pick([12,15,18,24]);
   return[
