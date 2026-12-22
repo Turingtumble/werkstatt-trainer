@@ -872,6 +872,128 @@ const LEUTE=(()=>{const N=TOUCH?22:44,m=new THREE.MeshLambertMaterial({color:0xf
 // ---------- Taubenschwarm über Eastgate und Kreuz, Möwen höher über Rathausplatz und Altstadt ----------
 const MOEWEN=voegel({szene:STADT,tauben:TOUCH?16:28,moewen:TOUCH?4:6,bahn:t=>{const x=60+88*Math.sin(t*.083);return[x,24+2.6*Math.sin(t*.19)+1.2*Math.sin(t*.31+1),41-.34*x-26+11*Math.sin(t*.127+.6)]},kreise:[[-60,-60,33,26],[-30,45,31,22],[150,20,32,30]]});
 
+// ================= Leistung: automatische Qualitätsstufe für die 3D-Spiele von Sek 1 =================
+// Einbau (nach renderer, scene, camera und Licht, vor dem ersten Bild):
+//   const LEISTUNG = Leistung({ name: 'chester', renderer, scene, camera });   // scene darf auch () => scene sein, wenn sie wechselt
+// Mehr ist nicht nötig: Der Baustein misst selbst, wie schnell die Bilder kommen, und stellt drei Regler:
+//   aufl     Auflösung (zuerst, fällt am wenigsten auf)
+//   schatten Schattenkarte nur in jedem 2., 3. oder 4. Bild neu (die Schatten bleiben stehen, nichts wird neu übersetzt)
+//   sicht    Sichtweite, der Nebel rückt mit heran (nur wenn es wirklich ruckelt)
+// Er merkt, wenn ein Regler nichts bringt (z. B. Stromsparmodus des iPads mit festen 30 Bildern), und stellt ihn zurück.
+// Weitere Angaben: dprMax (1.5 am Tablet, sonst 2), dprMin (1 bei feinem Bildschirm, sonst 0.7), zusatz: [stufe => …] eigene Regler des Spiels (0 = volle Qualität, 1, 2),
+//   sicht: false schaltet die Sichtweite ab, nachGroesse: () => … wird nach jeder neuen Auflösung aufgerufen.
+// Danach setzt nur noch dieser Baustein renderer.setPixelRatio. Grafikmenü: LEISTUNG.fest('hoch'|'mittel'|'niedrig') oder LEISTUNG.auto().
+function Leistung(o) {
+  const R = o.renderer, szeneJetzt = () => typeof o.scene === 'function' ? o.scene() : o.scene, SP = 'sek1-leistung', name = o.name || 'spiel';
+  const DPR = Math.min(window.devicePixelRatio || 1, o.dprMax || (matchMedia('(pointer:coarse)').matches ? 1.5 : 2)), MIN = Math.min(DPR, o.dprMin || (DPR > 1.3 ? 1 : DPR * 0.7));
+  const AUFL = [1, 0.85, 0.72, 0.6, 0.5].map(f => Math.max(MIN, DPR * f)).filter((v, i, a) => !i || a[i - 1] - v > 0.04);
+  const GUT = DPR > 1.3 ? Math.min(MIN * 1.3, DPR) : DPR * 0.85;          // bis hierher fällt die Auflösung kaum auf
+  const SCHATTEN = [1, 2, 3, 4], SICHT = [1, 0.8, 0.65, 0.5];
+  const REGLER = {
+    aufl: { n: AUFL.length - 1, sanft: Math.max(0, AUFL.filter(v => v >= GUT - 0.01).length - 1) },
+    schatten: { n: R.shadowMap && R.shadowMap.enabled ? 3 : 0, sanft: 1 },
+    sicht: { n: o.sicht !== false && o.camera && (typeof o.scene === 'function' || o.scene && o.scene.fog) ? 3 : 0, sanft: 0 },
+  };
+  (o.zusatz || []).forEach((f, i) => { REGLER['zusatz' + i] = { n: 2, sanft: 1, setz: f } });
+  const st = {}; for (const k in REGLER) st[k] = 0;
+  let modus = 'auto', faellig = true, sichtIst = 1, bild = 0;
+
+  // ---------- Stellen: immer erst unmittelbar vor dem Zeichnen, sonst blitzt ein leeres Bild auf ----------
+  const zeichne = R.render;
+  let imBild = false;
+  R.render = function (szene, kamera) {
+    if (imBild) return zeichne.apply(R, arguments);
+    if (faellig) { faellig = false; if (Math.abs(R.getPixelRatio() - AUFL[st.aufl]) > 0.01) { R.setPixelRatio(AUFL[st.aufl]); if (o.nachGroesse) o.nachGroesse() } }
+    const haupt = szene === szeneJetzt(), sm = R.shadowMap, jede = SCHATTEN[st.schatten], nebel = haupt && REGLER.sicht.n ? szene.fog : null;
+    let far = 0, n0 = 0, f0 = 0, auto = sm && sm.autoUpdate;
+    if (haupt) bild++;
+    if (haupt && jede > 1 && auto) { sm.autoUpdate = false; sm.needsUpdate = sm.needsUpdate || bild % jede === 0 }
+    if (nebel && sichtIst < 0.995 && nebel.far) { far = kamera.far; n0 = nebel.near; f0 = nebel.far; nebel.near *= sichtIst; nebel.far *= sichtIst; kamera.far = Math.min(far, Math.max(nebel.far * 1.05, kamera.near * 10)); kamera.updateProjectionMatrix() }
+    imBild = true;
+    try { return zeichne.apply(R, arguments) } finally {
+      imBild = false; if (haupt) gezeichnet = true;
+      if (sm && auto) sm.autoUpdate = true;
+      if (far) { nebel.near = n0; nebel.far = f0; kamera.far = far; kamera.updateProjectionMatrix() }
+    }
+  };
+  function stelle(k, v) { v = Math.max(0, Math.min(REGLER[k].n, v)); if (v === st[k]) return false; st[k] = v; if (k === 'aufl') faellig = true; if (REGLER[k].setz) REGLER[k].setz(v); return true }
+
+  // ---------- Messen: Abstand der Bilder und reine Rechenzeit ----------
+  const raf = window.requestAnimationFrame;
+  let tBild = -1, gezeichnet = false, js = 0, lahm = 0, D = [], J = [], sperre = 1.5, fps = 0, rechen = 0;
+  window.requestAnimationFrame = function (f) {
+    return raf.call(window, t => {
+      if (t !== tBild) { const dt = t - tBild; if (tBild >= 0) neuesBild(dt); tBild = t; js = 0; gezeichnet = false }
+      const a = performance.now(); try { f(t) } finally { js += performance.now() - a }
+    });
+  };
+  function neuesBild(dt) {
+    const ziel = SICHT[st.sicht]; sichtIst += (ziel - sichtIst) * Math.min(1, dt / 700);   // Nebel gleitet, springt nicht
+    lahm = gezeichnet && dt > 400 && dt < 3000 ? lahm + 1 : 0;                            // ein langes Bild ist ein Hänger, viele hintereinander sind ein sehr langsames Gerät
+    if (!gezeichnet || document.hidden || (dt > 400 && lahm < 4) || dt > 3000 || dt <= 0) { D.length = J.length = 0; sperre = Math.max(sperre, 0.8); return }  // Pause, Fensterwechsel, Laden
+    if (sperre > 0) { sperre -= dt / 1000; return }
+    D.push(dt); J.push(js); let s = 0; for (const d of D) s += d;
+    if ((s >= 1500 && D.length >= 12) || s >= 4000) { const m = J.slice().sort((a, b) => a - b); fps = D.length * 1000 / s; rechen = m[m.length >> 1]; D = []; J = []; if (modus === 'auto') urteil() }
+  }
+
+  // ---------- Entscheiden ----------
+  let schlecht = 0, gut = 0, probe = null, hochProbe = null, wartHoch = 0, wartZeit = 60, takt = 0, deckel = 0, deckelBis = 0, basis = 0, gegen = null; const tot = {};
+  const frei = (k, hart) => REGLER[k].n && st[k] < (hart ? REGLER[k].n : REGLER[k].sanft) && !(tot[k] > takt);
+  function waehle(hart) {
+    const rest = Object.keys(REGLER).filter(k => k.startsWith('zusatz'));
+    const reihe = rechen > 0.6 * 1000 / fps ? ['schatten', ...rest, 'sicht', 'aufl'] : st.aufl < 2 ? ['aufl', 'schatten', ...rest, 'sicht'] : ['schatten', 'aufl', ...rest, 'sicht'];
+    return reihe.find(k => frei(k, false)) || (hart && reihe.find(k => frei(k, true))) || null;
+  }
+  // Kein Regler hilft weiter: Hat das Herunterschalten überhaupt etwas gebracht? Wenn nicht, volle Qualität und zwei Minuten Ruhe.
+  function amEnde() {
+    probe = null; deckel = fps; deckelBis = takt + 80;
+    if (Object.values(st).every(v => !v)) return;
+    if (basis) { if (fps < basis * 1.12) { for (const r in st) stelle(r, 0); merke() } return }
+    gegen = { st: Object.assign({}, st), fps }; for (const r in st) stelle(r, 0); sperre = 0.8;   // Stufe stammt vom letzten Mal: einmal gegenprüfen
+  }
+  function urteil() {
+    takt++;                                         // eine Runde = 1,5 s Messung
+    if (gegen) { basis = fps; if (fps < gegen.fps * 0.92) for (const r in st) stelle(r, gegen.st[r]); gegen = null; sperre = 0.8; merke(); return }
+    if (deckel) { if (takt < deckelBis && fps > deckel * 0.85) return; deckel = 0 }
+    // Hat der letzte Schritt nach oben geschadet? Dann zurück und länger warten.
+    if (hochProbe) {
+      if (fps < 48) { stelle(hochProbe, st[hochProbe] + 1); wartHoch = takt + wartZeit / 1.5; wartZeit = Math.min(600, wartZeit * 2); hochProbe = null; sperre = 0.8; gut = schlecht = 0; merke(); return }
+      if (++gut >= 3) { hochProbe = null; gut = 0; merke() } return;
+    }
+    // Zwei Schritte am selben Regler (wenn es stark ruckelt: alle) ohne Wirkung: Der Regler ist nicht die Bremse, also zurück.
+    if (probe && fps < 48 && ((fps >= 28 && st[probe.k] - probe.von >= 2) || !frei(probe.k, fps < 28))) {
+      if (fps < probe.fps * 1.08) { stelle(probe.k, probe.von); tot[probe.k] = takt + 60; const k = probe.k; probe = null; schlecht = 1; sperre = 0.8;
+        if (Object.keys(REGLER).every(r => !REGLER[r].n || tot[r] > takt)) amEnde(); return }
+      probe = null;
+    }
+    if (fps < 48) {
+      gut = 0; if (++schlecht < 2 && !probe && fps >= 18) return;  // ein einzelner Hänger zählt nicht
+      const k = waehle(fps < 28);
+      if (!k) { amEnde(); return }
+      if (Object.values(st).every(v => !v)) basis = fps;
+      if (!probe || probe.k !== k) probe = { k, von: st[k], fps };
+      stelle(k, st[k] + (k === 'aufl' && fps < 18 ? 2 : 1)); sperre = 0.8; merke(); return;
+    }
+    schlecht = 0; probe = null;
+    // Lange flüssig mit Luft nach oben: einen Schritt zurück zu mehr Qualität, das Auffälligste zuerst
+    if (fps >= 56 && rechen < 11 && takt > wartHoch) { if (++gut >= 7) { gut = 0; const k = ['sicht', ...Object.keys(st).filter(k => k.startsWith('zusatz')), 'aufl', 'schatten'].find(k => st[k] > 0); if (k) { stelle(k, st[k] - 1); hochProbe = k; sperre = 0.8 } } } else gut = 0;
+  }
+
+  // ---------- Merken: Beim nächsten Start gleich mit der passenden Stufe beginnen ----------
+  const lies = () => { try { return JSON.parse(localStorage.getItem(SP)) || {} } catch (e) { return {} } };
+  function merke() { try { const a = lies(); a[name] = Object.assign({}, st); localStorage.setItem(SP, JSON.stringify(a)) } catch (e) { } }
+  { const a = lies()[name]; if (a) for (const k in st) if (a[k] > 0) stelle(k, a[k] | 0); sichtIst = SICHT[st.sicht] }
+
+  const FEST = { hoch: 0, mittel: 1, niedrig: 9 };
+  const api = {
+    fest(w) { modus = w; const v = FEST[w] === undefined ? +w || 0 : FEST[w]; for (const k in st) stelle(k, k === 'sicht' && w === 'mittel' ? 0 : v); probe = hochProbe = null; return api },
+    auto() { modus = 'auto'; schlecht = gut = 0; probe = hochProbe = gegen = null; deckel = basis = 0; for (const k in tot) delete tot[k]; return api },
+    stand: () => ({ modus, fps: Math.round(fps), rechen: +rechen.toFixed(1), regler: Object.assign({}, st), max: Object.fromEntries(Object.entries(REGLER).map(([k, r]) => [k, r.n])), dpr: +AUFL[st.aufl].toFixed(2), sicht: SICHT[st.sicht], deckel: Math.round(deckel) }),
+  };
+  window.LEISTUNG = api;                              // die Leistungsanzeige im Beta-Test-Studio liest hier mit
+  return api;
+}
+
 // ================= Spielfigur, Kamera, Grafikstufen =================
 const du=figur({jacke:0xf2b431,hose:0x2b3a5e,haut:0xd9a57c,haar:0x3a2417,akzent:0x2f7f78,lang:1});
 const car={x:0,y:0,z:0,th:0,v:0,vy:0,ph:0,puste:1,weg:0,innen:false};
@@ -905,11 +1027,10 @@ function kamera(dt){const cp=Math.cos(LOOK.pitch),sp=Math.sin(LOOK.pitch),sx=Mat
   camD=lerp(camD,ziel,1-Math.exp(-dt*(ziel<camD?22:3)));const seit=.3*Math.min(1,camD/3);
   let px=car.x-sx*cp*camD-sz*seit,pz=car.z-sz*cp*camD+sx*seit;if(!car.innen&&RAUM.fest(px,y0+sp*camD,pz,.18)){px+=sz*seit;pz-=sx*seit}
   camera.position.set(px,y0+sp*camD+.12,pz);camera.up.copy(UP);camera.lookAt(car.x+sx*cp*6-sz*seit,y0+.1-sp*6+.35,car.z+sz*cp*6+sx*seit);du.visible=camD>1.05}
-// ---------- Grafik: „Automatisch“ senkt zuerst die Schatten, dann die Auflösung ----------
-const GR=(()=>{const ST=[{n:'hoch',dpr:2,sch:1},{n:'mittel',dpr:1.4,sch:1},{n:'niedrig',dpr:1.1,sch:0},{n:'sparsam',dpr:.8,sch:0}];let st=0,t=0,n=0,letzt=0,sperre=3;
-  const setz=i=>{st=i;const s=ST[i];renderer.setPixelRatio(Math.min(devicePixelRatio||1,s.dpr));renderer.setSize(innerWidth,innerHeight);if(renderer.shadowMap.enabled!==!!s.sch){renderer.shadowMap.enabled=!!s.sch;SONNE.castShadow=!!s.sch;for(const k in TEX)TEX[k].needsUpdate=true;scene.traverse(o=>{if(o.isMesh&&o.material&&!Array.isArray(o.material))o.material.needsUpdate=true})}FLECK.opacity=s.sch?.35:1};
-  const wahl=w=>{S.grafik=w;setz(w==='auto'?(TOUCH?2:0):{hoch:0,mittel:1,niedrig:2,sparsam:3}[w]||0);sperre=3;save()};
-  return{wahl,get stufe(){return ST[st].n},takt(dt){if(S.grafik!=='auto')return;if(document.hidden||dt>.3)return;if(sperre>0){sperre-=dt;t=n=0;return}t+=dt;n++;if(t>2.5){const f=n/t;t=n=0;if(f<27&&st<3){setz(st+1);sperre=2.5}}}}})();
+// ---------- Grafik: gemeinsamer Baustein leistung.js regelt Auflösung, Schatten und Sichtweite in beide Richtungen ----------
+// Am Tablet vorerst ohne Schatten, bis auf einem echten Gerät gemessen ist.
+if(!TOUCH)renderer.shadowMap.enabled=true;else SONNE.castShadow=false;FLECK.opacity=TOUCH?1:.35;
+const GR=(()=>{const L=Leistung({name:'chester',renderer,scene,camera});return{takt(){},get stufe(){return S.grafik},wahl(w){if(w==='sparsam')w='niedrig';S.grafik=w;w==='auto'?L.auto():L.fest(w);save()}}})();
 GR.wahl(S.grafik);
 
 // ================= Seilkamera: Strecken, Rechnung, sichtbares Seil =================
@@ -949,7 +1070,7 @@ const TIPPS={
  ella:{n:'Ella finden',spur:'ella',t:['Ich stehe direkt unter der Uhr. Die Uhr sitzt oben auf dem Tor, also hilft dir die Straße allein nicht weiter.','Geh meine Nachricht Stück für Stück durch: erst „through the gate“, dann „stairs“, dann „right“. Rechts gilt ab dem Moment, in dem du durch das Tor durch bist.','„Walk past the church, then take the path on your left“ heißt: erst ganz an der Kirche vorbei, dann links nach dem Weg schauen. Die Reihenfolge im Satz ist die Reihenfolge beim Laufen.']},
  rolle:{n:'Umlenkrolle',spur:'rolle',t:['Frag den Küster (verger) nach der Umlenkrolle. Er fegt oben auf der Stadtmauer.','„North“: Auf dem Stadtplan ist Norden oben. In welche Richtung musst du von der Uhr aus auf der Mauer gehen? Die Treppe brauchst du dafür noch nicht.','„Follow the river east and take the second bridge“: erst die Himmelsrichtung auf dem Plan suchen, dann unterwegs abzählen, was im Satz gezählt wird.']},
  turm:{n:'Umlenkrolle',spur:'rolle',t:['Den Schlüssel hast du. Jetzt brauchst du den Turm, in dem die Glocken wirklich hängen.','„On its own, next to the wall“: Welcher Turm ist an kein anderes Gebäude angebaut? Oben von der Mauer sieht man so etwas besser als von unten.','„The house that stands on its own, next to the station“ teilt keine Wand mit einem Nachbarn und hat den Bahnhof daneben. Beides muss stimmen.']},
- okay:{n:'Genehmigung',spur:'okay',t:['Hol die Genehmigung am Cross. Die Sachbearbeiterin steht dort hinter einem Klapptisch.','Überleg beim Fragen, was im Englischen nach Bitte klingt und was nach Befehl. Und für das Formular: Wie oft passen 30 cm in 5 m?','„Give me a ticket“ gibt schlechte Laune, „Could I have a ticket, please?“ ein Ticket. Und 3 m in Fuß: 300 cm durch 30 cm sind 10 Fuß.']},
+ okay:{n:'Genehmigung',spur:'okay',t:['Hol die Genehmigung am Cross. Die Sachbearbeiterin steht dort hinter einem Klapptisch.','Überleg beim Fragen, was im Englischen nach Bitte klingt und was nach Befehl. Und für das Formular: Bring beide Längen erst in dieselbe Einheit.','„Give me a ticket“ gibt schlechte Laune, „Could I have a ticket, please?“ ein Ticket. Und 3 m in Fuß: 300 cm durch 30 cm sind 10 Fuß.']},
  koffer:{n:'Kamerakoffer',spur:'koffer',t:['Der Koffer braucht einen dreistelligen Code. Rhys sagt, wo er steht: Es ist ein Jahr, das mit der Uhr zu tun hat.','Unter der Uhr hängt eine Tafel mit zwei Jahreszahlen. „Added“ heißt hinzugefügt. Die erste Ziffer fällt weg. Und dann schau dir an, wie herum das Schloss sitzt.','Steht ein Schloss auf dem Kopf, liest es von rechts nach links. Aus 123 stellst du von links nach rechts 3, 2, 1 ein, und jede Ziffer steht dabei auf dem Kopf.']},
  glocken:{n:'Glocken',t:['Läute die vierte Reihe. Jede Glocke kommt darin genau einmal vor.','Vergleich zwei Reihen untereinander: Welche Glocken haben den Platz getauscht? Von Reihe 1 zu 2 sind es andere Plätze als von Reihe 2 zu 3. Was kommt danach dran?','Mit drei Glocken: 123, 213, 231, 321. Erst tauschen die vorderen zwei, dann die hinteren zwei, dann wieder die vorderen zwei.']},
  moewe:{n:'Ausrufer (freiwillig)',spur:'crier',t:['Der Town Crier in der Straße zur Kathedrale hat ein Rätsel. Wer es löst, bekommt einen Plan, mit dem man Strecken leicht abzählt.','Nimm an, eine der Möwen war es. Zähl dann, wie viele der drei Sätze wahr sind. Es darf nur einer sein.','Ada: „Ich war es.“ Ben: „Ich war es nicht.“ Cem: „Ben war es.“ Genau ein Satz ist falsch. War es Ada, ist nur Cems Satz falsch, das passt. Bei Ben wären zwei Sätze falsch, bei Cem auch.']},
@@ -1168,7 +1289,7 @@ const VERG_P=[110.9,-74.6],CLERK_P=[-40.2,56.3,Math.atan2(60,-22)];
  const tuch=new THREE.Mesh(new THREE.PlaneGeometry(1.5,.56),new THREE.MeshLambertMaterial({map:schildTex('TOWN HALL\n(back on Monday)',{w:768,h:287,bg:'#24405f'}),side:THREE.DoubleSide}));tuch.position.set(0,.46,.345);g.add(tuch);g.position.set(t[0],0,t[1]);g.rotation.y=w;STADT.add(g);
  const c=Math.cos(w),n=Math.sin(w),P=(u,v)=>[t[0]+c*u+n*v,t[1]-n*u+c*v];RAUM.solid([P(-.85,.36),P(.85,.36),P(.85,-.33),P(-.85,-.33)],0,.95,{offen:1})}
 // Tafel unter der Uhr und Kamerakoffer neben Ella
-const TAFEL_P=EG.q(1.26,-1.42),KOFFER_P=EG.q(-1.25,-1.0);schild('QUEEN VICTORIA’S\nDIAMOND JUBILEE 1897\nCLOCK ADDED 1899',1,.62,TAFEL_P[0],MH+1.62,TAFEL_P[1],EG.w-Math.PI/2,{w:768,h:476,bg:'#1c2b22'});
+const TAFEL_P=EG.q(1.26,-1.42),KOFFER_P=EG.q(-1.25,-1.0);for(const r of[0,1])schild('QUEEN VICTORIA’S\nDIAMOND JUBILEE 1897\nCLOCK ADDED 1899',1,.62,TAFEL_P[0]+r*.07*Math.cos(EG.w),MH+1.62,TAFEL_P[1]-r*.07*Math.sin(EG.w),EG.w-Math.PI/2+r*Math.PI,{w:768,h:476,bg:'#1c2b22',flach:r});
 const KOFFER=(()=>{const g=new THREE.Group(),M=c=>new THREE.MeshLambertMaterial({color:new THREE.Color(c).convertSRGBToLinear()}),k=(b,h,d,X,Y,Z,m)=>{const q=new THREE.Mesh(new THREE.BoxGeometry(b,h,d),m);q.position.set(X,Y,Z);q.castShadow=!TOUCH;g.add(q)};k(.62,.42,.26,0,.23,0,M(0xe0a92e));for(const x of[-.29,.29])for(const y of[.04,.42])k(.06,.06,.3,x,y,0,M(0x22262b));k(.22,.04,.05,0,.49,0,M(0x22262b));k(.16,.08,.02,0,.24,.14,M(0xb9bec4));
  const s=new THREE.Mesh(new THREE.PlaneGeometry(.46,.11),new THREE.MeshLambertMaterial({map:schildTex('CAMERA',{w:512,h:122,bg:'#22262b'})}));s.position.set(0,.355,.137);s.rotation.z=Math.PI;g.add(s);g.position.set(KOFFER_P[0],MH,KOFFER_P[1]);g.rotation.y=EG.w+.25;STADT.add(g);return g})();
 const ELLA_P=EG.q(-.9,0),TH=(a,b)=>Math.atan2(b[0]-a[0],b[1]-a[1]);
@@ -1353,7 +1474,7 @@ const ORTE=[{l:()=>'Mit Ella reden',p:np('ella'),r:2.6,f:()=>G.ella(),n:'ella'},
 let nahO=null;function sucheOrt(){let b=null,bd=1e9;for(const o of ORTE){if(!!o.i!==car.innen||(o.wenn&&!o.wenn()))continue;const p=o.p(),d=Math.hypot(p[0]-car.x,p[2]-car.z);if(d<o.r&&Math.abs(p[1]-car.y)<1.3&&d<bd){bd=d;b=o}}nahO=b;prompt(b&&!busy()?b.l():null)}
 function act(){if(nahO&&!busy()){sfx.init();nahO.f()}}
 // ---------- Menü ----------
-function menu(){const t=S.ton;fenster('menu','<header><h2>Pause</h2><button class="btn zwei" data-zu>Weiterspielen</button></header><main><div class="liste"><button class="btn zwei" id="mT">Ton: '+(t?'an':'aus')+'</button><label>Grafik <select id="mG">'+[['auto','Automatisch'],['hoch','Hoch'],['mittel','Mittel'],['niedrig','Niedrig'],['sparsam','Sparsam']].map(o=>'<option value="'+o[0]+'"'+(S.grafik===o[0]?' selected':'')+'>'+o[1]+'</option>').join('')+'</select></label><button class="btn zwei" id="mE">Festgesteckt? Zurück zur Eastgate-Uhr</button><button class="btn zwei" id="mV">Spiel verlassen (dein Stand bleibt)</button><button class="btn zwei" id="mN">Von vorn beginnen</button></div><p>Ziegel der 20. Legion: '+ziegelN()+' von '+ZIEGEL_L.length+'</p><details><summary>Quellen</summary><p>Straßen und Gebäudeumrisse: © OpenStreetMap-Mitwirkende, über Overture Maps (ODbL). Fassaden, Läden, Personen und Geschichte sind erfunden, das Gelände ist zur Vereinfachung eben.</p></details></main>',{k:'schmal'});zuKnopf();
+function menu(){const t=S.ton;fenster('menu','<header><h2>Pause</h2><button class="btn zwei" data-zu>Weiterspielen</button></header><main><div class="liste"><button class="btn zwei" id="mT">Ton: '+(t?'an':'aus')+'</button><label>Grafik <select id="mG">'+[['auto','Automatisch'],['hoch','Hoch'],['mittel','Mittel'],['niedrig','Niedrig']].map(o=>'<option value="'+o[0]+'"'+(S.grafik===o[0]?' selected':'')+'>'+o[1]+'</option>').join('')+'</select></label><button class="btn zwei" id="mE">Festgesteckt? Zurück zur Eastgate-Uhr</button><button class="btn zwei" id="mV">Spiel verlassen (dein Stand bleibt)</button><button class="btn zwei" id="mN">Von vorn beginnen</button></div><p>Ziegel der 20. Legion: '+ziegelN()+' von '+ZIEGEL_L.length+'</p><details><summary>Quellen</summary><p>Straßen und Gebäudeumrisse: © OpenStreetMap-Mitwirkende, über Overture Maps (ODbL). Fassaden, Läden, Personen und Geschichte sind erfunden, das Gelände ist zur Vereinfachung eben.</p></details></main>',{k:'schmal'});zuKnopf();
   $('mT').onclick=()=>{sfx.ton(S.ton?0:1);menu()};$('mG').onchange=e=>GR.wahl(e.target.value);$('mE').onclick=()=>{closeOv();if(car.innen)verlasse(true);setze(120,0,-4,Math.PI/2)};$('mV').onclick=()=>{closeOv();merke();titel()};
   $('mN').onclick=()=>{fenster('sicher','<header><h2>Wirklich von vorn?</h2></header><main><p>Alles, was du in Chester erreicht hast, wird gelöscht.</p></main><footer><button class="btn zwei" id="nJ">Löschen und neu anfangen</button><button class="btn" data-zu>Behalten</button></footer>',{k:'schmal'});zuKnopf();
     $('nJ').onclick=()=>{const g=S.grafik,q=S.ton;S=S0();S.v6=1;S.grafik=g;S.ton=q;save();closeOv();if(car.innen)verlasse(true);ZIEGEL_L.forEach(z=>z.m.visible=true);abend(0);ZEIT=945;gelesen=new Set();hint=null;mess=null;spurAn=false;fehlF=0;letzterF=null;angeboten.clear();for(const k in tippStufe)delete tippStufe[k];plaetze();titel()}}}
