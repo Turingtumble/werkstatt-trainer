@@ -60,14 +60,11 @@ const LADER = /<script>\(function \(\) \{ var w = window, q = null;(?:(?!<\/scri
 // [Spiel, alt, neu]: Das Hauptspiel enthält die PC-Fassungen. Hier entscheidet das Gerät über die Bedienung.
 const ERSETZEN = [
   ['gang', 'const PC = true;', `const PC = !${TOUCH};`],
-  ['backrooms', 'const PC = true;', `const PC = !${TOUCH};`],
   ['block', 'const TOUCH=false;', `const TOUCH=${TOUCH};`],
   ['galton', 'window.KM_PC=true;', `window.KM_PC=!${TOUCH};`],
-  ['london', "const MODE='pc'", `const MODE=${TOUCH}?'ios':'pc'`],
   // Die Tastaturzeile lag am Handy unter den Knöpfen für Lenken und Gas
   ['formel', '#kh{position:absolute;', '@media (pointer:coarse){#kh{display:none}}#kh{position:absolute;'],
-  // Querverweise auf claude.ai verlangen eine Anmeldung, im Studio liegen beide Spiele nebenan
-  ['menden', 'https://claude.ai/artifact/PLf4ZFarJp5aATQp95WyCZ', '../spiel.html?s=offroad'],
+  // Ein Querverweis auf claude.ai verlangt eine Anmeldung, im Studio liegt das Spiel nebenan
   ['nrw', 'https://claude.ai/artifact/UEcEKhG6QGuSBTMb2cSqfw', '../spiel.html?s=parabel'],
 ];
 
@@ -78,8 +75,12 @@ const VORAUS = {
   block: 'c0ed2de97399571a', // Bau-Missionen mit Figuren und Szenen, 22.12.2026
 };
 
+// Seit dem 22.12.2026 nicht mehr im Studio. Im Hauptspiel können sie noch stecken, eine eigene Seite bekommen sie nicht.
+const OHNE = ['london', 'menden', 'backrooms'];
+
 for (const [id, quelle] of Object.entries(GAMES)) {
   if (id === 'querpass') continue; // liegt als eigene Seite ../querpass.html im Studio, mit demselben Spielstand
+  if (OHNE.includes(id)) continue;
   let n = 0;
   let html = quelle.replace(LADER, () => { n++; return '<script src="three-src.js"></script>\n<script>'; });
   for (const [spiel, alt, neu] of ERSETZEN) if (spiel === id) {
@@ -98,7 +99,7 @@ for (const [id, quelle] of Object.entries(GAMES)) {
 
 // Diese Seiten werden per QR-Code direkt geöffnet und hätten dann keinen Rückweg: Sie wechseln auf die Spielseite mit der Leiste.
 // Nicht im Hauptspiel, denn dort stecken Klasse und Bildungsgang in der Adresse.
-for (const id of ['mondsprung', 'querpass', 'mondstation']) {
+for (const id of ['mondsprung', 'querpass']) {
   const pfad = join(HIER, '..', id + '.html'), html = readFileSync(pfad, 'utf8');
   const zeile = `<script>if (top === self) location.replace('spiel.html?s=${id}')</script>`;
   if (html.includes(zeile)) continue;
