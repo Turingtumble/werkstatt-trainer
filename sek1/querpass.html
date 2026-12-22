@@ -96,13 +96,14 @@ kbd{background:#2b3642;border-radius:5px;padding:1px 6px;font-size:13px;border-b
 .rund{position:fixed;z-index:8;width:70px;height:70px;border-radius:50%;padding:0;font-size:14px;touch-action:none}
 #tTurbo{right:max(190px,calc(env(safe-area-inset-right) + 190px));bottom:max(30px,env(safe-area-inset-bottom));background:#2e8bd8;color:#fff;box-shadow:0 2px 0 #1b5a8f}
 #tKick{right:max(190px,calc(env(safe-area-inset-right) + 190px));bottom:max(115px,calc(env(safe-area-inset-bottom) + 115px))}
+#tBoost{right:max(275px,calc(env(safe-area-inset-right) + 275px));bottom:max(30px,env(safe-area-inset-bottom));background:#ffd000;color:#1b1206;box-shadow:0 2px 0 #9b7d00}
 body.touch #rad{bottom:auto;top:max(52px,env(safe-area-inset-top))}
 body.touch #funk{bottom:auto;top:max(56px,env(safe-area-inset-top))}
 @media(max-height:500px){body.touch .joy{width:120px;height:120px}body.touch #rad{transform:scale(.8);transform-origin:top left}}
 #knoepfe button.aus{opacity:.45}
 @media(max-width:900px){#knoepfe .tx{display:none}#knoepfe button{min-width:44px}}
 @media(max-width:700px){#hud{top:max(56px,calc(env(safe-area-inset-top) + 50px))}#lvlTxt{display:none}body.touch #rad{top:max(104px,calc(env(safe-area-inset-top) + 98px))}body.touch #funk{top:max(104px,calc(env(safe-area-inset-top) + 98px));left:auto;right:max(10px,env(safe-area-inset-right));transform:none;max-width:calc(100% - 210px)}}
-@media(max-width:560px){body.touch #funk{top:250px;left:50%;right:auto;transform:translateX(-50%);max-width:92%}#score{font-size:15px}#lvlTxt{display:none}#tTurbo,#tKick{right:max(26px,env(safe-area-inset-right));width:62px;height:62px}#tTurbo{bottom:190px}#tKick{bottom:262px}}
+@media(max-width:560px){body.touch #funk{top:250px;left:50%;right:auto;transform:translateX(-50%);max-width:92%}#score{font-size:15px}#lvlTxt{display:none}#tTurbo,#tKick{right:max(26px,env(safe-area-inset-right));width:62px;height:62px}#tTurbo{bottom:190px}#tKick{bottom:262px}#tBoost{right:max(96px,calc(env(safe-area-inset-right) + 96px));bottom:190px;width:62px;height:62px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -126,6 +127,7 @@ body.touch #funk{bottom:auto;top:max(56px,env(safe-area-inset-top))}
 <div class="joy hide" id="joyR"><div class="knopf"></div><div class="lab">drehen</div></div>
 <button id="tTurbo" class="rund hide">Turbo</button>
 <button id="tKick" class="rund hide">Kick</button>
+<button id="tBoost" class="rund hide">Boost</button>
 
 <div class="ov" id="ovKarte"><div class="karte" id="karte"><div class="inhalt" id="karteInhalt"></div><div class="fuss" id="karteFuss"></div></div></div>
 
@@ -151,6 +153,128 @@ body.touch #funk{bottom:auto;top:max(56px,env(safe-area-inset-top))}
 </script>
 <script>
 {
+// ================= Leistung: automatische Qualitätsstufe für die 3D-Spiele von Sek 1 =================
+// Einbau (nach renderer, scene, camera und Licht, vor dem ersten Bild):
+//   const LEISTUNG = Leistung({ name: 'chester', renderer, scene, camera });   // scene darf auch () => scene sein, wenn sie wechselt
+// Mehr ist nicht nötig: Der Baustein misst selbst, wie schnell die Bilder kommen, und stellt drei Regler:
+//   aufl     Auflösung (zuerst, fällt am wenigsten auf)
+//   schatten Schattenkarte nur in jedem 2., 3. oder 4. Bild neu (die Schatten bleiben stehen, nichts wird neu übersetzt)
+//   sicht    Sichtweite, der Nebel rückt mit heran (nur wenn es wirklich ruckelt)
+// Er merkt, wenn ein Regler nichts bringt (z. B. Stromsparmodus des iPads mit festen 30 Bildern), und stellt ihn zurück.
+// Weitere Angaben: dprMax (1.5 am Tablet, sonst 2), dprMin (1 bei feinem Bildschirm, sonst 0.7), zusatz: [stufe => …] eigene Regler des Spiels (0 = volle Qualität, 1, 2),
+//   sicht: false schaltet die Sichtweite ab, nachGroesse: () => … wird nach jeder neuen Auflösung aufgerufen.
+// Danach setzt nur noch dieser Baustein renderer.setPixelRatio. Grafikmenü: LEISTUNG.fest('hoch'|'mittel'|'niedrig') oder LEISTUNG.auto().
+function Leistung(o) {
+  const R = o.renderer, szeneJetzt = () => typeof o.scene === 'function' ? o.scene() : o.scene, SP = 'sek1-leistung', name = o.name || 'spiel';
+  const DPR = Math.min(window.devicePixelRatio || 1, o.dprMax || (matchMedia('(pointer:coarse)').matches ? 1.5 : 2)), MIN = Math.min(DPR, o.dprMin || (DPR > 1.3 ? 1 : DPR * 0.7));
+  const AUFL = [1, 0.85, 0.72, 0.6, 0.5].map(f => Math.max(MIN, DPR * f)).filter((v, i, a) => !i || a[i - 1] - v > 0.04);
+  const GUT = DPR > 1.3 ? Math.min(MIN * 1.3, DPR) : DPR * 0.85;          // bis hierher fällt die Auflösung kaum auf
+  const SCHATTEN = [1, 2, 3, 4], SICHT = [1, 0.8, 0.65, 0.5];
+  const REGLER = {
+    aufl: { n: AUFL.length - 1, sanft: Math.max(0, AUFL.filter(v => v >= GUT - 0.01).length - 1) },
+    schatten: { n: R.shadowMap && R.shadowMap.enabled ? 3 : 0, sanft: 1 },
+    sicht: { n: o.sicht !== false && o.camera && (typeof o.scene === 'function' || o.scene && o.scene.fog) ? 3 : 0, sanft: 0 },
+  };
+  (o.zusatz || []).forEach((f, i) => { REGLER['zusatz' + i] = { n: 2, sanft: 1, setz: f } });
+  const st = {}; for (const k in REGLER) st[k] = 0;
+  let modus = 'auto', faellig = true, sichtIst = 1, bild = 0;
+
+  // ---------- Stellen: immer erst unmittelbar vor dem Zeichnen, sonst blitzt ein leeres Bild auf ----------
+  const zeichne = R.render;
+  let imBild = false;
+  R.render = function (szene, kamera) {
+    if (imBild) return zeichne.apply(R, arguments);
+    if (faellig) { faellig = false; if (Math.abs(R.getPixelRatio() - AUFL[st.aufl]) > 0.01) { R.setPixelRatio(AUFL[st.aufl]); if (o.nachGroesse) o.nachGroesse() } }
+    const haupt = szene === szeneJetzt(), sm = R.shadowMap, jede = SCHATTEN[st.schatten], nebel = haupt && REGLER.sicht.n ? szene.fog : null;
+    let far = 0, n0 = 0, f0 = 0, auto = sm && sm.autoUpdate;
+    if (haupt) bild++;
+    if (haupt && jede > 1 && auto) { sm.autoUpdate = false; sm.needsUpdate = sm.needsUpdate || bild % jede === 0 }
+    if (nebel && sichtIst < 0.995 && nebel.far) { far = kamera.far; n0 = nebel.near; f0 = nebel.far; nebel.near *= sichtIst; nebel.far *= sichtIst; kamera.far = Math.min(far, Math.max(nebel.far * 1.05, kamera.near * 10)); kamera.updateProjectionMatrix() }
+    imBild = true;
+    try { return zeichne.apply(R, arguments) } finally {
+      imBild = false; if (haupt) gezeichnet = true;
+      if (sm && auto) sm.autoUpdate = true;
+      if (far) { nebel.near = n0; nebel.far = f0; kamera.far = far; kamera.updateProjectionMatrix() }
+    }
+  };
+  function stelle(k, v) { v = Math.max(0, Math.min(REGLER[k].n, v)); if (v === st[k]) return false; st[k] = v; if (k === 'aufl') faellig = true; if (REGLER[k].setz) REGLER[k].setz(v); return true }
+
+  // ---------- Messen: Abstand der Bilder und reine Rechenzeit ----------
+  const raf = window.requestAnimationFrame;
+  let tBild = -1, gezeichnet = false, js = 0, lahm = 0, D = [], J = [], sperre = 1.5, fps = 0, rechen = 0;
+  window.requestAnimationFrame = function (f) {
+    return raf.call(window, t => {
+      if (t !== tBild) { const dt = t - tBild; if (tBild >= 0) neuesBild(dt); tBild = t; js = 0; gezeichnet = false }
+      const a = performance.now(); try { f(t) } finally { js += performance.now() - a }
+    });
+  };
+  function neuesBild(dt) {
+    const ziel = SICHT[st.sicht]; sichtIst += (ziel - sichtIst) * Math.min(1, dt / 700);   // Nebel gleitet, springt nicht
+    lahm = gezeichnet && dt > 400 && dt < 3000 ? lahm + 1 : 0;                            // ein langes Bild ist ein Hänger, viele hintereinander sind ein sehr langsames Gerät
+    if (!gezeichnet || document.hidden || (dt > 400 && lahm < 4) || dt > 3000 || dt <= 0) { D.length = J.length = 0; sperre = Math.max(sperre, 0.8); return }  // Pause, Fensterwechsel, Laden
+    if (sperre > 0) { sperre -= dt / 1000; return }
+    D.push(dt); J.push(js); let s = 0; for (const d of D) s += d;
+    if ((s >= 1500 && D.length >= 12) || s >= 4000) { const m = J.slice().sort((a, b) => a - b); fps = D.length * 1000 / s; rechen = m[m.length >> 1]; D = []; J = []; if (modus === 'auto') urteil() }
+  }
+
+  // ---------- Entscheiden ----------
+  let schlecht = 0, gut = 0, probe = null, hochProbe = null, wartHoch = 0, wartZeit = 60, takt = 0, deckel = 0, deckelBis = 0, basis = 0, gegen = null; const tot = {};
+  const frei = (k, hart) => REGLER[k].n && st[k] < (hart ? REGLER[k].n : REGLER[k].sanft) && !(tot[k] > takt);
+  function waehle(hart) {
+    const rest = Object.keys(REGLER).filter(k => k.startsWith('zusatz'));
+    const reihe = rechen > 0.6 * 1000 / fps ? ['schatten', ...rest, 'sicht', 'aufl'] : st.aufl < 2 ? ['aufl', 'schatten', ...rest, 'sicht'] : ['schatten', 'aufl', ...rest, 'sicht'];
+    return reihe.find(k => frei(k, false)) || (hart && reihe.find(k => frei(k, true))) || null;
+  }
+  // Kein Regler hilft weiter: Hat das Herunterschalten überhaupt etwas gebracht? Wenn nicht, volle Qualität und zwei Minuten Ruhe.
+  function amEnde() {
+    probe = null; deckel = fps; deckelBis = takt + 80;
+    if (Object.values(st).every(v => !v)) return;
+    if (basis) { if (fps < basis * 1.12) { for (const r in st) stelle(r, 0); merke() } return }
+    gegen = { st: Object.assign({}, st), fps }; for (const r in st) stelle(r, 0); sperre = 0.8;   // Stufe stammt vom letzten Mal: einmal gegenprüfen
+  }
+  function urteil() {
+    takt++;                                         // eine Runde = 1,5 s Messung
+    if (gegen) { basis = fps; if (fps < gegen.fps * 0.92) for (const r in st) stelle(r, gegen.st[r]); gegen = null; sperre = 0.8; merke(); return }
+    if (deckel) { if (takt < deckelBis && fps > deckel * 0.85) return; deckel = 0 }
+    // Hat der letzte Schritt nach oben geschadet? Dann zurück und länger warten.
+    if (hochProbe) {
+      if (fps < 48) { stelle(hochProbe, st[hochProbe] + 1); wartHoch = takt + wartZeit / 1.5; wartZeit = Math.min(600, wartZeit * 2); hochProbe = null; sperre = 0.8; gut = schlecht = 0; merke(); return }
+      if (++gut >= 3) { hochProbe = null; gut = 0; merke() } return;
+    }
+    // Zwei Schritte am selben Regler (wenn es stark ruckelt: alle) ohne Wirkung: Der Regler ist nicht die Bremse, also zurück.
+    if (probe && fps < 48 && ((fps >= 28 && st[probe.k] - probe.von >= 2) || !frei(probe.k, fps < 28))) {
+      if (fps < probe.fps * 1.08) { stelle(probe.k, probe.von); tot[probe.k] = takt + 60; const k = probe.k; probe = null; schlecht = 1; sperre = 0.8;
+        if (Object.keys(REGLER).every(r => !REGLER[r].n || tot[r] > takt)) amEnde(); return }
+      probe = null;
+    }
+    if (fps < 48) {
+      gut = 0; if (++schlecht < 2 && !probe && fps >= 18) return;  // ein einzelner Hänger zählt nicht
+      const k = waehle(fps < 28);
+      if (!k) { amEnde(); return }
+      if (Object.values(st).every(v => !v)) basis = fps;
+      if (!probe || probe.k !== k) probe = { k, von: st[k], fps };
+      stelle(k, st[k] + (k === 'aufl' && fps < 18 ? 2 : 1)); sperre = 0.8; merke(); return;
+    }
+    schlecht = 0; probe = null;
+    // Lange flüssig mit Luft nach oben: einen Schritt zurück zu mehr Qualität, das Auffälligste zuerst
+    if (fps >= 56 && rechen < 11 && takt > wartHoch) { if (++gut >= 7) { gut = 0; const k = ['sicht', ...Object.keys(st).filter(k => k.startsWith('zusatz')), 'aufl', 'schatten'].find(k => st[k] > 0); if (k) { stelle(k, st[k] - 1); hochProbe = k; sperre = 0.8 } } } else gut = 0;
+  }
+
+  // ---------- Merken: Beim nächsten Start gleich mit der passenden Stufe beginnen ----------
+  const lies = () => { try { return JSON.parse(localStorage.getItem(SP)) || {} } catch (e) { return {} } };
+  function merke() { try { const a = lies(); a[name] = Object.assign({}, st); localStorage.setItem(SP, JSON.stringify(a)) } catch (e) { } }
+  { const a = lies()[name]; if (a) for (const k in st) if (a[k] > 0) stelle(k, a[k] | 0); sichtIst = SICHT[st.sicht] }
+
+  const FEST = { hoch: 0, mittel: 1, niedrig: 9 };
+  const api = {
+    fest(w) { modus = w; const v = FEST[w] === undefined ? +w || 0 : FEST[w]; for (const k in st) stelle(k, k === 'sicht' && w === 'mittel' ? 0 : v); probe = hochProbe = null; return api },
+    auto() { modus = 'auto'; schlecht = gut = 0; probe = hochProbe = gegen = null; deckel = basis = 0; for (const k in tot) delete tot[k]; return api },
+    stand: () => ({ modus, fps: Math.round(fps), rechen: +rechen.toFixed(1), regler: Object.assign({}, st), max: Object.fromEntries(Object.entries(REGLER).map(([k, r]) => [k, r.n])), dpr: +AUFL[st.aufl].toFixed(2), sicht: SICHT[st.sicht], deckel: Math.round(deckel) }),
+  };
+  window.LEISTUNG = api;                              // die Leistungsanzeige im Beta-Test-Studio liest hier mit
+  return api;
+}
+
 'use strict';
 // =====================================================================
 //  Querpass · Robotik-AG in der Sporthalle (Sek 1)
@@ -159,7 +283,7 @@ body.touch #funk{bottom:auto;top:max(56px,env(safe-area-inset-top))}
 //  three.js-Welt: X = x, Z = −y, Y = oben.
 // =====================================================================
 const $ = id => document.getElementById(id);
-const FASSUNG = 'querpass-v1.1';
+const FASSUNG = 'querpass-v1.2.1';
 const SPEICHER = 'sek1-querpass';
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const zahl = (v, n = 0) => (Math.round(v * 10 ** n) / 10 ** n).toString().replace('.', ',').replace('-', '−');
@@ -199,7 +323,17 @@ const modulZahl = () => ['visier', 'getriebe', 'akku', 'kicker'].filter(m => ST.
 
 // ---------------- Feld ----------------
 const FX = 8, FY = 5, TOR = 1.5, TORT = 1.2, ECKE = 1.0;
-const BALL_R = 0.3, ROB_A = 0.48, ROB_B = 0.40, ROB_R = 0.56;
+const ROB_A = 0.48, ROB_B = 0.40, ROB_R = 0.56;
+// Bälle: verändern Größe, Rollen, Abprallen, Schuss und wie stark der Ball den Roboter bremst
+const BAELLE = {
+  fuss: { id: 'fuss', name: 'Fußball', text: 'Ausgewogen', r: 0.3, rollA: 0.9, rollB: 0.06, max: 15, e: 0.72, eFront: 0.78, eSeite: 0.42, kick: 1, schub: 0.04, sprung: 0.12 },
+  tt: { id: 'tt', name: 'Tischtennisball', text: 'Leicht, schnell, springt', r: 0.2, rollA: 0.35, rollB: 0.03, max: 19, e: 0.9, eFront: 0.92, eSeite: 0.7, kick: 1.25, schub: 0.01, sprung: 0.35 },
+  medizin: { id: 'medizin', name: 'Medizinball', text: 'Schwer und träge', r: 0.4, rollA: 1.2, rollB: 0.08, max: 9, e: 0.32, eFront: 0.55, eSeite: 0.2, kick: 0.8, schub: 0.22, sprung: 0 }
+};
+let BALL = BAELLE.fuss, BALL_R = BALL.r;
+function ballArtSetzen(id) { BALL = BAELLE[id] || BAELLE.fuss; BALL_R = BALL.r }
+if (!BAELLE[ST.freund.ball]) ST.freund.ball = 'fuss';
+if (!BAELLE[ST.duo.ball]) ST.duo.ball = 'fuss';
 const POLY = [[-FX + ECKE, -FY], [FX - ECKE, -FY], [FX, -FY + ECKE], [FX, -TOR], [FX + TORT, -TOR], [FX + TORT, TOR], [FX, TOR], [FX, FY - ECKE], [FX - ECKE, FY], [-FX + ECKE, FY], [-FX, FY - ECKE], [-FX, TOR], [-FX - TORT, TOR], [-FX - TORT, -TOR], [-FX, -TOR], [-FX, -FY + ECKE]];
 const SEG_FELD = POLY.map((p, i) => ({ a: p, b: POLY[(i + 1) % POLY.length] }));
 let SEG = SEG_FELD.slice();   // im Training kommen Hütchen-Wände dazu
@@ -232,7 +366,7 @@ function neuerRoboter(o) {
   return Object.assign({
     team: 0, rolle: 'att', skill: 1, spieler: null, farbe: FARBEN[0], nummer: 1, getriebe: 'normal', kicker: false, turboFaktor: 1,
     p: [0, 0], th: 0, v: [0, 0], w: 0, rad: mecanum(0, 0, 0), radWinkel: [0, 0, 0, 0],
-    ai: { t: 0, ziel: [0, 0], blick: 0, eile: 1, haengt: 0, zurueck: 0, stand: 0 }, ber: 9, akku: 1, turbo: false, kickCd: 0, mesh: null, prog: null
+    ai: { t: 0, ziel: [0, 0], blick: 0, eile: 1, haengt: 0, zurueck: 0, stand: 0 }, ber: 9, akku: 1, turbo: false, kickCd: 0, mesh: null, prog: null, boostLadung: 0, boostT: 0
   }, o);
 }
 
@@ -251,7 +385,7 @@ function wandKollision(o, r, e, istBall) {
       o.p[0] += dx * (r - d); o.p[1] += dy * (r - d);
       const vn = o.v[0] * dx + o.v[1] * dy;
       if (vn < 0) {
-        if (istBall) { bandeTreffer(o, dx, dy, vn); if (-vn > 1.2) ton('bande', Math.min(1, -vn / 10)) }
+        if (istBall) { bandeTreffer(o, dx, dy, vn); if (-vn > 1.2) ton('bande', Math.min(1, -vn / 10)); if (-vn > 2) o.vh = Math.max(o.vh || 0, -vn * BALL.sprung) }
         if (istBall && -vn > 0.5) { o.v[0] = e * (o.v[0] - 2 * vn * dx); o.v[1] = e * (o.v[1] - 2 * vn * dy) } // Einfallswinkel = Ausfallswinkel
         else { o.v[0] -= (1 + e) * vn * dx; o.v[1] -= (1 + e) * vn * dy }
       }
@@ -283,6 +417,7 @@ function roboterSchritt(r, dt, hilfe) {
     r.v[k] += clamp(dv, -a, a);
   }
   r.w += clamp(zw - r.w, -WACC * dt, WACC * dt);
+  if (r.boostT > 0) { r.boostT -= dt; const vb = BOOST_V; r.v[0] += (c * vb - r.v[0]) * Math.min(1, dt * 14); r.v[1] += (s * vb - r.v[1]) * Math.min(1, dt * 14) }
   r.p[0] += r.v[0] * dt; r.p[1] += r.v[1] * dt; r.th += r.w * dt;
   if (r.kickCd > 0) r.kickCd -= dt;
   r.ber += dt;
@@ -291,6 +426,14 @@ function roboterSchritt(r, dt, hilfe) {
   for (let i = 0; i < 4; i++) r.radWinkel[i] += ist[i] / 0.14 * dt;
   wandKollision(r, ROB_R, 0.1, false);
   if (r.spieler != null && STAT) STAT.top = Math.max(STAT.top, Math.hypot(r.v[0], r.v[1]));
+}
+// Boost: Ladung von einem Ladefeld, ein kurzer Sprint nach vorn (Akku-Modul: länger)
+const BOOST_V = 8.5;
+function boosten(r) {
+  if (!r.boostLadung || r.boostT > 0) return false;
+  r.boostLadung = 0; r.boostT = r.akkuModul ? 0.7 : 0.5; ton('kicker', 0.6);
+  if (r.spieler != null && STAT) STAT.boosts = (STAT.boosts || 0) + 1;
+  return true;
 }
 function roboterGegenRoboter(a, b) {
   let dx = b.p[0] - a.p[0], dy = b.p[1] - a.p[1]; const d = Math.hypot(dx, dy), m = 2 * ROB_R;
@@ -324,11 +467,12 @@ function ballGegenRoboter(ball, r) {
   const rvx = ball.v[0] - pvx, rvy = ball.v[1] - pvy, vn = rvx * wx + rvy * wy;
   if (vn < 0) {
     const front = qx >= ROB_A - 1e-3 && nx > 0.6;
-    const e = front ? (r.getriebe === 'kraft' ? 0.85 : 0.78) : 0.42;
+    const e = front ? BALL.eFront + (r.getriebe === 'kraft' ? 0.07 : 0) : BALL.eSeite;
     ball.v[0] -= (1 + e) * vn * wx; ball.v[1] -= (1 + e) * vn * wy;
     const tx = -wy, ty = wx, vt = rvx * tx + rvy * ty;
     ball.v[0] -= vt * 0.15 * tx; ball.v[1] -= vt * 0.15 * ty;
-    r.v[0] += vn * wx * 0.04; r.v[1] += vn * wy * 0.04;
+    r.v[0] += vn * wx * BALL.schub; r.v[1] += vn * wy * BALL.schub;
+    if (-vn > 2) ball.vh = Math.max(ball.vh || 0, -vn * BALL.sprung);
     beruehrung(ball, r, -vn, front);
   }
 }
@@ -341,7 +485,7 @@ function kicken(ball, r) {
   const lx = c * rx + s * ry, ly = -s * rx + c * ry;
   r.kickZeig = 0.18;
   if (lx > ROB_A - 0.05 && lx < ROB_A + BALL_R + 0.28 && Math.abs(ly) < ROB_B + 0.05) {
-    const v0 = 9.5, bv = r.v[0] * c + r.v[1] * s;
+    const v0 = 9.5 * BALL.kick, bv = r.v[0] * c + r.v[1] * s;
     ball.v[0] = c * (v0 + Math.max(0, bv)) + ball.v[0] * 0.1; ball.v[1] = s * (v0 + Math.max(0, bv)) + ball.v[1] * 0.1;
     beruehrung(ball, r, 9, true); ton('kicker', 1);
     if (r.spieler != null && STAT) STAT.kicks++;
@@ -357,11 +501,13 @@ function beruehrung(ball, r, staerke, front) {
 }
 function ballSchritt(ball, dt) {
   const sp = Math.hypot(ball.v[0], ball.v[1]);
-  if (sp > 0) { const f = Math.max(0, sp - (0.9 + 0.06 * sp) * dt) / sp; ball.v[0] *= f; ball.v[1] *= f }
-  if (sp > 15) { ball.v[0] *= 15 / sp; ball.v[1] *= 15 / sp }
+  if (sp > 0) { const f = Math.max(0, sp - (BALL.rollA + BALL.rollB * sp) * dt) / sp; ball.v[0] *= f; ball.v[1] *= f }
+  if (sp > BALL.max) { ball.v[0] *= BALL.max / sp; ball.v[1] *= BALL.max / sp }
+  // Hüpfen ist nur zu sehen, die Spielphysik bleibt flach
+  if (ball.h > 0 || ball.vh > 0) { ball.vh -= 9.81 * dt; ball.h += ball.vh * dt; if (ball.h <= 0) { ball.h = 0; ball.vh = ball.vh < -0.6 ? -ball.vh * 0.5 : 0 } }
   ball.p[0] += ball.v[0] * dt; ball.p[1] += ball.v[1] * dt;
   ball.seitBeruehrung += dt;
-  wandKollision(ball, BALL_R, 0.72, true);
+  wandKollision(ball, BALL_R, BALL.e, true);
 }
 // Eingeklemmter Ball springt seitlich heraus, wie ein echter Ball
 function klemmPruefen(ball, dt) {
@@ -377,7 +523,7 @@ function klemmPruefen(ball, dt) {
 }
 // Eingeklemmt: zwei Berührungen aus fast entgegengesetzten Richtungen
 function klemmGegen(ball) { const K = ball.klemm; for (let i = 0; i < K.length; i++) for (let j = i + 1; j < K.length; j++) if (K[i][0] * K[j][0] + K[i][1] * K[j][1] < -0.3) return true; return false }
-function neuerBall() { return { p: [0, 0], v: [0, 0], letzter: null, seitBeruehrung: 9, klemm: [], klemmT: 0, sicher: [0, 0] } }
+function neuerBall() { return { p: [0, 0], v: [0, 0], letzter: null, seitBeruehrung: 9, klemm: [], klemmT: 0, sicher: [0, 0], h: 0, vh: 0 } }
 
 // Liegt der Punkt im Spielfeld (Feld samt Torräumen)? Strahltest gegen das Feld-Vieleck.
 function imFeld(x, y) {
@@ -407,7 +553,7 @@ function roboterVomBall(ball, r) {
 function ballEinschliessen(ball, R) {
   for (let it = 0; it < 3; it++) {
     const x0 = ball.p[0], y0 = ball.p[1];
-    wandKollision(ball, BALL_R, 0.72, true);
+    wandKollision(ball, BALL_R, BALL.e, true);
     // Nur wenn die Wand den Ball verschoben hat, müssen Roboter weichen; Zweikämpfe ohne Wand bleiben wie bisher
     if (Math.abs(ball.p[0] - x0) + Math.abs(ball.p[1] - y0) < 1e-7) break;
     let frei = true;
@@ -477,6 +623,8 @@ function botDenken(r, ball, dt, alle) {
       if (richtung && torNah && (r.team === 0 ? ziel2.insTor : bahnSpiegel(ziel2.pts))) { if (r.spieler != null || Math.random() < 0.25 + r.skill * 0.35) kicken(ball, r) }
     }
     r.turbo = r.skill > 0.7 && bd > 4 && r.akku > 0.5;
+    // Boost: nur wenn der Roboter hinter dem Ball steht und zum gegnerischen Tor schaut
+    if (r.boostLadung && bd < 3.5 && hinterBall && quer < 0.5 && Math.cos(r.th) * Math.sign(angriff) > 0.75 && Math.random() < 0.2 + r.skill * 0.5) boosten(r);
   }
   const sp = Math.hypot(r.v[0], r.v[1]), dz = Math.hypot(ai.ziel[0] - r.p[0], ai.ziel[1] - r.p[1]);
   if (ai.zurueck > 0) { ai.zurueck -= dt; return steuern(r, -Math.cos(r.th), -Math.sin(r.th), r.th, 0.8) }
@@ -674,12 +822,13 @@ function roboterMesh(r) {
 }
 
 // ---------------- Ball, Visier, Marker, Jubel ----------------
-let ballMesh, visierLinie;
+let ballMesh, visierLinie; const BALLMESH = {};
+function ballMeshWaehlen(id) { for (const k in BALLMESH) BALLMESH[k].visible = false; ballMesh = BALLMESH[id] || BALLMESH.fuss; ballMesh.visible = true }
 const MARKER = new THREE.Group(); scene.add(MARKER);
 // Klassischer Fußball: 12 schwarze Fünfecke, 20 weiße Sechsecke (abgestumpftes Ikosaeder auf die Kugel gelegt).
 // Jedes Dreieck bekommt die Farbe der Fläche, die ein Strahl vom Mittelpunkt zuerst trifft; schmale Nähte dazwischen.
 function fussballGeo(r) {
-  const geo = new THREE.IcosahedronGeometry(r, 22), pos = geo.attributes.position, n = pos.count;
+  const geo = new THREE.IcosahedronGeometry(r, 16), pos = geo.attributes.position, n = pos.count;
   const ph = (1 + Math.sqrt(5)) / 2, ik = [];
   [[-1, ph, 0], [1, ph, 0], [-1, -ph, 0], [1, -ph, 0], [0, -1, ph], [0, 1, ph], [0, -1, -ph], [0, 1, -ph], [ph, 0, -1], [ph, 0, 1], [-ph, 0, -1], [-ph, 0, 1]].forEach(v => ik.push(new THREE.Vector3(...v).normalize()));
   const fl = [];
@@ -701,11 +850,31 @@ function fussballGeo(r) {
 }
 function grundszene() {
   halle(); banden();
-  ballMesh = new THREE.Mesh(fussballGeo(BALL_R), new THREE.MeshLambertMaterial({ vertexColors: true }));
-  ballMesh.castShadow = true; scene.add(ballMesh);
+  // drei Bälle, sichtbar ist immer nur der gewählte
+  const med = document.createElement('canvas'); med.width = 256; med.height = 128; const g = med.getContext('2d');
+  g.fillStyle = '#7a3b1e'; g.fillRect(0, 0, 256, 128); g.fillStyle = '#2b130a'; for (let i = 0; i < 4; i++) g.fillRect(i * 64 - 2, 0, 4, 128); g.fillRect(0, 62, 256, 4);
+  g.fillStyle = '#e8d9b0'; g.font = 'bold 22px sans-serif'; g.textAlign = 'center'; g.fillText('3 kg', 96, 40); g.fillText('3 kg', 224, 100);
+  BALLMESH.fuss = new THREE.Mesh(fussballGeo(BAELLE.fuss.r), new THREE.MeshLambertMaterial({ vertexColors: true }));
+  BALLMESH.tt = new THREE.Mesh(new THREE.SphereGeometry(BAELLE.tt.r, 24, 16), new THREE.MeshPhongMaterial({ color: 0xff9a3c, shininess: 60 }));
+  BALLMESH.medizin = new THREE.Mesh(new THREE.SphereGeometry(BAELLE.medizin.r, 28, 18), new THREE.MeshLambertMaterial({ map: new THREE.CanvasTexture(med) }));
+  for (const k in BALLMESH) { BALLMESH[k].castShadow = true; BALLMESH[k].visible = k === 'fuss'; scene.add(BALLMESH[k]) }
+  ballMesh = BALLMESH.fuss;
   const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(3 * 4), 3));
   visierLinie = new THREE.Line(lg, new THREE.LineDashedMaterial({ color: 0xffffff, dashSize: 0.25, gapSize: 0.18, transparent: true, opacity: 0.9 }));
   visierLinie.frustumCulled = false; visierLinie.visible = false; scene.add(visierLinie);
+}
+// Ladefeld für den Boost: flache Scheibe mit Blitz, leuchtet nur, wenn es geladen ist
+let LADE_TEX = null;
+function ladefeld(x, y) {
+  if (!LADE_TEX) {
+    const cv = document.createElement('canvas'); cv.width = cv.height = 128; const g = cv.getContext('2d');
+    g.strokeStyle = '#ffd000'; g.lineWidth = 8; g.beginPath(); g.arc(64, 64, 56, 0, 7); g.stroke();
+    g.fillStyle = 'rgba(255,208,0,0.25)'; g.beginPath(); g.arc(64, 64, 52, 0, 7); g.fill();
+    g.fillStyle = '#ffd000'; g.beginPath(); g.moveTo(72, 14); g.lineTo(38, 70); g.lineTo(62, 70); g.lineTo(54, 114); g.lineTo(90, 54); g.lineTo(66, 54); g.closePath(); g.fill();
+    LADE_TEX = new THREE.CanvasTexture(cv);
+  }
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 1.2), new THREE.MeshBasicMaterial({ map: LADE_TEX, transparent: true, depthWrite: false }));
+  m.rotation.x = -Math.PI / 2; m.position.copy(W3(x, y, 0.015)); MARKER.add(m); return m;
 }
 function markerLeeren() { while (MARKER.children.length) MARKER.remove(MARKER.children[0]) }
 const HUET_G = new THREE.ConeGeometry(0.2, 0.45, 12);
@@ -779,6 +948,8 @@ function kameraSetzen(dt, sofort, modus, folge, ball) {
   camPos.lerp(p, k); camZiel.lerp(z, k);
   cam.position.copy(camPos); cam.lookAt(camZiel); cam.updateProjectionMatrix();
 }
+// Auflösung und Schatten regelt ab hier der gemeinsame Leistungsbaustein (leistung.js, Tablet startet bei Faktor 1,5)
+Leistung({ name: 'querpass', renderer, scene, camera: cam });
 function groesse() { renderer.setSize(innerWidth, innerHeight, false) }
 addEventListener('resize', groesse); groesse();
 grundszene();
@@ -794,11 +965,11 @@ const DT = 1 / 120;
 
 // ---------------- AG-Liga ----------------
 const LIGA = [
-  { id: 'achs', name: 'Achsbruch', staerke: [0.3], text: '1 gegen 1. Langsam, aber stur. Der richtige Gegner für das erste Spiel.' },
-  { id: 'loet', name: 'Lötzinn', staerke: [0.5], text: '1 gegen 1. Fährt immer hinter den Ball.' },
-  { id: 'servo', name: 'Servo 5', staerke: [0.6, 0.5], text: '2 gegen 2. Dein Teambot hält hinten dicht.' },
-  { id: 'kurz', name: 'Kurzschluss', staerke: [0.72, 0.62], text: '2 gegen 2. Schnell und mit Turbo.' },
-  { id: 'schraub', name: 'Schraubzwinge', staerke: [0.76, 0.66], text: '2 gegen 2 mit Kicker. Ab hier braucht ihr ein Modul aus der Werkstatt.', kicker: true, braucht: 1 }
+  { id: 'achs', name: 'Achsbruch', staerke: [0.3], ball: 'fuss', text: '1 gegen 1. Langsam, aber stur. Der richtige Gegner für das erste Spiel.' },
+  { id: 'loet', name: 'Lötzinn', staerke: [0.5], ball: 'medizin', text: '1 gegen 1. Fährt immer hinter den Ball.' },
+  { id: 'servo', name: 'Servo 5', staerke: [0.6, 0.5], ball: 'fuss', text: '2 gegen 2. Dein Teambot hält hinten dicht.' },
+  { id: 'kurz', name: 'Kurzschluss', staerke: [0.72, 0.62], ball: 'tt', text: '2 gegen 2. Schnell und mit Turbo.' },
+  { id: 'schraub', name: 'Schraubzwinge', staerke: [0.76, 0.66], ball: 'fuss', text: '2 gegen 2 mit Kicker. Ab hier braucht ihr ein Modul aus der Werkstatt.', kicker: true, braucht: 1 }
 ];
 // Niveau der Liga: verändert nur die Bots in deinen Spielen, gemerkt in ST.niveau
 const NIVEAU = { leicht: { name: 'Leicht', f: s => s * 0.75 }, mittel: { name: 'Mittel', f: s => s }, schwer: { name: 'Schwer', f: s => Math.min(0.95, s + 0.1) } };
@@ -848,10 +1019,13 @@ function spielerRoboter(i, team) {
 function botRoboter(team, rolle, skill, nr, o) {
   return neuerRoboter(Object.assign({ team, rolle, skill, farbe: team === 0 ? FARBEN[ST.garage.farbe] : { hex: 0x4a90d9, css: '#4a90d9' }, nummer: nr }, o));
 }
+// Ladefelder für den Boost (symmetrisch, weg von Toren und Anstoß)
+const LADEFELDER = [[-3.6, 3.5], [3.6, 3.5], [-3.6, -3.5], [3.6, -3.5]];
 function spielStart(cfg) {
   ['ovKarte', 'ovPause', 'prog'].forEach(i => $(i).classList.add('hide')); pausiert = false;
   for (const o of scene.children.filter(o => o.userData && o.userData.roboter)) scene.remove(o);
   markerLeeren(); SEG = SEG_FELD.slice();
+  ballArtSetzen(cfg.ball || 'fuss'); ballMeshWaehlen(BALL.id);
   SP = { cfg, modus: cfg.modus, robots: [], ball: neuerBall(), tore: [0, 0], zeit: cfg.zeit || 150, golden: false, phase: 'anstoss', phaseT: 1.3, hilfe: false, laeuft: 0 };
   STAT = { kontakte: 0, schuesse: 0, tore: 0, bande: [], schussOffen: false, letzterSchuss: false, top: 0, turbo: 0, kicks: 0, schussMax: 0 };
   STAT2 = null;
@@ -873,6 +1047,7 @@ function spielStart(cfg) {
   }
   for (const r of R) r.mesh = roboterMesh(r);
   SP.du = R[0];
+  SP.pads = cfg.pads ? LADEFELDER.map(([x, y]) => ({ x, y, aus: 0, mesh: ladefeld(x, y) })) : [];
   aufstellen();
   if (cfg.modus === 'training') trainingAufbau(cfg.id);
   zeigeSpiel(true);
@@ -884,7 +1059,8 @@ function spielStart(cfg) {
 function aufstellen() {
   const pos = { 0: [[-4, 0], [-6.6, 0], [-5.2, 2.6]], 1: [[4, 0], [6.6, 0], [5.2, -2.6]] }; const z = [0, 0];
   for (const r of SP.robots) { const k = pos[r.team][z[r.team]++]; r.p = [k[0], k[1]]; r.th = r.team === 0 ? 0 : Math.PI; r.v = [0, 0]; r.w = 0; r.ai.haengt = 0; r.ai.zurueck = 0; r.akku = 1; r.turbo = false }
-  const b = SP.ball; b.p = [0, 0]; b.v = [0, 0]; b.letzter = null; b.klemmT = 0;
+  const b = SP.ball; b.p = [0, 0]; b.v = [0, 0]; b.letzter = null; b.klemmT = 0; b.h = 0; b.vh = 0;
+  for (const r of SP.robots) { r.boostLadung = 0; r.boostT = 0 }
 }
 // Ball zurück: im Spiel neuer Anstoß ohne Tor (nur wenn der Ball ruht, damit es keinen Vorteil bringt)
 function ballZurueckErlaubt() { if (!SP || SP.phase !== 'spiel' || SP.prog || SP.ohneBall) return false; if (SP.modus === 'training') return !(SP.training && SP.training.tor > 0); const b = SP.ball; return (SP.ballRuhe || 0) > 2.5 && !SP.robots.some(r => Math.hypot(r.p[0] - b.p[0], r.p[1] - b.p[1]) < 2.2 && !klemmGegen(b)) }
@@ -1096,7 +1272,7 @@ function spielEnde(abbruch) {
       if (L.tag >= LIGA.length) pokalVorbereiten();
     }
     ST.serie = sieg ? 0 : ST.serie + (remis ? 0 : 1);
-    if (sieg && SP.cfg.tag >= 3) erg.belohnung = 'querpass-liga';
+    if (sieg && SP.cfg.pokal) erg.belohnung = 'querpass-liga'; // erst der Pokalsieg ist der Sieg in der AG-Liga
   }
   sichern(); melden(erg);
   zeigeSpiel(false);
@@ -1125,7 +1301,7 @@ addEventListener('keyup', e => { tasten[e.code] = false });
 addEventListener('blur', () => { for (const k in tasten) tasten[k] = false; if (IM_SPIEL() && !pausiert) pausieren(true) });
 document.addEventListener('visibilitychange', () => { if (document.hidden && IM_SPIEL() && !pausiert) pausieren(true) });
 const joy = { L: { x: 0, y: 0, id: null }, R: { x: 0, y: 0, id: null } };
-const touchKnopf = { turbo: false, kick: false };
+const touchKnopf = { turbo: false, kick: false, boost: false };
 function joyEinrichten(el, J) {
   const kn = el.querySelector('.knopf');
   const setze = t => { const r = el.getBoundingClientRect(); let x = (t.clientX - r.left - r.width / 2) / (r.width / 2), y = (t.clientY - r.top - r.height / 2) / (r.height / 2); const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l } J.x = x; J.y = y; kn.style.transform = `translate(${x * r.width * 0.32}px,${y * r.height * 0.32}px)` };
@@ -1138,25 +1314,28 @@ joyEinrichten($('joyL'), joy.L); joyEinrichten($('joyR'), joy.R);
 $('tTurbo').addEventListener('pointerdown', e => { touchKnopf.turbo = true; $('tTurbo').setPointerCapture(e.pointerId) });
 ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => $('tTurbo').addEventListener(t, () => touchKnopf.turbo = false));
 $('tKick').addEventListener('pointerdown', () => { touchKnopf.kick = true });
+$('tBoost').addEventListener('pointerdown', () => { touchKnopf.boost = true });
 const istTouch = matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window;
 if (istTouch) document.body.classList.add('touch');
 const TAST = [
-  { vor: ['KeyW'], zur: ['KeyS'], li: ['KeyA'], re: ['KeyD'], dl: ['KeyQ'], dr: ['KeyE'], turbo: ['ShiftLeft', 'KeyF'], kick: ['Space'] },
-  { vor: ['KeyI'], zur: ['KeyK'], li: ['KeyJ'], re: ['KeyL'], dl: ['KeyU'], dr: ['KeyO'], turbo: ['ShiftRight'], kick: ['Enter', 'NumpadEnter'] }
+  { vor: ['KeyW'], zur: ['KeyS'], li: ['KeyA'], re: ['KeyD'], dl: ['KeyQ'], dr: ['KeyE'], turbo: ['ShiftLeft', 'KeyF'], kick: ['Space'], boost: ['KeyG'] },
+  { vor: ['KeyI'], zur: ['KeyK'], li: ['KeyJ'], re: ['KeyL'], dl: ['KeyU'], dr: ['KeyO'], turbo: ['ShiftRight'], kick: ['Enter', 'NumpadEnter'], boost: ['KeyP'] }
 ];
-const TAST_EINZEL = { vor: ['KeyW', 'ArrowUp'], zur: ['KeyS', 'ArrowDown'], li: ['KeyA'], re: ['KeyD'], dl: ['KeyQ', 'ArrowLeft'], dr: ['KeyE', 'ArrowRight'], turbo: ['ShiftLeft', 'ShiftRight', 'KeyF'], kick: ['Space'] };
-const kickVorher = [false, false];
+const TAST_EINZEL = { vor: ['KeyW', 'ArrowUp'], zur: ['KeyS', 'ArrowDown'], li: ['KeyA'], re: ['KeyD'], dl: ['KeyQ', 'ArrowLeft'], dr: ['KeyE', 'ArrowRight'], turbo: ['ShiftLeft', 'ShiftRight', 'KeyF'], kick: ['Space'], boost: ['KeyB', 'KeyX'] };
+const kickVorher = [false, false], boostVorher = [false, false];
 function eingabe(i) {
   const duo = SP.modus === 'duo', K = duo ? TAST[i] : TAST_EINZEL, an = l => l.some(c => tasten[c]);
-  let fx = 0, fy = 0, rot = 0, turbo = an(K.turbo), kick = an(K.kick);
+  let fx = 0, fy = 0, rot = 0, turbo = an(K.turbo), kick = an(K.kick), boost = an(K.boost);
   if (an(K.vor)) fy += 1; if (an(K.zur)) fy -= 1; if (an(K.re)) fx += 1; if (an(K.li)) fx -= 1; if (an(K.dl)) rot += 1; if (an(K.dr)) rot -= 1;
-  if (i === 0) { fx += joy.L.x; fy -= joy.L.y; rot -= joy.R.x; turbo = turbo || touchKnopf.turbo; if (touchKnopf.kick) { kick = true; touchKnopf.kick = false } }
+  if (i === 0) { fx += joy.L.x; fy -= joy.L.y; rot -= joy.R.x; turbo = turbo || touchKnopf.turbo; if (touchKnopf.kick) { kick = true; touchKnopf.kick = false } if (touchKnopf.boost) { boost = true; touchKnopf.boost = false } }
   const pads = navigator.getGamepads ? [...navigator.getGamepads()].filter(g => g) : [];
   const gp = pads[i];
   if (gp) { const dz = v => Math.abs(v) < 0.15 ? 0 : v; fx += dz(gp.axes[0]); fy -= dz(gp.axes[1]); rot -= dz(gp.axes[2] || 0); const bt = n => gp.buttons[n] && gp.buttons[n].pressed; turbo = turbo || bt(5) || bt(7) || bt(1); kick = kick || bt(0) || bt(2) }
   const l = Math.hypot(fx, fy); if (l > 1) { fx /= l; fy /= l }
+  if (gp && gp.buttons[3] && gp.buttons[3].pressed) boost = true;
   const kickNeu = kick && !kickVorher[i]; kickVorher[i] = kick;
-  return { fx, fy, rot: clamp(rot, -1, 1), turbo, kick: kickNeu };
+  const boostNeu = boost && !boostVorher[i]; boostVorher[i] = boost;
+  return { fx, fy, rot: clamp(rot, -1, 1), turbo, kick: kickNeu, boost: boostNeu };
 }
 function menschSteuern(r, inp) {
   let vx, vy;
@@ -1166,6 +1345,7 @@ function menschSteuern(r, inp) {
   } else { vx = inp.fy; vy = -inp.fx }
   r.rad = mecanum(vx, vy, inp.rot); r.turbo = inp.turbo && (r.turbo || r.akku > 0.15);
   if (inp.kick) kicken(SP.ball, r);
+  if (inp.boost) boosten(r);
 }
 // Für automatische Tests: Eingabe von außen
 let testSteuer = null, testEingabe = null;
@@ -1176,7 +1356,7 @@ function schritt(dt) {
   const R = SP.robots, b = SP.ball;
   if (SP.phase === 'anstoss') { SP.phaseT -= dt; for (const r of R) { r.rad = mecanum(0, 0, 0) } if (SP.phaseT <= 0) { SP.phase = 'spiel'; if (SP.modus !== 'training') meldung('Los!') } }
   else if (SP.phase === 'tor') { SP.phaseT -= dt; if (SP.phaseT <= 0) { if (SP.golden || (SP.cfg.ziel && Math.max(...SP.tore) >= SP.cfg.ziel)) return spielEnde(); aufstellen(); anstoss('Anstoß') } }
-  if (SP.phase !== 'spiel') touchKnopf.kick = false;
+  if (SP.phase !== 'spiel') touchKnopf.kick = touchKnopf.boost = false;
   if (SP.phase === 'planen') return;
   if (SP.phase === 'spiel' || SP.phase === 'tor') {
     for (const r of R) {
@@ -1200,6 +1380,15 @@ function schritt(dt) {
     klemmPruefen(b, dt);
     if (b.letzter && b.letzter.spieler === 0 && b.seitBeruehrung > 0.08 && b.seitBeruehrung < 0.1 && !b.klemm.length) STAT.schussMax = Math.max(STAT.schussMax, Math.hypot(b.v[0], b.v[1]));
   }
+  // Ladefelder: wer ohne Ladung darüberfährt, bekommt einen Boost; danach lädt das Feld 7 s nach
+  for (const P of SP.pads || []) {
+    if (P.aus > 0) P.aus -= dt;
+    for (const r of R) if (P.aus <= 0 && !r.boostLadung && r.boostT <= 0 && Math.hypot(r.p[0] - P.x, r.p[1] - P.y) < 0.6) {
+      r.boostLadung = 1; P.aus = 7;
+      if (r.spieler != null) { ton('ping', 0.9); if (!ST.boostKennt) { ST.boostKennt = true; sichern(); funk(`<b>Sanne:</b> Boost geladen! ${istTouch ? 'Tipp auf „Boost“' : 'Drück <kbd>B</kbd>'}, dann sprintet dein Roboter kurz nach vorn. Erst zum Ball ausrichten.`, 7) } }
+    }
+    P.mesh.material.opacity = P.aus > 0 ? 0.18 : 0.75 + 0.25 * Math.sin(performance.now() / 180);
+  }
   // Netz unter der Wandphysik: ruht der Ball eingeklemmt oder liegt er doch draußen, kommt er zum Anstoß zurück
   if (SP.phase === 'spiel' && !SP.ohneBall && !SP.prog) {
     SP.ballRuhe = Math.hypot(b.v[0], b.v[1]) < 0.6 ? (SP.ballRuhe || 0) + dt : 0;
@@ -1218,11 +1407,11 @@ function zeichnen(dt) {
     for (const r of SP.robots) {
       if (!r.mesh) continue; r.mesh.position.copy(W3(r.p[0], r.p[1], 0)); r.mesh.rotation.y = r.th;
       const U = r.mesh.userData; U.raeder.forEach((m, i) => { m.rotation.y = -r.radWinkel[i] });
-      U.glanz.material.opacity = r.turbo && r.akku > 0.02 ? 0.55 + Math.random() * 0.2 : 0;
+      U.glanz.material.opacity = r.boostT > 0 ? 0.9 : r.turbo && r.akku > 0.02 ? 0.55 + Math.random() * 0.2 : r.boostLadung ? 0.18 + 0.12 * Math.sin(performance.now() / 150) : 0;
       if (U.kick) { r.kickZeig = Math.max(0, (r.kickZeig || 0) - dt); U.kick.position.x = ROB_A + 0.005 + (r.kickZeig > 0 ? 0.12 : 0) }
     }
     const b = SP.ball; ballMesh.visible = !SP.ohneBall;
-    ballMesh.position.copy(W3(b.p[0], b.p[1], BALL_R));
+    ballMesh.position.copy(W3(b.p[0], b.p[1], BALL_R + (b.h || 0)));
     const sp = Math.hypot(b.v[0], b.v[1]);
     if (sp > 0.01) { const ax = new THREE.Vector3(-b.v[1], 0, -b.v[0]).normalize(); ballMesh.rotateOnWorldAxis(ax, sp * dt / BALL_R) }
     visierAktualisieren(SP.du, b, ST.module.visier && ST.an.visier && !SP.ohneBall && ['spiel', 'planen'].includes(SP.phase));
@@ -1298,7 +1487,7 @@ function ligaMenue() {
     fuss = knopf('lPokal', 'Finale spielen') + knopf('lZu', 'Zurück', 'grau');
   } else {
     const G = LIGA[L.tag], gesperrt = G.braucht && modulZahl() < G.braucht;
-    info = `<div class="naechst"><b>Spieltag ${L.tag + 1}: gegen ${esc(G.name)}</b><br>${G.text}${SP_HILFE()}</div>`;
+    info = `<div class="naechst"><b>Spieltag ${L.tag + 1}: gegen ${esc(G.name)}</b><br>${G.text}<br>Ball: ${BAELLE[G.ball].name} (${BAELLE[G.ball].text})${L.tag >= 1 ? ' · mit Boost-Ladefeldern' : ''}${SP_HILFE()}</div>`;
     if (gesperrt) info += `<div class="sanne"><b>Sanne:</b> ${esc(G.name)} spielt mit Kicker. Ohne mindestens ein Modul aus der Werkstatt lasse ich euch da nicht ran. Such dir eins aus, alle vier helfen.</div>`;
     const erst = L.saison === 1 && ((!ST.aufgewaermt && L.tag === 0) || ST.serie >= 1);
     if (erst) info += `<div class="sanne"><b>Sanne:</b> ${L.tag === 0 && !ST.aufgewaermt ? 'Erstes Spiel? Dann wärm dich vorher eine Minute auf' : 'Letztes Spiel verloren? Eine Minute Aufwärmen hilft'}: drei Schüsse aufs leere Tor, ohne Gegner und ohne Uhr.</div>`;
@@ -1310,8 +1499,8 @@ function ligaMenue() {
   $('karteInhalt').querySelectorAll('[data-niv]').forEach(b => b.onclick = () => { ST.niveau = b.dataset.niv; sichern(); ligaMenue() });
   auf('lZu', menue); auf('lWerk', () => werkstatt()); auf('lAuf', () => spielStart({ modus: 'training', id: 'aufwaermen' }));
   auf('lNeu', () => { ligaNeu(L.saison + 1); ligaMenue() });
-  auf('lStart', () => { const G = LIGA[L.tag]; spielStart({ modus: 'liga', tag: L.tag, gegner: G.id, bots: G.staerke.map(s => niveauVon().f(Math.min(0.95, s + saisonPlus()))), botKicker: !!G.kicker, zeit: 150, golden: false }) });
-  auf('lPokal', () => { const s = staerke(L.pokal.gegner) + 0.02; spielStart({ modus: 'liga', pokal: true, tag: 5, gegner: L.pokal.gegner, bots: [s, s - 0.08, s - 0.12].map(v => niveauVon().f(clamp(v, 0.4, 0.95))), botKicker: true, zeit: 150, golden: true }) });
+  auf('lStart', () => { const G = LIGA[L.tag]; spielStart({ modus: 'liga', tag: L.tag, gegner: G.id, bots: G.staerke.map(s => niveauVon().f(Math.min(0.95, s + saisonPlus()))), botKicker: !!G.kicker, zeit: 150, golden: false, ball: G.ball, pads: L.tag >= 1 }) });
+  auf('lPokal', () => { const s = staerke(L.pokal.gegner) + 0.02; spielStart({ modus: 'liga', pokal: true, tag: 5, gegner: L.pokal.gegner, bots: [s, s - 0.08, s - 0.12].map(v => niveauVon().f(clamp(v, 0.4, 0.95))), botKicker: true, zeit: 150, golden: true, ball: 'fuss', pads: true }) });
 }
 const SP_HILFE = () => ST.serie >= 3 ? '<br><span class="gruen">Fahrhilfe an: Die Bots fahren 20 % langsamer, bis ihr wieder gewinnt.</span>' : '';
 
@@ -1324,11 +1513,13 @@ function freundMenue() {
     ${reihe('Format', 'format', [[1, '1 gegen 1'], [2, '2 gegen 2'], [3, '3 gegen 3']])}
     ${reihe('Bots', 'staerke', STAERKE.map((s, i) => [i, s.n]))}
     ${reihe('Spielzeit', 'zeit', [[90, '1:30'], [150, '2:30'], [240, '4:00']])}
+    ${reihe('Ball', 'ball', Object.values(BAELLE).map(b => [b.id, b.name]))}
+    <p class="hinweis">${BAELLE[F.ball].name}: ${BAELLE[F.ball].text}. Auf dem Feld liegen Ladefelder ⚡ für den Boost.</p>
     <p class="hinweis">Zählt nicht für die Liga. Deine Module aus der Werkstatt sind dabei, die Bots haben ab „Stark“ einen Kicker.</p>`,
     knopf('fStart', 'Anpfiff') + knopf('fZu', 'Zurück', 'grau'));
-  $('karteInhalt').querySelectorAll('[data-f]').forEach(b => b.onclick = () => { F[b.dataset.f] = +b.dataset.v; sichern(); freundMenue() });
+  $('karteInhalt').querySelectorAll('[data-f]').forEach(b => b.onclick = () => { F[b.dataset.f] = b.dataset.f === 'ball' ? b.dataset.v : +b.dataset.v; sichern(); freundMenue() });
   auf('fZu', menue);
-  auf('fStart', () => { const s = STAERKE[F.staerke].v; spielStart({ modus: 'freund', bots: [s, s - 0.06, s - 0.1].slice(0, F.format), botKicker: F.staerke >= 2, zeit: F.zeit, golden: false }) });
+  auf('fStart', () => { const s = STAERKE[F.staerke].v; spielStart({ modus: 'freund', bots: [s, s - 0.06, s - 0.1].slice(0, F.format), botKicker: F.staerke >= 2, zeit: F.zeit, golden: false, ball: F.ball, pads: true }) });
 }
 
 // ---------------- Zu zweit ----------------
@@ -1336,18 +1527,21 @@ function duoMenue() {
   const D = ST.duo;
   karte(`<h2>👥 Zu zweit an einem Gerät</h2>
     <div class="reihe"><span>Spielart</span><div class="seg">${[['gegen', 'Gegeneinander'], ['gegenBots', 'Gegeneinander mit Teambots'], ['zusammen', 'Zusammen gegen Bots']].map(([v, t]) => `<button data-d="${v}" class="${D.art === v ? 'an' : ''}">${t}</button>`).join('')}</div></div>
+    <div class="reihe"><span>Ball</span><div class="seg">${Object.values(BAELLE).map(b => `<button data-db="${b.id}" class="${D.ball === b.id ? 'an' : ''}">${b.name}</button>`).join('')}</div></div>
     <table class="tab"><tr><th></th><th>Spieler 1 (orange Ring)</th><th>Spieler 2 (blauer Ring)</th></tr>
       <tr><td>Fahren</td><td><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></td><td><kbd>I</kbd><kbd>J</kbd><kbd>K</kbd><kbd>L</kbd></td></tr>
       <tr><td>Drehen</td><td><kbd>Q</kbd><kbd>E</kbd></td><td><kbd>U</kbd><kbd>O</kbd></td></tr>
       <tr><td>Turbo</td><td><kbd>F</kbd></td><td><kbd>Shift rechts</kbd></td></tr>
       <tr><td>Kick (mit Modul)</td><td><kbd>Leertaste</kbd></td><td><kbd>Enter</kbd></td></tr>
+      <tr><td>Boost (nach Ladefeld ⚡)</td><td><kbd>G</kbd></td><td><kbd>P</kbd></td></tr>
       <tr><td>Gamepad</td><td>erstes Gamepad</td><td>zweites Gamepad</td></tr></table>
     <p class="hinweis">Beide steuern so, wie sie auf den Bildschirm schauen: oben ist oben.</p>${istTouch ? '<p class="hinweis warn" id="dWarn">Auf Handy und Tablet gibt es für „Zu zweit“ keine Touch-Steuerung. Es geht nur mit angeschlossener Tastatur oder zwei Gamepads.</p>' : ''}`,
     knopf('dStart', 'Anpfiff') + knopf('dZu', 'Zurück', 'grau'));
   $('karteInhalt').querySelectorAll('[data-d]').forEach(b => b.onclick = () => { D.art = b.dataset.d; sichern(); duoMenue() });
+  $('karteInhalt').querySelectorAll('[data-db]').forEach(b => b.onclick = () => { D.ball = b.dataset.db; sichern(); duoMenue() });
   auf('dZu', menue);
   let gewarnt = !istTouch;
-  auf('dStart', () => { if (!gewarnt) { gewarnt = true; $('dStart').textContent = 'Trotzdem starten'; $('dWarn').scrollIntoView({ block: 'nearest' }); return } spielStart({ modus: 'duo', art: D.art === 'zusammen' ? 'zusammen' : 'gegen', mitBots: D.art === 'gegenBots', zeit: 150, golden: true }) });
+  auf('dStart', () => { if (!gewarnt) { gewarnt = true; $('dStart').textContent = 'Trotzdem starten'; $('dWarn').scrollIntoView({ block: 'nearest' }); return } spielStart({ modus: 'duo', art: D.art === 'zusammen' ? 'zusammen' : 'gegen', mitBots: D.art === 'gegenBots', zeit: 150, golden: true, ball: D.ball, pads: true }) });
 }
 
 // ---------------- Training ----------------
@@ -1422,6 +1616,7 @@ function steuerung(zurueck) {
       <tr><td>Auf der Stelle drehen</td><td><kbd>←</kbd><kbd>→</kbd> oder <kbd>Q</kbd><kbd>E</kbd></td></tr>
       <tr><td>Turbo (kostet Akku)</td><td><kbd>F</kbd> oder <kbd>Shift</kbd></td></tr>
       <tr><td>Kick (Modul aus der Werkstatt)</td><td><kbd>Leertaste</kbd></td></tr>
+      <tr><td>Boost: erst über ein Ladefeld ⚡ fahren, dann kurzer Sprint nach vorn</td><td><kbd>B</kbd> oder <kbd>X</kbd>, Gamepad Y, Knopf „⚡ Boost“</td></tr>
       <tr><td>Kamera wechseln</td><td><kbd>C</kbd></td></tr>
       <tr><td>Ball zurück zum Anstoß (wenn er ruht und kein Roboter in der Nähe ist)</td><td><kbd>R</kbd> oder Knopf „⟲ Ball“</td></tr>
       <tr><td>Pause und Menü</td><td><kbd>Esc</kbd> oder Knopf „☰ Menü“</td></tr>
@@ -1516,7 +1711,7 @@ const MODULE = {
       return { frage: `Das Motorritzel hat ${m} Zähne und treibt ein Achsrad mit ${a} Zähnen. Der Motor dreht ${U}-mal pro Minute. Wie oft dreht sich das Achsrad pro Minute?`, richtig: r, opts: [r, U * k, U, U - a], einheit: '', warum: [`Das Achsrad ist ${k}-mal so groß, also braucht es ${k} Motorumdrehungen für eine eigene`, 'Größere Zahnräder drehen sich immer schneller', 'Man zieht die Zähne von der Drehzahl ab'], tipp: `Wie oft passt ${m} in ${a}? So viel langsamer dreht das große Rad.`, loesung: `${a} ÷ ${m} = ${k}, also ${U} ÷ ${k} = ${r} Umdrehungen pro Minute.` };
     }, () => {
       const f = wahl([2, 3]), m = wahl([24, 30, 36, 48]), r = m / f;
-      return { frage: `Für das Tempo-Getriebe soll sich das Achsrad ${f === 2 ? 'doppelt' : 'dreimal'} so schnell drehen wie das Motorrad. Das Motorritzel hat ${m} Zähne. Wie viele Zähne braucht das Achsrad?`, richtig: r, opts: [r, m * f, m + f, m - f], einheit: '', warum: [`Ein Rad mit ${f === 2 ? 'halb' : 'einem Drittel so'} vielen Zähnen dreht sich ${f === 2 ? 'doppelt' : 'dreimal'} so oft`, 'Mehr Zähne machen das Rad schneller', 'Beide Räder brauchen gleich viele Zähne'], tipp: 'Kleineres Rad = schnelleres Rad. Wie groß muss es im Vergleich sein?', loesung: `${m} ÷ ${f} = ${r} Zähne: Bei jeder Motorumdrehung dreht sich das kleine Rad ${f}-mal.` };
+      return { frage: `Für das Tempo-Getriebe soll sich das Achsrad ${f === 2 ? 'doppelt' : 'dreimal'} so schnell drehen wie das Motorritzel. Das Motorritzel hat ${m} Zähne. Wie viele Zähne braucht das Achsrad?`, richtig: r, opts: [r, m * f, m + f, m - f], einheit: '', warum: [`Ein Rad mit ${f === 2 ? 'halb' : 'einem Drittel so'} vielen Zähnen dreht sich ${f === 2 ? 'doppelt' : 'dreimal'} so oft`, 'Mehr Zähne machen das Rad schneller', 'Beide Räder brauchen gleich viele Zähne'], tipp: 'Kleineres Rad = schnelleres Rad. Wie groß muss es im Vergleich sein?', loesung: `${m} ÷ ${f} = ${r} Zähne: Bei jeder Motorumdrehung dreht sich das kleine Rad ${f}-mal.` };
     }]
   },
   akku: {
@@ -1618,7 +1813,7 @@ function zeitText() { if (!SP) return ''; if (SP.modus === 'training') return SP
 function zeigeSpiel(an) {
   ['hud', 'knoepfe', 'rad', 'lvlTxt'].forEach(i => $(i).classList.toggle('hide', !an));
   const touch = an && istTouch && !(SP && (SP.prog || SP.modus === 'duo'));
-  ['joyL', 'joyR', 'tTurbo'].forEach(i => $(i).classList.toggle('hide', !touch));
+  ['joyL', 'joyR', 'tTurbo'].forEach(i => $(i).classList.toggle('hide', !touch)); if (!touch) $('tBoost').classList.add('hide');
   $('tKick').classList.toggle('hide', !(touch && ST.module.kicker));
   $('rad2').classList.toggle('hide', !(an && SP && SP.modus === 'duo'));
   $('score').classList.toggle('hide', !!(SP && SP.modus === 'training'));
@@ -1635,14 +1830,14 @@ function radAnzeige() {
   const bar = (x, y, v, n) => { const h = Math.abs(v) * 30, col = v >= 0 ? '#ffb15c' : '#8fc7ff'; return `<rect x="${x}" y="${y - 30}" width="14" height="60" rx="3" fill="#24303c"/><rect x="${x}" y="${v >= 0 ? y - h : y}" width="14" height="${h}" rx="2" fill="${col}"/><text x="${x + 7}" y="${y + 42}" font-size="10" fill="#c9d3dd" text-anchor="middle">${Math.round(v * 100)}</text><text x="${x + 7}" y="${y - 34}" font-size="9" fill="#7f8f9f" text-anchor="middle">${n}</text>` };
   $('rad').innerHTML = `<svg width="150" height="130" viewBox="0 -12 150 130"><rect x="40" y="16" width="40" height="66" rx="6" fill="#33414f" stroke="${SP.du.farbe.css}" stroke-width="2"/><path d="M52 24 L60 18 L68 24" stroke="${SP.du.farbe.css}" stroke-width="2" fill="none"/>
   ${bar(18, 34, r.FL, 'VL')}${bar(88, 34, r.FR, 'VR')}${bar(18, 70, r.RL, 'HL')}${bar(88, 70, r.RR, 'HR')}
-  <rect x="118" y="4" width="18" height="96" rx="4" fill="#24303c"/><rect x="121" y="${7 + 90 * (1 - A)}" width="12" height="${90 * A}" rx="2" fill="${A < 0.15 ? '#e5484d' : SP.du.turbo ? '#66ccff' : '#3fbf6f'}"/><text x="127" y="114" font-size="9" fill="#7f8f9f" text-anchor="middle">Akku</text></svg>`;
+  <rect x="118" y="4" width="18" height="96" rx="4" fill="#24303c"/><rect x="121" y="${7 + 90 * (1 - A)}" width="12" height="${90 * A}" rx="2" fill="${A < 0.15 ? '#e5484d' : SP.du.turbo ? '#66ccff' : '#3fbf6f'}"/><text x="127" y="114" font-size="9" fill="#7f8f9f" text-anchor="middle">Akku</text>${SP.du.boostLadung ? '<text x="60" y="56" font-size="20" text-anchor="middle" fill="#ffd000">⚡</text>' : ''}</svg>`;
   if (SP.modus === 'duo') { const B = SP.robots[1].akku; $('rad2').innerHTML = `Spieler 2 · Akku <span style="display:inline-block;width:80px;height:10px;background:#24303c;border-radius:3px;vertical-align:middle"><span style="display:block;height:100%;width:${Math.round(B * 100)}%;background:${B < 0.15 ? '#e5484d' : '#3fbf6f'};border-radius:3px"></span></span>` }
 }
 let radT = 0, zeitT = 0;
 function ui(dt) {
   if (meldT > 0) { meldT -= dt; if (meldT <= 0) $('meldung').classList.add('hide') }
   if (funkT > 0) { funkT -= dt; if (funkT <= 0) $('funk').classList.add('hide') }
-  radT -= dt; if (radT <= 0 && SP && SP.phase !== 'ende') { radT = 0.07; radAnzeige(); $('bBall').classList.toggle('aus', !ballZurueckErlaubt()); $('bBall').classList.toggle('hide', !!SP.prog || !!SP.ohneBall) }
+  radT -= dt; if (radT <= 0 && SP && SP.phase !== 'ende') { radT = 0.07; radAnzeige(); $('bBall').classList.toggle('aus', !ballZurueckErlaubt()); $('bBall').classList.toggle('hide', !!SP.prog || !!SP.ohneBall); $('tBoost').classList.toggle('hide', !(istTouch && SP.modus !== 'duo' && SP.du.boostLadung && SP.phase === 'spiel')) }
   zeitT -= dt; if (zeitT <= 0) {
     zeitT = 0.25; const z = zeitText(); $('zeit').textContent = z; $('zeit').classList.toggle('hide', !z);
     if (SP && SP.modus !== 'training') tafelZeigen(`${SP.tore[0]} : ${SP.tore[1]}`, z); else tafelZeigen('ROBOTIK-AG', SP && SP.modus === 'training' ? 'Training' : 'Querpass');
