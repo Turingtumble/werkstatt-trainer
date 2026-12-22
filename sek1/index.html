@@ -90,5 +90,6 @@ document.getElementById('sprung').innerHTML = STUDIO.gruppen.filter(g => sichtba
 document.getElementById('gruppen').innerHTML = STUDIO.gruppen.map(g => { const l = sichtbar(g); return `<section id="${g.id}"><h2>${g.name}</h2><p>${l.length ? g.satz : g.leer || ''}</p><div class="raster">${l.map(karte).join('')}</div></section>` }).join('');
 document.getElementById('schule').innerHTML = karte(STUDIO.spiele.find(s => s.id === 'schule'));
 </script>
+<script src="studio/anzeige.js"></script>
 </body>
 </html>
