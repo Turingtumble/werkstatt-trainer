@@ -3,7 +3,7 @@ window.STAND = {
  "studio/formel.html": "033cfd48a9",
  "studio/block.html": "794b3f3197",
  "mondsprung.html": "130a00667f",
- "querpass.html": "91ca0d6e36",
+ "querpass.html": "07126d4173",
  "mondstation.html": "5fee37fd16",
  "studio/galton.html": "6583946154",
  "studio/gang.html": "ca131dc269",
