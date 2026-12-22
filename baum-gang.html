@@ -204,9 +204,9 @@ function fparse(str) { const s = String(str).replace(/\s/g, ''); let i = 0; if (
 
 (() => {
 'use strict';
-const KLASSISCH = 'baum-gang-klassisch.html' + location.search;
+const ohne3D = () => { document.getElementById('card').innerHTML = '<h1>Baum-Gang braucht 3D-Grafik</h1><p>Dieses Gerät oder dieser Browser zeigt gerade keine 3D-Grafik an. Schließt andere Tabs und ladet die Seite neu oder nehmt ein anderes Gerät.</p><p>Baumdiagramme könnt ihr hier auch ohne 3D üben: in der Baum-Werkstatt.</p><div class="btns"><button class="b" onclick="location.reload()">Neu laden</button><a class="b alt" href="baum-werkstatt.html">Zur Baum-Werkstatt</a></div>'; document.getElementById('ov').classList.remove('hide'); };
 { const t = document.createElement('canvas'); let ok = false; try { ok = !!(window.WebGLRenderingContext && (t.getContext('webgl') || t.getContext('experimental-webgl'))); } catch (e) { }
-  if (!ok || typeof THREE === 'undefined') { location.replace(KLASSISCH); return; } }
+  if (!ok || typeof THREE === 'undefined') { ohne3D(); return; } }
 const $ = id => document.getElementById(id);
 const TOUCH = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
 if (TOUCH) document.body.classList.add('touch');
@@ -214,7 +214,7 @@ const pick = a => a[Math.floor(Math.random() * a.length)];
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 let POS_I = 0;
 // ---------- Szene: heller Flur im Familienzentrum (Tageslicht, freundliche Farben) ----------
-const cv = $('c'); let R; try { R = new THREE.WebGLRenderer({ canvas: cv, antialias: !TOUCH }); } catch (e) { location.replace(KLASSISCH); return; } R.setPixelRatio(Math.min(devicePixelRatio || 1, TOUCH ? 1.5 : 2));
+const cv = $('c'); let R; try { R = new THREE.WebGLRenderer({ canvas: cv, antialias: !TOUCH }); } catch (e) { ohne3D(); return; } R.setPixelRatio(Math.min(devicePixelRatio || 1, TOUCH ? 1.5 : 2));
 const scene = new THREE.Scene(); scene.background = new THREE.Color(0xeef4f8); scene.fog = new THREE.Fog(0xeef4f8, 14, 40);
 const cam = new THREE.PerspectiveCamera(70, 1, 0.05, 80);
 const AMB = new THREE.AmbientLight(0xffffff, 0.42), HEM = new THREE.HemisphereLight(0xfffaf0, 0xc8b8a0, 0.38); scene.add(AMB, HEM); const SUN = new THREE.DirectionalLight(0xfff4e0, 0.22); SUN.position.set(4, 5, 2); scene.add(SUN);
@@ -343,7 +343,7 @@ const lu = e => { if (look && e.pointerId === look.id) { if (Math.hypot(e.client
   jb.addEventListener('pointerdown', e => { audio(); id = e.pointerId; jb.setPointerCapture(id); mv(e); e.preventDefault(); }); jb.addEventListener('pointermove', e => { if (e.pointerId === id) mv(e); });
   const up = () => { id = null; joy.x = joy.y = 0; kn.style.transform = ''; }; jb.addEventListener('pointerup', up); jb.addEventListener('pointercancel', up); }
 $('bHilfe').onclick = () => { if (!paused) hilfe(); }; $('bMenu').onclick = () => { if (!paused) menu(); };
-cv.addEventListener('webglcontextlost', e => { e.preventDefault(); show('<h1>Grafik neu laden</h1><p>Der Browser hat die 3D-Grafik beendet. Bitte die Seite neu laden.</p><div class="btns"><button class="b" onclick="location.reload()">Neu laden</button><a class="b alt" href="' + KLASSISCH + '">Einfache Fassung</a></div>'); });
+cv.addEventListener('webglcontextlost', e => { e.preventDefault(); show('<h1>Grafik neu laden</h1><p>Der Browser hat die 3D-Grafik beendet. Bitte die Seite neu laden.</p><div class="btns"><button class="b" onclick="location.reload()">Neu laden</button><a class="b alt" href="baum-werkstatt.html">Zur Baum-Werkstatt</a></div>'); });
 
 function loop(now) { requestAnimationFrame(loop); const dt = Math.min(0.05, (now - last) / 1000); last = now;
   if (!paused && G && !G.busy) { let f = 0, s = 0; if (keys.has('w') || keys.has('arrowup')) f++; if (keys.has('s') || keys.has('arrowdown')) f--; if (keys.has('d')) s++; if (keys.has('a')) s--;
