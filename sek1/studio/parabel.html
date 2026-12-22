@@ -901,7 +901,7 @@ const QT=[['begriff','🤔 Ich versteh einen Begriff nicht','Erkläre mir den Be
 let askTask=null,askType='stuck';
 const merkeTxt=id=>{const d=document.createElement('div');d.innerHTML=MERKE[id];return [...d.querySelectorAll('li')].map(li=>'- '+li.textContent.replace(/\s+/g,' ').trim()).join('\n')};
 function buildPrompt(st,q,tried,task){const ty=QT.find(x=>x[0]===askType);
-  return `Du bist mein geduldiger Mathe-Tutor. Ich bin 15 und gehe in die 10. Klasse eines Gymnasiums in NRW (Schulbuch: Lambacher Schweizer). Bitte antworte auf Deutsch und sprich mich mit „du“ an.
+  return `Du bist mein geduldiger Mathe-Tutor. Ich lerne an einem Berufskolleg in NRW. Bitte antworte auf Deutsch und sprich mich mit „du“ an.
 
 THEMA
 Quadratische Funktionen – „${st.t}“ (${st.sub}).
@@ -925,24 +925,29 @@ SO HILFST DU MIR AM BESTEN
 5. Stell mir am Ende genau EINE Frage, mit der ich den nächsten Schritt selbst machen kann – und warte auf meine Antwort.
 6. Wenn ich etwas falsch verstanden habe, sag es freundlich, aber klar.
 7. Schreib Formeln einfach (z. B. x², √, ±), ohne LaTeX.`}
-function openAsk(card){const st=curStation();if(!st)return;const log=$('#askLog');
+/* KI-Tutor: eigener Link oder 'off' in 'sek1-tutor' (Lehrkraft-Fenster des Schulgeländes), sonst der Standard-Link; leer = kein Knopf */
+const TUTOR_STD="";
+function tutorUrl(){let u='';try{u=localStorage.getItem('sek1-tutor')||''}catch(e){}if(u==='off')return '';u=u||TUTOR_STD;return /^https:\/\//.test(u)?u:''}
+function openAsk(card){const TU=tutorUrl(),TIPP='Kopiere den Text, öffne den KI-Tutor und füge ihn dort ein. Danach einfach weiterschreiben.'+(/^https:\/\/([^\/]+\.)?fobizz\.com(\/|$)/.test(TU)?' Als Gast kannst du 10 Fragen ohne Anmeldung stellen.':'');const st=curStation();if(!st)return;const log=$('#askLog');
   const open=card||$$('.task:not(.solved)',app).find(t=>!t.closest('.locked')&&t.getBoundingClientRect().bottom>0);askTask=open&&open._t?strip(open._t.q).slice(0,600):'';
-  log.innerHTML=`<h4 style="margin-top:4px">⚡ Schnelle Hilfe</h4><p class="small" style="margin:0 0 8px">Tippe eine Frage an – erst kommt ein Denkanstoß, mehr Hilfe gibt’s, wenn du sie brauchst.</p>`+FAQ[st.id].map((f,i)=>`<div class="faq" data-i="${i}"><button type="button">${f[0]}</button></div>`).join('')+
-   `<h4>🤖 Eigene Frage an ChatGPT – mit Profi-Prompt</h4><p class="small" style="margin:0 0 6px">Schreib deine Frage, wie du sie denkst. Daraus baut das Labor einen ausführlichen Prompt mit allem, was der Bot über dein Thema wissen muss – so bekommst du bessere Antworten und keine fertige Lösung.</p>
+  log.innerHTML=`<h4 style="margin-top:4px">⚡ Schnelle Hilfe</h4><p class="small" style="margin:0 0 8px">Tippe eine Frage an – erst kommt ein Denkanstoß, mehr Hilfe gibt’s, wenn du sie brauchst.</p>`+FAQ[st.id].map((f,i)=>`<div class="faq" data-i="${i}"><button type="button">${f[0]}</button></div>`).join('')+(!TU?'<p class="small" style="margin:12px 0 0">Hakt es noch? Dann ruf deine Lehrkraft dazu.</p>':
+   `<h4>🤖 Eigene Frage an den KI-Tutor</h4><p class="small" style="margin:0 0 6px">Schreib deine Frage, wie du sie denkst. Daraus baut das Labor einen ausführlichen Text mit allem, was der KI-Tutor über dein Thema wissen muss. So hilft er dir beim nächsten Schritt und verrät nicht die Lösung. Schreib keine Namen hinein.</p>
    <p style="margin:8px 0 0;font-weight:700">Was brauchst du?</p><div class="chips">${QT.map(q=>`<button type="button" data-q="${q[0]}" class="${q[0]===askType?'on':''}">${q[1]}</button>`).join('')}</div>
    <textarea id="askQ" rows="2" placeholder="Deine Frage, z. B.: Warum steht bei (x + 2)² die Parabel links?"></textarea>
    <p style="margin:10px 0 4px;font-weight:700" id="askTl">Was hast du schon versucht? <span class="small">(optional)</span></p><textarea id="askTr" rows="2" placeholder="z. B. Ich habe 2 eingesetzt und 9 bekommen …"></textarea>
    ${askTask?`<label class="ck"><input type="checkbox" id="askWt" checked style="width:22px;height:22px"> Aktuelle Aufgabe mitschicken</label><p class="small" style="margin:-6px 0 0 30px">„${esc(askTask.slice(0,140))}${askTask.length>140?' …':''}“</p>`:''}
-   <div class="row"><button class="btn" type="button" id="askB">✨ Profi-Prompt bauen</button></div>
-   <div id="askOut" style="display:none"><h4>Dein Prompt</h4><textarea class="pr" id="askPr"></textarea><div class="row"><button class="btn" type="button" id="askC">📋 Kopieren</button><a class="btn ghost" href="https://chatgpt.com" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none">ChatGPT öffnen ↗</a></div><p class="small" id="askM" style="margin:8px 0 0">Tipp: In ChatGPT den <b>Lernmodus</b> einschalten und den Prompt einfügen. Danach einfach weiter mit dem Bot schreiben.</p></div>`;
+   <div class="row"><button class="btn" type="button" id="askB">✨ Text für den KI-Tutor bauen</button></div>
+   <div id="askOut" style="display:none"><h4>Dein Text</h4><textarea class="pr" id="askPr"></textarea><div class="row"><button class="btn" type="button" id="askC">📋 Kopieren</button><a class="btn ghost" id="askGo" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none">KI-Tutor öffnen ↗</a></div><p class="small" id="askM" style="margin:8px 0 0"></p></div>`);
   $$('.faq',log).forEach(box=>{const f=FAQ[st.id][+box.dataset.i];let lv=0;$('button',box).onclick=()=>{if(lv)return;add()};
     const add=()=>{const L=['Denkanstoß','Hinweis','Erklärung'];box.querySelector('.more')?.remove();box.insertAdjacentHTML('beforeend',`<div class="lv"><b>${L[lv]}:</b> ${f[1][lv]}</div>`);lv++;
       if(lv<3){box.insertAdjacentHTML('beforeend','<button type="button" class="btn ghost more">Mehr Hilfe</button>');$('.more',box).onclick=add}}});
+  if(!TU){$('#askP').classList.add('show');$('#askBg').classList.add('show');$('#askBtn').style.display='none';log.scrollTop=0;return}
+  $('#askGo').href=TU;
   const setT=()=>{$$('.chips button',log).forEach(b=>b.classList.toggle('on',b.dataset.q===askType));$('#askTl').innerHTML=askType==='check'?'Dein Rechenweg und dein Ergebnis:':'Was hast du schon versucht? <span class="small">(optional)</span>'};
   $$('.chips button',log).forEach(b=>b.onclick=()=>{askType=b.dataset.q;setT()});setT();
   $('#askB').onclick=()=>{const q=$('#askQ').value.trim();if(!q){$('#askQ').focus();$('#askQ').placeholder='Schreib hier zuerst deine Frage hinein 🙂';return}
-    const wt=$('#askWt');$('#askPr').value=buildPrompt(st,q,$('#askTr').value.trim(),wt&&wt.checked?askTask:'');$('#askOut').style.display='';$('#askM').innerHTML='Tipp: In ChatGPT den <b>Lernmodus</b> einschalten und den Prompt einfügen. Danach einfach weiter mit dem Bot schreiben.';$('#askOut').scrollIntoView({behavior:'smooth',block:'start'})};
-  $('#askC')&&($('#askC').onclick=()=>{const txt=$('#askPr').value;const done=()=>{$('#askM').innerHTML='<b>Kopiert ✓</b> Jetzt ChatGPT öffnen, Lernmodus an und einfügen.'};
+    const wt=$('#askWt');$('#askPr').value=buildPrompt(st,q,$('#askTr').value.trim(),wt&&wt.checked?askTask:'');$('#askOut').style.display='';$('#askM').textContent=TIPP;$('#askOut').scrollIntoView({behavior:'smooth',block:'start'})};
+  $('#askC')&&($('#askC').onclick=()=>{const txt=$('#askPr').value;const done=()=>{$('#askM').innerHTML='<b>Kopiert ✓</b> Jetzt den KI-Tutor öffnen und einfügen.'};
     const fb=()=>{const ta=$('#askPr');ta.focus();ta.select();try{document.execCommand('copy');done()}catch(e){$('#askM').textContent='Kopieren klappt hier nicht – markiere den Text und kopiere ihn selbst.'}};
     try{navigator.clipboard.writeText(txt).then(done,fb)}catch(e){fb()}});
   $('#askP').classList.add('show');$('#askBg').classList.add('show');$('#askBtn').style.display='none';log.scrollTop=0}

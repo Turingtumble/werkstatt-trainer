@@ -72,7 +72,6 @@ const ERSETZEN = [
 // [Spiel]: Prüfsumme der herausgelösten Fassung, auf der die neuere beruht. Ändert sie sich, muss jemand entscheiden:
 // Steckt der neue Stand jetzt im Hauptspiel, die Zeile löschen. Sonst die neuere Fassung auf die neue Vorlage übertragen und die Prüfsumme anpassen.
 const VORAUS = {
-  block: 'c0ed2de97399571a', // Bau-Missionen mit Figuren und Szenen, 22.12.2026
 };
 
 // Seit dem 22.12.2026 nicht mehr im Studio. Im Hauptspiel können sie noch stecken, eine eigene Seite bekommen sie nicht.

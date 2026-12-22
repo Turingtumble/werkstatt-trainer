@@ -25,6 +25,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#111;font-family:"Helv
 .regel span:nth-child(odd){font-size:24px;text-align:center}
 .btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
 button{font:inherit;cursor:pointer}
+.card .btns{position:sticky;bottom:-22px;background:#f7f6f0;margin:14px -24px -22px;padding:10px 24px 14px;z-index:2}
 .b{background:#1f4aa8;color:#fff;border:0;border-radius:5px;padding:12px 18px;font-size:17px;font-weight:700}
 .b.alt{background:transparent;color:#1d2430;border:2px solid #1d2430}
 .lvl{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-top:12px}
@@ -204,7 +205,8 @@ const REGEL = `<div class="regel"><span>${FR ? '🌿' : '🕯️'}</span><span>D
 function menu() { show(`<h1>${FR ? '🌿' : '🕯️'} Der endlose Gang</h1><p>${FR ? 'Unter dem W-Gebäude führt ein heller Verbindungsgang mit großen Fenstern und Pflanzen hinaus zum Schulhof, doch' : 'Unter dem W-Gebäude, dem Hanggebäude, liegen alte Katakomben. Ein Gang soll hinaus zum Schulhof führen, doch'} der Gang zum Ausgang hört nicht auf: Immer wieder landest du am selben Schild. Nur wer genau hinschaut, kommt hier raus.</p>
   <div class="wozu"><b>Wozu?</b> Fehler finden ist eine echte Mathe-Fähigkeit: Überschlagen, nachrechnen, einen Graphen mit seiner Gleichung vergleichen. Genau das brauchst du auch bei Klassenarbeiten, beim Einkaufen und im Beruf.</div>
   <h2>Wo ist was?</h2>${REGEL}<p class="small" style="margin:6px 0">Stimmung: <button class="b alt" id="stm" style="padding:4px 12px;font-size:14px">${FR ? '🌿 freundlich' : '🕯️ spannend'} · wechseln</button></p><h2>Wähle deine Stufe</h2><div class="lvl">${STUFEN.map((s, i) => `<button data-s="${i}"><b>${s.nr} · ${s.t}</b>${s.s}${SAVE.best[s.id] ? '<br><span class="small">✓ schon entkommen</span>' : ''}</button>`).join('')}</div>
-  <p class="small">${TOUCH ? 'Joystick links: laufen · rechts wischen: umschauen' : 'W A S D oder Pfeiltasten: laufen · Maus ziehen: umschauen · Umschalt: rennen · M: Menü'}</p>`);
+  <p class="small">${TOUCH ? 'Joystick links: laufen · rechts wischen: umschauen' : 'W A S D oder Pfeiltasten: laufen · Maus ziehen: umschauen · Umschalt: rennen · M: Menü'}</p>${G && !G.fertig ? '<div class="btns"><button class="b" id="weiter">▶ Weiterspielen</button></div>' : ''}`);
+  if ($('weiter')) { $('weiter').onclick = hide; $('weiter').focus({ preventScroll: true }) }
   card.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { audio(); start(STUFEN[+b.dataset.s]) }) }
 function start(st) { G = { st, n: 0, ok: 0, err: 0, t0: performance.now(), busy: false }; newLoop(); hud(); hide(); msg('AUSGANG 0', 'Lies die Plakate. Fehler? Umkehren!', 2800) }
 function decide(back) { if (G.busy) return; G.busy = true; const right = back ? G.anomaly >= 0 : G.anomaly < 0; $('fade').style.opacity = 1;
@@ -216,8 +218,8 @@ function decide(back) { if (G.busy) return; G.busy = true; const right = back ? 
       const img = an ? an.c.toDataURL() : null, ex = an ? (typeof an.p.expl === 'function' ? an.p.expl(true) : an.p.expl) : '';
       show(`<h1>Zurück auf Ausgang 0</h1>${back && !an ? '<p>Du bist umgekehrt – aber diesmal stimmten <b>alle</b> Plakate.</p>' : `<p>Du bist weitergegangen – aber auf dem Plakat <b>${esc(an.p.kat)}</b> war ein Fehler:</p><div class="rv"><img src="${img}" alt=""><div><b>So wäre es richtig:</b><br>${esc(ex)}</div></div>`}
         <div class="btns"><button class="b" id="go">Neuer Versuch</button><button class="b alt" id="mn">Menü</button></div>`);
-      $('go').onclick = () => { newLoop(); hud(); hide(); $('fade').style.opacity = 0; G.busy = false }; $('mn').onclick = () => { $('fade').style.opacity = 0; G.busy = false; menu() } } }, 380) }
-function win() { SAVE.best[G.st.id] = 1; store(); const s = Math.round((performance.now() - G.t0) / 1000);
+      $('go').onclick = () => { newLoop(); hud(); hide(); $('fade').style.opacity = 0; G.busy = false }; $('mn').onclick = () => { newLoop(); hud(); $('fade').style.opacity = 0; G.busy = false; menu() } } }, 380) }
+function win() { G.fertig = 1; SAVE.best[G.st.id] = 1; store(); const s = Math.round((performance.now() - G.t0) / 1000);
   show(`<h1>☀️ Draußen!</h1><p>Du hast den endlosen Gang auf <b>${G.st.nr}</b> verlassen – in ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')} min, mit ${G.err} ${G.err === 1 ? 'Fehlentscheidung' : 'Fehlentscheidungen'}.</p><p>Die Tür springt auf, du stehst wieder auf dem Schulhof.</p><div class="btns"><button class="b" id="mn">Menü</button>${EMB ? '<button class="b alt" id="lon">Zurück zum Schulhof</button>' : ''}</div>`); $('mn').onclick = () => menu();
   if (EMB) { try { parent.postMessage({ gang: 1, stufe: G.st.id, sek: s, fehler: G.err }, '*') } catch (e) { } const l = $('lon'); if (l) l.onclick = () => { try { parent.postMessage({ gang: 1, zurueck: 1 }, '*') } catch (e) { } } } }
 
