@@ -4982,7 +4982,7 @@ function introFilm(){const ST=WELT.ST,b=G.boden(ST.x,ST.z),I=modusSatz(DATEN.int
 // ---------- Menü ----------
 function menue(){UI.karte(`<h2>☰ Menü</h2>
   <div class="rowl"><button class="btn dark" id="mK">🗺️ Karte</button>${SEK1?'<button class="btn dark" id="mC">🔑 Spielstand-Code zeigen</button><button class="btn dark" id="mE">⌨️ Code eingeben</button>':''}</div>
-  <h3>Missionen in Menden</h3><div class="box">${[['teilelager',DATEN.missionen.teilelager+' · Prozentrechnung · Pflicht'],['wetterstation',DATEN.missionen.wetterstation+' · Mittelwert, Median, Spannweite · Pflicht']].map(([k,t])=>(Sek1.istErledigt(WELT_ID,k)?'✅ ':'⬜ ')+t).join('<br>')}</div>
+  <h3>Missionen in Menden</h3><div class="box">${[['teilelager',DATEN.missionen.teilelager+' · Prozentrechnung · Basis'],['wetterstation',DATEN.missionen.wetterstation+' · Mittelwert, Median, Spannweite · Basis']].map(([k,t])=>(Sek1.istErledigt(WELT_ID,k)?'✅ ':'⬜ ')+t).join('<br>')}</div>
   <h3>Steuerung</h3><p class="small">W A S D oder Pfeiltasten fahren · Shift schneller · Maus ziehen: umsehen · Mausrad: Zoom · E: sprechen, ablesen · M: Karte · Leertaste: Dialog weiter · Esc: Menü</p>
   <h3>Grafik</h3><div class="rowl"><button class="btn sec" style="color:#1d2433;border-color:#999" id="mG">${QUAL?'Grafik: normal → einfach':'Grafik: einfach → normal'}</button></div>
   <h3>Für Lehrkräfte</h3><div class="rowl"><input class="codein" id="mPin" placeholder="Lehrer-PIN" style="width:200px;text-transform:none"><button class="btn sec" style="color:#1d2433;border-color:#999" id="mL">Öffnen</button></div><div id="mLb"></div>

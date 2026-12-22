@@ -145,7 +145,7 @@ const floorT = ctex(256, 256, (g, w, h) => { g.fillStyle = FR ? '#b08a5e' : '#4b
 const wallM = new THREE.MeshLambertMaterial({ map: tileT }), stripeM = new THREE.MeshLambertMaterial({ color: FR ? 0x5a9e5c : 0x3b2f22 }), dark = new THREE.MeshBasicMaterial({ color: FR ? 0xdfeaf2 : 0x050608 });
 const mid = (Z0 + Z1) / 2, len = Z0 - Z1;
 for (const s of [-1, 1]) { const w = new THREE.Mesh(new THREE.PlaneGeometry(len, Hh), wallM); w.position.set(s * Wd / 2, Hh / 2, mid); w.rotation.y = -s * Math.PI / 2; scene.add(w);
-  const st = new THREE.Mesh(new THREE.PlaneGeometry(len, 0.18), stripeM); st.position.set(s * (Wd / 2 - 0.01), 2.35, mid); st.rotation.y = -s * Math.PI / 2; scene.add(st);
+  const st = new THREE.Mesh(new THREE.PlaneGeometry(len, 0.18), stripeM); st.position.set(s * (Wd / 2 - 0.03), 2.35, mid); st.rotation.y = -s * Math.PI / 2; scene.add(st);
   const yl = new THREE.Mesh(new THREE.PlaneGeometry(len, 0.08), new THREE.MeshBasicMaterial({ color: FR ? 0x9ccc7a : 0x2a241d })); yl.rotation.x = -Math.PI / 2; yl.position.set(s * (Wd / 2 - 0.35), 0.005, mid); scene.add(yl) }
 { const f = new THREE.Mesh(new THREE.PlaneGeometry(Wd, len), new THREE.MeshLambertMaterial({ map: floorT })); f.rotation.x = -Math.PI / 2; f.position.set(0, 0, mid); scene.add(f);
   const c = new THREE.Mesh(new THREE.PlaneGeometry(Wd, len), new THREE.MeshLambertMaterial({ color: FR ? 0xfbfaf6 : 0x3a342c })); c.rotation.x = Math.PI / 2; c.position.set(0, Hh, mid); scene.add(c);
