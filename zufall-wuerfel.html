@@ -87,7 +87,7 @@ table.dev th{background:#E8F1FA}
 <div class="wrap">
   <header><span class="area">Stochastik</span><h1>Zufall und zwei Würfel</h1><span class="pill" id="pts">0 Punkte</span></header>
   <main id="app"></main>
-  <footer><b>Stochastik</b> · Qualität in Zahlen · UE01 Woche 1 · Lernspiel Zufall · v1.1</footer>
+  <footer><b>Stochastik</b> · Qualität in Zahlen · UE01 · Lernspiel Zufall · v1.1</footer>
 </div>
 <script>
 
@@ -127,7 +127,7 @@ function nextBtn(c) { const b = document.createElement('button'); b.className = 
 function finish() {
   const r = L.score / L.max, stars = r >= .9 ? 3 : r >= .6 ? 2 : r >= .3 ? 1 : 0;
   const best = store.get('best', {}); if ((best[L.id] || 0) < stars) { best[L.id] = stars; store.set('best', best); }
-  const msg = stars === 3 ? 'Stark! Ihr habt das sicher drauf.' : stars === 2 ? 'Gut! Ein paar Fehler waren dabei. Spielt die Stufe ruhig noch einmal.' : 'Schaut euch noch einmal den Merkkasten im Wochenblatt an und versucht es dann erneut.';
+  const msg = stars === 3 ? 'Stark! Ihr habt das sicher drauf.' : stars === 2 ? 'Gut! Ein paar Fehler waren dabei. Spielt die Stufe ruhig noch einmal.' : 'Schaut euch noch einmal den Merkkasten auf eurem Arbeitsblatt an und versucht es dann erneut.';
   app.innerHTML = `<div class="card end"><h2>Stufe ${L.id} geschafft</h2><div class="big">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>
     <p><b>${L.score} von ${L.max} Punkten</b></p><p>${msg}</p>
     <button class="btn" id="again">Noch einmal (neue Aufgaben)</button><button class="btn sec" id="home">Zur Übersicht</button></div>`;
@@ -190,7 +190,7 @@ function showGrid(task, el) {
 }
 
 const PFX = 'fhr_wuerfel_';
-const INTRO = `<h2>Zufall und zwei Würfel</h2><p>Hier übt ihr, was ihr in Woche 1 bei Brandt Fahrzeugtechnik braucht: relative Häufigkeiten, Laplace-Wahrscheinlichkeiten mit dem 36er-Raster und Prognosen. <b>Startet mit dem Würfel-Labor</b> (passt zu Aufgabe 1.4).</p>
+const INTRO = `<h2>Zufall und zwei Würfel</h2><p>Hier übt ihr, was ihr bei Brandt Fahrzeugtechnik braucht: relative Häufigkeiten, Laplace-Wahrscheinlichkeiten mit dem 36er-Raster und Prognosen. <b>Startet mit dem Würfel-Labor</b> (passt zu Aufgabe 1.4).</p>
 <p>Ihr habt bei jeder Aufgabe zwei Versuche. Kommazahlen dürft ihr mit Komma eingeben.</p>`;
 const LEVELS = [
   { id: 1, c: '#1F4E79', t: 'Relative Häufigkeit', d: 'Anteil aus Zählergebnissen berechnen' },

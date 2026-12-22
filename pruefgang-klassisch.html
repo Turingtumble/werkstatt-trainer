@@ -181,7 +181,7 @@ function nextBtn(c) { const b = document.createElement('button'); b.className = 
 function finish() {
   const r = L.score / L.max, stars = r >= .9 ? 3 : r >= .6 ? 2 : r >= .3 ? 1 : 0;
   const best = store.get('best', {}); if ((best[L.id] || 0) < stars) { best[L.id] = stars; store.set('best', best); }
-  const msg = stars === 3 ? 'Stark! Ihr habt das sicher drauf.' : stars === 2 ? 'Gut! Ein paar Fehler waren dabei. Spielt die Stufe ruhig noch einmal.' : 'Schaut euch noch einmal den Merkkasten im Wochenblatt an und versucht es dann erneut.';
+  const msg = stars === 3 ? 'Stark! Ihr habt das sicher drauf.' : stars === 2 ? 'Gut! Ein paar Fehler waren dabei. Spielt die Stufe ruhig noch einmal.' : 'Schaut euch noch einmal den Merkkasten auf eurem Arbeitsblatt an und versucht es dann erneut.';
   app.innerHTML = `<div class="card end"><h2>Stufe ${L.id} geschafft</h2><div class="big">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>
     <p><b>${L.score} von ${L.max} Punkten</b></p><p>${msg}</p>
     <button class="btn" id="again">Noch einmal (neue Aufgaben)</button><button class="btn sec" id="home">Zur Übersicht</button></div>`;
@@ -270,7 +270,9 @@ function makeCode(name, game, y, w) { let h = cyrb53(normName(name) + '|' + game
   for (let i = 0; i < 6; i++) { s += CODE_ALPH[h % 24]; h = Math.floor(h / 24); } return s.slice(0, 3) + '-' + s.slice(3); }
 
 const PFX = 'fhr_pruefgang_'; let GAME_ID = 'pruefgang-w1'; const GOAL = 8;
-const GANG = { a: 'Prüfgang Woche 1', w2: 'Prüfgang Woche 2', b: 'Prüfgang Woche 1 und 5' };
+const GANG = { a: 'Prüfgang Häufigkeit', w2: 'Prüfgang Ereignisse', b: 'Prüfgang Messreihen' };
+/* Gespeicherte Codes tragen noch die alten Namen mit Wochenangabe */
+const GANG_ALT = { 'Prüfgang Woche 1': GANG.a, 'Prüfgang Woche 2': GANG.w2, 'Prüfgang Woche 1 und 5': GANG.b };
 const W1TYPES = ['relH', 'kiste', 'summe', 'wuerfel', 'pasch'];   /* ohne Prognose n · P: erst ab Woche 5 (Hannes 15.12.) */
 /* ---------- Halle (eigene Draufsicht) ---------- */
 /* ---------- 3D-Gang (Canvas 2D mit Perspektive, ohne WebGL) ---------- */
@@ -591,16 +593,16 @@ function home() {
     <p>Wählt euren Gang. Unten rechts gibt es einen Rechner.</p></div>
     <div class="card"><h2>Name für den Code</h2><p>Vorname und erster Buchstabe des Nachnamens. Der Code gilt nur für diesen Namen.</p>
       <div class="inrow"><label for="nm">Name</label><input id="nm" style="width:220px" autocomplete="off" placeholder="z. B. Lena K." value="${(store.get('name', '') || '').replace(/"/g, '')}"></div>
-      <button class="btn" id="go">Prüfgang Woche 1</button><div class="hint">Häufigkeit, Laplace, zwei Würfel</div>
-      <button class="btn" id="go3">Prüfgang Woche 2</button><div class="hint">Gegenereignis, Mengen, UND und ODER, Additionssatz, Vierfeldertafel</div>
-      <button class="btn sec" id="go2">Prüfgang Woche 1 und 5 (erst ab Woche 5)</button><div class="hint">Woche 1 und dazu Mittelwert, Median, Streuung, Diagramme</div><div class="fb" id="fb"></div>
+      <button class="btn" id="go">${GANG.a}</button><div class="hint">Häufigkeit, Laplace, zwei Würfel</div>
+      <button class="btn" id="go3">${GANG.w2}</button><div class="hint">Gegenereignis, Mengen, UND und ODER, Additionssatz, Vierfeldertafel</div>
+      <button class="btn sec" id="go2">${GANG.b} (erst, wenn ihr Messreihen hattet)</button><div class="hint">Mittelwert, Median, Streuung, Diagramme, dazu Häufigkeit und Laplace</div><div class="fb" id="fb"></div>
       ${last ? codeBox(last) : ''}</div>`;
   $('#nm').oninput = e => store.set('name', e.target.value);
   const start = mode => { const nm = $('#nm').value; if (normName(nm).length < 2) { fb($('#fb'), false, 'Bitte zuerst den Namen eintragen.'); return; }
     recent = []; GAME_ID = mode === 'a' ? 'pruefgang-w1' : mode === 'w2' ? 'pruefgang-w2' : 'pruefgang'; G = { n: 0, best: 0, name: nm.trim(), st: null, mode }; show(); };
   $('#go').onclick = () => start('a'); $('#go3').onclick = () => start('w2'); $('#go2').onclick = () => start('b');
 }
-function codeBox(c) { return `<div class="code"><div class="hint">Code für ${c.name}${c.gang ? ' · ' + c.gang : ''} · KW ${c.w}/${c.y}</div><div class="cbig">${c.code}</div>
+function codeBox(c) { return `<div class="code"><div class="hint">Code für ${c.name}${c.gang ? ' · ' + (GANG_ALT[c.gang] || c.gang) : ''} · KW ${c.w}/${c.y}</div><div class="cbig">${c.code}</div>
   <div class="hint">Tragt den Code in die Teams-Aufgabe ein. Er gilt nur für euren Namen.</div></div>`; }
 function show(walk) {
   G.st = station();

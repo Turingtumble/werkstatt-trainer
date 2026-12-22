@@ -110,7 +110,7 @@ table.kz th{background:#E8F1FA}
 <div class="wrap">
   <header><span class="area">Stochastik</span><h1>Maschinen-Duell</h1><span class="pill" id="pts">0 Punkte</span></header>
   <main id="app"></main>
-  <footer><b>Stochastik</b> · Qualität in Zahlen · UE01 Woche 5 · Lernspiel · v1.2</footer>
+  <footer><b>Stochastik</b> · Qualität in Zahlen · UE01 · Lernspiel · v1.2</footer>
 </div>
 <script>
 
@@ -150,7 +150,7 @@ function nextBtn(c) { const b = document.createElement('button'); b.className = 
 function finish() {
   const r = L.score / L.max, stars = r >= .9 ? 3 : r >= .6 ? 2 : r >= .3 ? 1 : 0;
   const best = store.get('best', {}); if ((best[L.id] || 0) < stars) { best[L.id] = stars; store.set('best', best); }
-  const msg = stars === 3 ? 'Stark! Ihr habt das sicher drauf.' : stars === 2 ? 'Gut! Ein paar Fehler waren dabei. Spielt die Stufe ruhig noch einmal.' : 'Schaut euch noch einmal den Merkkasten im Wochenblatt an und versucht es dann erneut.';
+  const msg = stars === 3 ? 'Stark! Ihr habt das sicher drauf.' : stars === 2 ? 'Gut! Ein paar Fehler waren dabei. Spielt die Stufe ruhig noch einmal.' : 'Schaut euch noch einmal den Merkkasten auf eurem Arbeitsblatt an und versucht es dann erneut.';
   app.innerHTML = `<div class="card end"><h2>Stufe ${L.id} geschafft</h2><div class="big">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>
     <p><b>${L.score} von ${L.max} Punkten</b></p><p>${msg}</p>
     <button class="btn" id="again">Noch einmal (neue Aufgaben)</button><button class="btn sec" id="home">Zur Übersicht</button></div>`;
@@ -255,7 +255,7 @@ function startLevel(id) { L = { id, tasks: GEN[id](), i: 0, score: 0, max: 0, na
 function finish() {
   const r = L.score / L.max, stars = r >= .9 ? 3 : r >= .6 ? 2 : r >= .3 ? 1 : 0;
   const best = store.get('best', {}); if ((best[L.id] || 0) < stars) { best[L.id] = stars; store.set('best', best); }
-  const msg = stars === 3 ? 'Stark! Ihr habt das sicher drauf.' : stars === 2 ? 'Gut! Ein paar Fehler waren dabei. Spielt die Stufe ruhig noch einmal.' : 'Schaut euch noch einmal den Merkkasten im Wochenblatt an und versucht es dann erneut.';
+  const msg = stars === 3 ? 'Stark! Ihr habt das sicher drauf.' : stars === 2 ? 'Gut! Ein paar Fehler waren dabei. Spielt die Stufe ruhig noch einmal.' : 'Schaut euch noch einmal den Merkkasten auf eurem Arbeitsblatt an und versucht es dann erneut.';
   let extra = '';
   if (L.id === 3 && stars === 3) {
     if (normName(L.name).length >= 2) { const k = isoWeek(new Date()), c = { name: L.name.trim(), code: makeCode(L.name, GAME_ID, k.y, k.w), y: k.y, w: k.w };
@@ -269,7 +269,7 @@ function finish() {
 }
 
 const PFX = 'fhr_duell_'; const GAME_ID = 'duell';
-const INTRO = `<h2>Maschinen-Duell</h2><p>Zwei Maschinen bohren die Bremsklammer, Sollmaß 8,00 mm. Wer arbeitet gleichmäßiger? Ihr lernt, Streuung zu sehen und die Standardabweichung s zu schätzen (Messreihen, Woche 5).</p>
+const INTRO = `<h2>Maschinen-Duell</h2><p>Zwei Maschinen bohren die Bremsklammer, Sollmaß 8,00 mm. Wer arbeitet gleichmäßiger? Ihr lernt, Streuung zu sehen und die Standardabweichung s zu schätzen (Thema Messreihen).</p>
 <p>Ihr habt bei jeder Aufgabe zwei Versuche.</p>`;
 const LEVELS = [
   { id: 1, c: '#1F4E79', t: 'Wer streut mehr?', d: 'Zwei Messreihen im Punktbild vergleichen' },
