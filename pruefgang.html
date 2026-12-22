@@ -115,7 +115,7 @@ function nextBtn(c) { const b = document.createElement('button'); b.className = 
 function finish() {
   const r = L.score / L.max, stars = r >= .9 ? 3 : r >= .6 ? 2 : r >= .3 ? 1 : 0;
   const best = store.get('best', {}); if ((best[L.id] || 0) < stars) { best[L.id] = stars; store.set('best', best); }
-  const msg = stars === 3 ? 'Stark! Ihr habt das sicher drauf.' : stars === 2 ? 'Gut! Ein paar Fehler waren dabei. Spielt die Stufe ruhig noch einmal.' : 'Schaut euch noch einmal den Merkkasten im Wochenblatt an und versucht es dann erneut.';
+  const msg = stars === 3 ? 'Stark! Ihr habt das sicher drauf.' : stars === 2 ? 'Gut! Ein paar Fehler waren dabei. Spielt die Stufe ruhig noch einmal.' : 'Schaut euch noch einmal den Merkkasten auf eurem Arbeitsblatt an und versucht es dann erneut.';
   app.innerHTML = `<div class="card end"><h2>Stufe ${L.id} geschafft</h2><div class="big">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>
     <p><b>${L.score} von ${L.max} Punkten</b></p><p>${msg}</p>
     <button class="btn" id="again">Noch einmal (neue Aufgaben)</button><button class="btn sec" id="home">Zur Übersicht</button></div>`;
@@ -203,7 +203,9 @@ function makeCode(name, game, y, w) { let h = cyrb53(normName(name) + '|' + game
   for (let i = 0; i < 6; i++) { s += CODE_ALPH[h % 24]; h = Math.floor(h / 24); } return s.slice(0, 3) + '-' + s.slice(3); }
 
 const PFX = 'fhr_pruefgang_'; let GAME_ID = 'pruefgang-w1'; const GOAL = 8;
-const GANG = { a: 'Prüfgang Woche 1', w2: 'Prüfgang Woche 2', b: 'Prüfgang Woche 1 und 5' };
+const GANG = { a: 'Prüfgang Häufigkeit', w2: 'Prüfgang Ereignisse', b: 'Prüfgang Messreihen' };
+/* Gespeicherte Codes tragen noch die alten Namen mit Wochenangabe */
+const GANG_ALT = { 'Prüfgang Woche 1': GANG.a, 'Prüfgang Woche 2': GANG.w2, 'Prüfgang Woche 1 und 5': GANG.b };
 const W1TYPES = ['relH', 'kiste', 'summe', 'wuerfel', 'pasch'];   /* ohne Prognose n · P: erst ab Woche 5 (Hannes 15.12.) */
 /* ---------- Halle (eigene Draufsicht) ---------- */
 /* ---------- Hilfen ---------- */
@@ -523,7 +525,7 @@ const posters = SLOTS.map(([s, z]) => { const g = new THREE.Group(); g.position.
 // ---------- Spielzustand ----------
 const MODES = { a: { t: GANG.a, s: 'Häufigkeit, Laplace, zwei Würfel', id: 'pruefgang-w1', keys: () => W1TYPES },
   w2: { t: GANG.w2, s: 'Gegenereignis, Mengen, UND und ODER, Additionssatz, Vierfeldertafel', id: 'pruefgang-w2', keys: () => W2TYPES },
-  b: { t: GANG.b + ' (erst ab Woche 5)', s: 'Woche 1 und dazu Mittelwert, Median, Streuung, Diagramme', id: 'pruefgang', keys: () => Object.keys(TYPES).filter(k => !W2TYPES.includes(k)) } };
+  b: { t: GANG.b + ' (erst, wenn ihr Messreihen hattet)', s: 'Mittelwert, Median, Streuung, Diagramme, dazu Häufigkeit und Laplace', id: 'pruefgang', keys: () => Object.keys(TYPES).filter(k => !W2TYPES.includes(k)) } };
 const P = { x: 0, z: 0, yaw: 0, pitch: 0, bob: 0 }, keys = new Set(), joy = { x: 0, y: 0 };
 let paused = true, last = performance.now(), lastKeys = [];
 function newLoop() {
@@ -548,12 +550,12 @@ function show(html) { parkHbk(); card.innerHTML = html; ov.classList.remove('hid
 function hide() { ov.classList.add('hide'); paused = false; last = performance.now() }
 function msg(t, sub, ms = 2600) { const m = $('msg'); m.innerHTML = t + (sub ? `<small>${sub}</small>` : ''); m.style.opacity = 1; clearTimeout(msg.t); msg.t = setTimeout(() => m.style.opacity = 0, ms) }
 const imgOf = c => { try { return c.toDataURL(); } catch (e) { return ''; } };
-const codeBox = c => `<div class="code"><small>Code für ${esc(c.name)} · ${esc(c.gang || '')} · KW ${c.w}/${c.y}</small><div class="cbig">${c.code}</div><small>Tragt den Code in die Teams-Aufgabe ein. Er gilt nur für euren Namen.</small></div>`;
+const codeBox = c => `<div class="code"><small>Code für ${esc(c.name)} · ${esc(GANG_ALT[c.gang] || c.gang || '')} · KW ${c.w}/${c.y}</small><div class="cbig">${c.code}</div><small>Tragt den Code in die Teams-Aufgabe ein. Er gilt nur für euren Namen.</small></div>`;
 const REGEL = `<div class="regel"><span>🚶</span><span>Ihr geht durch den hellen Flur im Prüfzentrum zum Messraum. An den Wänden hängen <b>vier Prüfprotokolle</b>.</span><span>🔍</span><span>Manchmal steckt in <b>einem</b> Protokoll ein <b>Fehler</b>.</span><span>↩️</span><span>Fehler entdeckt? <b>Dreht um</b>, geht zurück durch den roten Durchgang und zeigt, welches Protokoll falsch war.</span><span>⬆️</span><span>Alles korrekt? <b>Geht geradeaus weiter</b> durch den grünen Durchgang.</span><span>8️⃣</span><span>Richtig entschieden: Die Prüfstelle zählt hoch. Falsch: zurück auf <b>Prüfstelle 0</b>. Bei 8 seid ihr draußen und bekommt euren Code.</span></div>`;
 const STEUER = () => TOUCH ? 'Joystick links: laufen · rechts wischen: umschauen · Plakat antippen: vergrößern' : 'W A S D oder Pfeiltasten: laufen · Maus ziehen: umschauen · Plakat anklicken: vergrößern · H: Hilfe · M: Menü';
 function menu(weiter) { const mitten = weiter === true && !!G; // mitten im Lauf geöffnet: Rückweg anbieten
   const last = store.get('code', null), nm = store.get('name', '') || '';
-  show(`<h1>Prüfgang</h1>${mitten ? '<div class="btns" style="margin:4px 0 10px"><button class="b" id="wp">Weiter prüfen</button></div><p><b>Oder neu anfangen:</b> Wählt unten einen Gang.</p>' : ''}<p>Ihr seid QS-Azubis bei Brandt Fahrzeugtechnik. Auf dem Weg zum Messraum kommt ihr durch den Flur mit den Prüfprotokollen der Woche. Nach jedem Abschnitt beginnt der Flur von vorn, mit neuen Protokollen. Wer acht Abschnitte richtig beurteilt, ist am Messraum und bekommt den Code.</p>
+  show(`<h1>Prüfgang</h1>${mitten ? '<div class="btns" style="margin:4px 0 10px"><button class="b" id="wp">Weiter prüfen</button></div><p><b>Oder neu anfangen:</b> Wählt unten einen Gang.</p>' : ''}<p>Ihr seid QS-Azubis bei Brandt Fahrzeugtechnik. Auf dem Weg zum Messraum kommt ihr durch den Flur mit den Prüfprotokollen. Nach jedem Abschnitt beginnt der Flur von vorn, mit neuen Protokollen. Wer acht Abschnitte richtig beurteilt, ist am Messraum und bekommt den Code.</p>
   <details class="dt"><summary><b>Spielregeln</b> (antippen)</summary>${REGEL}</details>
   <div class="row"><label for="nm"><b>Name für den Code</b><br><small>Vorname und erster Buchstabe des Nachnamens</small></label><input id="nm" autocomplete="off" placeholder="z. B. Lena K." value="${esc(nm)}"></div>
   <div class="lvl">${Object.entries(MODES).map(([k, m]) => `<button data-m="${k}" class="${k === 'b' ? 'sp' : ''}"><b>${m.t}</b>${m.s}</button>`).join('')}</div><div class="err" id="er"></div>
