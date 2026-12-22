@@ -76,6 +76,7 @@ function rundeLaeuft() {
     return !!(spiel.menue && rahmen.contentWindow[spiel.menue.ruf]) && !sichtbar(spiel.menue.ausser);
   } catch (e) { return false }
 }
+const zuEnde = () => { try { return rahmen.contentDocument.body.dataset.fertig === '1' } catch (e) { return false } };
 // Manche Spiele halten von selbst an, sobald man in die Leiste tippt (Querpass). Darum merken, ob beim Antippen noch gespielt wurde.
 let liefEben = false;
 document.querySelector('header').addEventListener('pointerdown', () => { liefEben = !!rahmen && rundeLaeuft() }, true);
@@ -118,7 +119,8 @@ if (spiel) {
   if (spiel.versteckt) document.getElementById('zurueck').href = './?alle';
   $('zurueck').onclick = e => {
     // Nicht noch einmal fragen, wenn das Spiel selbst den Verweis auslöst (z. B. „Zurück zur Schule“ auf dem Mond)
-    if (!gespielt || !e.isTrusted || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    // Steht das Spiel auf seiner Endtafel (body data-fertig="1"), geht nichts mehr verloren
+    if (!gespielt || zuEnde() || !e.isTrusted || e.ctrlKey || e.metaKey || e.shiftKey) return;
     e.preventDefault(); frage('Spiel verlassen?', GESPEICHERT, 'Zum Studio', () => location.assign($('zurueck').href));
   };
   $('neu').onclick = () => gespielt ? frage('Spiel neu laden?', GESPEICHERT, 'Neu laden', lade) : lade();
