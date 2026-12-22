@@ -2,7 +2,7 @@
 <html lang="de"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Berlin · Sek 1 – Das Antennennetz</title>
-<meta name="claude:search" content="3D-Lernspiel Mathematik Sek 1: Mit einem Telepräsenz-Roboter durch Berlin-Mitte (Reichstag, Brandenburger Tor, Spree, Fernsehturm, Alexanderplatz). Sitzverteilung mit Prozenten und 5-%-Hürde, Kugel (Maßstab, Oberfläche, Volumen), Kreisbogen an der Weltzeituhr, freiwillige Politik-Führung. Teil von Das Antennennetz.">
+<meta name="claude:search" content="3D-Lernspiel Mathematik Sek 1: Mit einem Telepräsenz-Roboter durch Berlin-Mitte (Reichstag, Brandenburger Tor, Spree, Fernsehturm, Alexanderplatz). Sitzverteilung mit Prozenten und 5-%-Hürde, Kugel (Maßstab, Oberfläche, Volumen), Kreisbogen an der Weltzeituhr, optionale Politik-Führung. Teil von Das Antennennetz.">
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden;background:#0b0e18;font-family:Inter,"Segoe UI",Helvetica,Arial,sans-serif;color:#f4f4f0;user-select:none;-webkit-user-select:none}
@@ -1393,7 +1393,7 @@ async function sitzeRechnen(){const d=sitzDaten();
   await K.sprich([{wer:'Emre',text:'Perfekt, die Klassen können loslegen! Hier, der Dachschlüssel, damit kommst du durchs Tor an der Rampe. Ich fahre mit der S-Bahn zum Alexanderplatz. Wir treffen uns auf der Dachterrasse am Fernsehturm, die Rampe ist an der Ostseite.'}]);
   BM.emreStellen();BM.stationStufe&&BM.stationStufe();BM.ziel()}
 
-BM.mission({id:'sitze',name:'Sitzverteilung',stufe:'Pflicht',mathe:'Prozent, Verhältnisse, 5-%-Hürde',wo:'Platz der Republik',
+BM.mission({id:'sitze',name:'Sitzverteilung',stufe:'Basis',mathe:'Prozent, Verhältnisse, 5-%-Hürde',wo:'Platz der Republik',
   bauen(K){planspielBauen();
     K.punkt({x:P.tafel.x,z:P.tafel.z+3,r:4,text:()=>phase('sitzP')===2&&!K.erledigt('sitze')?'5-%-Linie ziehen':'Ergebnistafel lesen',aktion:()=>phase('sitzP')===2&&!K.erledigt('sitze')?huerdeSetzen():tafelLesen(),marker:()=>(phase('sitzP')===1||phase('sitzP')===2)&&!K.erledigt('sitze')});
     K.punkt({x:P.platz.x+14,z:P.platz.z,r:5,text:'Sitze verteilen',wenn:()=>phase('sitzP')>=3&&!K.erledigt('sitze'),aktion:sitzeRechnen,marker:()=>phase('sitzP')===3&&!K.erledigt('sitze')})},
@@ -1474,7 +1474,7 @@ async function radomRechnen(){const kg=kugelDaten();const A=S().kgA=S().kgA||{sc
   stationStufe();BM.ziel()}
 
 BM.stationStufe=stationStufe;
-BM.mission({id:'kugeltank',name:'Turmkugel',stufe:'Pflicht',mathe:'Maßstab, Kugel: Oberfläche und Volumen',wo:'Dachterrasse am Fernsehturm',
+BM.mission({id:'kugeltank',name:'Turmkugel',stufe:'Basis',mathe:'Maßstab, Kugel: Oberfläche und Volumen',wo:'Dachterrasse am Fernsehturm',
   bauen(K){stationBauen();
     {const g=new T.Group();g.position.set(P.infotafel.x,0,P.infotafel.z+1.2);g.rotation.y=Math.PI;K.scene.add(g);const st=new T.Mesh(new T.BoxGeometry(0.12,1.6,0.12),K.mat('#5d636b'));st.position.y=0.8;g.add(st);
      const s=K.schild(['FERNSEHTURM','368 m · Kugel Ø 32 m'],{w:2.4,h:1.3,bg:'#1d3a5c',beidseitig:true});s.position.y=2.1;g.add(s);K.hindernisKreis(P.infotafel.x,P.infotafel.z+1.2,0.4)}
@@ -1549,8 +1549,8 @@ BM.mission({id:'weltzeituhr',name:'Weltzeituhr',stufe:'Zusatz',mathe:'Kreis: Umf
 // keine Parteien nennen oder bewerten, Kontroverses kontrovers darstellen, eigene Meinung freiwillig und unbewertet.
 (()=>{const K=KERN,T=THREE,{clamp,lerp,sm,esc}=K,D=BD,P=D.P,{S,fmt,rnd,phase,setPh}=BM;
 const polAn=()=>{try{const f=Sek1.extra('faecher');return !(f&&f.pl===false)}catch(e){return true}};
-async function polStart(){if(!polAn()){await K.info('<h1>Politik-Führung</h1><p>Diese freiwillige Fachmission hat deine Lehrkraft gerade ausgeschaltet.</p>',['OK']);return}
-  const i=await K.info(`<h1>🏛 Politik-Führung mit Emre</h1><p>Freiwillige Fachmission Politik. Fünf Stationen rund um Reichstag und Kanzleramt: Gewaltenteilung, Gesetzgebung, Grundrechte, Erst- und Zweitstimme und eine Streitfrage.</p><p class="small">Hier werden keine Parteien genannt oder bewertet. Bei Streitfragen zeigen wir beide Seiten. Deine eigene Meinung bewertet niemand.</p>`,['▶ Führung starten','Später']);if(i!==0)return;
+async function polStart(){if(!polAn()){await K.info('<h1>Politik-Führung</h1><p>Diese optionale Fachmission hat deine Lehrkraft gerade ausgeschaltet.</p>',['OK']);return}
+  const i=await K.info(`<h1>🏛 Politik-Führung mit Emre</h1><p>Optionale Fachmission Politik. Fünf Stationen rund um Reichstag und Kanzleramt: Gewaltenteilung, Gesetzgebung, Grundrechte, Erst- und Zweitstimme und eine Streitfrage.</p><p class="small">Hier werden keine Parteien genannt oder bewertet. Bei Streitfragen zeigen wir beide Seiten. Deine eigene Meinung bewertet niemand.</p>`,['▶ Führung starten','Später']);if(i!==0)return;
   K.S.pol=K.S.pol||{};
   // 1 Gewaltenteilung
   await K.film([{dur:4.5,sub:['Emre','Station 1: Im Reichstagsgebäude tagt der Bundestag. Er beschließt die Gesetze.'],cam:K.camVon([-120,40,10],[-130,30,-5],[-170,12,-40])},{dur:4.5,sub:['Emre','Dahinten das Kanzleramt: Hier arbeitet die Bundesregierung. Sie führt die Gesetze aus.'],cam:K.camVon([-250,30,20],[-260,24,10],[-300,10,-30])}]);
@@ -1578,15 +1578,15 @@ async function polStart(){if(!polAn()){await K.info('<h1>Politik-Führung</h1><p
   await K.film([{dur:4.5,sub:['Emre','Station 5: eine echte Streitfrage. Sollen 16-Jährige den Bundestag mitwählen dürfen? Dazu gibt es gute Gründe auf beiden Seiten.'],cam:K.camKreis(P.reichstag.x,0,P.reichstag.z,70,30,0.8,1.6,20)}]);
   for(;;){const w=await K.formular({titel:'💬 Station 5: Wahlalter 16 bei der Bundestagswahl?',breit:true,html:'<p>Ordne jedes Argument zu: Spricht es <b>dafür</b> oder <b>dagegen</b>? Hier geht es nicht um deine Meinung, sondern darum, beide Seiten zu verstehen.</p>',felder:reihe.map((k,i)=>({typ:'wahl',id:'x'+i,label:ARG[k][0],optionen:['Pro (dafür)','Contra (dagegen)'],wert:wert['x'+i]})),meldung:m});
     if(!w)return;wert=w;const f=reihe.findIndex((k,i)=>(w['x'+i]===0?'pro':'contra')!==ARG[k][1]);if(f<0)break;m={art:'info',text:'Lies noch mal: „'+ARG[reihe[f]][0]+'“ Für welche Seite ist das ein Grund?'}}
-  const mein=await K.formular({titel:'Und du?',html:'<p>Freiwillig: Wie siehst du das <b>im Moment</b>? Es gibt kein Richtig oder Falsch, nichts davon wird gespeichert oder bewertet.</p>',felder:[{typ:'wahl',id:'m',label:'Wahlalter 16 bei der Bundestagswahl',optionen:['eher dafür','eher dagegen','noch unentschieden','möchte ich nicht sagen']}],knopf:'Weiter',pruefeLeer:false});
+  const mein=await K.formular({titel:'Und du?',html:'<p>Optional: Wie siehst du das <b>im Moment</b>? Es gibt kein Richtig oder Falsch, nichts davon wird gespeichert oder bewertet.</p>',felder:[{typ:'wahl',id:'m',label:'Wahlalter 16 bei der Bundestagswahl',optionen:['eher dafür','eher dagegen','noch unentschieden','möchte ich nicht sagen']}],knopf:'Weiter',pruefeLeer:false});
   await K.sprich([{wer:'Emre',text:'Danke! In der Politik streiten sich vernünftige Leute über solche Fragen. Wichtig ist, dass man die Gründe der anderen Seite kennt. Genau das hast du gerade gemacht.'}]);
   await K.missionFertig('pl-politik',{titel:'Politik-Führung geschafft!',text:'Gewaltenteilung, Gesetzgebung, Grundrechte, Wahlrecht, Streitfrage.',html:'<p>Du kennst jetzt die drei Gewalten, den Weg eines Gesetzes, wichtige Grundrechte und die Rolle von Erst- und Zweitstimme. Und du hast eine Streitfrage von beiden Seiten betrachtet.</p>'});BM.ziel()}
 
 BM.polAn=polAn;
-BM.mission({id:'pl-politik',name:'Politik-Führung',stufe:'Fach Politik (freiwillig)',mathe:'Gewaltenteilung, Gesetzgebung, Grundrechte, Wahlrecht, Pro und Contra',wo:'Reichstag',fach:'pl',
-  bauen(K){K.punkt({x:P.reichstag.x-52,z:P.reichstag.z,r:6,text:'Politik-Führung (freiwillig)',wenn:()=>S().kennen&&polAn(),aktion:polStart,marker:()=>K.erledigt('sitze')&&!K.erledigt('pl-politik')&&polAn()});
+BM.mission({id:'pl-politik',name:'Politik-Führung',stufe:'Fach Politik (optional)',mathe:'Gewaltenteilung, Gesetzgebung, Grundrechte, Wahlrecht, Pro und Contra',wo:'Reichstag',fach:'pl',
+  bauen(K){K.punkt({x:P.reichstag.x-52,z:P.reichstag.z,r:6,text:'Politik-Führung (optional)',wenn:()=>S().kennen&&polAn(),aktion:polStart,marker:()=>K.erledigt('sitze')&&!K.erledigt('pl-politik')&&polAn()});
     for(let i=0;i<10;i++){const s=K.schild(['Art. '+(i+1)],{w:1.6,h:2.2,bg:'rgba(200,225,240,0.7)',col:'#1d2430',rand:'#9fb3c0',beidseitig:true});s.position.set(-62+i*2,1.4,-66);s.material.transparent=true;s.material.opacity=0.8;K.scene.add(s)}},
-  start:(K,ort)=>polStart(),angebot:()=>polAn()?'Politik-Führung (freiwillig)':null,
+  start:(K,ort)=>polStart(),angebot:()=>polAn()?'Politik-Führung (optional)':null,
   loesung:()=>'<b>Politik:</b> Legislative/Exekutive/Karlsruhe · Reihenfolge Einbringen, Beraten, Abstimmen, Bundesrat, Bundespräsident · Art. 5, 8, 3, 1 · Zweitstimme, Zweitstimmendeckung · Argumente Pro 1–3, Contra 4–6.'});
 })();
 
@@ -1616,7 +1616,7 @@ async function sprichEmre(){
 // ======================= Ziel-Anzeige =======================
 function aktualisiereZiel(){let t;const M=BM.M;
   if(!S().kennen)t='Fahr zum <b>Platz der Republik</b> westlich vom Reichstag. Dort wartet Emre beim Planspiel.';
-  else{const offen=['sitze','kugeltank','weltzeituhr'].find(id=>M[id]&&!K.erledigt(id));t=offen?M[offen].ziel():'Alle Mathe-Missionen geschafft.'+(BM.polAn()&&!K.erledigt('pl-politik')?' Freiwillig: <b>Politik-Führung</b> am Reichstag-Portal.':'')}
+  else{const offen=['sitze','kugeltank','weltzeituhr'].find(id=>M[id]&&!K.erledigt(id));t=offen?M[offen].ziel():'Alle Mathe-Missionen geschafft.'+(BM.polAn()&&!K.erledigt('pl-politik')?' Optional: <b>Politik-Führung</b> am Reichstag-Portal.':'')}
   K.ziel(t)}
 BM.ziel=aktualisiereZiel;
 

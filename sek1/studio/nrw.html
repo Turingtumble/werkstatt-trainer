@@ -2,7 +2,7 @@
 <html lang="de"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Land NRW · Wuppertal und Düsseldorf</title>
-<meta name="claude:search" content="3D-Lernspiel Mathematik für die Sekundarstufe I: Mit einem Telepräsenz-Roboter durch eine verdichtete Karte von Wuppertal und Düsseldorf fahren. Schwebebahn-Taktfahrplan (lineare Funktionen), Rhein-Brückenbogen (Parabel), Rheinturm (Strahlensatz), Rheinfähre (Pythagoras), Funkrelais mit Maßstab und eine freiwillige Politik-Mission im Landtag. Kapitel 6 von Das Antennennetz.">
+<meta name="claude:search" content="3D-Lernspiel Mathematik für die Sekundarstufe I: Mit einem Telepräsenz-Roboter durch eine verdichtete Karte von Wuppertal und Düsseldorf fahren. Schwebebahn-Taktfahrplan (lineare Funktionen), Rhein-Brückenbogen (Parabel), Rheinturm (Strahlensatz), Rheinfähre (Pythagoras), Funkrelais mit Maßstab und eine optionale Politik-Mission im Landtag. Kapitel 6 von Das Antennennetz.">
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden;background:#0b0e18;font-family:Inter,"Segoe UI",Helvetica,Arial,sans-serif;color:#f4f4f0;user-select:none;-webkit-user-select:none}
@@ -1662,7 +1662,7 @@ async function fenster(){const d=D(),s=S();let meld=null,w0={};
     transfer:{titel:'🕘 Eine Runde später',html:`<p>Heute hat Mira um <b>${hm(s.start)}</b> angefangen (Minute ${s.start}). Morgen will sie <b>eine Takt-Runde später</b> genauso anfangen, also mit demselben Abstand zur Bahn davor. Wann ist das?</p>`,label:'Beginn',einheit:'min nach 21 Uhr',soll:s.start+d.T,tol:0.01,pruefe:x=>Math.abs(x-(s.start+d.T))<=d.gross-d.W+1e-9&&fensterOk(x).ok,tipp:`Jede Bahn kommt ${d.T} Minuten nach der vorigen derselben Richtung. Was passiert dann mit der Lücke?`}});
   await K.missionFertig(ID,{titel:'Taktfahrplan geschafft',text:'Das Relais an der Schwebebahn sendet. Die Station NRW läuft!',html:'<p>Die Station NRW auf dem Campus Grifflenberg ist jetzt mit dem Netz verbunden.</p>'});NRW.station.stufe();NRW.ziel()}
 
-NRW.mission({id:ID,name:'Taktfahrplan der Schwebebahn',stufe:'Pflicht',pflicht:true,mathe:'lineare Funktionen, Weg-Zeit-Diagramm',wo:'Robert-Daum-Platz',bei:'Mira',
+NRW.mission({id:ID,name:'Taktfahrplan der Schwebebahn',stufe:'Basis',pflicht:true,mathe:'lineare Funktionen, Weg-Zeit-Diagramm',wo:'Robert-Daum-Platz',bei:'Mira',
   angebot:()=>K.erledigt(ID)?null:S().phase===0?'Mission: Relais an der Schwebebahn (Taktfahrplan)':null,start,
   ziel:()=>{if(K.erledigt(ID))return null;const p=S().phase;if(p===1)return'Schwebebahn: Fahr zum <b>Robert-Daum-Platz</b> und lies den Fahrplan am Aushang.';if(p>=2)return'Schwebebahn: Rechne am <b>Aushang Robert-Daum-Platz</b> weiter.';return null},
   welt(K){relaisBauen();const h=rdp(),p=NW.linie.punkt(h.s);const qx=Math.cos(p.r),qz=-Math.sin(p.r);const ax=p.x-qx*(NK.WHW+12)+6,az=p.z-qz*(NK.WHW+12);
@@ -2047,7 +2047,7 @@ function auswahlKarte(titel,html,zeilen,optionen,meld,werte){return new Promise(
   c.querySelector('#plX').onclick=()=>{K.schliesse();res(null)}})}
 async function start(){const s=S();
   await K.info(`<h1>🏛 Fachmission Politik: Was entscheidet das Land?</h1><div class="wozu"><b>Wozu?</b> Viele Dinge, die dich jeden Tag betreffen, entscheidet nicht „die Regierung in Berlin“, sondern das Land oder deine Stadt: Schule, Polizei, Feiertage. Wer weiß, wer zuständig ist, weiß auch, an wen man sich wenden kann.</div>
-    <p>Frau Okafor zeigt dir drei Dinge: wer was entscheidet, wie ein Landesgesetz entsteht und eine Frage, über die gerade gestritten wird.</p><p class="small">Diese Mission ist freiwillig. Sie nennt keine Parteien. Bei der Streitfrage gibt es keine richtige Meinung.</p>`,['Los']);s.phase=1;K.save();await ebenen()}
+    <p>Frau Okafor zeigt dir drei Dinge: wer was entscheidet, wie ein Landesgesetz entsteht und eine Frage, über die gerade gestritten wird.</p><p class="small">Diese Mission ist optional. Sie nennt keine Parteien. Bei der Streitfrage gibt es keine richtige Meinung.</p>`,['Los']);s.phase=1;K.save();await ebenen()}
 async function ebenen(){const s=S();const r=NRW.zufall(ID);const L=mischen(AUFG,r);let meld=null,w0=null;
   for(;;){const w=await auswahlKarte('Wer entscheidet das?','<p>Ordne jede Aufgabe der Ebene zu, die dafür zuständig ist.</p>',L.map(a=>a[0]),EBENEN,meld,w0);if(!w)return;w0=w;
     const falsch=L.map((a,i)=>w[i]===a[1]?null:i).filter(i=>i!=null);if(!falsch.length){K.sfx.ok();break}K.sfx.bad();
@@ -2112,7 +2112,7 @@ const orte=[].concat(...NRW.ORTE.map(o=>o.orte||[]));
 const missionen=NRW.MISSIONEN.filter(sichtbar).map(m=>({id:m.id,name:m.name,stufe:m.stufe,mathe:m.mathe,wo:m.wo}));
 const portraits={};for(const n in NRW.FIGUREN)portraits[n]=NRW.FIGUREN[n].portrait;portraits.Ella={haar:'#8a4a22',stil:'zopf',shirt:'#e2574c',haut:'#e8b48a'};
 KERN.start({id:NRW.STATION,name:'NRW',akzent:'#1a8a3c',kontakt:{name:'Mira'},
-  titel:'Land NRW · Wuppertal und Düsseldorf',untertitel:'Sek 1 – Das Antennennetz · Kapitel 6 (freiwillig) · Station NRW mit Mira',
+  titel:'Land NRW · Wuppertal und Düsseldorf',untertitel:'Sek 1 – Das Antennennetz · Kapitel 6 (optional) · Station NRW mit Mira',
   einleitung:`<p>Du sitzt auf dem Mond „Sek 1“ fest. Ellas Freundinnen und Freunde bauen auf der Erde Empfangsstationen nach dem Vorbild von LOFAR. Hier steuerst du vom Mond aus einen <b>Telepräsenz-Roboter</b> durch Nordrhein-Westfalen.</p>
     <p>Die Karte ist <b>verdichtet</b> wie in einem Open-World-Rennspiel: <b>Wuppertal</b> mit der Schwebebahn und <b>Düsseldorf</b> am Rhein liegen nur ein paar Minuten auseinander, dazwischen das Bergische Land. <b>Mira</b> wartet am Wuppertaler Hauptbahnhof.</p>`,
   bereich:NK.BEREICH,funkRand:30,grenzText:'Hier endet das Funknetz. Der Roboter kehrt um.',kartenMass:100,
