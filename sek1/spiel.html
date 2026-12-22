@@ -57,7 +57,7 @@ function lade() {
   buehne.querySelectorAll('iframe').forEach(f => f.remove());
   const f = document.createElement('iframe');
   f.title = spiel.name; f.allow = 'accelerometer; gyroscope; gamepad; fullscreen; autoplay';
-  f.onload = () => { document.getElementById('hinweis').textContent = ''; f.contentWindow.focus(); belausche(f); if (spiel.start === 'mond') mondStart(f.contentWindow) };
+  f.onload = () => { document.getElementById('hinweis').textContent = ''; f.contentWindow.focus(); belausche(f) };
   f.src = spiel.datei + (window.STAND && STAND[spiel.datei] ? '?v=' + STAND[spiel.datei] : ''); buehne.appendChild(f); rahmen = f;
 }
 function belausche(f) {
@@ -102,16 +102,6 @@ function frage(titel, text, ja, tun) {
   $('frage').showModal();
 }
 const GESPEICHERT = 'Eine laufende Runde endet. Was schon gespeichert ist, bleibt auf diesem Gerät.';
-// Mondexpedition: steckt im Hauptspiel und beginnt dort mit dem Raketenstart vom Schuldach
-function mondStart(w, rest = 60) {
-  try {
-    if (w.SCHULE && w.SCHULE.mondflug) {
-      w.document.querySelectorAll('.ov').forEach(o => o.classList.add('hide'));
-      return w.SCHULE.mondflug();
-    }
-  } catch (e) { return }
-  if (rest) setTimeout(() => mondStart(w, rest - 1), 250);
-}
 if (spiel) {
   document.title = spiel.name + ' · Beta-Test-Studio';
   document.getElementById('titel').textContent = spiel.name;
