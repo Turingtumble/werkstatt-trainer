@@ -59,6 +59,7 @@ html{-webkit-text-size-adjust:100%}
 </header>
 
 <style>
+.startzeile{position:sticky;bottom:0;background:var(--bg);padding:10px 0 calc(10px + env(safe-area-inset-bottom));z-index:4}
 main{max-width:820px;margin:0 auto;padding:22px max(4vw,14px) 70px}
 h2{font-size:clamp(30px,6vw,46px);line-height:1.05;margin:4px 0 12px;font-weight:900;text-wrap:balance}
 h3{font-size:21px;line-height:1.2;margin:0 0 10px}
@@ -310,7 +311,7 @@ const ST=[
  {type:'mc',pics:true,q:'Der Praktikant soll den Spritverbrauch (bis 4000 ml) in ein Koordinatensystem eintragen. Welche y-Achse ist richtig eingeteilt?',
   opts:[axisSvg([0,1000,2000,3000,4000],[0,1,2,3,4]),axisSvg([0,2000,4000,6000],[0,2,3,4]),axisSvg([0,1000,2000,4000,6000],[0,1,2,3,4])],c:0,
   why:{1:'Hier stehen 0 bis 2000 auf zwei Kästchen, 2000 bis 4000 aber nur auf einem. Gleiche Schritte brauchen gleiche Abstände!',2:'Die Abstände sind gleich, aber die Zahlen springen: erst 1000er-Schritte, dann 2000er-Schritte.'},
-  hint:'Prüfe zwei Dinge: Sind die Abstände gleich? Sind die Zahlenschritte gleich?',ok:'Gleiche Abstände auf der Achse heißen immer gleich große Zahlenschritte – nur Achse A erfüllt das.'},
+  hint:'Prüfe zwei Dinge: Sind die Abstände gleich? Sind die Zahlenschritte gleich?',ok:'Gleiche Abstände auf der Achse heißen immer gleich große Zahlenschritte – nur Achse §c erfüllt das.'},
  {type:'plot',q:'Jetzt du: Trage die Reifentemperatur ein. Tippe auf die Gitterpunkte (nochmal tippen entfernt einen Punkt).',
   html:tableH(['Runde',0,1,2,3,4,5],['Temperatur (°C)',30,60,80,90,90,100]),
   g:{xmax:5,xstep:1,xlab:1,ymax:110,ystep:10,ylab:20,xt:'Runde',yt:'Reifentemperatur (in °C)'},pts:[[0,30],[1,60],[2,80],[3,90],[4,90],[5,100]],
@@ -449,7 +450,7 @@ function stepFill(s,done){
   return el;
 }
 function stepMC(s,done){
-  const el=card();const order=shuffle(s.opts.map((_,i)=>i));
+  const el=card();const order=shuffle(s.opts.map((_,i)=>i));if(s.pics&&s.ok)s={...s,ok:s.ok.replace('§c','ABCD'[order.indexOf(s.c)])};
   el.innerHTML=`<p class="q">${s.q}</p><div class="opts${s.pics?' pics':''}">${order.map((i,j)=>`<button type="button" class="opt" data-i="${i}">${s.pics?'<b>'+'ABCD'[j]+'</b>':''}${s.opts[i]}</button>`).join('')}</div>${ctrls(s,false)}`;
   bindHint(el);
   el.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(el.classList.contains('done')||b.disabled)return;const i=+b.dataset.i;
@@ -510,9 +511,9 @@ function renderStart(){
    <li>Am Ende das Qualifying: 25 Aufgaben (leicht, mittel, schwer), ohne Tipps, mit Auswertung.</li></ul>
    ${S.best!=null?`<p class="small">Deine Bestzeit im Escape Room: <b>${mmss(S.best)}</b></p>`:''}
    ${last?`<p class="small">Letztes Qualifying: <b>${last.score} von ${last.n}</b> Punkten (${esc(last.d)})</p>`:''}
-   <div class="row"><button class="btn" id="go" type="button">${S.done?'Escape Room nochmal spielen':inProg?`Weiter bei Station ${Math.min(S.st+1,8)}`:'Escape starten'}</button>
+   </div></div><div class="row startzeile"><button class="btn" id="go" type="button">${S.done?'Escape Room nochmal spielen':inProg?`Weiter bei Station ${Math.min(S.st+1,8)}`:'Escape starten'}</button>
    <button class="btn ghost" id="test" type="button">Direkt zum Qualifying-Test</button>
-   ${inProg?'<button class="btn ghost" id="reset" type="button">Von vorn</button>':''}</div></div></div>`;
+   ${inProg?'<button class="btn ghost" id="reset" type="button">Von vorn</button>':''}</div>`;
   $('#go').onclick=()=>{if(S.done){const keep={best:S.best,self:S.self,hist:S.hist};S=Object.assign(fresh(),keep);save();drawClock();drawTrack()}S.st>=8?renderFinal():renderStation()};
   $('#test').onclick=renderSelf;
   if($('#reset'))$('#reset').onclick=()=>{const keep={best:S.best,self:S.self,hist:S.hist};S=Object.assign(fresh(),keep);save();drawClock();renderStart()};
