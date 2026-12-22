@@ -233,6 +233,11 @@ body.touch #ovc .gewaehlt:not(:focus-visible){outline:none}
 /* Handy quer: Die Vorhersage steht in der Fußzeile neben dem Knopf */
 #ovc footer .rz-vorh{flex:1 1 auto;margin:0;flex-wrap:nowrap;justify-content:flex-start;gap:8px;font-size:12.5px;line-height:1.2;text-align:left}#ovc footer .rz-vorh>span:first-child{max-width:170px}#ovc footer .rz-vorh~.btn{flex:0 1 220px}
 @media (max-height:520px){.rz-werk #rzH{display:none}#ovc header h2{font-size:18px}}
+
+/* Drehbares Getriebemodell */
+.rz-bild.drei{line-height:1.15}.rz-bild.drei .rz-zapfen{touch-action:none;border-color:transparent;background:transparent;font-size:30px;color:#3a2f24;text-shadow:0 0 4px #fff,0 0 4px #fff,0 0 2px #fff}.rz-bild.drei .rz-zapfen:hover{color:#1f5a4e;scale:1.15}.rz-bild.drei.quer .rz-zapfen{touch-action:pan-y}.rz-bild.drei .rz-zapfen.voll,.rz-bild.drei .rz-zapfen.voll:hover{border-color:transparent;background:transparent;cursor:inherit}
+.rz-seite.quer .regel{display:none}.rz-seite.quer .rz-sanne{font-size:13.5px;line-height:1.32}
+@media (max-width:620px) and (max-height:520px){.rz-werk,.rz-buchw,.rz-prog,.rz-weizen{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -1450,14 +1455,152 @@ if(!TOUCH)renderer.shadowMap.enabled=true;else SONNE.castShadow=false;FLECK.opac
 const GR=(()=>{const L=Leistung({name:'doetinchem',renderer,scene,camera});return{takt(){},get stufe(){return S.grafik},wahl(w){if(w==='sparsam')w='niedrig';S.grafik=w;w==='auto'?L.auto():L.fest(w);save()}}})();
 GR.wahl(S.grafik);
 
+// Getriebe-Bausatz 1.0 (22.12.2026): Zahnradgetriebe als drehbares 3D-Modell. Eigenständiger Baustein, braucht nur three.js r128 (globale Variable THREE).
+// Räder, Wellen, Eingriffe und Enden sind Daten. Der Baustein rechnet Lage, Drehwinkel (Zahn in Lücke) und Umdrehungen selbst aus.
+//   const G = getriebe3d({ halter, daten });       halter: leeres Element mit position:relative und fester Größe
+//   daten = {
+//     wellen:    [{ farbe:'#c8372c', von:-26, bis:4, name:'Kurbel' }, …]     von, bis: Enden der Stange auf der x-Achse; name: Schild, am Ende der Welle oder am Sockel (weglassen = kein Schild)
+//     raeder:    [{ welle:0, x:0, zaehne:30, farbe:'#8a6cc4' }, …]           zaehne:null = leerer Platz
+//     eingriffe: [{ von:0, zu:1, winkel:-90 }, …]                            Rad 0 treibt Rad 1; winkel: wo das zweite Rad vom ersten aus liegt (-90 darunter, 90 darüber, 0 davor)
+//     enden:     [{ welle:0, x:-26, art:'kurbel' }, …]                       art: kurbel, fluegel, stein, scheibe
+//     lager:     [{ welle:0, x:-13 }, …]                                     Stützen zum Sockel (weglassen = keine)
+//     sockel:    true }
+//   Maße: Teilkreisradius eines Rads = Zähnezahl (30 Zähne = Radius 30). Alle anderen Längen im selben Maß.
+//   G.setze(daten)        anderes Getriebe zeigen, Blick bleibt      G.dreh(r)          erste Welle auf r Umdrehungen stellen (Kommazahl)
+//   G.runden(w)           Umdrehungen der Welle w, null wenn sie nicht angetrieben ist      G.zaehlen(an, pfeile)   Umdrehungen an die Schilder schreiben, dazu Drehpfeile (pfeile:false = ohne)
+//   G.zurueck()           Startansicht                               G.groesse()        nach einer Größenänderung des Halters aufrufen
+//   G.treffer(x, y)       Nummer des Rads unter dem Bildschirmpunkt oder null               G.lage(i)     {x, y, b, h, tiefe} von Rad i im Halter, in CSS-Pixeln
+//   G.zeig(i|null)        Rad hervorheben                            G.weg()            aufräumen
+//   Weitere Felder von o: hoehe (Startblick in Grad, 24), seite (Startblick in Grad, -42), dreh:false (nicht drehbar), schild (Text neben der Zähnezahl, '' = nur die Zahl),
+//     hinweis (Text am Bild bis zum ersten Drehen), hintergrund (CSS), beiBlick() nach jeder Änderung der Ansicht, nurQuer() → true: nur seitlich drehen, senkrecht darf das Fenster rollen
+// Gibt null zurück, wenn der Browser keine zweite 3D-Fläche hergibt. Alle Getriebe einer Seite teilen sich eine 3D-Fläche, deshalb immer nur eines gleichzeitig zeigen.
+const getriebe3d=(()=>{
+let R=null,Cv=null,tot=false,wer=null;
+const TAU=Math.PI*2,cl=(v,a,b)=>v<a?a:v>b?b:v,RAD=Math.PI/180,KOPF=1.6,DICKE=7,LEER=13;
+const CSS=`.g3{position:relative;overflow:hidden;border-radius:12px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab;touch-action:none;line-height:1.15}.g3.quer{touch-action:pan-y}.g3.zieht{cursor:grabbing}.g3.fest{cursor:default;touch-action:auto}
+.g3>canvas{position:absolute;inset:0;width:100%;height:100%;display:block;border-radius:inherit}
+.g3-s{position:absolute;left:0;top:0;pointer-events:none;white-space:nowrap;font-family:Inter,system-ui,sans-serif;font-weight:800;color:#2a2118;will-change:transform}
+.g3-zahl{z-index:20;font-size:15px;background:rgba(255,253,244,.95);border:2px solid var(--f);border-radius:9px;padding:1px 6px}.g3-zahl small{font-size:.74em;font-weight:700;margin-left:3px}
+.g3-name{z-index:21;font-size:13.5px;border-radius:8px;padding:3px 7px;background:var(--f);color:var(--t);box-sizing:border-box;text-align:center;border:1.5px solid rgba(42,33,24,.75);font-variant-numeric:tabular-nums}
+.g3-linie{z-index:19;height:0;border-top:2px solid rgba(42,33,24,.75);transform-origin:0 0}
+.g3-zur{position:absolute;right:7px;top:7px;z-index:60;font:700 13.5px Inter,system-ui,sans-serif;color:#2a2118;background:#fffdf4;border:2px solid #8a744e;border-radius:10px;padding:0 11px;min-height:40px;cursor:pointer;touch-action:manipulation}.g3-zur[hidden]{display:none}
+.g3-hin{position:absolute;right:8px;top:8px;z-index:50;pointer-events:none;display:flex;align-items:center;gap:5px;font:700 12.5px/1 Inter,system-ui,sans-serif;color:#4a3b28;background:rgba(255,253,244,.8);border-radius:9px;padding:5px 9px}.g3-hin svg{width:17px;height:17px}
+.g3.klein .g3-zahl{font-size:12.5px;padding:0 4px;border-width:1.5px}.g3.klein .g3-zahl small{display:none}.g3.klein .g3-name{font-size:11px;padding:1px 5px}.g3.klein .g3-zur{min-height:36px;font-size:12.5px}`;
+function flaeche(){if(tot)return null;if(R)return R;try{Cv=document.createElement('canvas');Cv.setAttribute('aria-hidden','true');R=new THREE.WebGLRenderer({canvas:Cv,antialias:true,alpha:true});
+  R.outputEncoding=THREE.sRGBEncoding;R.setClearColor(0,0);R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;Cv.addEventListener('webglcontextlost',e=>e.preventDefault());Cv.addEventListener('webglcontextrestored',()=>setTimeout(()=>wer&&wer.male(),0));
+  const s=document.createElement('style');s.textContent=CSS;document.head.appendChild(s)}catch(e){tot=true;R=null}return R}
+const hell=f=>{const c=new THREE.Color(f);return .3*c.r+.59*c.g+.11*c.b>.55};
+return function(o){
+if(!flaeche())return null;if(wer)wer.weg();
+const H=o.halter,DREH=o.dreh!==false,AZ0=o.seite==null?-42:o.seite,EL0=o.hoehe==null?24:o.hoehe;let D=null,az=AZ0,el=EL0,umdr=0,zaehl=false,pfeil=false,B=0,Ho=0,S=[],gesehen=false,vor=null;
+H.classList.add('g3');H.classList.toggle('fest',!DREH);H.style.background=o.hintergrund||'radial-gradient(120% 90% at 50% 35%,#f4ead2,#e2cfa6)';H.insertBefore(Cv,H.firstChild);
+const el2=(t,k)=>{const e=document.createElement(t);e.className=k;H.appendChild(e);return e};
+const zur=el2('button','g3-zur');zur.type='button';zur.textContent='Ansicht zurück';zur.hidden=true;const hin=o.hinweis&&DREH?el2('span','g3-hin'):null;if(hin){hin.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18M7 7.5 2.5 12 7 16.5M17 7.5l4.5 4.5-4.5 4.5"/></svg>';hin.append(o.hinweis)}let klein=false;
+// ---------- Bühne ----------
+const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(24,1,1,2000),M=new THREE.Group();sc.add(M);
+sc.add(new THREE.HemisphereLight(0xfffaf0,0x9a8568,.72));const so=new THREE.DirectionalLight(0xfff3dc,.95);so.castShadow=true;so.shadow.mapSize.set(1024,1024);so.shadow.bias=-.0006;so.shadow.normalBias=.35;so.shadow.radius=3;sc.add(so,so.target);
+const fuell=new THREE.DirectionalLight(0xdfe9ff,.28);fuell.position.set(80,30,-90);sc.add(fuell);
+const stoff={},mat=(f,glanz,mehr)=>{const k=f+'|'+(glanz||0)+(mehr?JSON.stringify(mehr):'');return stoff[k]||(stoff[k]=new THREE.MeshPhongMaterial(Object.assign({color:new THREE.Color(f).convertSRGBToLinear(),specular:new THREE.Color(glanz?.35:.06,glanz?.35:.06,glanz?.33:.05),shininess:glanz||18},mehr||{})))};
+const teil=(in_,geo,m,x,y,z,sch)=>{const q=new THREE.Mesh(geo,m);q.position.set(x||0,y||0,z||0);if(sch!==0)q.castShadow=q.receiveShadow=true;in_.add(q);return q};
+// Walze längs der x-Achse
+const walze=(r,l,n)=>{const g=new THREE.CylinderGeometry(r,r,l,n||28);g.rotateZ(Math.PI/2);return g};
+// Zahnkranz als Umriss mit Löchern, ausgezogen; Achse danach längs x, Blick von links (−x) sieht ihn wie gezeichnet
+function radGeo(t){const P=TAU/t,ra=t+KOPF,rf=t-KOPF*1.15,s=new THREE.Shape(),pt=(r,a,f)=>s[f?'moveTo':'lineTo'](Math.cos(a)*r,Math.sin(a)*r);
+  for(let i=0;i<t;i++){const a=i*P;pt(rf,a-.29*P,!i);pt(t+.1,a-.215*P);pt(ra,a-.12*P);pt(ra,a+.12*P);pt(t+.1,a+.215*P);pt(rf,a+.29*P)}s.closePath();
+  if(t>=20)for(let i=0;i<5;i++){const w=i*TAU/5+.63,l=new THREE.Path(),m=(rf+6)/2;l.absarc(Math.cos(w)*m,Math.sin(w)*m,Math.min((rf-6)*.32,m*.46),0,TAU,true);s.holes.push(l)}
+  const g=new THREE.ExtrudeGeometry(s,{depth:DICKE-1,bevelEnabled:true,bevelThickness:.5,bevelSize:.35,bevelOffset:-.35,bevelSegments:1,curveSegments:10});g.translate(0,0,-(DICKE-1)/2);g.rotateY(-Math.PI/2);return g}
+function pfeilGeo(r){const w=TAU*.62,a=new THREE.TorusGeometry(r,1.05,8,30,w),k=new THREE.ConeGeometry(2.9,5.8,14);k.translate(0,2,0);k.translate(r,0,0);k.rotateZ(w);return[a,k].map(g=>g.rotateY(-Math.PI/2))}
+// ---------- Aufbau ----------
+let W=[],RD=[],pts=[],mitte=new THREE.Vector3(),PF=[],boden=0;
+function leere(){while(M.children.length){const c=M.children[0];M.remove(c);c.traverse(q=>q.geometry&&q.geometry.dispose())}for(const s of S){s.e.remove();if(s.l)s.l.remove()}S=[]}
+function schild(k,html,f,t){const e=el2('span','g3-s '+k);e.innerHTML=html;e.style.setProperty('--f',f);if(t)e.style.setProperty('--t',t);return e}
+function setze(d){D=d;leere();const n=d.wellen.length,zahn=i=>d.raeder[i].zaehne,gr=i=>zahn(i)||d.raeder[i].platz||LEER;
+  // Lage der Wellen: die erste liegt im Ursprung, jede weitere ergibt sich aus dem Eingriff
+  W=d.wellen.map((w,i)=>({y:i?null:0,z:i?null:0,u:i?null:1,g:new THREE.Group(),mk:new THREE.Group(),daten:w}));for(const w of W)w.g.add(w.mk);
+  for(let q=0;q<n;q++)for(const e of d.eingriffe){const a=W[d.raeder[e.von].welle],b=W[d.raeder[e.zu].welle],s=gr(e.von)+gr(e.zu),w=e.winkel*RAD;if(a.y!=null&&b.y==null){b.y=a.y+Math.sin(w)*s;b.z=a.z+Math.cos(w)*s;b.u=a.u!=null&&zahn(e.von)&&zahn(e.zu)?-a.u*zahn(e.von)/zahn(e.zu):null}}
+  for(const w of W)if(w.y==null)w.y=w.z=0;
+  pts=[];const punkt=(x,y,z)=>pts.push(new THREE.Vector3(x,y,z)),kreis=(x,w,r)=>{for(let i=0;i<12;i++)punkt(x,w.y+Math.sin(i*TAU/12)*r,w.z+Math.cos(i*TAU/12)*r)};
+  RD=d.raeder.map((r,i)=>{const w=W[r.welle],rr=gr(i)+KOPF,g=new THREE.Group();g.position.x=r.x;w.g.add(g);kreis(r.x,w,rr);
+    if(zahn(i)){const t=zahn(i),f=r.farbe||'#9a9a9a',wf=w.daten.farbe,k=teil(g,radGeo(t),mat(f,30).clone());
+      // Nabe in der Farbe der Welle: So sieht man, was fest zusammensitzt
+      teil(g,walze(Math.min(4.4,t*.44),DICKE+4),mat(wf,60));for(const s of[-1,1]){const q=Math.max(1.35,t*.062),y=t-KOPF*1.15-q-.9;teil(w.mk,walze(q+.55,.5,20),mat('#2a2118'),r.x+s*(DICKE/2+.1),y,0,0);teil(w.mk,walze(q,.7,20),mat('#ffffff'),r.x+s*(DICKE/2+.25),y,0,0)}
+      return{g,k,rr,w,x:r.x,da:true}}
+    const ring=teil(g,new THREE.TorusGeometry(gr(i),.8,8,44).rotateY(Math.PI/2),mat('#7d6843',0),0,0,0,0);const s=teil(g,walze(gr(i),1.2,40),mat('#fffdf4',0,{transparent:true,opacity:.34,depthWrite:false}),0,0,0,0);s.renderOrder=2;return{g,k:ring,rr,w,x:r.x,da:false}});
+  W.forEach((w,i)=>{const e=w.daten,l=e.bis-e.von,m=(e.von+e.bis)/2,dk=hell(e.farbe)?'#3a2f24':'#fffdf4';w.g.position.set(0,w.y,w.z);M.add(w.g);
+    teil(w.g,walze(2.3,l),mat(e.farbe,60),m,0,0).receiveShadow=false;teil(w.mk,new THREE.BoxGeometry(l-1,.5,1.2),mat(dk),m,2.2,0,0);kreis(e.von,w,2.3);kreis(e.bis,w,2.3)});
+  for(const e of d.enden||[]){const w=W[e.welle],g=new THREE.Group();g.position.x=e.x;w.mk.add(g);
+    if(e.art==='kurbel'){const L=e.gross||13;teil(g,walze(3.6,3.4),mat('#4a4038',40));teil(g,new THREE.BoxGeometry(2.6,L,4),mat('#8d8173',50),0,L/2,0);teil(g,walze(1.5,9,16),mat('#6e6256',50),-4.6,L,0);const k=teil(g,new THREE.SphereGeometry(3.7,22,16),mat('#d3342c',90),-9.5,L,0);k.scale.x=1.25;kreis(e.x-14,w,L+3.5)}
+    else if(e.art==='fluegel'){const L=e.gross||27;teil(g,walze(4,4),mat('#3a2f24',40));for(let i=0;i<4;i++){const q=new THREE.Group();q.rotation.x=i*Math.PI/2;g.add(q);teil(q,new THREE.BoxGeometry(1.6,L,1.8),mat('#6b4a2b'),0,L/2,0);const t=teil(q,new THREE.BoxGeometry(.7,L*.68,6.2),mat(i?'#ffffff':'#d3342c'),-.4,L*.63,4);for(const y of[.3,.47,.63,.8,.96])teil(q,new THREE.BoxGeometry(1.2,.9,7),mat('#6b4a2b'),-.4,L*y,3.6);teil(q,new THREE.BoxGeometry(1.2,L*.68,.9),mat('#6b4a2b'),-.4,L*.63,7.2)}kreis(e.x,w,L+1)}
+    else{const r=e.gross||(e.art==='stein'?14:10),l=e.art==='stein'?8:4;teil(g,walze(r,l,48),mat(e.farbe||'#b9b2a4',8),l/2,0,0);if(e.art==='stein')for(let i=0;i<8;i++){const q=new THREE.Group();q.rotation.x=i*Math.PI/4;g.add(q);for(const x of[-.05,l+.05]){const b=teil(q,new THREE.BoxGeometry(.3,.9,r*.62),mat('#6f685c'),x,2.2,r*.6,0);b.rotation.x=.22}}
+      for(const x of[-.2,l+.2]){teil(g,walze(2.4,.7,20),mat('#2a2118'),x,r*.76,0,0);teil(g,walze(1.8,1.1,20),mat('#ffffff'),x,r*.76,0,0)}teil(g,walze(4.2,l+3),mat(w.daten.farbe,60),l/2,0,0);kreis(e.x,w,r);kreis(e.x+l,w,r)}}
+  // Sockel und Stützen: Die Stützen lehnen nach hinten, damit sie in der Startansicht kein Rad verdecken
+  let tief=1e9,x0=1e9,x1=-1e9;for(const p of pts){tief=Math.min(tief,p.y);x0=Math.min(x0,p.x);x1=Math.max(x1,p.x)}boden=tief-3;const zz=W.map(w=>w.z),z0=Math.min(...zz)-17,z1=Math.max(...zz)+17,zb=z1-z0,zm=(z0+z1)/2;
+  if(d.sockel!==false){teil(M,new THREE.BoxGeometry(x1-x0+4,4,zb),mat('#b98d57',10),(x0+x1)/2,boden-2,zm);teil(M,new THREE.BoxGeometry(x1-x0+7,2.4,zb+3),mat('#8f6838',10),(x0+x1)/2,boden-5,zm);for(const x of[x0-3,x1+3])for(const z of[z0,z1])punkt(x,boden-6,z)}
+  for(const l of d.lager||[]){const w=W[l.welle],h=w.y-boden,dz=-13,L=Math.hypot(h,dz),b=teil(M,new THREE.CylinderGeometry(1.35,1.9,L,14),mat('#6e5a40',12),l.x,boden+h/2,w.z+dz/2);b.rotation.x=Math.atan2(-dz,h)*-1;teil(M,walze(4,4.4),mat('#6e5a40',20),l.x,w.y,w.z);teil(M,new THREE.BoxGeometry(7,1.6,6),mat('#6e5a40',12),l.x,boden+.8,w.z+dz)}
+  // Drehpfeile um die Wellen
+  PF=W.map((w,i)=>{const g=new THREE.Group(),x=w.daten.pfeil==null?(w.daten.von+w.daten.bis)/2:w.daten.pfeil;for(const q of pfeilGeo(7.6))teil(g,q,mat('#1f6b52',20));g.position.set(x,w.y,w.z);{const r=(w.u||1)>0,w0=TAU*.62;g.scale.z=r?-1:1;g.rotation.x=(r?Math.PI-w0:w0)-.75}g.visible=false;M.add(g);return g});
+  const bx=new THREE.Box3().setFromPoints(pts);bx.getCenter(mitte);const gross=bx.getSize(new THREE.Vector3()).length()/2;
+  so.position.set(mitte.x-gross*.9,mitte.y+gross*1.7,mitte.z+gross*1.25);so.target.position.copy(mitte);so.target.updateMatrixWorld();Object.assign(so.shadow.camera,{left:-gross,right:gross,top:gross,bottom:-gross,near:1,far:gross*5});so.shadow.camera.updateProjectionMatrix();
+  // Schilder: Zähnezahl am freien Rand jedes Rads, Name der Welle vorn am Sockel
+  const RI=d.raeder.map(()=>-Math.PI/2);for(const e of d.eingriffe){RI[e.von]=(e.winkel+180)*RAD;RI[e.zu]=e.winkel*RAD}
+  d.raeder.forEach((r,i)=>{if(!zahn(i))return;const w=W[r.welle],q=RD[i];S.push({art:'zahl',e:schild('g3-zahl',zahn(i)+(o.schild===''?'':'<small>'+(o.schild||'Zähne')+'</small>'),r.farbe||'#9a9a9a'),p:new THREE.Vector3(r.x,w.y+Math.sin(RI[i])*(q.rr+1),w.z+Math.cos(RI[i])*(q.rr+1)),oben:Math.sin(RI[i])>=0})});
+  W.forEach((w,i)=>{const e=w.daten;if(!e.name)return;const en=(d.enden||[]).find(q=>q.welle===i),gr=en&&(en.gross||{kurbel:13,fluegel:27,stein:14}[en.art]||10)+(en.art==='kurbel'?4:1),px=e.schild==null?en?en.x+(en.art==='stein'?4:en.art==='kurbel'?-5:0):(e.von+e.bis)/2:e.schild;S.push({art:'name',w:i,e:schild('g3-name',e.name,e.farbe,hell(e.farbe)?'#2a2118':'#ffffff'),l:en?null:el2('i','g3-s g3-linie'),z0:en?null:new THREE.Vector3(px,w.y-2.3,w.z),p:en?new THREE.Vector3(px,w.y-gr,w.z):new THREE.Vector3(px,boden-5,z1+2)})});
+  winkel(0).forEach((t,i)=>W[i].mk.rotation.x=(t||0));
+  texte();dreh(umdr)}
+const zahlText=v=>(Math.round(v*10)/10).toString().replace('.',',');
+const runden=w=>W[w]&&W[w].u!=null?Math.abs(W[w].u)*umdr:null;
+function texte(){for(const s of S)if(s.art==='name'){if(s.z!==zaehl){s.z=zaehl;s.t=null;s.e.style.minWidth='';if(zaehl){s.e.textContent=D.wellen[s.w].name+' 8,8 ×';s.e.style.minWidth=s.e.offsetWidth+'px'}}const r=runden(s.w)==null?null:Math.abs(W[s.w].u)*Math.round(umdr*10)/10,t=D.wellen[s.w].name+(zaehl&&r!=null?' '+zahlText(r)+' ×':'');if(s.t!==t){s.t=t;s.e.textContent=t;s.b=0}}PF.forEach((p,i)=>p.visible=zaehl&&pfeil&&W[i].u!=null)}
+function winkel(r){const th=W.map(()=>null);th[0]=-r*TAU;for(let q=0;q<W.length;q++)for(const e of D.eingriffe){const a=D.raeder[e.von],b=D.raeder[e.zu],ri=e.winkel*RAD;if(th[a.welle]!=null&&th[b.welle]==null&&a.zaehne&&b.zaehne)th[b.welle]=ri+Math.PI-Math.PI/b.zaehne-(th[a.welle]-ri)*a.zaehne/b.zaehne}
+  return th}
+function dreh(r){umdr=r;const th=winkel(r);
+  // Winkel laufen in der Ebene (z nach rechts, y nach oben) gegen den Uhrzeiger, also um die x-Achse rückwärts
+  W.forEach((w,i)=>w.g.rotation.x=-(th[i]||0));if(zaehl)texte();male()}
+// ---------- Bild ----------
+const v=new THREE.Vector3(),ri=new THREE.Vector3(),re=new THREE.Vector3(),ob=new THREE.Vector3();let dist=300,sx=0,sy=0;
+function blick(){const a=az*RAD,e=el*RAD,RA=klein?[13,8,7,8]:o.rand||[26,12,16,12];ri.set(Math.sin(a)*Math.cos(e),Math.sin(e),Math.cos(a)*Math.cos(e));re.set(Math.cos(a),0,-Math.sin(a));ob.crossVectors(ri,re);
+  // So nah heran, wie es geht: kleinster Abstand, bei dem alle Randpunkte samt Platz für die Schilder ins Bild passen
+  const f=Math.tan(cam.fov*RAD/2),as=B/Ho,ny=f*(1-(RA[0]+RA[2])/Ho),nx=f*as*(1-(RA[1]+RA[3])/B);let lo=40,hi=1500;
+  const passt=d=>{let a=1e9,b=-1e9,c=1e9,e=-1e9;for(const p of pts){v.copy(p).sub(mitte);const t=d-v.dot(ri);if(t<2)return false;const X=v.dot(re)/t,Y=v.dot(ob)/t;a=Math.min(a,X);b=Math.max(b,X);c=Math.min(c,Y);e=Math.max(e,Y)}sx=(a+b)/2;sy=(c+e)/2;return b-a<=2*nx&&e-c<=2*ny};
+  for(let i=0;i<22;i++){const m=(lo+hi)/2;passt(m)?hi=m:lo=m}passt(hi);dist=hi;cam.aspect=as;cam.position.copy(mitte).addScaledVector(ri,dist);cam.up.set(0,1,0);cam.lookAt(mitte);cam.updateProjectionMatrix();
+  // Bildmitte verschieben statt schwenken: Der Drehpunkt bleibt, die Perspektive auch
+  const P=cam.projectionMatrix.elements;P[8]=sx/(f*as)-(RA[3]-RA[1])/B;P[9]=sy/f-(RA[2]-RA[0])/Ho;cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();cam.updateMatrixWorld(true);cam.matrixWorldInverse.copy(cam.matrixWorld).invert()}
+const bild=p=>{v.copy(p).project(cam);return[(v.x+1)/2*B,(1-v.y)/2*Ho,v.z]};
+function lage(i){const q=RD[i],c=bild(new THREE.Vector3(q.x,q.w.y,q.w.z));let b=0,h=0;for(let k=0;k<16;k++){const a=k*TAU/16,p=bild(new THREE.Vector3(q.x,q.w.y+Math.sin(a)*q.rr,q.w.z+Math.cos(a)*q.rr));b=Math.max(b,Math.abs(p[0]-c[0]));h=Math.max(h,Math.abs(p[1]-c[1]))}return{x:c[0],y:c[1],b:b*2,h:h*2,tiefe:c[2]}}
+function male(){if(!D||wer!==G||!B||!Ho)return;blick();R.render(sc,cam);
+  // Schilder setzen; überlappen sich zwei Zahlen, gewinnt die vordere
+  const L=S.map(s=>{const p=bild(s.p);if(!s.b){s.b=s.e.offsetWidth;s.h=s.e.offsetHeight}let x=(s.l?bild(s.z0)[0]:p[0])-s.b/2,y=s.art==='name'?p[1]+(s.l&&klein?-s.h*.7:2):s.oben?p[1]-s.h-1:p[1]+1;return{s,x:cl(x,3,Math.max(3,B-s.b-3)),y:cl(y,3,Math.max(3,Ho-s.h-3)),t:p[2]}});
+  const nam=L.filter(q=>q.s.art==='name').sort((a,b)=>a.x-b.x);
+  for(let g=0;g<6;g++)for(let i=1;i<nam.length;i++){const a=nam[i-1],b=nam[i];if(Math.abs(a.y-b.y)<a.s.h+2){const u=a.x+a.s.b+4-b.x;if(u>0){a.x=Math.max(3,a.x-u/2);b.x=Math.min(B-b.s.b-3,Math.max(b.x+u/2,a.x+a.s.b+4))}}}
+  const da=[],belegt=q=>da.some(r=>q.x<r.x+r.s.b+1&&r.x<q.x+q.s.b+1&&q.y<r.y+r.s.h-2&&r.y<q.y+q.s.h-2);{const e=!zur.hidden?zur:hin&&hin.isConnected?hin:null;if(e)da.push({x:B-e.offsetWidth-9,y:7,s:{b:e.offsetWidth,h:e.offsetHeight}})}for(const q of L.sort((a,b)=>(a.s.art==='name'?-9:a.t)-(b.s.art==='name'?-9:b.t))){let zu=belegt(q);if(zu&&q.s.art==='zahl'){const x=q.x,y=q.y,b=q.s.b,h=q.s.h;for(const[u,w]of[[.5,0],[-.5,0],[0,.8],[0,-.8],[.8,.6],[-.8,.6],[.8,-.6],[-.8,-.6],[1.1,0],[-1.1,0]]){q.x=cl(x+u*b,3,B-b-3);q.y=cl(y+w*h,3,Ho-h-3);if(!belegt(q)){zu=false;break}}}q.s.e.style.opacity=zu&&q.s.art==='zahl'?0:1;if(!zu)da.push(q);q.s.e.style.transform='translate('+q.x.toFixed(1)+'px,'+q.y.toFixed(1)+'px)';if(q.s.l){const a=bild(q.s.z0),x=q.x+q.s.b/2,dx=a[0]-x,dy=a[1]-q.y;q.s.l.style.width=Math.hypot(dx,dy).toFixed(1)+'px';q.s.l.style.transform='translate('+x.toFixed(1)+'px,'+q.y.toFixed(1)+'px) rotate('+Math.atan2(dy,dx)+'rad)'}}
+  o.beiBlick&&o.beiBlick()}
+function groesse(){B=H.clientWidth;Ho=H.clientHeight;if(!B||!Ho)return;klein=Ho<215;H.classList.toggle('klein',klein);const pr=Math.min(devicePixelRatio||1,2.5);R.setPixelRatio(pr);R.setSize(B,Ho,false);H.classList.toggle('quer',!!(o.nurQuer&&o.nurQuer()));for(const s of S)s.b=0;male()}
+// ---------- Drehen mit Finger, Maus oder Aufruf ----------
+let zug=null,kuerz=0;const anders=()=>Math.abs(((az-AZ0+540)%360+360)%360-180)>2||Math.abs(el-EL0)>2;
+function stell(a,e){az=a;el=cl(e,-8,86);zur.hidden=!anders();if(hin&&!gesehen){gesehen=true;hin.remove()}if(hin&&hin.isConnected)hin.remove();male()}
+const runter=e=>{kuerz=0;if(!DREH||zug||e.button>0||e.target===zur)return;zug={id:e.pointerId,x:e.clientX,y:e.clientY,a:az,e:el,los:false,zeit:0}},
+ zieh=e=>{if(!zug||e.pointerId!==zug.id)return;const dx=e.clientX-zug.x,dy=e.clientY-zug.y;if(!zug.los){if(Math.hypot(dx,dy)<8)return;zug.los=true;zug.x=e.clientX;zug.y=e.clientY;H.classList.add('zieht');try{H.setPointerCapture(e.pointerId)}catch(q){}return}
+  const j=performance.now();zug.na=zug.a-dx*.55;zug.ne=H.classList.contains('quer')&&e.pointerType!=='mouse'?zug.e:zug.e+dy*.4;if(j-zug.zeit>12){zug.zeit=j;stell(zug.na,zug.ne)}},
+ hoch=e=>{if(!zug||e.pointerId!==zug.id)return;if(zug.los){if(zug.na!=null)stell(zug.na,zug.ne);kuerz=performance.now();H.classList.remove('zieht')}zug=null},
+ // Ein Ziehen ist kein Antippen: Der Klick danach wird verschluckt
+ klick=e=>{if(kuerz&&performance.now()-kuerz<350&&e.target!==zur){e.stopImmediatePropagation();e.preventDefault()}kuerz=0};
+H.addEventListener('pointerdown',runter);H.addEventListener('pointermove',zieh);H.addEventListener('pointerup',hoch);H.addEventListener('pointercancel',hoch);H.addEventListener('click',klick,true);
+function zurueck(){az=AZ0;el=EL0;zur.hidden=true;male()}zur.addEventListener('click',e=>{e.stopPropagation();zurueck();o.nachZurueck&&o.nachZurueck()});
+const strahl=new THREE.Raycaster();
+function treffer(x,y){const r=H.getBoundingClientRect(),L=[];strahl.setFromCamera({x:(x-r.left)/r.width*2-1,y:1-(y-r.top)/r.height*2},cam);
+  RD.forEach((q,i)=>{const s=strahl.ray,dx=s.direction.x;if(Math.abs(dx)<1e-4)return;for(const x0 of[q.x-DICKE/2,q.x+DICKE/2]){const t=(x0-s.origin.x)/dx,Y=s.origin.y+s.direction.y*t-q.w.y,Z=s.origin.z+s.direction.z*t-q.w.z;if(t>0&&Math.hypot(Y,Z)<=q.rr+1.5)L.push([t,i])}});L.sort((a,b)=>a[0]-b[0]);return L.length?L[0][1]:null}
+function zeig(i){if(vor===i)return;vor=i;RD.forEach((q,k)=>{if(q.da)q.k.material.emissive.setHex(k===i?0x3a3018:0)});male()}
+function weg(){if(wer!==G)return;wer=null;leere();for(const k in stoff)stoff[k].dispose();H.removeEventListener('pointerdown',runter);H.removeEventListener('pointermove',zieh);H.removeEventListener('pointerup',hoch);H.removeEventListener('pointercancel',hoch);H.removeEventListener('click',klick,true);zur.remove();if(hin)hin.remove();Cv.remove()}
+const G=wer={setze,dreh,runden,zaehlen(a,p){zaehl=!!a;pfeil=p==null?zaehl:!!p;texte();male()},zurueck,schwenk:(a,e)=>stell(az+a,el+e),groesse,treffer,lage,zeig,weg,male,canvas:Cv,get blick(){return[az,el]},get anders(){return anders()}};
+if(o.daten)setze(o.daten);groesse();return G}})();
+
 // ================= Rätsel: Probekasten, Zählbuch, Getriebe, Bremsprogramm, Weizen, Räder zählen =================
-// Nur Fenster und Rechnen, kein 3D. Braucht aus kern.js: fenster, closeOv, vok, sfx, $, clamp, TOUCH, nachZu;
+// Fenster und Rechnen; das drehbare Getriebemodell kommt aus getriebe3d.js, ohne zweite 3D-Fläche zeichnet werk() den Schrägblick flach. Braucht aus kern.js: fenster, closeOv, vok, sfx, $, clamp, TOUCH, nachZu;
 // aus hilfe.js und mission.js (erst beim Aufruf): zuKnopf, tippKnopf, tipp(id, zurück).
 // Jedes Fenster merkt sich seinen Stand: „Zurück“ oder ein Tipp kosten nichts.
 const EPS=1e-9,ggt=(a,b)=>b?ggt(b,a%b):a;
 const dz=(v,n)=>(Math.round(v*Math.pow(10,n==null?2:n))/Math.pow(10,n==null?2:n)).toString().replace('.',',');
 const ZW=['null','ein','zwei','drei','vier','fünf','sechs','sieben','acht','neun','zehn','elf','zwölf'];
-const mal=u=>Math.abs(u-1.5)<EPS?'anderthalbmal':Number.isInteger(u)&&u>=0&&u<13?ZW[u]+'mal':dz(u)+'-mal';
+const mal=u=>Math.abs(u-1.5)<EPS?'anderthalbmal':Number.isInteger(u)&&u>=0&&u<13?ZW[u]+'mal':dz(u)+'-⁠mal';
 const wort=u=>Number.isInteger(u)&&u>=0&&u<13?(u===1?'eins':ZW[u]):dz(u),Gross=t=>t.charAt(0).toUpperCase()+t.slice(1);
 
 // ---------- Rechnen ----------
@@ -1501,13 +1644,27 @@ function zahnrad(g,x,y,t,k,th,o){o=o||{};const P=Math.PI*2/t,m=1.6*k,rp=t*k,ra=r
 const hochF=()=>!(innerWidth>innerHeight&&innerHeight<520),WZ=.34;   // false nur am Handy quer: Dort ist zu wenig Höhe für Paare übereinander
 let rzAktiv=null;addEventListener('resize',()=>{if(rzAktiv&&rzAktiv.c.isConnected){rzAktiv.passe&&rzAktiv.passe();rzAktiv.zeichne()}});
 function werk(bildH,vorratH,hinweisH,o){const n=o.n,R=o.raeder,z=o.z;let sel=null;const W={th:0,dreht:0,start:null,z};
-  bildH.className='rz-bild';bildH.innerHTML='<canvas></canvas>'+z.map((_,i)=>'<button class="rz-zapfen" data-z="'+i+'"></button>').join('');
+  bildH.className='rz-bild';bildH.innerHTML=z.map((_,i)=>'<button class="rz-zapfen" data-z="'+i+'"></button>').join('');
   vorratH.className='rz-vorrat';vorratH.innerHTML=R.map((t,i)=>'<button class="rz-rad'+(t===o.neu?' neu':'')+'" data-r="'+i+'" style="--f:'+(RZF[t]||'#9a9a9a')+';--d:'+Math.round(40+t*.55)+'px" aria-label="Rad mit '+t+' Zähnen'+(t===o.neu?', frisch gedruckt':'')+'">'+t+'</button>').join('');
-  const c=W.c=bildH.querySelector('canvas'),Z=[...bildH.querySelectorAll('.rz-zapfen')],V=[...vorratH.querySelectorAll('.rz-rad')],T=i=>z[i]!=null?R[z[i]]:null;
+  W.c=bildH;const Z=[...bildH.querySelectorAll('.rz-zapfen')],V=[...vorratH.querySelectorAll('.rz-rad')],T=i=>z[i]!=null?R[z[i]]:null;
   const name=i=>n<3?o.namen[i]:[o.namen[0],'Zwischenwelle','Zwischenwelle',o.namen[1]][i];
   // Winkel aller Räder aus dem Winkel des ersten: Zahn greift in Lücke
   const winkel=ri=>{const a=[W.th,0,0,0],paar=(i,j,ri)=>{if(T(i)&&T(j))a[j]=ri+Math.PI-Math.PI/T(j)-(a[i]-ri)*T(i)/T(j)};paar(0,1,ri[0]);if(n>2){a[2]=a[1];paar(2,3,ri[1])}return a};
-  // ---------- Schrägblick ----------
+  // ---------- Drehbares Modell ----------
+  const TT3=()=>[0,1,2,3].slice(0,n).map(T);
+  function daten(){const t=TT3(),X=46,rot={farbe:'#c8372c',von:-26,bis:6,name:o.namen[0],pfeil:-19},st={farbe:'#3f4650',name:o.namen[1]},rad=(i,welle,x)=>({welle,x,zaehne:t[i],farbe:RZF[t[i]]}),art=o.kurbel?'kurbel':'fluegel';
+    return n<3?{wellen:[rot,Object.assign(st,{von:-6,bis:34,pfeil:11})],raeder:[rad(0,0,0),rad(1,1,0)],eingriffe:[{von:0,zu:1,winkel:-90}],enden:[{welle:0,x:-26,art},{welle:1,x:34,art:'stein'}],lager:[{welle:0,x:-11},{welle:1,x:23}]}
+     :{wellen:[rot,{farbe:'#efe9dc',von:-6,bis:X+15,name:'weiße Welle',pfeil:X/2},Object.assign(st,{von:X-6,bis:X+30,pfeil:X+11})],raeder:[rad(0,0,0),rad(1,1,0),rad(2,1,X),rad(3,2,X)],eingriffe:[{von:0,zu:1,winkel:-90},{von:2,zu:3,winkel:90}],enden:[{welle:0,x:-26,art},{welle:2,x:X+30,art:'stein'}],lager:[{welle:0,x:-11},{welle:1,x:X+10},{welle:2,x:X+21}]}}
+  const main3=()=>bildH.closest('main'),knopfText=(i,t)=>'Zapfen '+(i+1)+', '+name(i)+(t?': Rad mit '+t+' Zähnen, antippen nimmt es ab':': leer');
+  const G3=getriebe3d({halter:bildH,seite:-30,hoehe:18,hinweis:'Modell drehen',nurQuer:()=>{const m=main3();return !!m&&m.scrollHeight>m.clientHeight+1},
+    beiBlick(){if(!G3||!Z.length)return;const L=Z.map((b,i)=>G3.lage(i)),R=L.map((l,i)=>i).sort((a,b)=>L[b].tiefe-L[a].tiefe);Z.forEach((b,i)=>{const l=L[i],t=T(i);b.style.left=l.x+'px';b.style.top=l.y+'px';b.style.width=(t?clamp(l.b*.8,34,170):42)+'px';b.style.height=(t?clamp(l.h*.8,38,170):42)+'px';b.style.zIndex=5+R.indexOf(i)})}});
+  if(G3){bildH.classList.add('drei');W.G=G3;
+    bildH.onpointermove=e=>{if(e.pointerType==='mouse'&&!W.dreht){const i=G3.treffer(e.clientX,e.clientY);G3.zeig(i);bildH.style.cursor=i!=null&&!e.buttons?'pointer':''}};bildH.onpointerleave=()=>G3.zeig(null)}
+  function passe3(){const m=main3();if(!m)return;const hoch=hochF(),mb=bildH.clientWidth,wunsch=Math.max(150,Math.min(innerHeight*.72,mb*(innerWidth<=620?1.02:.66)));let h=wunsch;const min=hoch?200:110;
+    const spalte=innerWidth>=620?bildH.parentElement:null,pb=parseFloat(getComputedStyle(m).paddingBottom);for(let q=0;q<4;q++){bildH.style.height=Math.floor(h)+'px';const zu=spalte?spalte.getBoundingClientRect().bottom+m.scrollTop-m.getBoundingClientRect().bottom+pb:m.scrollHeight-m.clientHeight;if(zu<=0||h<=min)break;h=Math.max(min,h-zu-1)}G3.groesse()}
+  let gezeigt=null;function zeichne3(){const k=TT3().join();if(k!==gezeigt){gezeigt=k;G3.zeig(null);G3.setze(daten())}G3.zaehlen(!!W.start&&W.alle(),!!W.dreht);G3.dreh(W.start?(W.th-W.th0)/(Math.PI*2):0)}
+  // ---------- Schrägblick (nur wenn es keine zweite 3D-Fläche gibt) ----------
+  const c=G3?null:bildH.insertBefore(document.createElement('canvas'),bildH.firstChild);
   // Die Räder stehen quer zu ihren Wellen, die Wellen laufen als Stangen nach rechts in die Tiefe. So sieht man, welche Räder auf derselben Welle stecken:
   // Kurbel – Rad A | A greift in B | B und C auf einer Welle | C greift in D | D – Stein. Am Handy hochkant stehen die Paare übereinander, sonst nebeneinander.
   const k=o.k,m=1.6*k,DICK=13,RW=9,WF=[['#f3b9ad','#c8372c','#5f1a14','#fffdf4','#c8372c','#ffffff'],['#ffffff','#efe9dc','#8b7f6c','#3a2f24','#fffdf4','#2a2118'],['#9aa1ab','#3f4650','#14181d','#fffdf4','#3f4650','#ffffff']],TF=['#8a1f16','#4a3b28','#1c232b'],RST=40,DST=22,KR=o.kurbel?38:58,RAND=m+7;
@@ -1524,10 +1681,10 @@ function werk(bildH,vorratH,hinweisH,o){const n=o.n,R=o.raeder,z=o.z;let sel=nul
     return MASS[key]={W0:Math.ceil(w)+14,H0:Math.ceil(h)+14}}
   const zahnUmriss=(g,t,w)=>{const Pw=Math.PI*2/t,rp=t*k,ra=rp+m,rf=rp-m*1.15;g.beginPath();for(let i=0;i<t;i++){const a=w+i*Pw;[[rf,-.3],[ra,-.15],[ra,.15],[rf,.3]].forEach(([r,v],q)=>{const x=Math.cos(a+v*Pw)*r,y=Math.sin(a+v*Pw)*r;i||q?g.lineTo(x,y):g.moveTo(x,y)})}g.closePath()};
   // Leinwand so klein machen, dass Vorrat und Bild zusammen ins Fenster passen (hochkant) oder das Fenster gar nicht rollen muss (quer)
-  function passe(){const main=bildH.closest('main');if(!main)return;const M=mass(hochF());bildH.style.maxWidth='';bildH.style.margin='';c.style.aspectRatio=M.W0+'/'+M.H0;
+  function passe(){if(G3)return passe3();const main=bildH.closest('main');if(!main)return;const M=mass(hochF());bildH.style.maxWidth='';bildH.style.margin='';c.style.aspectRatio=M.W0+'/'+M.H0;
     let h=bildH.clientWidth*M.H0/M.W0;const mindest=Math.min(h,hochF()?200:104);
     const spalte=innerWidth>=620?bildH.parentElement:null;for(let q=0;q<3;q++){const zuviel=spalte?spalte.getBoundingClientRect().bottom-main.getBoundingClientRect().bottom+parseFloat(getComputedStyle(main).paddingBottom):main.scrollHeight-main.clientHeight;if(zuviel<=0||h<=mindest)break;h=Math.max(mindest,h-zuviel-2);bildH.style.maxWidth=Math.floor(h*M.W0/M.H0)+'px';bildH.style.margin='0 auto'}}
-  function zeichne(){const hoch=hochF(),M=mass(hoch),W0=M.W0,H0=M.H0;c.style.aspectRatio=W0+'/'+H0;
+  function zeichne(){if(G3){Z.forEach((b,i)=>{const t=T(i);b.classList.toggle('voll',!!t);b.textContent=t?'':'+';b.setAttribute('aria-label',knopfText(i,t))});return zeichne3()}const hoch=hochF(),M=mass(hoch),W0=M.W0,H0=M.H0;c.style.aspectRatio=W0+'/'+H0;
     const cw=c.clientWidth||600,s=cw/W0,d=Math.min(devicePixelRatio||1,2.5),pw=Math.round(cw*d),ph=Math.round(cw*d*H0/W0);if(c.width!==pw||c.height!==ph){c.width=pw;c.height=ph}
     const g=c.getContext('2d'),TT=[0,1,2,3].slice(0,n).map(T),L=lage(hoch,TT),P=L.P,B=L.B,sc=L.sc,ss=L.ss,rr=i=>(TT[i]||LEER)*k,e=n-1;
     // Kleine Belegungen größer zeigen: Die Zeichnung füllt die Leinwand, höchstens anderthalbfach
@@ -1577,21 +1734,22 @@ function werk(bildH,vorratH,hinweisH,o){const n=o.n,R=o.raeder,z=o.z;let sel=nul
     g.fillStyle='#4a3b28';g.textAlign='center';schrift('700',20);const lh=Math.max(22,14.5/se),zwei=(t,q,x,y,re)=>{const F=TF[q],z=um?um[q]+' ×':'',b=Math.max(g.measureText(t).width,g.measureText(z).width),xx=re?Math.max(x,b+5):Math.min(x,We-b/2-6);g.fillStyle=um?F:'#4a3b28';g.fillText(t,xx,y);if(z)g.fillText(z,xx,y+lh)};g.textAlign='right';zwei(name(0),0,B[0][0]-6,P[0][1]+KR+17,1);g.textAlign='center';zwei(name(n-1),n>2?2:1,xr+DST*ss/2,P[e][1]+RST+17,0);g.fillStyle='#4a3b28';
     if(n>2){const mx=(P[1][0]+P[2][0])/2,fu=i=>P[i][1]+rr(i)+m+5;g.strokeStyle='#4a3b28';g.lineWidth=2.5;g.lineJoin='round';g.beginPath();g.moveTo(P[1][0],fu(1));g.lineTo(P[1][0],wy+3);g.lineTo(P[2][0],wy+3);g.lineTo(P[2][0],fu(2));g.stroke();schrift('800',18);const t1=um?'diese Welle '+um[1]+' ×':'eine Welle',t2='beide Räder drehen gleich oft',hw=Math.max(g.measureText(t1).width,g.measureText(t2).width*.9)/2+8,tx=clamp(mx,hw,We-hw);g.fillStyle=TF[1];g.fillText(t1,tx,wy+22);schrift('600',15.5);const y2=wy+22+Math.max(19,13.5/se);if(y2+13<=He){g.fillStyle='#4a3b28';g.fillText(t2,tx,y2)}}
     // Knöpfe auf den Zapfen
-    Z.forEach((b,i)=>{const t=TT[i],gh=t?clamp(2*(rr(i)-2*m)*se,40,150):46,gw=t?clamp(2*(rr(i)-2*m)*se*sc,34,150):38;b.style.left=(P[i][0]*se)+'px';b.style.top=(P[i][1]*se)+'px';b.style.width=gw+'px';b.style.height=gh+'px';b.classList.toggle('voll',!!t);b.textContent=t?'':'+';b.setAttribute('aria-label','Zapfen '+(i+1)+', '+name(i)+(t?': Rad mit '+t+' Zähnen, antippen nimmt es ab':': leer'))})}
-  function neu(){V.forEach((b,i)=>{b.disabled=z.includes(i);b.classList.toggle('an',sel===i)});if(hinweisH)hinweisH.textContent=W.dreht?'\u00a0':sel!=null?'Jetzt einen Platz im Bild antippen.':z.every(v=>v!=null)?'Rad im Bild antippen: wieder ab.':'Rad antippen, dann einen Platz (+) im Bild antippen.';if(!W.dreht)passe();zeichne()}
+    Z.forEach((b,i)=>{const t=TT[i],gh=t?clamp(2*(rr(i)-2*m)*se,40,150):46,gw=t?clamp(2*(rr(i)-2*m)*se*sc,34,150):38;b.style.left=(P[i][0]*se)+'px';b.style.top=(P[i][1]*se)+'px';b.style.width=gw+'px';b.style.height=gh+'px';b.classList.toggle('voll',!!t);b.textContent=t?'':'+';b.setAttribute('aria-label',knopfText(i,t))})}
+  function neu(){V.forEach((b,i)=>{b.disabled=z.includes(i);b.classList.toggle('an',sel===i)});if(hinweisH)hinweisH.textContent=W.dreht?'\u00a0':sel!=null?'Jetzt einen Zapfen (+) im Bild antippen.':z.every(v=>v!=null)?'Rad im Bild antippen: wieder ab.':'Rad antippen, dann einen Zapfen (+) im Bild antippen.';if(!W.dreht)passe();zeichne()}
   vorratH.onclick=e=>{const b=e.target.closest('[data-r]');if(!b||W.dreht)return;const i=+b.dataset.r;sel=sel===i?null:i;sfx.tick();neu()};
-  bildH.onclick=e=>{const b=e.target.closest('[data-z]');if(!b||W.dreht)return;const i=+b.dataset.z;
+  bildH.onclick=e=>{if(W.dreht)return;const b=e.target.closest('[data-z]'),t3=G3&&e.detail?G3.treffer(e.clientX,e.clientY):null;if(!b&&t3==null)return;const i=t3!=null?t3:+b.dataset.z;
     if(sel!=null){z[i]=sel;sel=null;sfx.tone(300,.06,'square',.03);sfx.noise(.05,.1,1600)}else if(z[i]!=null){z[i]=null;sfx.tick()}else{if(hinweisH)hinweisH.textContent='Wähl erst oben ein Rad aus.';return}
     W.start=null;neu();o.wechsel&&o.wechsel()};
   // Erstes Rad einmal ganz herumdrehen
-  W.kurbel=(dauer,schritt,ende)=>{W.dreht=1;const t0=performance.now(),a0=W.th;W.start=null;W.start=winkel(hochF()?[Math.PI/2,-Math.PI/2]:[WZ,-WZ]);neu();let kl=0;
-    (function f(){if(!c.isConnected){W.dreht=0;return}const t=clamp((performance.now()-t0)/dauer,0,1),e=t*t*(3-2*t);W.th=a0+e*Math.PI*2;zeichne();schritt&&schritt(e);if((e*8|0)!==kl){kl=e*8|0;sfx.tick()}if(t<1)setTimeout(f,16);else{W.dreht=0;neu();ende&&ende()}})()};
-  W.zeichne=zeichne;W.passe=passe;W.neu=neu;W.alle=()=>z.every(v=>v!=null);W.r=()=>z.map(i=>i==null?null:R[i]);rzAktiv=W;neu();Promise.resolve().then(()=>{const K=$('rzK');if(rzAktiv===W&&c.isConnected)rzFokus(V.find(b=>!b.disabled)||(K&&!K.disabled?K:null))});return W}
+  W.kurbel=(dauer,schritt,ende)=>{W.dreht=1;const t0=performance.now(),a0=W.th=W.th0=0;W.start=null;W.start=winkel(hochF()?[Math.PI/2,-Math.PI/2]:[WZ,-WZ]);neu();let kl=0;
+    (function f(){if(!bildH.isConnected){W.dreht=0;return}const t=clamp((performance.now()-t0)/dauer,0,1),e=t*t*(3-2*t);W.th=a0+e*Math.PI*2;zeichne();schritt&&schritt(e);if((e*8|0)!==kl){kl=e*8|0;sfx.tick()}if(t<1)setTimeout(f,16);else{W.dreht=0;neu();ende&&ende()}})()};
+  W.zeichne=zeichne;W.passe=passe;W.neu=neu;W.alle=()=>z.every(v=>v!=null);W.r=()=>z.map(i=>i==null?null:R[i]);rzAktiv=W;neu();Promise.resolve().then(()=>{const K=$('rzK');if(rzAktiv===W&&bildH.isConnected)rzFokus(V.find(b=>!b.disabled)||(K&&!K.disabled?K:null))});return W}
 
 // ---------- gemeinsamer Rahmen ----------
 function rzFenster(art,titel,tippId,main,fuss,o,wieder){fenster(art,'<header><h2>'+titel+'</h2>'+(tippId?tippKnopf:'')+'<button class="btn zwei" data-zu>Zurück</button></header><main class="rz">'+main+'</main>'+(fuss?'<footer>'+fuss+'</footer>':''),o);zuKnopf();
   const t=$('ovc').querySelector('[data-tipp]');if(t)t.onclick=()=>tipp(typeof tippId==='function'?tippId():tippId,wieder)}
 const rzSag=(t,wer)=>{const e=$('rzS');if(!e)return;e.innerHTML=vok(t);if(wer)e.previousElementSibling.textContent=wer;const W=rzAktiv;if(W&&W.passe&&W.c.isConnected&&!W.dreht){W.passe();W.zeichne()}};
+addEventListener('keydown',e=>{const G=rzAktiv&&rzAktiv.c.isConnected&&rzAktiv.G,d={ArrowLeft:[15,0],ArrowRight:[-15,0],ArrowUp:[0,8],ArrowDown:[0,-8]}[e.code];if(!G||!d||!e.shiftKey||(offen!=='probe'&&offen!=='getriebe'))return;e.preventDefault();e.stopImmediatePropagation();G.schwenk(...d)},true);
 const rzFokus=b=>{if(!b||TOUCH)return;for(const e of $('ovc').querySelectorAll('.gewaehlt'))e.classList.remove('gewaehlt');b.classList.add('gewaehlt');b.focus({preventScroll:true})};
 const rzZu=(f,...a)=>{nachZu=null;closeOv();f&&f(...a)};
 const sanneH='<p class="rz-sanne"><b>Sanne</b><span id="rzS"></span></p>';
@@ -1607,6 +1765,8 @@ const RAETSEL=(()=>{const st={p:{1:{z:[null,null],ok:0,text:null},2:{z:[null,nul
  // ----- Probekasten -----
  A.probe=(stufe,fertig)=>{const q=st.p[stufe],n=stufe===1?2:4;
   rzFenster('probe',stufe===2?'Probekasten: zwei Stufen':'Sannes Probekasten','probe'+stufe,sanneH+'<div class="rz-werk"><div><div id="rzB"></div></div><div class="rz-seite"><p class="regel">Ziel: '+(stufe===1?'Der Stein dreht sich öfter als die Kurbel.':'Einmal kurbeln, genau sechsmal Stein.')+'</p><div id="rzV"></div><p class="klein" id="rzH"></p><div id="rzF" class="rz-frage hide"></div></div></div>','<span class="rz-zaehl" id="rzZ">Kurbel 0 × · Stein 0 ×</span><button class="btn zwei hide" id="rzA">'+(stufe===1?'Sanne steckt ein Rad':'Sanne steckt die erste Stufe')+'</button><button class="btn" id="rzK" disabled>Einmal kurbeln</button>',{k:'breit'},()=>A.probe(stufe,fertig));
+  // Handy quer: Sanne steht neben dem Bild statt darüber, sonst bleibt für das Modell kein Platz
+  if(!hochF()){const v=$('ovc').querySelector('.rz-seite');v.classList.add('quer');v.prepend($('ovc').querySelector('.rz-sanne'))}
   const K=$('rzK'),zaehl=(a,b)=>$('rzZ').textContent='Kurbel '+a+' × · Stein '+b+' ×';
   const W=werk($('rzB'),$('rzV'),$('rzH'),{n,raeder:PR,z:q.z,k:4.5,namen:['Kurbel','Stein'],marken:1,kurbel:1,wechsel(){q.ok=0;q.text=null;zaehl(0,0);$('rzF').classList.add('hide');$('rzF').parentNode.classList.remove('fragt');stand()}});
   function stand(){K.disabled=!W.alle()&&!q.ok;K.textContent=q.ok?'Weiter':'Einmal kurbeln';K.classList.toggle('fertig',!!q.ok);$('rzA').classList.toggle('hide',!!q.ok||(q.fehl||0)<3)}
@@ -1628,7 +1788,7 @@ const RAETSEL=(()=>{const st={p:{1:{z:[null,null],ok:0,text:null},2:{z:[null,nul
    F.onclick=e=>{const b=e.target.closest('[data-w]');if(!b)return;const v=b.dataset.w==='k'?'k':+b.dataset.w;q.vorh[key]=v;F.classList.add('hide');F.parentNode.classList.remove('fragt');sfx.tick();kurbeln(v)}};
   if(q.ok){const r=W.r();zaehl(1,dz(GETR.verh(r)))}stand()};
 
- // ----- Zählbuch des alten Müllers: erst die letzte Zeile (30-mal), dann die Zeile unter dem Fleck (1-mal) -----
+ // ----- Zählbuch des alten Müllers: erst die letzte Zeile (30-⁠mal), dann die Zeile unter dem Fleck (1-⁠mal) -----
  A.buch=fertig=>{const q=st.b,s2=q.s===1,zeile=(a,b)=>'<tr><td>{wieken|Flügel} '+a+'× {rond|herum}</td><td>→</td><td>{steen|Stein} '+b+'</td></tr>',feld='<b id="rzW" class="rz-wert">?</b>×',
    R=s2?[[-1,'−1'],[-.1,'−0,1'],[.1,'+0,1'],[1,'+1']]:[[-10,'−10'],[-1,'−1'],[1,'+1'],[10,'+10']],kn=k=>'<button data-s="'+R[k][0]+'"'+(k===2?' data-start':'')+'>'+R[k][1]+'</button>';
   rzFenster('buch','Das Zählbuch','buch','<div class="rz-buchw"><div class="rz-buch"><h3>Telboek <small>'+vok('van de {molenaar|Müller}')+'</small></h3><table>'+vok(zeile(5,'31×')+zeile(10,'62×')+zeile(1,s2?feld:'<i class="rz-fleck" aria-label="Kaffeefleck"></i>')+zeile(30,s2?'<b class="rz-wert ok">186</b>×':feld))+'</table></div><div class="rz-seite">'+sanneH+'<p class="regel">'+(s2?'Die Zeile unter dem Kaffeefleck: Einmal Flügel, wie oft Stein?':'Trag die letzte Zeile ein: Wie oft dreht sich der Stein?')+'</p><div class="regler kl">'+kn(0)+kn(1)+'<output id="rzO">?</output>'+kn(2)+kn(3)+'</div><p class="klein">'+(TOUCH?'':'Du kannst die Zahl auch tippen'+(s2?', mit Komma.':'.'))+'</p></div></div>','<button class="btn zwei hide" id="rzA">Sanne rechnet mit</button><button class="btn" id="rzK" disabled>Eintragen</button>',{k:'breit'},()=>A.buch(fertig));
@@ -1640,21 +1800,21 @@ const RAETSEL=(()=>{const st={p:{1:{z:[null,null],ok:0,text:null},2:{z:[null,nul
    if(m){t+=m[1];const g=t.split(',');q.str=(g[0].slice(-3).replace(/^0+(?=\d)/,''))+(g.length>1?','+g[1].slice(0,1):'');lies()}
    else if(s2&&(e.code==='Comma'||e.code==='Period'||e.code==='NumpadDecimal')&&!t.includes(',')){q.str=(t||'0')+',';lies()}
    else if(e.code==='Backspace'){e.preventDefault();q.str=t.slice(0,-1);lies()}};
-  Hb.onclick=()=>{q.text=s2?'Ich rechne mit: Von 5-mal auf 1-mal ist es der fünfte Teil. Dann ist es auch beim Stein der fünfte Teil: 31 geteilt durch 5. So hat es der Müller gemacht: erst 30 : 5, dann noch 1 : 5.':'Ich rechne mit: Von 10-mal auf 30-mal sind es dreimal so viele Flügelrunden. Dann sind es auch dreimal so viele Steinrunden: 3 mal 62. Das Ausrechnen überlasse ich dir.';rzSag(q.text);sfx.tick()};
+  Hb.onclick=()=>{q.text=s2?'Ich rechne mit: Von 5-⁠mal auf 1-⁠mal ist es der fünfte Teil. Dann ist es auch beim Stein der fünfte Teil: 31 geteilt durch 5. So hat es der Müller gemacht: erst 30 : 5, dann noch 1 : 5.':'Ich rechne mit: Von 10-⁠mal auf 30-⁠mal sind es dreimal so viele Flügelrunden. Dann sind es auch dreimal so viele Steinrunden: 3 mal 62. Das Ausrechnen überlasse ich dir.';rzSag(q.text);sfx.tick()};
   K.onclick=()=>{if(q.ok)return rzZu(fertig);if(q.v==null)return;const v=q.v,ist=x=>Math.abs(v-x)<1e-9;
    if(!s2&&ist(186)){q.s=1;q.v=null;q.str=null;q.fehl=0;q.text='{Klopt|stimmt}. Dreimal so oft Flügel wie in der Zeile mit 10, also dreimal so oft Stein. Bleibt die Zeile unter dem Kaffeefleck. Was stand da?';sfx.ok();return A.buch(fertig)}
-   if(s2&&ist(6.2)){q.ok=1;q.text='{Klopt|stimmt}. 31 geteilt durch 5. Einmal Flügel, 6,2-mal Stein: Das ist die Zahl, die unser Getriebe schaffen muss.';sfx.ok()}
-   else{q.fehl=(q.fehl||0)+1;q.text=s2?(ist(31)?'Das ist die Zeile für 5-mal Flügel. Für einmal ist es weniger.':ist(6)?'Fast. 5 mal 6 sind 30, im Buch steht aber 31. Da fehlt noch ein kleines Stück.':ist(26)?'Du hast 5 abgezogen. Hier wird aber geteilt: der fünfte Teil der Flügelrunden, der fünfte Teil der Steinrunden.':v>31?'Einmal Flügel ist weniger als fünfmal. Mehr als 31 kann es nicht sein.':v<1?'Der Stein dreht öfter als die Flügel, nicht seltener. Schau auf die anderen Zeilen.':'Das passt nicht zu den anderen Zeilen. Mach die Probe: Fünfmal deine Zahl müsste 31 ergeben.')
-     :(ist(124)?'Du hast die rechte Spalte weitergezählt: 31, 62, 93, 124. Schau auch nach links. Dort steht in der letzten Zeile 30, nicht 20.':ist(93)?'93 wäre es bei 15-mal Flügel, also 5 und 10 zusammen. In der letzten Zeile steht aber 30.':ist(82)?'Links kommen von 10 auf 30 zwanzig dazu, also hast du rechts auch 20 dazugezählt. So wächst es aber nicht: Von 5 auf 10 kamen links 5 dazu und rechts 31.':v<=62?'Dreißigmal Flügel ist mehr als zehnmal. Seltener als dort dreht sich der Stein dann sicher nicht.':v>500?'So schnell? Dann hätten wir Mehl bis nach Arnhem. Schau, wie die Zeilen darüber wachsen.':'Das passt nicht zu den Zeilen darüber. Vergleich die 30 mit der 10: Wie viel mal so oft drehen sich die Flügel? Der alte Müller hat sich nie verzählt. Nur gekleckert.');
+   if(s2&&ist(6.2)){q.ok=1;q.text='{Klopt|stimmt}. 31 geteilt durch 5. Einmal Flügel, 6,2-⁠mal Stein: Das ist die Zahl, die unser Getriebe schaffen muss.';sfx.ok()}
+   else{q.fehl=(q.fehl||0)+1;q.text=s2?(ist(31)?'Das ist die Zeile für 5-⁠mal Flügel. Für einmal ist es weniger.':ist(6)?'Fast. 5 mal 6 sind 30, im Buch steht aber 31. Da fehlt noch ein kleines Stück.':ist(26)?'Du hast 5 abgezogen. Hier wird aber geteilt: der fünfte Teil der Flügelrunden, der fünfte Teil der Steinrunden.':v>31?'Einmal Flügel ist weniger als fünfmal. Mehr als 31 kann es nicht sein.':v<1?'Der Stein dreht öfter als die Flügel, nicht seltener. Schau auf die anderen Zeilen.':'Das passt nicht zu den anderen Zeilen. Mach die Probe: Fünfmal deine Zahl müsste 31 ergeben.')
+     :(ist(124)?'Du hast die rechte Spalte weitergezählt: 31, 62, 93, 124. Schau auch nach links. Dort steht in der letzten Zeile 30, nicht 20.':ist(93)?'93 wäre es bei 15-⁠mal Flügel, also 5 und 10 zusammen. In der letzten Zeile steht aber 30.':ist(82)?'Links kommen von 10 auf 30 zwanzig dazu, also hast du rechts auch 20 dazugezählt. So wächst es aber nicht: Von 5 auf 10 kamen links 5 dazu und rechts 31.':v<=62?'Dreißigmal Flügel ist mehr als zehnmal. Seltener als dort dreht sich der Stein dann sicher nicht.':v>500?'So schnell? Dann hätten wir Mehl bis nach Arnhem. Schau, wie die Zeilen darüber wachsen.':'Das passt nicht zu den Zeilen darüber. Vergleich die 30 mit der 10: Wie viel mal so oft drehen sich die Flügel? Der alte Müller hat sich nie verzählt. Nur gekleckert.');
     sfx.tone(196,.25,'triangle',.05);leuchte($('ovc').querySelector('[data-tipp]'))}
    rzSag(q.text);zeig();if(q.ok){leuchte(K);rzFokus(K)}};
   zeig()};
  addEventListener('keydown',e=>{if(offen==='buch'&&A._taste)A._taste(e)});
 
  // ----- Das Ersatzgetriebe -----
- A.getriebe=(o,test)=>{o=A._o=Object.assign({ziel:6.2,titel:'Das Ersatz&shy;getriebe',text:'Einmal Flügel, genau 6,2-mal Stein.',raeder:RAEDER,vorhersage:true},o||{});const q=st.g;if(q.key!==o.raeder.join()){q.key=o.raeder.join();q.z=[null,null,null,null];q.vorh=null}
+ A.getriebe=(o,test)=>{o=A._o=Object.assign({ziel:6.2,titel:'Das Ersatz&shy;getriebe',text:'Einmal Flügel, genau 6,2-⁠mal Stein.',raeder:RAEDER,vorhersage:true},o||{});const q=st.g;if(q.key!==o.raeder.join()){q.key=o.raeder.join();q.z=[null,null,null,null];q.vorh=null}
   rzFenster('getriebe',o.titel,()=>A.tippListe(),(o.sag?sanneH:'')+'<div class="rz-werk"><div><div id="rzB"></div>'+(o.vorhersage?'<div class="rz-vorh"><span>Vorhersage (freiwillig, gibt einen Stern): Der Stein dreht sich</span><span class="regler kl"><button data-s="-1">−1</button><button data-s="-.1">−0,1</button><output id="rzO"></output><button data-s=".1">+0,1</button><button data-s="1">+1</button></span></div>':'')+'</div><div class="rz-seite"><p class="regel">Ziel: '+o.text+'</p><div id="rzV"></div><p class="klein" id="rzH"></p><p class="rz-zettel hide" id="rzT"></p></div></div>','<button class="btn" id="rzK" disabled>'+(o.knopf||'Bremse los')+'</button>',{k:'breit',zu:o.zu},()=>A.getriebe(Object.assign({},o,{sag:null}),test));if(o.sag)rzSag(o.sag);{const v=$('ovc').querySelector('.rz-vorh');if(v&&!hochF())$('ovc').querySelector('footer').prepend(v)}
-  const K=$('rzK'),O=$('rzO');function stand(){K.disabled=!W.alle();if(O)O.textContent=q.vorh==null?'?-mal':dz(q.vorh,1)+'-mal';const T=$('rzT'),r=W.r();T.classList.toggle('hide',!A.zettel);T.parentNode.classList.toggle('mitzettel',!!A.zettel);
+  const K=$('rzK'),O=$('rzO');function stand(){K.disabled=!W.alle();if(O)O.textContent=q.vorh==null?'?-mal':dz(q.vorh,1)+'-⁠mal';const T=$('rzT'),r=W.r();T.classList.toggle('hide',!A.zettel);T.parentNode.classList.toggle('mitzettel',!!A.zettel);
     if(A.zettel){const s=(a,b)=>a&&b?GETR.stufe(a,b):(a||'?')+' : '+(b||'?'),p=(a,b)=>a&&b?GETR.quot(a,b):'?';T.innerHTML='<b>Rechenzettel</b><span>Stufe 1: '+s(r[0],r[1])+'</span><span>Stufe 2: '+s(r[2],r[3])+'</span><span>zusammen: '+p(r[0],r[1])+' · '+p(r[2],r[3])+' = ?</span>'}}
   const W=werk($('rzB'),$('rzV'),$('rzH'),{n:4,raeder:o.raeder,z:q.z,k:3.4,namen:o.namen||['Flügel','Stein'],neu:31,wechsel:stand});
   if(O)$('ovc').querySelector('.rz-vorh').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;const v=q.vorh==null?1:Math.round((q.vorh+ +b.dataset.s)*10)/10;q.vorh=v<.05?null:Math.min(v,40);sfx.tick();stand()};
@@ -1663,7 +1823,7 @@ const RAETSEL=(()=>{const st={p:{1:{z:[null,null],ok:0,text:null},2:{z:[null,nul
  // ----- Bremsprogramm: drei Zeilen, drei Lücken -----
  A.programm=(test,sag)=>{const q=st.pr,Z=[['teiler','Umdrehungen = Flügel pro Minute : ','',[[2,'2'],[4,'4'],[8,'8']]],['faktor','Stein = Umdrehungen · ','',[[4,'4'],[6.2,'6,2'],[100,'100']]],['zeichen','WENN Stein ',' 100 DANN bremsen',[['<','<','kleiner als'],['=','=','gleich'],['>','>','größer als']]]];
   rzFenster('programm','Das Brems&shy;programm','programm',sanneH+'<div class="rz-prog"><div class="rz-code">'+Z.map(([k,a,b,K],i)=>'<div class="rz-zeile"><span class="rz-nr">'+(i+1)+'</span><code>'+a+'<b class="rz-luecke" id="rzL'+i+'">?</b>'+b+'</code><span class="rz-karten">'+K.map((c,j)=>'<button class="rz-karte" data-l="'+i+'" data-v="'+c[0]+'"'+(i+j?'':' data-start')+(c[2]?' aria-label="'+c[2]+'"':'')+'>'+c[1]+(c[2]?'<small>'+c[2]+'</small>':'')+'</button>').join('')+'</span></div>').join('')+'<p class="rz-erkl">Die Lichtschranke sitzt am Turm. Sie zählt jeden Flügel, der an ihr vorbeikommt.</p></div><div class="rz-schranke"><canvas id="rzC" width="240" height="240"></canvas></div></div>','<button class="btn" id="rzK" disabled>Probelauf</button>',{k:'breit'},()=>A.programm(test));
-  rzSag(sag||'Dreht der Stein über 100-mal in der Minute, wird es gefährlich fürs Getriebe. Drei Zeilen, drei Lücken. Du füllst, ich teste.');
+  rzSag(sag||'Dreht der Stein über 100-⁠mal in der Minute, wird es gefährlich fürs Getriebe. Drei Zeilen, drei Lücken. Du füllst, ich teste.');
   function stand(){Z.forEach(([k,,,K],i)=>{const c=K.find(c=>c[0]===q[k]);$('rzL'+i).textContent=c?c[1]:'?';$('rzL'+i).classList.toggle('voll',!!c)});$('ovc').querySelectorAll('.rz-karte').forEach(b=>{const k=Z[+b.dataset.l][0];b.classList.toggle('an',String(q[k])===b.dataset.v)});$('rzK').disabled=Z.some(z=>q[z[0]]==null)}
   $('ovc').querySelector('.rz-prog').onclick=e=>{const b=e.target.closest('.rz-karte');if(!b)return;const z=Z[+b.dataset.l],v=z[0]==='zeichen'?b.dataset.v:+b.dataset.v;q[z[0]]=q[z[0]]===v?null:v;sfx.tick();stand()};
   $('rzK').onclick=()=>{if(Z.some(z=>q[z[0]]==null))return;rzZu(test,Object.assign({},q))};
@@ -1698,11 +1858,11 @@ const TIPPS={
  weizen:{n:'Der Weizen',spur:'marije',t:['Hol bei Marije am Steg genug Weizen für den Abend. Sie verkauft ihn in Tüten zu 500 Gramm. Auf meinem Zettel steht, wer kommt.','Rechne in zwei Schritten: erst, wie viele Pfannkuchen es insgesamt werden sollen. Dann, wie viele Tüten man dafür braucht.','15 Gäste essen je 4 Waffeln, das sind 60 Waffeln. Eine Packung reicht für 12 Waffeln. Dann braucht man 60 : 12 = 5 Packungen.']},
  flagge:{n:'Die Flagge',spur:'ruud',t:['Die Flagge liegt beim Brückenwärter Ruud, vorn an der Klappbrücke. Frag ihn danach.','Ruud gibt nur, wenn man fragt. „Ik wil“ klingt wie ein Befehl. Und Achtung: „mag“ heißt auf Niederländisch meistens „darf“, nicht „mag“.','Im Deutschen ist es genauso: Wer „Ich will ein Eis“ sagt, bekommt einen Blick. Wer „Darf ich ein Eis haben, bitte?“ sagt, bekommt ein Eis. Such die Antwort, die fragt und bittet.']},
  heim:{n:'Zurück zur Mühle',spur:'muehle',t:['Du hast alles. Bring es zu mir in die Mühle, die Treppe hoch und durch die Tür.','Von der Brücke aus ist es ein gutes Stück. Ruuds gelbes Fahrrad steht nicht zum Anschauen da.','Zu Fuß schaffst du etwa 4 Meter in der Sekunde, mit dem Rad gut das Doppelte. Für 200 Meter macht das einen Unterschied.']},
- buch:{n:'Das Zählbuch',spur:'muehle',t:['Im Zählbuch fehlen zwei Zahlen. Erst die letzte Zeile: Wie oft dreht sich der Stein, wenn die Flügel 30-mal herumgehen? Danach die Zeile unter dem Kaffeefleck. Die Zeilen darüber verraten, wie beides zusammenhängt.','Vergleich zwei Zeilen: Was passiert mit den Flügeln von der einen zur anderen, und was passiert dabei mit dem Stein? Wird links verdoppelt, wird rechts verdoppelt. Wird links geteilt, wird rechts genauso geteilt.','4 Tüten kosten 9 Euro. Dann kostet eine Tüte 9 : 4 = 2,25 Euro, und zwölf Tüten kosten dreimal so viel wie vier, also 27 Euro.']},
- getriebe:{n:'Das Getriebe',spur:'muehle',t:['Steck vier Räder auf die vier Zapfen. Einmal Flügel soll genau 6,2-mal Stein ergeben. Wenn du bereit bist: „Bremse los“.','Rechne je Stufe treibendes Rad geteilt durch getriebenes Rad und nimm die beiden Ergebnisse mal. Zerleg dir das Ziel in zwei Faktoren. Und frag dich, wozu ich wohl ausgerechnet dieses neue Rad gebraucht habe.','Für 7,5 könnte man 2,5 · 3 nehmen: Stufe 1 mit 30 : 12 = 2,5 und Stufe 2 mit 36 : 12 = 3.']},
- langsam:{n:'Der Stein ist langsamer als die Flügel',spur:'muehle',t:['Dein Getriebe bremst: Der Stein kommt seltener herum als die Flügel. Er soll aber 6,2-mal so oft herumkommen.','Schau dir jede Stufe einzeln an: Ist sie größer oder kleiner als 1? Eine Stufe unter 1 bremst alles, was die andere schafft.','Treibt ein Rad mit 12 Zähnen eines mit 36, ist die Stufe 12 : 36, also ein Drittel. Tauschst du die beiden, wird daraus 36 : 12 = 3.']},
+ buch:{n:'Das Zählbuch',spur:'muehle',t:['Im Zählbuch fehlen zwei Zahlen. Erst die letzte Zeile: Wie oft dreht sich der Stein, wenn die Flügel 30-⁠mal herumgehen? Danach die Zeile unter dem Kaffeefleck. Die Zeilen darüber verraten, wie beides zusammenhängt.','Vergleich zwei Zeilen: Was passiert mit den Flügeln von der einen zur anderen, und was passiert dabei mit dem Stein? Wird links verdoppelt, wird rechts verdoppelt. Wird links geteilt, wird rechts genauso geteilt.','4 Tüten kosten 9 Euro. Dann kostet eine Tüte 9 : 4 = 2,25 Euro, und zwölf Tüten kosten dreimal so viel wie vier, also 27 Euro.']},
+ getriebe:{n:'Das Getriebe',spur:'muehle',t:['Steck vier Räder auf die vier Zapfen. Einmal Flügel soll genau 6,2-⁠mal Stein ergeben. Wenn du bereit bist: „Bremse los“.','Rechne je Stufe treibendes Rad geteilt durch getriebenes Rad und nimm die beiden Ergebnisse mal. Zerleg dir das Ziel in zwei Faktoren. Und frag dich, wozu ich wohl ausgerechnet dieses neue Rad gebraucht habe.','Für 7,5 könnte man 2,5 · 3 nehmen: Stufe 1 mit 30 : 12 = 2,5 und Stufe 2 mit 36 : 12 = 3.']},
+ langsam:{n:'Der Stein ist langsamer als die Flügel',spur:'muehle',t:['Dein Getriebe bremst: Der Stein kommt seltener herum als die Flügel. Er soll aber 6,2-⁠mal so oft herumkommen.','Schau dir jede Stufe einzeln an: Ist sie größer oder kleiner als 1? Eine Stufe unter 1 bremst alles, was die andere schafft.','Treibt ein Rad mit 12 Zähnen eines mit 36, ist die Stufe 12 : 36, also ein Drittel. Tauschst du die beiden, wird daraus 36 : 12 = 3.']},
  schnell:{n:'Der Stein ist etwas zu schnell',spur:'muehle',t:['Dein Getriebe macht den Stein zu schnell, und das Mehl wird heiß. Viel fehlt nicht.','Rechne beide Stufen aus und schau, wie weit das Produkt vom Ziel weg ist. Oft reicht es, ein einziges Rad zu tauschen.','36 : 9 = 4 und 30 : 15 = 2 ergeben zusammen 8. Mit 36 : 12 = 3 in der ersten Stufe werden daraus 3 · 2 = 6.']},
- programm:{n:'Das Bremsprogramm',spur:'muehle',t:['Füll die drei Lücken. Das Kästchen soll aus den gezählten Flügeln ausrechnen, wie schnell der Stein dreht, und über 100 bremsen.','Geh das Programm einmal mit einer Zahl durch, Zeile für Zeile, als wärst du das Kästchen. Und lies die letzte Zeile laut vor.','Ein Fahrradlicht mit Zähler: Er zählt 60 halbe Tritte pro Minute. 60 : 2 sind 30 ganze Tritte. Das Rad dreht 3-mal so oft, also 90-mal. WENN Rad &lt; 20 DANN Licht aus: Bei 90 bleibt das Licht an.']},
+ programm:{n:'Das Bremsprogramm',spur:'muehle',t:['Füll die drei Lücken. Das Kästchen soll aus den gezählten Flügeln ausrechnen, wie schnell der Stein dreht, und über 100 bremsen.','Geh das Programm einmal mit einer Zahl durch, Zeile für Zeile, als wärst du das Kästchen. Und lies die letzte Zeile laut vor.','Ein Fahrradlicht mit Zähler: Er zählt 60 halbe Tritte pro Minute. 60 : 2 sind 30 ganze Tritte. Das Rad dreht 3-⁠mal so oft, also 90-⁠mal. WENN Rad &lt; 20 DANN Licht aus: Bei 90 bleibt das Licht an.']},
  korn:{n:'Ganze Körner: viel zu langsam',spur:'muehle',t:['Dein Getriebe macht den Stein schneller als die Flügel, aber längst nicht schnell genug. Bis 6,2 fehlt noch ein gutes Stück.','Rechne beide Stufen aus und nimm sie mal. Welche Stufe kannst du größer machen? Größer wird eine Stufe, wenn das treibende Rad mehr Zähne bekommt oder das getriebene weniger.','40 : 20 = 2 und 24 : 12 = 2 ergeben zusammen 4. Nimmst du in der zweiten Stufe statt des 12ers ein 10er, wird daraus 2 · 2,4 = 4,8.']},
  muesli:{n:'Müsli: knapp zu langsam',spur:'muehle',t:['Es fehlt nur noch wenig. Der Stein muss ein kleines bisschen öfter herumkommen.','Rechne aus, was deine Räder zusammen schaffen, und vergleich mit 6,2. Oft ist es nur ein einziges Rad. Schau auf die Räder, die getrieben werden: Ein getriebenes Rad mit weniger Zähnen macht die Stufe größer.','36 : 15 = 2,4 und 30 : 15 = 2 ergeben zusammen 4,8. Mit einem 12er statt des ersten 15ers wird daraus 3 · 2 = 6.']},
  muetze:{n:'Viel zu schnell',spur:'muehle',t:['Dein Getriebe macht den Stein viel zu schnell. Alles, was nicht festgebunden ist, fliegt.','Rechne das Produkt deiner beiden Stufen aus. Sind beide Stufen groß, wird das Produkt sehr groß. Welche Stufe kannst du kleiner machen?','40 : 10 = 4 und 36 : 12 = 3 ergeben zusammen 12. Mit 30 : 15 = 2 in der ersten Stufe sind es nur noch 2 · 3 = 6.']},
@@ -1801,7 +1961,7 @@ function auftrag(){const f=FEHLT();
   if(S.phase===0)return{t:'Geh zur Mühle. Dort wartet Sanne.',el:null};
   if(S.phase===1)return{t:car.innen?(S.probe?'Probekasten: vier Zapfen, einmal kurbeln, sechsmal Stein.':'Probier Sannes Probekasten aus.'):'Sanne wartet in der Mühle am Probekasten.',el:null};
   if(S.phase===2)return f.length?{t:'Hol '+(f.length===3?'Zahnrad, Weizen und Flagge':f.join(' und '))+'. Wer was hat, steht auf dem Zettel.',el:'bHandy'}:{t:car.innen?'Sprich mit Sanne.':'Alles beisammen. Zurück zur Mühle.',el:null};
-  if(S.phase===3)return{t:!car.innen?'Sanne wartet in der Mühle.':!S.buch?'Lies im Zählbuch nach, wie oft der Stein drehen muss.':'Bau das Getriebe: einmal Flügel, 6,2-mal Stein.',el:null};
+  if(S.phase===3)return{t:!car.innen?'Sanne wartet in der Mühle.':!S.buch?'Lies im Zählbuch nach, wie oft der Stein drehen muss.':'Bau das Getriebe: einmal Flügel, 6,2-⁠mal Stein.',el:null};
   if(S.phase===4)return{t:car.y>5?'Füll mit Sanne das Bremsprogramm.':'Sanne wartet oben auf der Galerie. Die Leiter steht in der Mühle.',el:null};
   if(S.phase===5)return{t:'Sprich mit Sanne.',el:null};
   return{t:'',el:null}}
@@ -1968,7 +2128,7 @@ const G={
   if(S.programm)return gespraech('sanne',{a:{t:'Das Kästchen passt auf, meine Hände sind frei. Weißt du, was man mit freien Händen macht?',f(){NPC.sanne.geste=''},o:[['Flagge hissen',()=>finale()]]}},'a');
   if(S.progV)return gespraech('sanne',{a:{t:'Ich hänge noch. Das Kästchen wartet auf drei Lücken.',o:[['Kästchen öffnen',auf],['Gleich',null]]}},'a');
   gespraech('sanne',{a:{t:'Es läuft. Und ich stehe hier und halte das Seil. Den ganzen Abend, wenn es sein muss.',o:[['Und die Pfannkuchen?','b'],['Und die Flagge?','b']]},b:{t:'{Precies|genau}. Mit dem Seil in der Hand hisse ich gar nichts. Darum soll das Kästchen aufpassen, nicht ich.',o:WEITER('c')},
-   c:{t:'Eine Lichtschranke zählt jeden Flügel, der vorbeikommt. Müller zählen wirklich so, sie nennen das {enden|Enden: vorbeikommende Flügel pro Minute}.',o:WEITER('d')},d:{t:'Dreht der Stein über 100-mal in der Minute, wird es gefährlich fürs Getriebe. Drei Zeilen, drei Lücken. Du füllst, ich teste.',o:[['Kästchen öffnen',auf]]}},'a','gal')}};
+   c:{t:'Eine Lichtschranke zählt jeden Flügel, der vorbeikommt. Müller zählen wirklich so, sie nennen das {enden|Enden: vorbeikommende Flügel pro Minute}.',o:WEITER('d')},d:{t:'Dreht der Stein über 100-⁠mal in der Minute, wird es gefährlich fürs Getriebe. Drei Zeilen, drei Lücken. Du füllst, ich teste.',o:[['Kästchen öffnen',auf]]}},'a','gal')}};
 const ZNL=['nul','één','twee','drie','vier','vijf','zes','zeven','acht','negen','tien','elf','twaalf'],ZDE=['null','eine','zwei','drei','vier','fünf','sechs','sieben','acht','neun','zehn','elf','zwölf'];
 const gross=s=>s[0].toUpperCase()+s.slice(1),zahlNL=(n,g)=>g?gross(ZNL[n]):ZNL[n],zahlDE=(n,g)=>g?gross(ZDE[n]):ZDE[n];
 const fliesenN=()=>Object.keys(S.fliesen).length;
@@ -1989,7 +2149,7 @@ function verlasse(){car.innen=false;innen(false);abend(ABEND);STADT.add(du);plae
 function aufGalerie(){car.innen=false;innen(false);abend(ABEND);STADT.add(du);plaetze();const p=ORT.galTuer;setze(p[0],GY,p[1],aussenTH(p)+.9);if(S.phase===4&&!S.progV&&!S.programm&&!MERK.gal)setTimeout(()=>{if(!busy())G.galerie()},700)}
 function blende(f){$('blende').classList.add('an');laeuft=true;setTimeout(()=>{f();laeuft=false;$('blende').classList.remove('an');zeigUI()},260)}
 // ---------- Zählbuch und Getriebe ----------
-function zaehlbuch(){RAETSEL.buch(()=>{S.buch=1;save();gespraech('sanne',{a:{t:'6,2. Einmal Flügel, 6,2-mal Stein. Vier Zapfen, zwei Stufen, sieben Räder.',o:[['Warum nicht 62 und 10?','c'],['Zeig mir die Räder','d']]},c:{t:'Habe ich gedruckt. Es passt nicht ins Gehäuse. Seitdem hat das Gehäuse eine Delle.',o:[['Zeig mir die Räder','d']]},
+function zaehlbuch(){RAETSEL.buch(()=>{S.buch=1;save();gespraech('sanne',{a:{t:'6,2. Einmal Flügel, 6,2-⁠mal Stein. Vier Zapfen, zwei Stufen, sieben Räder.',o:[['Warum nicht 62 und 10?','c'],['Zeig mir die Räder','d']]},c:{t:'Habe ich gedruckt. Es passt nicht ins Gehäuse. Seitdem hat das Gehäuse eine Delle.',o:[['Zeig mir die Räder','d']]},
   d:{t:'Sag vorher, wie oft der Stein dreht. Stimmt es, gibt es einen Stern. Stimmt es nicht, gibt es Mehl. Irgendwo.',o:[['Los',()=>getriebeAuf()]]}},'a')})}
 function getriebeAuf(sag){RAETSEL.getriebe({ziel:6.2,vorhersage:true,sag},e=>teste(e))}
 const programmAuf=sag=>RAETSEL.programm(w=>ansage(w),sag);
@@ -2021,13 +2181,13 @@ async function teste(e){laeuft=true;S.versuche++;save();zeigUI();du.visible=fals
   if(e.vorh!=null&&Math.abs(e.vorh-e.u)<.051)S.sterne.vorh=1;
   if(gut){S.loes=e.r.slice();S.sterne.mehl=1;if(S.versuche===1)S.sterne.erst=1;if(S.phase<4)S.phase=4;RAETSEL.zettel=false}else{RAETSEL.zettel=true;RAETSEL.tippGetriebe={katze:'langsam',korn:'korn',muesli:'muesli',toast:'schnell',muetze:'muetze'}[band]}
   RAETSEL.stand.g.vorh=null;save();muehleRuhe();if(!gut){MUEHLE.raeder(e.r);MUEHLE.u=0}laeuft=false;innen(true);sfx[gut?'win':'weg']();zeigUI();ergebnisG(e,band,hatMuts)}
-function ergebnisG(e,band,hatMuts){const B=BAND[band],gut=band==='mehl',r=e.r,neun=Math.abs(e.u-9.6)<1e-9,traf=e.vorh!=null&&Math.abs(e.vorh-e.u)<.051,s1=r[0]/r[1],s2=r[2]/r[3],summe=e.vorh!=null&&!traf&&Math.abs(e.vorh-(s1+s2))<.051,zm=u=>dz(u)+'-mal';
+function ergebnisG(e,band,hatMuts){const B=BAND[band],gut=band==='mehl',r=e.r,neun=Math.abs(e.u-9.6)<1e-9,traf=e.vorh!=null&&Math.abs(e.vorh-e.u)<.051,s1=r[0]/r[1],s2=r[2]/r[3],summe=e.vorh!=null&&!traf&&Math.abs(e.vorh-(s1+s2))<.051,zm=u=>dz(u)+'-⁠mal';
   let s=B[1],d=B[2];if(band==='muetze'){if(!hatMuts){s='Mehl bis unter die Decke. Wenigstens fliegt nichts mehr weg.';d='Der Stein rast. So schnell darf er nie wieder drehen.'}else if(S.muts===2){s='Meine {muts|Mütze}! Die dritte. Eine vierte habe ich nicht.';d='Drüben liegen jetzt drei. Die Enten können einen Laden aufmachen.'}d+=' Der Stein dreht viel zu schnell: Mach eine Stufe kleiner.'}
   if(band==='katze'&&(s1>1+1e-9||s2>1+1e-9))d='Eine Stufe macht schneller, die andere bremst stärker. Unterm Strich dreht der Stein seltener als die Flügel. Die Katze heißt übrigens Meel. Jetzt weißt du, warum.';
   if(neun)d='Das ist genau mein Getriebe von heute Morgen. Wir denken gleich. Leider. Der Stein dreht viel zu schnell: Mach eine Stufe kleiner.';
   const zus=traf?(gut?'Vorhergesagt und getroffen. Dafür gibt es einen Stern.':'Deine Vorhersage stimmt genau, dafür gibt es einen Stern. Es ist nur die falsche Zahl. Aber sehr genau die falsche.'):summe?'Zur Vorhersage: Du hast die Stufen zusammengezählt, '+GETR.quot(r[0],r[1])+' + '+GETR.quot(r[2],r[3])+'. Die Stufen nehmen sich aber mal, wie am Probekasten.':e.vorh!=null?(gut?'Das Mehl stimmt, die Vorhersage nicht. Rechne beide Stufen aus und nimm sie mal, dann weißt du es vor dem Stein.':'Die Vorhersage lag daneben. Rechne beide Stufen aus und nimm sie mal, dann weißt du es vor dem Stein.'):'';
   const dritt=!gut&&S.versuche>=3,schon=r[2]===20&&r[3]===10,hilfe=dritt&&!schon;
-  fenster('erg','<header><h2>'+B[0]+'</h2></header><main><p class="gross"><b>Sanne:</b> '+vok(s)+'</p><p>'+vok(d)+(zus?' '+zus:'')+'</p><div class="gegen"><div><small>Dein Getriebe</small>'+r[0]+' : '+r[1]+' und '+r[2]+' : '+r[3]+'</div><div class="'+(gut?'gut':'')+'"><small>Stein je Flügelumdrehung</small>'+zm(e.u)+' (Ziel 6,2-mal)</div>'+(e.vorh!=null?'<div><small>Deine Vorhersage</small>'+zm(e.vorh)+'</div><div class="'+(traf?'gut':'')+'"><small>Gezählt</small>'+zm(e.u)+'</div>':'')+'</div>'+(gut?'<p>Die Rechnung: '+GETR.text(r).join(' und ')+', zusammen '+GETR.quot(r[0],r[1])+' · '+GETR.quot(r[2],r[3])+' = 6,2.</p>':'')+(hilfe?'<p class="klein">Sanne kann dir die zweite Stufe stecken. Dann musst du nur noch die erste finden.</p>':dritt&&schon?'<p class="klein">Deine zweite Stufe stimmt schon: 20 : 10 macht aus eins zwei. Es fehlt nur noch die erste. Was muss sie schaffen, damit zusammen 6,2 herauskommt?</p>':'')+'</main><footer>'+(gut?'':tippKnopf)+(hilfe?'<button class="btn zwei" id="eH">Sanne steckt die zweite Stufe</button>':'')+'<button class="btn" id="eN" data-start>'+(gut?'Weiter':'Neu stecken')+'</button></footer>',{k:'schmal',zu:gut?()=>sonderfrage():()=>getriebeAuf()});
+  fenster('erg','<header><h2>'+B[0]+'</h2></header><main><p class="gross"><b>Sanne:</b> '+vok(s)+'</p><p>'+vok(d)+(zus?' '+zus:'')+'</p><div class="gegen"><div><small>Dein Getriebe</small>'+r[0]+' : '+r[1]+' und '+r[2]+' : '+r[3]+'</div><div class="'+(gut?'gut':'')+'"><small>Stein je Flügelumdrehung</small>'+zm(e.u)+' (Ziel 6,2-⁠mal)</div>'+(e.vorh!=null?'<div><small>Deine Vorhersage</small>'+zm(e.vorh)+'</div><div class="'+(traf?'gut':'')+'"><small>Gezählt</small>'+zm(e.u)+'</div>':'')+'</div>'+(gut?'<p>Die Rechnung: '+GETR.text(r).join(' und ')+', zusammen '+GETR.quot(r[0],r[1])+' · '+GETR.quot(r[2],r[3])+' = 6,2.</p>':'')+(hilfe?'<p class="klein">Sanne kann dir die zweite Stufe stecken. Dann musst du nur noch die erste finden.</p>':dritt&&schon?'<p class="klein">Deine zweite Stufe stimmt schon: 20 : 10 macht aus eins zwei. Es fehlt nur noch die erste. Was muss sie schaffen, damit zusammen 6,2 herauskommt?</p>':'')+'</main><footer>'+(gut?'':tippKnopf)+(hilfe?'<button class="btn zwei" id="eH">Sanne steckt die zweite Stufe</button>':'')+'<button class="btn" id="eN" data-start>'+(gut?'Weiter':'Neu stecken')+'</button></footer>',{k:'schmal',zu:gut?()=>sonderfrage():()=>getriebeAuf()});
   if(!gut){const k=$('ovc').querySelector('[data-tipp]');k.onclick=()=>{nachZu=null;tipp(RAETSEL.tippListe(),()=>getriebeAuf())};if(S.versuche>1)leuchte(k)}
   if(hilfe)$('eH').onclick=()=>{S.sterne.hilfe=1;save();RAETSEL.belegung=[null,null,20,10];nachZu=null;closeOv();getriebeAuf('Zwanzig treibt zehn, das macht aus eins zwei. Die zweite Stufe steckt. Den Rest schaffst du.')};
   $('eN').onclick=()=>closeOv()}
@@ -2057,7 +2217,7 @@ async function probelauf(w,ans){laeuft=true;S.progV++;save();zeigUI();const F=WI
   await cutscene(sh);$('film').classList.add('hide');if(aus==='verpasst'&&!MUETZE.gefragt)hatMuts=muetzeWeg();MUETZE.gefragt=0;MUETZE.visible=false;const gut=aus==='ok';if(anT)S.sterne.ans=1;if(gut){S.programm=1;if(S.progV===1)S.sterne.prog=1}save();muehleRuhe();plaetze();laeuft=false;sfx[gut?'win':'weg']();zeigUI();
   if(gut)return gespraech('sanne',{a:{t:'Ruhiger Wind: 48 Flügel, 12 Umdrehungen, Stein 74,4. Das Kästchen schläft. Böe: 72 Flügel, Stein 111,6. Bremse greift.'+(anT?' Und du hast es vorher richtig angesagt: ein Stern.':ans?' Deine Ansage lag bei „'+F[daneben][1]+'“ daneben, das Programm nicht.':''),f(){NPC.sanne.geste=''},o:WEITER('b')},b:{t:'Meine Hände sind frei. Weißt du, was man mit freien Händen macht?',o:[['Flagge hissen',()=>finale()]]}},'a');
   const f=PROG.fehler(w)||'zeichen',D={teiler2:'Das Kästchen verzählt sich bei den Runden. Wie viele Flügel sind eine Umdrehung? Schau raus.',teiler8:'Es glaubt, die Mühle hat mehr Flügel, als sie hat.',faktor4:'Es zählt die Flügel, wir wollen den Stein. Dazwischen liegt dein Getriebe.',faktor100:'Es zählt die Flügel, wir wollen den Stein. Dazwischen liegt dein Getriebe, und das macht nicht aus eins hundert.',zeichen:'Lies die letzte Zeile laut vor. Dann hörst du es.'},
-    kopf=aus==='fehlalarm'?'Die Bremse knallt zu':'Das Kästchen merkt nichts',hilfe=S.progV>=3,HL=f.startsWith('teiler')?[{teiler:4},'Vier Flügel, eine Umdrehung. Die erste Zeile steht.']:f.startsWith('faktor')?[{faktor:6.2},'Der Stein dreht 6,2-mal so oft wie die Flügel. Das hast du selbst gebaut. Die zweite Zeile steht.']:[{zeichen:'>'},'Gefährlich wird es, wenn der Stein öfter als 100-mal dreht: größer als 100. Die letzte Zeile steht.'],
+    kopf=aus==='fehlalarm'?'Die Bremse knallt zu':'Das Kästchen merkt nichts',hilfe=S.progV>=3,HL=f.startsWith('teiler')?[{teiler:4},'Vier Flügel, eine Umdrehung. Die erste Zeile steht.']:f.startsWith('faktor')?[{faktor:6.2},'Der Stein dreht 6,2-⁠mal so oft wie die Flügel. Das hast du selbst gebaut. Die zweite Zeile steht.']:[{zeichen:'>'},'Gefährlich wird es, wenn der Stein öfter als 100-⁠mal dreht: größer als 100. Die letzte Zeile steht.'],
     anS=!ans?'':anT?'Deine Ansage stimmte bei allen drei Winden: ein Stern. Das Programm tut genau, was du gedacht hast. Es ist nur noch nicht das, was wir brauchen.':'Deine Ansage lag bei „'+F[daneben][1]+'“ daneben: Du hast „'+(ans[daneben]?'Bremse greift':'läuft weiter')+'“ gesagt, das Kästchen hat '+dz(PROG.lauf(w,F[daneben][0]).stein)+' gerechnet und '+(PROG.lauf(w,F[daneben][0]).bremst?'gebremst':'nicht gebremst')+'.';
   fenster('erg','<header><h2>'+kopf+'</h2></header><main><p class="gross"><b>Sanne:</b> '+D[f]+'</p><p>So hat dein Programm gerechnet. Bremsen soll es erst, wenn der Stein wirklich über 100 dreht.'+(anS?' '+anS:'')+'</p><ul class="daten">'+F.map(([fl,n])=>'<li><span>'+n+'</span><b>'+zeile(fl,PROG.lauf(w,fl))+'</b></li>').join('')+'</ul>'+(hilfe?'<p class="klein">Sanne kann dir eine Lücke füllen. Sie sagt dazu, warum.</p>':'')+'</main><footer>'+tippKnopf+(hilfe?'<button class="btn zwei" id="eH">Sanne füllt eine Lücke</button>':'')+'<button class="btn" id="eN" data-start>Neu füllen</button></footer>',{k:'schmal',zu:()=>programmAuf()});
   const auf=programmAuf,k=$('ovc').querySelector('[data-tipp]');k.onclick=()=>{nachZu=null;tipp('programm',()=>auf())};if(S.progV>1)leuchte(k);
@@ -2078,9 +2238,9 @@ const sterneH=()=>'<ul class="sterne">'+STERNE.map(([k,t])=>'<li class="'+(S.ste
 function abschluss(){const r=S.loes||[31,10,20,10];fenster('ende','<header><h2>Die Mühle mahlt wieder</h2></header><main><div class="stempel">DOETINCHEM<small>De vlag kan uit</small></div>'+sterneH()+'<ul class="daten"><li><span>Dein Getriebe</span><b>'+r[0]+' : '+r[1]+' und '+r[2]+' : '+r[3]+'</b></li><li><span>Die Rechnung</span><b>'+GETR.quot(r[0],r[1])+' · '+GETR.quot(r[2],r[3])+' = 6,2</b></li><li><span>Versuche am Getriebe</span><b>'+S.versuche+'</b></li><li><span>Fliesen gefunden</span><b>'+fliesenN()+' von 8</b></li></ul><p>Der Abend gehört dir: Am Probekasten liegen Sannes Aufträge, am Ufer stehen Fliesen mit Sprüchen, und das gelbe Fahrrad darfst du behalten. Bis morgen.</p></main><footer><button class="btn" id="eW" data-start>In Doetinchem bleiben</button></footer>',{zu:()=>bleib()});
   $('eW').onclick=()=>closeOv();const bleib=()=>{S.phase=6;save();abend(ABENDFREI);plaetze();zeigUI();rede('Sanne','Nimm dir einen Pfannkuchen. Die Leiter führt wieder nach unten.',6)}}
 // ---------- Sannes Aufträge am Probekasten (nach dem Schluss) ----------
-const genau=u=>dz(u,3)+'-mal';
-const AUFTR=[{id:'acht',n:'Für die Ölmühle meiner Tante',text:'Einmal kurbeln, genau 8-mal Stein.',ok:u=>Math.abs(u-8)<1e-9,nein:u=>'Deine Räder schaffen '+genau(u)+'. Die Tante will genau 8-mal.'},
- {id:'eins',n:'Für die Uhr im Schaufenster',text:'Einmal kurbeln, genau 1-mal Stein. Vier Räder müssen es trotzdem sein.',ok:u=>Math.abs(u-1)<1e-9,nein:u=>'Deine Räder schaffen '+genau(u)+'. Die Uhr will genau 1-mal.'},
+const genau=u=>dz(u,3)+'-⁠mal';
+const AUFTR=[{id:'acht',n:'Für die Ölmühle meiner Tante',text:'Einmal kurbeln, genau 8-⁠mal Stein.',ok:u=>Math.abs(u-8)<1e-9,nein:u=>'Deine Räder schaffen '+genau(u)+'. Die Tante will genau 8-⁠mal.'},
+ {id:'eins',n:'Für die Uhr im Schaufenster',text:'Einmal kurbeln, genau 1-⁠mal Stein. Vier Räder müssen es trotzdem sein.',ok:u=>Math.abs(u-1)<1e-9,nein:u=>'Deine Räder schaffen '+genau(u)+'. Die Uhr will genau 1-⁠mal.'},
  {id:'langsam',n:'Für das Karussell auf dem Fest',text:'So langsam wie möglich.',ok:u=>u<=100/1240+1e-9,nein:u=>'Deine Räder schaffen '+genau(u)+'. Den Kindern wird noch schlecht: Es geht langsamer.'},
  {id:'schnell',n:'Für den Ventilator im Sommer',text:'So schnell wie möglich.',ok:u=>u>=12.4-1e-9,nein:u=>'Deine Räder schaffen '+genau(u)+'. Da geht noch mehr Wind.'}];
 let auftrLetzt=null;const auftrAlle=()=>AUFTR.every(a=>S.auftraege[a.id]);
@@ -2186,7 +2346,9 @@ function tick(dt){T+=dt;if(toastT>0){toastT-=dt;if(toastT<=0){$('toast').classLi
   if(modus==='spiel'){sucheOrt();hilfeTakt(dt);SPUR.takt(dt);schrittT+=dt;if(schrittT>4&&!busy()){schrittT=0;merke()}if((miniT-=dt)<0&&!busy()){miniT=.08;mini()}}
   GR.takt(dt)}
 function bildRaus(){renderer.render(scene,camera);marken()}
-function schleife(n){requestAnimationFrame(schleife);const dt=Math.min(.05,(n-letzt)/1000);letzt=n;if(dt<=0)return;tick(dt);if(csFrisch){csFrisch=0;return}bildRaus()}
+let ruhB=0;function schleife(n){requestAnimationFrame(schleife);const dt=Math.min(.05,(n-letzt)/1000);letzt=n;if(dt<=0)return;tick(dt);if(csFrisch){csFrisch=0;return}
+  // Unter dem Getriebefenster steht die Welt still: Die Rechenzeit gehört dem Modell
+  if((offen==='probe'||offen==='getriebe')&&(ruhB=(ruhB+1)%15))return;bildRaus()}
 abend(S.phase>=6?ABENDFREI:S.phase===5?1:0);plaetze();START();titel();if(window.__GESTARTET)window.__GESTARTET();requestAnimationFrame(schleife);
 addEventListener('pagehide',merke);
 if(location.hash==='#pruefung')window.__C={umfallen,ansage,programmAuf,sonderfrage,MERK,getriebeAuf,zaehlbuch,get S(){return S},set S(v){S=v},TAST,SPUR,TIPPS,tipp,offeneTipps,hilfeTakt,get HINT(){return hint},set HINT(v){hint=v},wegZeigen,IN,scene,camera,renderer,car,setze,RAUM,D,LOOK,laufen,kamera,LEUTE,MOEWEN,sonneFolgt,HIMMEL,abend,innen,KEY,du,GR,THREE,tick,bildRaus,G,ORTE,NPC,act,sucheOrt,geheRein,verlasse,aufGalerie,INTRO,STADT,INNEN,BUSY:busy,get CS(){return CS},get NAH(){return nahO},los,offenF:()=>offen,ORT,MC,mp,WX,MUEHLE,RAETSEL,GETR,PROG,FLIESEN,RADG,plaetze,teste,probelauf,finale,schluss,abschluss,auftraege,fliese,zettel,stadtplan,menu,titel,TEX,camAt,V,HY,GY,closeOv,cutscene,csAlles,save,aufsteigen,absteigen,MUETZE,TAUBEN,WASSER,SCHIFF,
