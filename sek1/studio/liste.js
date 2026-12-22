@@ -37,6 +37,6 @@ window.STUDIO = {
     { id: 'sorpesee', gruppe: 'missionen', versteckt: true, name: 'Sorpesee', thema: 'Daten und Diagramme', satz: 'Lieferungen vergleichen und ein Seefest planen. Hier fehlen noch Wegpfeile, schau öfter auf die Karte.', datei: 'studio/sorpesee.html', tasten: true, vorschau: true },
     { id: 'mondflug', gruppe: 'missionen', versteckt: true, name: 'Mondexpedition', thema: 'Gemischte Kurzaufgaben', satz: 'Raketenstart vom Schuldach, fünf Mondproben einsammeln und wieder nach Hause.', datei: 'schulgelaende.html', start: 'mond', tasten: true, vorschau: true },
 
-    { id: 'schule', name: 'Schulgelände in 3D', thema: 'Alle Themen', satz: 'Das Hauptspiel, aus dem die meisten Spiele hier stammen. Lauf über das Gelände, entdecke die Orte und sammle Karten. Daran wird parallel weitergebaut.', datei: 'schulgelaende.html', tasten: true, geraet: 'am besten am PC, Laufen geht auch per Touch', vorschau: true },
+    { id: 'schule', name: 'Schulgelände in 3D', thema: 'Alle Themen', satz: 'Dein erster Tag an der neuen Schule: Komm mit dem Bus an, lass dir von Lina den Weg zeigen und hol dir drei Stempel für deinen Laufzettel. Daran wird parallel weitergebaut.', datei: 'schulgelaende.html', tasten: true, geraet: 'am besten am PC, Laufen geht auch per Touch', vorschau: true },
   ],
 };

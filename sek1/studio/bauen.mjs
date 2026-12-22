@@ -75,7 +75,7 @@ const ERSETZEN = [
 // [Spiel]: Prüfsumme der herausgelösten Fassung, auf der die neuere beruht. Ändert sie sich, muss jemand entscheiden:
 // Steckt der neue Stand jetzt im Hauptspiel, die Zeile löschen. Sonst die neuere Fassung auf die neue Vorlage übertragen und die Prüfsumme anpassen.
 const VORAUS = {
-  block: 'ad95e6d4054e87f7', // Bau-Missionen mit Figuren und Szenen, 22.12.2026
+  block: 'c0ed2de97399571a', // Bau-Missionen mit Figuren und Szenen, 22.12.2026
 };
 
 for (const [id, quelle] of Object.entries(GAMES)) {

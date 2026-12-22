@@ -4208,7 +4208,7 @@ const DATEN={
  saetze:{
   julIntro:{sek1:[
     ['Jule','Hi! Ich bin Jule, Ellas beste Freundin. Ich mache eine Ausbildung zur Fachkraft für Lagerlogistik und gehe hier aufs Hönne-Berufskolleg.'],
-    ['Jule','Ella hat mich vom Mond aus angefunkt. Ihr baut ein Netz aus Empfangsstationen, wie LOFAR in den Niederlanden. Meine ist die erste!']],
+    ['Jule','Ella hat mir aus Chester geschrieben. Wir bauen ein Netz aus Empfangsstationen, wie LOFAR in den Niederlanden. Meine ist die erste!']],
    solo:[
     ['Jule','Hi! Ich bin Jule. Ich mache eine Ausbildung zur Fachkraft für Lagerlogistik und gehe hier aufs Hönne-Berufskolleg.'],
     ['Jule','Wir bauen auf dem Schulgelände eine Empfangsstation für Radiowellen, wie LOFAR in den Niederlanden.']],
@@ -4238,9 +4238,9 @@ const DATEN={
   daanVor:[['Daan','Help eerst Jule. Haar station moet als eerste werken.\n(Hilf zuerst Jule. Ihre Station muss als erste laufen.)']],
   daanNach:[['Daan','Jullie station werkt al? Top! Dan ben ik de volgende.\n(Eure Station läuft schon? Super! Dann bin ich der Nächste.)']]},
  // Einführungsfilm (Untertitel je Einstellung)
- intro:{sek1:[['📻 Ella','Hallo! Ich bin’s, Ella – vom Mond. Mein Schiff steckt fest, aber ich habe einen Plan: ein Netz aus Empfangsstationen auf der Erde.'],
-   ['📻 Ella','Du steuerst von hier oben einen Telepräsenz-Roboter. Auf seinem Bildschirm sieht man dein Gesicht.'],
-   ['📻 Ella','Die erste Station baut meine beste Freundin Jule, hier in Menden am Hönne-Berufskolleg. Hilf ihr, dann sehen wir uns wieder!'],
+ intro:{sek1:[['📻 Ella','Hallo! Ich bin’s, Ella, aus Chester. Ich habe einen Plan: ein Netz aus Empfangsstationen zwischen unseren Schulen.'],
+   ['📻 Ella','Du steuerst einen Telepräsenz-Roboter. Auf seinem Bildschirm sieht man dein Gesicht.'],
+   ['📻 Ella','Die erste Station baut meine beste Freundin Jule, hier in Menden am Hönne-Berufskolleg. Hilf ihr, dann sehen wir uns auf dem Bildschirm!'],
    ['📻 Ella','Achte auf Akku und Funk. Am Rand des Viertels wird das Signal schwach. Viel Erfolg!']],
   solo:[['','Menden im Sauerland. Am Hönne-Berufskolleg baut die Auszubildende Jule eine Empfangsstation für Radiowellen.'],
    ['','Du steuerst einen Telepräsenz-Roboter. Auf seinem Bildschirm sieht man dein Gesicht.'],
@@ -4530,7 +4530,7 @@ function schirmBild(modus,t){const {c,t:tx}=SCHIRM,g=c.getContext('2d'),W=c.widt
   const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#1a2a4a');gr.addColorStop(1,'#33507a');g.fillStyle=gr;g.fillRect(0,0,W,H);
   g.fillStyle='#e2574c';g.fillRect(170,200,172,100);g.fillStyle='#e8b48a';g.fillRect(196,70,120,124);g.fillStyle='#8a4a22';g.fillRect(190,56,132,30);g.fillRect(190,56,18,100);g.fillRect(304,56,18,120);
   const zu=Math.sin(t*1.3)>0.95;g.fillStyle='#24303a';g.fillRect(225,118,14,zu?3:14);g.fillRect(273,118,14,zu?3:14);g.fillStyle='#b5584a';g.fillRect(238,160,36,8+Math.abs(Math.sin(t*7))*6);
-  g.fillStyle='rgba(255,255,255,.07)';for(let y=0;y<H;y+=4)g.fillRect(0,y,W,1);g.fillStyle='#3fe8ff';g.font='bold 22px sans-serif';g.textAlign='left';g.fillText('● BILD · Ella, Mondschiff',14,30);tx.needsUpdate=true}
+  g.fillStyle='rgba(255,255,255,.07)';for(let y=0;y<H;y+=4)g.fillRect(0,y,W,1);g.fillStyle='#3fe8ff';g.font='bold 22px sans-serif';g.textAlign='left';g.fillText('● BILD · Ella, Chester',14,30);tx.needsUpdate=true}
 
 // Ladestationen
 const LADE=[{x:basis.x,z:basis.z},{x:ALTSTADT.lade.x,z:ALTSTADT.lade.z}];
@@ -4848,7 +4848,7 @@ function abendFilm(){let t0=ZEIT.t;
     UI.toast('Abend in Menden','Die Windmesser haben neue Werte gesendet. Geh zu Herrn Brandt.')})}
 function siegFilm(weiter){let hh=0;const sp=WELT.SCHIRM.pos;
   film([{dur:4.5,sub:['Herr Brandt','Ruhiger Abend, deine Zahl passt – ab nach oben!'],start(){BRANDT_IN_KORB(true);WELT.relaisSetzen('korb');WELT.RELAIS.userData.modus='korb'},upd(k){hh=k*R.h;WELT.steigerSetzen(hh,0.05)},cam(k){steigerCam(k,hh)}},
-    {dur:3.2,sub:['Herr Brandt',SEK1?'Relais sitzt! Ausrichten auf … den Mond.':'Relais sitzt! Jetzt noch ausrichten.'],start(){WELT.relaisSetzen('dach');sfx.klick()},upd(k){WELT.relaisAusrichten(sm(k));WELT.steigerSetzen(R.h,0.05)},cam(k){const p=WELT.RELAIS.position;camAt(V(p.x-5+k*1.5,p.y+3.2,p.z-6+k),V(p.x,p.y+2,p.z))}},
+    {dur:3.2,sub:['Herr Brandt',SEK1?'Relais sitzt! Jetzt noch ausrichten.':'Relais sitzt! Jetzt noch ausrichten.'],start(){WELT.relaisSetzen('dach');sfx.klick()},upd(k){WELT.relaisAusrichten(sm(k));WELT.steigerSetzen(R.h,0.05)},cam(k){const p=WELT.RELAIS.position;camAt(V(p.x-5+k*1.5,p.y+3.2,p.z-6+k),V(p.x,p.y+2,p.z))}},
     {dur:3.4,sub:['Jule','Signal kommt … da ist was!'],start(){setzeZeit(1,0)},upd(k,dt){WELT.schirmBild(k<0.6?'rauschen':(SEK1?'bild':'daten'),performance.now()/1000)},cam(k){camAt(V(sp.x+lerp(2,0.5,k),sp.y-0.3,sp.z-lerp(9,6,k)),sp)}},
     {dur:4.6,sub:modusSatz(DATEN.sieg),start(){sfx.motiv()},upd(){WELT.schirmBild(SEK1?'bild':'daten',performance.now()/1000)},cam(k){camAt(V(sp.x,sp.y-0.2,sp.z-5.5),sp)}},
     {dur:3.2,sub:['','Herr Brandt fährt wieder herunter. Oben blinkt die rote Lampe des Relais.'],upd(k){WELT.steigerSetzen(R.h*(1-k),0)},cam(k){steigerCam(k,R.h*(1-k))},end(){BRANDT_IN_KORB(false);WELT.steigerSetzen(0,0);WELT.zeit(1)}}],weiter)}
@@ -4933,12 +4933,12 @@ function missionFertig(m,danach){const neu=!Sek1.istErledigt(WELT_ID,m);Sek1.erl
   const beide=Sek1.istErledigt(WELT_ID,'teilelager')&&Sek1.istErledigt(WELT_ID,'wetterstation');
   const name=DATEN.missionen[m];
   const naechst=m==='teilelager'?'<p>Das Antennenfeld ist verkabelt. Als Nächstes muss das Relais aufs Dach – sprich mit Jule.</p>':'';
-  const lauf=SEK1?'<div class="ok"><b>Station Menden läuft!</b> Ella hat Bild. Auf dem Mond leuchtet die Station jetzt auf dem Lagetisch.</div>':'<div class="ok"><b>Station Menden läuft!</b> Das Relais auf dem Schuldach empfängt.</div>';
+  const lauf=SEK1?'<div class="ok"><b>Station Menden läuft!</b> Ella hat Bild. Die erste Station im Netz ist an.</div>':'<div class="ok"><b>Station Menden läuft!</b> Das Relais auf dem Schuldach empfängt.</div>';
   const st=S.sterne||{},liste=(STERNE[m]||[]).filter(s=>!s[2]||s[2]()),nSt=liste.filter(s=>st[s[0]]).length;
   const sterne=liste.length?`<div class="box"><b>Sterne ${nSt} von ${liste.length}</b><br>${liste.map(s=>(st[s[0]]?'⭐ ':'☆ ')+s[1]).join('<br>')}</div>`:'';
   UI.karte(`<div class="stepn">Mission geschafft</div><h2>✅ ${name}${neu?'':' (schon erledigt)'}</h2>${beide?lauf:naechst}${sterne}
-    ${SEK1?`<p>Dein Spielstand-Code (für den Mond und für andere Geräte):</p>${codeBlock()}
-    <p class="small">Den Code kannst du im Mond-Spiel unter „Spielstand-Code“ eingeben. Er enthält alle Missionen aus allen Welten.</p>`:''}
+    ${SEK1?`<p>Dein Spielstand-Code (für andere Geräte):</p>${codeBlock()}
+    <p class="small">Den Code kannst du in den anderen Spielen unter „Spielstand-Code“ eingeben. Er enthält alle Missionen aus allen Welten.</p>`:''}
     <div class="rowl"><button class="btn" id="bW">Weiter</button></div>`,false);
   $('bW').onclick=()=>UI.zu();if(SEK1)codeBlockFuellen();
   if(beide&&neu)setTimeout(()=>UI.toast('Station Menden läuft!',SEK1?'Das erste Licht im Antennennetz':'Gut gerechnet!'),400)}
