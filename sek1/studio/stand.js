@@ -10,7 +10,7 @@ window.STAND = {
  "studio/backrooms.html": "30194bb608",
  "studio/escape.html": "07c62c857a",
  "studio/parabel.html": "fa5191af72",
- "mond.html": "eb4129a27f",
+ "mond.html": "1505568fb8",
  "london-zug.html": "bbbe5d7ffc",
  "chester.html": "cbe2cd5189",
  "studio/offroad.html": "7fd47d03c4",
