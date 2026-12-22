@@ -153,6 +153,28 @@ body.touch #ovc .gewaehlt:not(:focus-visible){outline:none}
 @media (max-height:520px) and (min-width:600px){.kartm{grid-template-columns:minmax(0,1fr) 300px}.kartm #kc{max-height:calc(100dvh - 84px);grid-column:1;grid-row:1/3}.strfb{grid-column:2;grid-row:1}.legende{grid-column:2;position:static!important}}
 #toast{padding:14px 20px;border-radius:18px;background:rgba(10,13,32,.72);width:auto!important;max-width:min(760px,92vw)}#marken.leise{opacity:0}.vz{white-space:nowrap}
 @media (max-height:520px){#toast{font-size:21px;padding:8px 16px;top:43%}#toast small{font-size:14px;margin-top:2px}}
+/* Zielzeile: am Handy kurz, sonst lang */
+#ziel .kurz{display:none}#bMenu{position:relative}#neuM{display:none}
+/* Handy: beim Laufen nur Stick, Zielzeile, Menü-Knopf */
+body.knapp #mini,body.knapp #bHandy,body.knapp #bKarte,body.knapp #bTipp,body.knapp #tRenn{display:none}
+body.knapp #knoepfe{top:calc(8px + env(safe-area-inset-top));right:calc(10px + env(safe-area-inset-right));width:auto}
+body.knapp #knoepfe #bMenu{min-width:84px;height:44px;min-height:44px;flex:none;font-size:15px;padding:0 14px}body.knapp #neuM:not(.hide){display:block;position:absolute;right:-4px;top:-4px;width:14px;height:14px;border-radius:50%;background:#ffc94d;border:2px solid #10142b}
+body.knapp #ziel{left:calc(10px + env(safe-area-inset-left));top:calc(8px + env(safe-area-inset-top));transform:none;text-align:left;max-width:calc(100vw - 124px - env(safe-area-inset-left) - env(safe-area-inset-right));min-height:44px;display:flex;align-items:center;padding:6px 14px;font-size:15px;pointer-events:auto}
+body.knapp #ziel:empty{display:none}body.knapp #ziel:not(.auf) .kurz{display:inline;white-space:nowrap}body.knapp #ziel:not(.auf) .kurz:empty{display:none}body.knapp #ziel:not(.auf) .lang{display:none}body.knapp .tasche{justify-content:flex-start}
+body.knapp #ziel:has(.kurz:empty){display:none}
+/* der laufende Schrittzähler steht solange an der Stelle der Zielzeile */
+body.knapp #links{left:calc(10px + env(safe-area-inset-left));top:calc(8px + env(safe-area-inset-top))}body.knapp.zaehlt #ziel{display:none}body.knapp #messen{min-height:44px;padding:0 14px}
+body.knapp #joy{width:120px;height:120px;left:calc(18px + env(safe-area-inset-left));bottom:calc(20px + env(safe-area-inset-bottom))}body.knapp #knob{margin:-8px}body.knapp #joy.renn{border-color:#ffc94d;background:rgba(255,201,77,.28)}
+body.knapp #prompt{left:auto;right:calc(14px + env(safe-area-inset-right));bottom:calc(40px + env(safe-area-inset-bottom));transform:none;white-space:normal;max-width:min(260px,calc(100vw - 176px));min-height:52px;text-align:center;line-height:1.2}
+body.knapp #rede{left:calc(10px + env(safe-area-inset-left));top:calc(16px + max(var(--zh,44px),44px) + env(safe-area-inset-top));bottom:auto;transform:none;max-width:min(520px,calc(100vw - 20px));font-size:15px;padding:7px 13px}
+.neup{display:inline-block;width:11px;height:11px;border-radius:50%;background:#b3432e;margin-left:8px}
+body.knapp .menue .liste{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 10px}body.knapp .menue .liste label{order:9;grid-column:span 2;justify-content:flex-start;gap:12px;padding:0 2px}body.knapp .menue .liste select{flex:1;min-width:0;max-width:220px;height:44px}body.knapp .menue .liste>*{margin:0;min-height:44px;padding:6px 10px;font-size:15px;width:100%}
+@media (max-height:520px){body.knapp .menue .liste{grid-template-columns:repeat(4,minmax(0,1fr))}body.knapp .menue main p{margin:0 0 6px}}
+@media (max-width:380px),(max-height:380px){body.knapp #joy{width:104px;height:104px;left:calc(12px + env(safe-area-inset-left))}body.knapp #knob{margin:-16px}}
+body.knapp .menue header .btn{min-height:44px}
+body.knapp #ovc footer .btn,body.knapp #ovc header .btn{min-height:44px}body.knapp .talk .link{min-height:44px;margin:-10px 0;padding:0 4px}
+@media (max-height:520px){body.knapp #ovc.talk footer.antw{display:flex;flex-direction:row;flex-wrap:wrap;gap:7px;padding:7px 12px}body.knapp #ovc.talk footer.antw .btn{flex:0 1 auto;width:auto;padding:5px 14px}body.knapp .talk main .gross{margin:2px 0 3px}body.knapp #ov.unten{padding-bottom:calc(6px + env(safe-area-inset-bottom))}}
+@media (max-width:380px){body.knapp #ovc header{gap:8px;padding:12px 14px}body.knapp #ovc header .btn{padding:0 13px}}
 </style>
 </head>
 <body>
@@ -161,7 +183,7 @@ body.touch #ovc .gewaehlt:not(:focus-visible){outline:none}
 <div id="hud" class="hide">
  <div id="ziel"></div>
  <canvas id="mini" width="336" height="336" aria-label="Stadtplan öffnen"></canvas>
- <div id="knoepfe"><button id="bHandy">Handy<i id="neu" class="hide"></i></button><button id="bKarte">Stadtplan</button><button id="bMenu">Menü</button></div>
+ <div id="knoepfe"><button id="bHandy">Handy<i id="neu" class="hide"></i></button><button id="bKarte">Stadtplan</button><button id="bMenu">Menü<i id="neuM" class="hide"></i></button></div>
  <div id="links"><button id="messen" class="hide"></button><button id="bTipp">Tipp</button></div>
  <div id="tasten">Laufen: W A S D · Umsehen: Maus ziehen · Rennen: Umschalt · Stadtplan: M · Handy: N · Tipp: T</div>
  <button id="prompt" class="hide"></button><div id="rede" aria-live="polite"></div>
@@ -200,7 +222,9 @@ renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmic
 renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 $('gl').addEventListener('webglcontextlost',e=>{e.preventDefault();toast('Die Grafik ist abgestürzt','Bitte lade die Seite neu. Dein Stand ist gespeichert.',60)});
 const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,0.2,1600);
-function groesse(){renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.fov=camera.aspect<0.8?74:62;camera.updateProjectionMatrix()}addEventListener('resize',groesse);groesse();
+function groesse(){renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.fov=camera.aspect<0.8?74:62;camera.updateProjectionMatrix();knapp=TOUCH&&Math.min(innerWidth,innerHeight)<=600;document.body.classList.toggle('knapp',knapp)}
+// knapp: Handy. Beim Laufen nur Stick, Zielzeile und Menü-Knopf, alles andere steht im Menü (Muster aus dem Schulgelände)
+let knapp=false;addEventListener('resize',groesse);groesse();
 const camAt=(p,t)=>{camera.position.copy(p);camera.up.copy(UP);camera.lookAt(t)};
 
 // ---------- Ton (alles im Browser erzeugt) ----------
@@ -229,7 +253,7 @@ $('skip').onclick=()=>csAlles();
 // ---------- Anzeigen ----------
 let toastT=0;function toast(a,b,d){const t=$('toast');t.innerHTML=a+(b?'<small>'+b+'</small>':'');t.classList.add('on');$('marken').classList.add('leise');toastT=d||2.6}
 let redeT=0;function rede(wer,t,d){$('rede').innerHTML=(wer?'<b>'+wer+'</b>':'')+t;$('rede').classList.add('on');redeT=d||clamp(t.length*0.075,3,8)}
-let promptL=null;function prompt(lab){if(lab===promptL)return;promptL=lab;const p=$('prompt');p.classList.toggle('hide',!lab);if(lab)p.innerHTML=(TOUCH?'':'<kbd>E</kbd>')+lab}
+let promptL=null;function prompt(lab){if(lab===promptL)return;promptL=lab;const p=$('prompt');p.classList.toggle('hide',!lab);if(lab)p.innerHTML=(TOUCH?'':'<kbd>E</kbd>')+(knapp&&lab.length>22?lab.replace(/^Mit .* reden$/,'Reden'):lab)}
 $('prompt').onclick=()=>act();
 
 // ---------- Eingabe: Laufen relativ zur Kamera, Umsehen durch Ziehen ----------
@@ -246,9 +270,9 @@ addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.ctrlKey||e.metaK
   if(e.code==='Escape'&&spielt()){if(offen&&zuKlappbar)closeOv();else if(!busy())menu()}});
 addEventListener('keyup',e=>{KEY[e.code]=0});addEventListener('blur',loslassen);document.addEventListener('visibilitychange',()=>{if(document.hidden)loslassen()});
 {const joy=$('joy'),kn=$('knob');let jid=null,cx=0,cy=0;
-  const mv=e=>{if(e.pointerId!==jid)return;let dx=e.clientX-cx,dy=e.clientY-cy;const l=Math.hypot(dx,dy),m=56;if(l>m){dx*=m/l;dy*=m/l}kn.style.left=(41+dx)+'px';kn.style.top=(41+dy)+'px';IN.x=dx/m;IN.y=-dy/m};
+  const mv=e=>{if(e.pointerId!==jid)return;let dx=e.clientX-cx,dy=e.clientY-cy;const l=Math.hypot(dx,dy),m=56;if(knapp){IN.renn=l>joy.offsetWidth/2+4&&l>m?1:0;joy.classList.toggle('renn',!!IN.renn)}if(l>m){dx*=m/l;dy*=m/l}kn.style.left=(41+dx)+'px';kn.style.top=(41+dy)+'px';IN.x=dx/m;IN.y=-dy/m};
   joy.addEventListener('pointerdown',e=>{jid=e.pointerId;joy.setPointerCapture(jid);const r=joy.getBoundingClientRect();cx=r.left+r.width/2;cy=r.top+r.height/2;sfx.init();mv(e)});joy.addEventListener('pointermove',mv);
-  const up=e=>{if(e.pointerId!==jid)return;jid=null;kn.style.left=kn.style.top='41px';IN.x=IN.y=0};for(const t of['pointerup','pointercancel','lostpointercapture'])joy.addEventListener(t,up);
+  const up=e=>{if(e.pointerId!==jid)return;jid=null;kn.style.left=kn.style.top='41px';IN.x=IN.y=0;if(knapp){IN.renn=0;joy.classList.remove('renn')}};for(const t of['pointerup','pointercancel','lostpointercapture'])joy.addEventListener(t,up);
   const r=$('tRenn');r.addEventListener('pointerdown',e=>{e.preventDefault();IN.renn=1;r.classList.add('on')});for(const t of['pointerup','pointercancel','pointerleave'])r.addEventListener(t,()=>{IN.renn=0;r.classList.remove('on')});
   let lk=null,lx=0,ly=0;const gl=$('gl');gl.addEventListener('pointerdown',e=>{if(e.button>0||busy()||lk!==null)return;lk=e.pointerId;gl.setPointerCapture(lk);lx=e.clientX;ly=e.clientY;sfx.init()});
   gl.addEventListener('pointermove',e=>{if(e.pointerId!==lk)return;LOOK.yaw-=(e.clientX-lx)*0.0055;LOOK.pitch=clamp(LOOK.pitch+(e.clientY-ly)*0.004,-0.6,1.1);LOOK.frei=1.6;lx=e.clientX;ly=e.clientY});
@@ -1200,22 +1224,29 @@ addEventListener('animationend',e=>{if(e.animationName.startsWith('leucht'))e.ta
 // Was gerade zu tun ist, als Satz, und welches Bedienelement dabei hilft
 const beiElla=()=>car.y>5&&Math.hypot(car.x-ELLA_P[0],car.z-ELLA_P[1])<9;
 function auftrag(){const o=offeneN();
-  if(S.phase===0)return{t:'Triff Ella unter der Uhr (The Clock). Der Weg steht im Handy.',el:'bHandy'};
-  if(S.phase===1){if(!S.kam&&beiElla())return{t:'Öffne den Kamerakoffer bei Ella.',el:null};const n=o[0]&&o[0].id;
-    return S.rolle===1?{t:'Hol die Umlenkrolle aus dem Glockenturm.',el:null}:!n?{t:'Alles beisammen.',el:null}:{t:{rolle:'Als Nächstes: Umlenkrolle vom Küster auf der Mauer.',seil:'Als Nächstes: Seil von Mrs Harker auf der Row.',okay:'Als Nächstes: Genehmigung am Cross.'}[n],el:'bHandy'}}
-  if(S.phase===2)return car.innen?{t:'Sprich mit Rhys am Werktisch.',el:null}:{t:'Alles beisammen. Bring es in die Werkstatt.',el:'bHandy'};
-  return{t:car.innen?'Rhys hat noch Straßen auf der Liste':'',el:null}}
+  if(S.phase===0)return{t:'Triff Ella unter der Uhr (The Clock). Der Weg steht im Handy'+(knapp?', oben im Menü.':'.'),k:'Zu Ella unter der Uhr',el:'bHandy'};
+  if(S.phase===1){if(!S.kam&&beiElla())return{t:'Öffne den Kamerakoffer bei Ella.',k:'Kamerakoffer öffnen',el:null};const n=o[0]&&o[0].id;
+    return S.rolle===1?{t:'Hol die Umlenkrolle aus dem Glockenturm.',k:'Rolle im Glockenturm',el:null}:!n?{t:'Alles beisammen.',k:'Alles beisammen',el:null}:{t:{rolle:'Als Nächstes: Umlenkrolle vom Küster auf der Mauer.',seil:'Als Nächstes: Seil von Mrs Harker auf der Row.',okay:'Als Nächstes: Genehmigung am Cross.'}[n],k:{rolle:'Rolle vom Küster holen',seil:'Seil bei Mrs Harker',okay:'Genehmigung am Cross'}[n],el:'bHandy'}}
+  if(S.phase===2)return car.innen?{t:'Sprich mit Rhys am Werktisch.',k:'Mit Rhys reden',el:null}:{t:'Alles beisammen. Bring es in die Werkstatt.',k:'Zur Werkstatt',el:'bHandy'};
+  return{t:car.innen?'Rhys hat noch Straßen auf der Liste':'',k:car.innen?'Rhys’ Liste':'',el:null}}
 let zielNeu=false,ruhe=0,nochmal=false,schritt='';const angeboten=new Set();
 // Tasche: Was habe ich schon, was fehlt? Steht immer unter dem Auftrag
 const tasche=()=>S.phase<1||S.phase>2?'':'<span class="tasche">'+[['Kamera',S.kam>0,S.kam===2],['Rolle',S.rolle===2,S.lager],['Seil',S.seil>0],['Genehmigung',S.okay===2,S.fuss],...(S.karte?[['Plan',1,1]]:[])].map(([n,k,g])=>'<i'+(k?' class="da"':'')+'>'+(k?g?'★ ':'✓ ':'')+n+'</i>').join('')+(S.rolle===1?'<i class="da">✓ Turmschlüssel</i>':'')+'</span>';
-let zielAlt='',tascheAlt='';function zeigAuftrag(){const a=auftrag(),z=$('ziel'),b=tasche();if(zielAlt!==a.t||tascheAlt!==b){if(zielAlt!==a.t)zielNeu=!!a.t;zielAlt=a.t;tascheAlt=b;z.innerHTML=a.t+b}$('hud').style.setProperty('--zh',z.offsetHeight+'px')}
+// Am Handy klappt die lange Fassung nach 9 Sekunden oder nach den ersten Schritten zu; antippen öffnet sie wieder
+let aufT=0,aufWeg=0;function zielAuf(an=true){aufT=an?9:0;aufWeg=car.weg;$('ziel').classList.toggle('auf',an)}$('ziel').onclick=()=>knapp&&!busy()&&zielAuf(!$('ziel').classList.contains('auf'));
+const knopf=id=>$(knapp&&(id==='bHandy'||id==='bTipp'||id==='messen'&&mess===null)?'bMenu':id);
+let zielAlt='',tascheAlt='';function zeigAuftrag(){const a=auftrag(),z=$('ziel'),b=tasche();if(zielAlt!==a.t||tascheAlt!==b){if(zielAlt!==a.t)zielNeu=!!a.t;zielAlt=a.t;tascheAlt=b;z.innerHTML='<span class="kurz">'+(a.k||a.t)+'</span><span class="lang">'+a.t+b+'</span>';if(zielNeu)zielAuf()}$('hud').style.setProperty('--zh',z.offsetHeight+'px')}
+// Den Rennen-Knopf gibt es am Handy nicht mehr, darum einmal sagen, wie es geht
+let rennHinweis=false;
 let auftragT=0;function hilfeTakt(dt){if(!spielt()||busy())return;if((auftragT-=dt)<0){auftragT=.5;zeigAuftrag()}
+  if(knapp&&!rennHinweis){if(IN.renn)rennHinweis=true;else if(car.weg>6&&redeT<=0&&mess===null){rennHinweis=true;rede('','Zieh den Stick über den Rand hinaus, dann rennst du.',5)}}
   if(hint&&NACHR.some(n=>n.ziel===hint&&n.fertig()))hint=null;
   const k=[S.phase,S.kam,S.karte,S.rolle,S.okay,S.seil>0?1:0,car.innen?1:0,mess===null?0:1].join();if(k!==schritt){schritt=k;ruhe=0;nochmal=false}
-  if(zielNeu){zielNeu=false;leuchte($('ziel'));const a=auftrag();if(a.el&&(a.el!=='bHandy'||neu()))leuchte($(a.el))}
+  if(aufT>0){aufT-=dt;if(aufT<=0||aufT<6.5&&car.weg-aufWeg>2.5)zielAuf(false)}
+  if(zielNeu){zielNeu=false;zielAuf();leuchte($('ziel'));const a=auftrag();if(a.el&&(a.el!=='bHandy'||neu()))leuchte(knopf(a.el))}
   if(S.phase>2)return;ruhe+=dt;
   if(ruhe>70&&!nochmal){nochmal=true;leuchte($('ziel'))}
-  if(ruhe>150&&!angeboten.has(schritt)){angeboten.add(schritt);leuchte($('bTipp'));rede('Ella','Hängst du fest? Unter „Tipp“ habe ich dir was aufgeschrieben.',6)}}
+  if(ruhe>150&&!angeboten.has(schritt)){angeboten.add(schritt);leuchte(knopf('bTipp'));rede('Ella',knapp?'Hängst du fest? Im Menü unter „Tipp“ habe ich dir was aufgeschrieben.':'Hängst du fest? Unter „Tipp“ habe ich dir was aufgeschrieben.',6)}}
 // ---------- Tipps ----------
 const tippStufe={};
 // Welche Aufgabenschritte sind gerade offen?
@@ -1407,9 +1438,9 @@ let kaufM=null;function seilKauf(){let m=kaufM||S.seil||120;const F=FAHRTEN.east
   $('mK').onclick=()=>{S.seil=m;kaufM=null;closeOv();sfx.ok();toast(m+' m Seil','„Mind the seagulls“, sagt Mrs Harker.',3.6);pruefeAlles()}}
 // ---------- Messen ----------
 const SCHRITT=.75;
-const messListe=()=>S.mess&&S.mess.length?'<p class="regel">Deine Messungen: '+S.mess.map(m=>m+' Schritte').join(' · ')+'<br><small>1 Schritt = 0,75 m</small></p>':'<p class="regel jetzt">'+(S.karte?'Im Stadtplan ist die Strecke jetzt vergrößert, mit einem Strich alle 10 m. Zähl sie und schätz das letzte, helle Stück dazu.':'Miss die Strecke zwischen den gelben Punkten mit dem Maßstab im Stadtplan. Oder lauf sie mit dem Schrittzähler ab.')+'</p>';
+const messListe=()=>S.mess&&S.mess.length?'<p class="regel">Deine Messungen: '+S.mess.map(m=>m+' Schritte').join(' · ')+'<br><small>1 Schritt = 0,75 m</small></p>':'<p class="regel jetzt">'+(S.karte?'Im Stadtplan ist die Strecke jetzt vergrößert, mit einem Strich alle 10 m. Zähl sie und schätz das letzte, helle Stück dazu.':'Miss die Strecke zwischen den gelben Punkten mit dem Maßstab im Stadtplan. Oder lauf sie mit dem Schrittzähler ab'+(knapp?', er ist im Menü.':'.'))+'</p>';
 function messKnopf(){if(mess===null){mess=car.weg;rede('','Schrittzähler läuft. Am Ende der Strecke noch einmal antippen.');}else{const n=Math.round((car.weg-mess)/SCHRITT);mess=null;if(n>3){S.mess=[...(S.mess||[]),n].slice(-3);save();toast(n+' Schritte','1 Schritt = 0,75 m. Steht jetzt im Stadtplan und in der Werkstatt.',4)}}zeigMess()}
-const zeigMess=()=>{$('messen').textContent=mess===null?'Schrittzähler':Math.round((car.weg-mess)/SCHRITT)+' Schritte · Stopp';$('messen').classList.toggle('an',mess!==null)};$('messen').onclick=()=>messKnopf();
+const zeigMess=()=>{$('messen').textContent=mess===null?'Schrittzähler':Math.round((car.weg-mess)/SCHRITT)+' Schritte · Stopp';$('messen').classList.toggle('an',mess!==null);if(knapp){$('messen').classList.toggle('hide',mess===null||car.innen);document.body.classList.toggle('zaehlt',mess!==null&&!car.innen)}};$('messen').onclick=()=>messKnopf();
 // ---------- Stadtplan ----------
 const KO=[205,250],KW=530,KH=505;const KARTE=(()=>{const c=document.createElement('canvas');c.width=KW*2;c.height=KH*2;const g=c.getContext('2d');g.scale(2,2);g.translate(KO[0],KO[1]);g.fillStyle='#ddd5c4';g.fillRect(-KO[0],-KO[1],KW,KH);const P=(p,f)=>{g.beginPath();p.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.closePath();g.fillStyle=f;g.fill()};
   for(const q of D.gruen)P(q,'#bfd6a0');for(const w of D.W){P(w.a,'#fffaf0');for(const i of w.i)P(i,'#ddd5c4')}for(const b of D.geb)P(b.p,'#c3b49c');for(const q of D.kern)P(q,'#a08a6b');for(const q of D.oben)P(q,'#d98a5c');for(const k in D.kath)P(D.kath[k],'#b8705a');for(const q of[D.rathaus,D.peter,D.add,D.abbey])P(q,'#b8705a');
@@ -1419,7 +1450,7 @@ const KO=[205,250],KW=530,KH=505;const KARTE=(()=>{const c=document.createElemen
   {const[x,z]=EG.c;g.beginPath();g.arc(x,z,8,0,7);g.fillStyle='#fffdf6';g.fill();g.lineWidth=2.4;g.strokeStyle='#8f2f2a';g.stroke();g.lineWidth=1.8;g.lineCap='round';g.strokeStyle='#15151a';g.beginPath();g.moveTo(x-4.4,z);g.lineTo(x,z);g.lineTo(x+2.2,z-3.4);g.stroke();g.lineCap='butt'}return c})();
 const pfeil=(g,x,y,a,s)=>{g.save();g.translate(x,y);g.rotate(a);g.beginPath();g.moveTo(0,-s);g.lineTo(s*.72,s*.8);g.lineTo(0,s*.4);g.lineTo(-s*.72,s*.8);g.closePath();g.fillStyle='#d3252b';g.fill();g.lineWidth=s*.2;g.strokeStyle='#fff';g.stroke();g.restore()};
 let miniT=0;function mini(){const c=$('mini'),g=c.getContext('2d'),r=52,k=c.width/(2*r),x=car.innen?WT.p[0]:car.x,z=car.innen?WT.p[1]:car.z;g.fillStyle='#ddd5c4';g.fillRect(0,0,c.width,c.height);g.drawImage(KARTE,(x-r+KO[0])*2,(z-r+KO[1])*2,r*4,r*4,0,0,c.width,c.height);if(hint){const p=zielP(hint);let dx=(p[0]-x)*k,dz=(p[2]-z)*k;const m=c.width/2-16,l=Math.max(Math.abs(dx),Math.abs(dz));if(l>m){dx*=m/l;dz*=m/l}g.beginPath();g.arc(c.width/2+dx,c.width/2+dz,12,0,7);g.fillStyle='#ffc94d';g.fill();g.lineWidth=3;g.strokeStyle='#2f2000';g.stroke()}pfeil(g,c.width/2,c.width/2,Math.PI-car.th,17)}
-function stadtplan(){fenster('karte','<header><h2>Stadtplan von Chester</h2>'+tippKnopf+'<button class="btn zwei" data-zu>Schließen</button></header><main class="kartm">'+(S.karte?'<div class="strfb">'+Object.keys(FAHRTEN).filter(k=>k==='eastgate'||S.phase>2).map(k=>'<canvas class="strf" data-k="'+k+'" width="'+(TOUCH?760:1590)+'" height="'+(TOUCH?330:190)+'"></canvas>').join('')+'</div>':'')+'<canvas id="kc" width="1590" height="1515"></canvas><div class="legende"><p><i style="background:#d98a5c"></i>Rows (Gang im ersten Stock)</p><p><i style="background:#8f2f2a"></i>Stadtmauer, begehbar</p><p><i style="background:#1f6f5c"></i>Treppe</p><p><i style="background:#d3252b"></i>Du</p>'+(S.phase===0||hint?'<p><i class="ring"></i>Dein Ziel</p>':'')+(S.phase>0?messListe():'')+'</div></main>',{k:'breit'});
+function stadtplan(){fenster('karte','<header><h2>'+(knapp?'Stadtplan':'Stadtplan von Chester')+'</h2>'+tippKnopf+'<button class="btn zwei" data-zu>Schließen</button></header><main class="kartm">'+(S.karte?'<div class="strfb">'+Object.keys(FAHRTEN).filter(k=>k==='eastgate'||S.phase>2).map(k=>'<canvas class="strf" data-k="'+k+'" width="'+(TOUCH?760:1590)+'" height="'+(TOUCH?330:190)+'"></canvas>').join('')+'</div>':'')+'<canvas id="kc" width="1590" height="1515"></canvas><div class="legende"><p><i style="background:#d98a5c"></i>Rows (Gang im ersten Stock)</p><p><i style="background:#8f2f2a"></i>Stadtmauer, begehbar</p><p><i style="background:#1f6f5c"></i>Treppe</p><p><i style="background:#d3252b"></i>Du</p>'+(S.phase===0||hint?'<p><i class="ring"></i>Dein Ziel</p>':'')+(S.phase>0?messListe():'')+'</div></main>',{k:'breit'});
   $('ovc').querySelectorAll('.strf').forEach(c=>streifen(c,FAHRTEN[c.dataset.k]));const g=$('kc').getContext('2d'),q=3,X=x=>(x+KO[0])*q,Y=z=>(z+KO[1])*q;g.drawImage(KARTE,0,0,KW*q,KH*q);g.strokeStyle='rgba(40,60,120,.17)';g.lineWidth=1.5;for(let x=-200;x<=320;x+=50){g.beginPath();g.moveTo(X(x),0);g.lineTo(X(x),1515);g.stroke()}for(let z=-250;z<=250;z+=50){g.beginPath();g.moveTo(0,Y(z));g.lineTo(1590,Y(z));g.stroke()}
   g.textAlign='center';g.textBaseline='middle';const t=(s,x,z,w,f,c)=>{g.save();g.translate(X(x),Y(z));g.rotate(w||0);g.font='700 '+Math.round((f||26)*1.35)+'px Inter,sans-serif';g.lineWidth=7;g.strokeStyle='rgba(255,252,244,.92)';g.strokeText(s,0,0);g.fillStyle=c||'#2a2118';g.fillText(s,0,0);g.restore()};
   t('Eastgate Street',45,21,-.33);t('Foregate Street',196,-28,-.29);t('Northgate Street',-60,-46,1.18);t('Bridge Street',-36,142,1.34);t('Watergate Street',-98,65,-.24,22);t('Pepper Street',82,226,-.2);t('Kathedrale',24,-110,-.26,28);t('Glockenturm',80,-74,0,20);t('Rathaus',-131,-104,0,28);t('Amphitheater',249,163,0,26);t('Newgate',192,204,0,24);t('St Peter’s',-62,32,0,20);t('The Cross',-22,56,0,24,'#8f2f2a');t('The Clock',160,20,0,28,'#8f2f2a');t('(Eastgate-Uhr)',160,34,0,20,'#8f2f2a');
@@ -1505,12 +1536,13 @@ const ORTE=[{l:()=>'Mit Ella reden',p:np('ella'),r:2.6,f:()=>G.ella(),n:'ella'},
 let nahO=null;function sucheOrt(){let b=null,bd=1e9;for(const o of ORTE){if(!!o.i!==car.innen||(o.wenn&&!o.wenn()))continue;const p=o.p(),d=Math.hypot(p[0]-car.x,p[2]-car.z);if(d<o.r&&Math.abs(p[1]-car.y)<1.3&&d<bd){bd=d;b=o}}nahO=b;prompt(b&&!busy()?b.l():null)}
 function act(){if(nahO&&!busy()){sfx.init();nahO.f()}}
 // ---------- Menü ----------
-function menu(){const t=S.ton;fenster('menu','<header><h2>Pause</h2><button class="btn zwei" data-zu>Weiterspielen</button></header><main><div class="liste"><button class="btn zwei" id="mT">Ton: '+(t?'an':'aus')+'</button><label>Grafik <select id="mG">'+[['auto','Automatisch'],['hoch','Hoch'],['mittel','Mittel'],['niedrig','Niedrig']].map(o=>'<option value="'+o[0]+'"'+(S.grafik===o[0]?' selected':'')+'>'+o[1]+'</option>').join('')+'</select></label><button class="btn zwei" id="mE">Festgesteckt? Zurück zur Eastgate-Uhr</button><button class="btn zwei" id="mV">Spiel verlassen (dein Stand bleibt)</button><button class="btn zwei" id="mN">Von vorn beginnen</button></div><p>Ziegel der 20. Legion: '+ziegelN()+' von '+ZIEGEL_L.length+'</p><details><summary>Quellen</summary><p>Straßen und Gebäudeumrisse: © OpenStreetMap-Mitwirkende, über Overture Maps (ODbL). Fassaden, Läden, Personen und Geschichte sind erfunden, das Gelände ist zur Vereinfachung eben.</p></details></main>',{k:'schmal'});zuKnopf();
+function menu(){const t=S.ton;fenster('menu','<header><h2>Pause</h2><button class="btn zwei" data-zu>Weiterspielen</button></header><main>'+(knapp?'<div class="liste oben"><button class="btn" id="mTipp">Tipp</button><button class="btn" id="mHandy">Handy'+(neu()?'<i class="neup"></i>':'')+'</button><button class="btn" id="mKarte">Stadtplan</button>'+(S.phase>0&&!car.innen?'<button class="btn" id="mMess">'+(mess===null?'Schrittzähler':'Schrittzähler stoppen')+'</button>':'')+'</div>':'')+'<div class="liste"><button class="btn zwei" id="mT">Ton: '+(t?'an':'aus')+'</button><label>Grafik <select id="mG">'+[['auto','Automatisch'],['hoch','Hoch'],['mittel','Mittel'],['niedrig','Niedrig']].map(o=>'<option value="'+o[0]+'"'+(S.grafik===o[0]?' selected':'')+'>'+o[1]+'</option>').join('')+'</select></label><button class="btn zwei" id="mE">'+(knapp?'Festgesteckt?':'Festgesteckt? Zurück zur Eastgate-Uhr')+'</button><button class="btn zwei" id="mV">'+(knapp?'Spiel verlassen':'Spiel verlassen (dein Stand bleibt)')+'</button><button class="btn zwei" id="mN">Von vorn beginnen</button></div><p>Ziegel der 20. Legion: '+ziegelN()+' von '+ZIEGEL_L.length+'</p><details><summary>Quellen</summary><p>Straßen und Gebäudeumrisse: © OpenStreetMap-Mitwirkende, über Overture Maps (ODbL). Fassaden, Läden, Personen und Geschichte sind erfunden, das Gelände ist zur Vereinfachung eben.</p></details></main>',{k:'schmal menue'});zuKnopf();
+  if(knapp){const geh=f=>()=>{closeOv();f()};$('mTipp').onclick=geh(()=>tipp());$('mHandy').onclick=geh(()=>handy());$('mKarte').onclick=geh(()=>stadtplan());if($('mMess'))$('mMess').onclick=geh(()=>{messKnopf();zeigUI()})}
   $('mT').onclick=()=>{sfx.ton(S.ton?0:1);menu()};$('mG').onchange=e=>GR.wahl(e.target.value);$('mE').onclick=()=>{closeOv();if(car.innen)verlasse(true);setze(120,0,-4,Math.PI/2)};$('mV').onclick=()=>{closeOv();merke();titel()};
   $('mN').onclick=()=>{fenster('sicher','<header><h2>Wirklich von vorn?</h2></header><main><p>Alles, was du in Chester erreicht hast, wird gelöscht.</p></main><footer><button class="btn zwei" id="nJ">Löschen und neu anfangen</button><button class="btn" data-zu>Behalten</button></footer>',{k:'schmal'});zuKnopf();
     $('nJ').onclick=()=>{const g=S.grafik,q=S.ton;S=S0();S.v6=1;S.grafik=g;S.ton=q;save();closeOv();if(car.innen)verlasse(true);ZIEGEL_L.forEach(z=>z.m.visible=true);abend(0);ZEIT=945;gelesen=new Set();hint=null;mess=null;spurAn=false;fehlF=0;letzterF=null;angeboten.clear();for(const k in tippStufe)delete tippStufe[k];plaetze();titel()}}}
 // ---------- Anzeige ----------
-function zeigUI(){const an=modus==='spiel'&&!CS&&!laeuft;$('hud').classList.toggle('hide',!an);$('tc').classList.toggle('hide',!an||!TOUCH||ovOpen());$('marken').classList.toggle('hide',!an||ovOpen());$('messen').classList.toggle('hide',!an||S.phase<1||car.innen);$('neu').classList.toggle('hide',!neu());zeigAuftrag();if(an)zeigMess()}
+function zeigUI(){const an=modus==='spiel'&&!CS&&!laeuft;$('hud').classList.toggle('hide',!an);$('tc').classList.toggle('hide',!an||!TOUCH||ovOpen());$('marken').classList.toggle('hide',!an||ovOpen());$('messen').classList.toggle('hide',!an||S.phase<1||car.innen||knapp&&mess===null);$('neuM').classList.toggle('hide',!neu());$('neu').classList.toggle('hide',!neu());zeigAuftrag();if(an)zeigMess()}
 $('bHandy').onclick=()=>!busy()&&handy();$('bKarte').onclick=$('mini').onclick=()=>!busy()&&stadtplan();$('bMenu').onclick=()=>!busy()&&menu();
 const MK=[];function marke(i){while(MK.length<=i){const e=document.createElement('div');e.className='marke hide';$('marken').appendChild(e);MK.push(e)}return MK[i]}
 const _p=V(0,0,0);function marken(){let n=0;const zeig=(p,t,k)=>{_p.set(p[0],p[1],p[2]).project(camera);const e=marke(n++);const ok=_p.z<1&&Math.abs(_p.x)<1.05&&Math.abs(_p.y)<1.1;e.classList.toggle('hide',!ok);if(ok){if(e.dataset.t!==t){e.dataset.t=t;e.innerHTML=t}e.className='marke '+(k||'');e.style.transform='translate(-50%,-100%) translate('+((_p.x+1)/2*innerWidth).toFixed(1)+'px,'+((1-_p.y)/2*innerHeight).toFixed(1)+'px)'}};
@@ -1539,7 +1571,7 @@ function tick(dt){T+=dt;if(toastT>0){toastT-=dt;if(toastT<=0){$('toast').classLi
   for(const z of ZIEGEL_L)if(z.m.visible)z.m.rotation.y=z[3]+Math.sin(T*.8)*.6;
   if(STADT.visible){rufTakt();LEUTE.step(dt,car.x,car.y,car.z);MOEWEN.step(T,dt);if(Math.random()<dt*.04)sfx.moewe()}
   uhrzeit(ZEIT+T/60);HIMMEL.U.uT.value=T;HIMMEL.q.position.copy(camera.position);if(CS||modus!=='spiel'){const v=_p.set(0,0,-1).applyQuaternion(camera.quaternion);sonneFolgt(camera.position.x+v.x*42,0,camera.position.z+v.z*42)}else sonneFolgt(car.x,0,car.z);
-  if(modus==='spiel'){sucheOrt();hilfeTakt(dt);SPUR.takt(dt);if(zeigMessen&&!busy()){zeigMessen=false;leuchte($('messen'))}if(mess!==null&&!busy())zeigMess();schrittT+=dt;if(schrittT>4&&!busy()){schrittT=0;merke()}if((miniT-=dt)<0&&!busy()){miniT=.08;mini()}}
+  if(modus==='spiel'){sucheOrt();hilfeTakt(dt);SPUR.takt(dt);if(zeigMessen&&!busy()){zeigMessen=false;leuchte(knopf('messen'))}if(mess!==null&&!busy())zeigMess();schrittT+=dt;if(schrittT>4&&!busy()){schrittT=0;merke()}if((miniT-=dt)<0&&!busy()){miniT=.08;mini()}}
   GR.takt(dt)}
 function bildRaus(){renderer.render(scene,camera);if(schuss>=0)fotoNach();marken()}
 function schleife(n){requestAnimationFrame(schleife);const dt=Math.min(.05,(n-letzt)/1000);letzt=n;if(dt<=0)return;tick(dt);bildRaus()}
