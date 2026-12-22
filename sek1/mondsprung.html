@@ -73,7 +73,7 @@
 <div id="scrMenu" class="layer">
   <div class="card">
     <h1>MOND<span>SPRUNG</span></h1>
-    <p class="sub">Ein Sechstel Schwerkraft</p>
+    <p class="sub">Mondschwerkraft, fürs Spiel vereinfacht</p>
     <p>Lauf, spring und sammle Gesteinsproben. Und fall nicht in die Spalten, die sind tiefer, als sie aussehen.</p>
     <div class="sections" id="secList"></div>
     <div class="row" style="justify-content:space-between">
@@ -210,15 +210,15 @@ const SECTIONS = [
     B.cp('Kraterfeld').say('Neu: Schubstoß. In der Luft nochmal drücken, einmal pro Sprung.',1)
      .ground(8)
      .gap(1.5).ground(2).gap(1.5).ground(4)
-     .plat(2.2,1.5,0.5).sample(1.25,3.6).spike(3,0).ground(3)
+     .plat(1.6,1.5,0.5).sample(1.25,3.2).spike(3,0).ground(3)
      .ground(3).rock(0.9,1.5,0).rock(1.8,1.5,1.5).ground(3).sample(2.25,3.6).ground(2).gap(1.5).ground(4)
      .cp('Nordhang').ground(3)
      .gap(1).plat(1.6,1,0).gap(1).plat(2.6,1,0).gap(1).plat(1.8,1,0).gap(1).ground(4).sample(-2.5,4)
-     .spike(0.5,0.5).spike(0.5,1.5).spike(0.5,2.5).ground(4)
-     .rock(1.1,3,0).spike(0.5,1,1.1).ground(4)
+     .spike(0.5,0.5).spike(0.5,2.5).ground(4)
+     .ground(2).rock(0.9,1,0).rock(1.5,1,1).ground(5.5)
      .gap(2).ground(4).sample(-1.6,3.2)
      .cp('Kraterboden').ground(3)
-     .plat(2,1,1).plat(3.4,1,2.5).sample(3,4.8).spike(4,0.5).ground(5)
+     .plat(1.5,1,1).plat(2.9,1,2.5).sample(3,4.6).spike(4,0.5).ground(5)
      .gap(1.5).ground(1.5).gap(1.5).ground(4)
      .end(6);
    }},
@@ -228,12 +228,12 @@ const SECTIONS = [
     B.cp('Eingang Lavaröhre').say('Eine Lavaröhre. Vor drei Milliarden Jahren floss hier flüssiges Gestein.',1)
      .ground(8)
      .rock(1,1,0).ground(3).spike(1,0.5).ground(3)
-     .gap(1.5).ground(2).rock(1.8,1,0).ground(4).sample(0.5,3.6)
-     .plat(2.4,1,1).plat(4.2,1,2.4).glass(2.9,5.4).gap(0).spike(3.5,0.5).ground(5)
+     .gap(1.5).ground(2).rock(1.6,1,0).ground(4).sample(0.5,3.4)
+     .plat(1.6,1,1).plat(3.1,1,2.4).glass(2.9,4.5).gap(0).spike(3.5,0.5).ground(5)
      .cp('Kammer').ground(3)
      .gap(1).ground(1).gap(1.5).ground(1).gap(2).ground(4).sample(-3,3.2)
-     .rock(0.8,0.5,0).rock(1.6,0.5,1).rock(2.4,1,2).ground(4).sample(2.5,4.4)
-     .gap(2.5).ground(4)
+     .rock(0.8,0.5,0).rock(1.6,0.5,1).rock(2.3,1,2).ground(4).sample(2.5,4.3)
+     .gap(2).ground(4)
      .cp('Ausgang').ground(3)
      .spike(0.5,0.5).gap(0).ground(3).gap(2).ground(2).spike(1,0.5).ground(4)
      .say('Ab hier reicht Springen allein nicht mehr.',0)
@@ -258,11 +258,11 @@ const SECTIONS = [
        opts:[['1/3',1,3],['1/2',1,2],['2/3',2,3],['3/4',3,4]],
        happen:'<b>Bruchteil:</b> 2/3 von 12 m: 12 : 3 = 4, dann 4 · 2 = 8 m. Nenner teilt, Zähler zählt.',
        loesung:'15 bis 16 m minus 8 m Grundsprung: Der Booster muss 7 bis 8 m liefern. 1/2 von 12 = 6 (zu kurz), 2/3 von 12 = 8 (passt), 3/4 von 12 = 9 (zu weit).' })
-     .ground(2).gap(1.5).ground(2).plat(2.2,1,1).sample(1.5,3.6).spike(2,0.5).ground(4)
+     .ground(2).gap(1.5).ground(2).plat(1.6,1,1).sample(1.5,3.2).spike(2,0.5).ground(4)
      .cp('Dritte Spalte').ground(4)
-     .say('Die Spalten hier waren 10 m, 12 m und 14 m breit. Rate, wie es weitergeht.',0)
+     .say('Messung der Nachbarreihe: 10 m, 12 m, 14 m breit. Die Spalte vor dir setzt das Muster fort.',0)
      .module({ id:'m3', title:'Dritte Spalte',
-       text:'Die Spalten in dieser Reihe sind 10 m, 12 m, 14 m breit. Die nächste setzt das Muster fort, die Landefläche ist 1 m tief. Grundsprung 8 m, Booster jetzt voll 16 m.',
+       text:'In der Nachbarreihe sind die Spalten 10 m, 12 m und 14 m breit. Die Spalte vor dir setzt das Muster fort, die Landefläche ist 1 m tief. Grundsprung 8 m, Booster jetzt voll 16 m.',
        grund:8, boostMax:16, zone:[16,17],
        opts:[['3/8',3,8],['1/2',1,2],['5/8',5,8],['3/4',3,4]],
        happen:'<b>Muster in Zahlenfolgen:</b> 10, 12, 14: jedes Mal +2. Das nächste Glied ist also 16.',
@@ -441,7 +441,8 @@ function startSection(i){
   spawn(); G.state='play';
   show('scrMenu',false); show('scrDone',false); show('scrPause',false); show('hud',true); show('helpbar',false);
   $('hudSec').textContent=(i+1)+' · '+G.L.name; updHud();
-  hint(i===0?'Tippen / Leertaste = springen · halten = höher':(G.L.boost&&i===1?'In der Luft nochmal drücken = Schubstoß':''));
+  hint(i===0?'Tippen / Leertaste = springen · halten = höher':(G.L.boost&&i===1?'Halten = höher springen · in der Luft nochmal drücken = Schubstoß':''));
+  try{ document.activeElement&&document.activeElement.blur&&document.activeElement.blur(); }catch(e){}
 }
 function spawn(){
   const c=G.L.cps[G.cp]; G.p=newPlayer(c.x, supportAt(G.L,c.x,0)??0);
