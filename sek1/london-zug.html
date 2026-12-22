@@ -13,6 +13,10 @@ html,body{margin:0;height:100%;overflow:hidden;background:#05060f;font-family:In
 .hide{display:none!important}
 button{font:inherit;cursor:pointer;color:inherit}
 button:focus-visible{outline:3px solid #7ff6ff;outline-offset:2px}
+#ovc .gewaehlt{outline:3px solid #1d4fa8;outline-offset:2px}
+body.touch #ovc .gewaehlt:not(:focus-visible){outline:none}
+.orte{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}.orte button{background:#fff;border:2px solid #cbbd9f;border-radius:10px;padding:6px 10px;font-size:14px;font-weight:700;color:#2a2118}.orte button.an{background:#ffc94d;border-color:#d99a00}
+#title .btn:focus-visible{outline:4px solid #fff;outline-offset:3px}
 .btn{background:#ffc94d;border:0;color:#2f2000;font-weight:800;padding:12px 20px;border-radius:12px;font-size:16px}
 .btn.zwei{background:#e9e2d4;color:#2a2118}
 .btn.nacht{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.4)}
@@ -159,7 +163,8 @@ $('prompt').onclick=()=>act();
 // ---------- Eingabe: Laufen relativ zur Kamera, Umsehen durch Ziehen ----------
 const KEY={},IN={x:0,y:0,renn:0},LOOK={yaw:0,pitch:0.16,frei:0};
 const loslassen=()=>{for(const k in KEY)KEY[k]=0;IN.x=IN.y=IN.renn=0};
-addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;KEY[e.code]=1;if(e.repeat)return;
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.ctrlKey||e.metaKey||e.altKey)return;if(!CS&&ovOpen()){if(TAST.taste(e))return}else KEY[e.code]=1;if(e.repeat)return;
+  if(!$('title').classList.contains('hide')&&!ovOpen()&&!CS){const b=[...$('tKnopf').querySelectorAll('button')],i=b.indexOf(document.activeElement),d=/Arrow(Right|Down)/.test(e.code)?1:/Arrow(Left|Up)/.test(e.code)?-1:0;if(d){e.preventDefault();b[(i<0?(d>0?0:b.length-1):i+d+b.length)%b.length].focus();return}if(['Enter','NumpadEnter','KeyE','Space'].includes(e.code)){e.preventDefault();(b[i]||b[0]).click();return}}
   if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code)&&!ovOpen())e.preventDefault();
   if(e.code==='KeyE'||e.code==='Enter'||e.code==='Space'){if(CS){e.preventDefault();nextShot()}else if(e.code!=='Space'&&!busy()){e.preventDefault();act()}}
   if(e.code==='KeyM'&&(offen==='karte'||!busy())){offen==='karte'?closeOv():stadtplan()}
@@ -176,8 +181,34 @@ addEventListener('keyup',e=>{KEY[e.code]=0});addEventListener('blur',loslassen);
 
 // ---------- Fenster ----------
 let offen=null;const ovOpen=()=>offen!==null;
-function fenster(art,html,schmal){offen=art;$('ovc').className=schmal?'schmal':'';$('ovc').innerHTML=html;$('ov').classList.remove('hide');loslassen();zeigUI()}
+function fenster(art,html,schmal){const stelle=TAST.stelle();offen=art;$('ovc').className=schmal?'schmal':'';$('ovc').innerHTML=html;$('ov').classList.remove('hide');loslassen();zeigUI();TAST.neu(stelle)}
 function closeOv(){offen=null;$('ov').classList.add('hide');zeigUI()}
+// ================= Fenster und Gespräche mit der Tastatur bedienen =================
+// Pfeiltasten wählen, Enter, E oder Leertaste bestätigen, in Gesprächen antworten auch die Ziffern.
+// Braucht nur: #ovc (Fenster), offen (Name des offenen Fensters oder null), TOUCH. Einbau: TAST.neu(alt) nach jedem Fenster, TAST.taste(e) im keydown.
+const TAST=(()=>{const R=$('ovc'),unten=new Set(),vorher=new Set();let el=null,art=null;
+  const PF={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]},OK=['Enter','NumpadEnter','KeyE','Space'];
+  const liste=()=>{const s=e=>!e.disabled&&e.getClientRects().length>0,a=[...R.querySelectorAll('[data-i]')].filter(s);return a.length?a:[...R.querySelectorAll('button,select,summary')].filter(e=>s(e)&&!e.classList.contains('v'))};
+  const start=()=>R.querySelector('[data-i]')||R.querySelector('[data-start]')||R.querySelector('footer .btn:not(.zwei):not(:disabled)')||R.querySelector('[data-zu]')||liste()[0]||null;
+  function setz(e,still){if(el)el.classList.remove('gewaehlt');el=e;if(!e)return;e.classList.add('gewaehlt');if(!still){e.focus({preventScroll:true});e.scrollIntoView({block:'nearest'})}}
+  const jetzt=()=>{const a=document.activeElement;if(a&&a!==el&&R.contains(a)&&a.matches('button,select,summary'))setz(a);if(!el||!R.contains(el)||el.disabled)setz(start());return el};
+  // Merken, wo man war, bevor dasselbe Fenster neu gezeichnet wird
+  const stelle=()=>el&&R.contains(el)?liste().indexOf(el):-1;
+  function neu(i){vorher.clear();for(const k of unten)vorher.add(k);const gleich=art===offen&&offen!=='talk';art=offen;el=null;if(!TOUCH)setz(gleich&&i>=0&&liste()[i]||start())}
+  function wandern(dx,dy){const L=liste(),a=jetzt();if(!a)return;if(a.hasAttribute('data-i')){const i=L.indexOf(a);setz(L[(i+dx+dy+L.length)%L.length]);return}
+    const r=a.getBoundingClientRect(),lueck=(a0,a1,b0,b1)=>Math.max(0,b0-a1,a0-b1);let best=null,bw=1e9;
+    for(const e of L){if(e===a)continue;const q=e.getBoundingClientRect(),weg=dx?dx*((q.left+q.right)-(r.left+r.right))/2:dy*((q.top+q.bottom)-(r.top+r.bottom))/2;if(weg<6)continue;const quer=dx?lueck(r.top,r.bottom,q.top,q.bottom):lueck(r.left,r.right,q.left,q.right);if(dx&&quer>4)continue;const w=weg+quer*1.6+(dy?Math.abs((q.left+q.right)-(r.left+r.right))*.05:0);if(w<bw){bw=w;best=e}}
+    if(best)setz(best);else if(dy){const m=R.querySelector('main');if(m)m.scrollTop+=dy*90}}
+  function taste(e){const c=e.code,z=/^(?:Digit|Numpad)([1-9])$/.exec(c),gehalten=e.repeat||vorher.has(c);
+    if(PF[c]){e.preventDefault();if(!vorher.has(c))wandern(...PF[c]);return true}
+    if(OK.includes(c)){e.preventDefault();if(gehalten)return true;const a=jetzt();if(!a)return true;if(a.tagName==='SELECT'){a.selectedIndex=(a.selectedIndex+1)%a.options.length;a.dispatchEvent(new Event('change'))}else a.click();return true}
+    if(z){const b=[...R.querySelectorAll('[data-i]')][z[1]-1];if(b&&!gehalten){e.preventDefault();b.click()}return !!b}
+    return false}
+  addEventListener('keydown',e=>unten.add(e.code));addEventListener('keyup',e=>{unten.delete(e.code);vorher.delete(e.code);if(e.code==='Space'&&offen!==null)e.preventDefault()});addEventListener('blur',()=>{unten.clear();vorher.clear()});
+  R.addEventListener('pointerover',e=>{if(e.pointerType!=='mouse')return;const b=e.target.closest&&e.target.closest('button,select,summary');if(b&&b!==el&&liste().includes(b))setz(b,true)});
+  R.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')setz(null)});
+  return{neu,taste,stelle,liste,get el(){return el}}})();
+
 
 // ================= London · Daten des Kerns (South Bank / Westminster) =================
 // Alles, was die Stadt ausmacht, steht hier als Daten – der Aufbau (london_bau.js, london.js) liest nur diese Tabellen.
@@ -1401,17 +1432,18 @@ function planZeit(plan){let t=A.von,l=0,warn=null;const et=[];let p=A.start.slic
 const karteHTML=`<canvas id="plan" width="960" height="964"></canvas>`;
 function planen(neu){zustand='plan';prompt(null);if(neu){A.plan=[];A.schaetz=null}let hilfe=false;if(A.schaetz==null)A.schaetz=A.von+15;
   const infos=()=>`Ellas Wünsche (gelb unterlegt) zählen doppelt: <b>${A.wunsch.map(id=>O[id].n).join(', ')}</b>. Der Markt schließt um ${zeit(A.zu.markt)}. Um 20:00 schlägt Big Ben: Wer dann in der Nähe ist, bekommt eine Extra-Karte.`;
-  fenster('plan',`<header><h2>Abend ${A.nr}: Welche Route schafft ihr?</h2><span style="font-weight:700">Letzte Bahn ${zeit(A.bis)}</span></header><main><div class="plan">${karteHTML}<div><p class="regel">1 Kästchen = 100 m. Zu Fuß schafft ihr 80 m in einer Minute, also 4 Kästchen in 5 Minuten.</p><p>${infos()}</p><div id="pl"></div></div></div></main><footer><button class="btn zwei" id="pOhne">Ohne Plan los</button><button class="btn" id="pLos">Mit diesem Plan los</button></footer>`);
+  fenster('plan',`<header><h2>Abend ${A.nr}: Welche Route schafft ihr?</h2><span style="font-weight:700">Letzte Bahn ${zeit(A.bis)}</span></header><main><div class="plan">${karteHTML}<div><p class="regel">1 Kästchen = 100 m. Zu Fuß schafft ihr 80 m in einer Minute, also 4 Kästchen in 5 Minuten.</p><p>${infos()}</p><div id="pl"></div>${TOUCH?'':`<div class="orte">${ORTSLISTE.map((o,i)=>`<button data-ort="${o.id}"${i?'':' data-start'}>${o.i} ${o.n}</button>`).join('')}</div>`}</div></div></main><footer><button class="btn zwei" id="pOhne">Ohne Plan los</button><button class="btn" id="pLos">Mit diesem Plan los</button></footer>`);
   const cv=$('plan');
-  const neuZ=()=>{malePlan(cv);const z=planZeit(A.plan),l=S.lineal&&A.plan.length;
+  const neuZ=()=>{malePlan(cv);$('ovc').querySelectorAll('[data-ort]').forEach(b=>b.classList.toggle('an',A.plan.includes(b.dataset.ort)));const z=planZeit(A.plan),l=S.lineal&&A.plan.length;
     $('pl').innerHTML=A.plan.length?`<ul class="etappen">${z.et.map((e,i)=>`<li><span>${e.von} → ${e.nach}</span><span>${l?Math.round(e.min*2)/2+'':''}${l?' min Weg'+(e.d?', ':''):''}${e.d?e.d+' min dort':''}</span></li>`.replace(/(\d)\.(\d)/g,'$1,$2')).join('')}</ul>
       <button class="link" id="pZ">Letzten Halt entfernen</button><p style="margin:6px 0 0"><b>Deine Schätzung:</b> Wann seid ihr an der U-Bahn?</p><div class="schaetz"><button id="pM" aria-label="eine Minute früher">−</button><span id="pS">${zeit(A.schaetz)}</span><button id="pP" aria-label="eine Minute später">+</button></div>
       ${hilfe?hilfeText(z):'<button class="link" id="pH">So rechnet man den ersten Abschnitt aus</button>'}`
-      :'<p><b>Tippe auf dem Stadtplan Orte an</b>, in der Reihenfolge, in der ihr sie besuchen wollt. Zum Schluss geht es immer zur U-Bahn.</p>';
+      :'<p><b>'+(TOUCH?'Tippe auf dem Stadtplan Orte an':'Wähle Orte auf dem Stadtplan oder unten in der Liste')+'</b>, in der Reihenfolge, in der ihr sie besuchen wollt. Zum Schluss geht es immer zur U-Bahn.</p>';
     $('pLos').disabled=!A.plan.length;if(!A.plan.length)return;$('pZ').onclick=()=>{A.plan.pop();neuZ()};if($('pH'))$('pH').onclick=()=>{hilfe=true;neuZ()};
     const st=d=>{A.schaetz=clamp(A.schaetz+d,A.von+1,A.von+75);$('pS').textContent=zeit(A.schaetz)};for(const[id,d]of[['pM',-1],['pP',1]]){let iv=null;const e=$(id),aus=()=>{clearInterval(iv);clearTimeout(iv);iv=null};e.onclick=ev=>{if(ev.detail===0)st(d)};e.onpointerdown=()=>{st(d);iv=setTimeout(()=>{iv=setInterval(()=>st(d),90)},380)};e.onpointerup=e.onpointerleave=e.onpointercancel=aus}};
   cv.onclick=e=>{const r=cv.getBoundingClientRect(),f=Math.min(r.width/cv.width,r.height/cv.height),ox=(r.width-cv.width*f)/2,oy=(r.height-cv.height*f)/2,x=(e.clientX-r.left-ox)/f/(cv.width/AUSS.b)+AUSS.x,z=(e.clientY-r.top-oy)/f/(cv.width/AUSS.b)+AUSS.z;
-    let b=null,bd=24;for(const o of ORTSLISTE){const d=abst(o.p,[x,z]);if(d<bd){bd=d;b=o}}if(!b)return;sfx.init();sfx.tick();const i=A.plan.indexOf(b.id);if(i>=0)A.plan.splice(i,1);else A.plan.push(b.id);neuZ()};
+    let b=null,bd=24;for(const o of ORTSLISTE){const d=abst(o.p,[x,z]);if(d<bd){bd=d;b=o}}if(b)ort(b.id)};
+  const ort=id=>{sfx.init();sfx.tick();const i=A.plan.indexOf(id);if(i>=0)A.plan.splice(i,1);else A.plan.push(id);neuZ()};$('ovc').querySelectorAll('[data-ort]').forEach(b=>b.onclick=()=>ort(b.dataset.ort));
   $('pLos').onclick=()=>{A.geplant=true;closeOv();los()};$('pOhne').onclick=()=>{A.plan=[];A.schaetz=null;A.geplant=false;closeOv();los()};neuZ()}
 function hilfeText(z){const e=z.et[0],m=meter(e.l),k=(m/100).toFixed(1).replace('.',','),min=(m/GEH).toFixed(1).replace('.',',');return `<div class="hilfe"><b>${e.von} → ${e.nach}:</b> Zähle die Kästchen am roten Weg entlang. Es sind etwa ${k}, also ${m} m.<br>${m} : 80 ≈ ${min} Minuten Weg${e.d?`, dazu ${e.d} min Aufenthalt`:''}.<br>Mach das für jeden Abschnitt und zähle alles zu ${zeit(A.von)} Uhr dazu.</div>`}
 function stadtplan(){if(busy())return;fenster('karte',`<header><h2>Stadtplan · ${zeit(A.t)}</h2><span style="font-weight:700">Letzte Bahn ${zeit(A.bis)}</span></header><main><div class="plan">${karteHTML}<div><p class="regel">1 Kästchen = 100 m. Zu Fuß schafft ihr 80 m in einer Minute, also 4 Kästchen in 5 Minuten.</p><p>Solange du auf den Plan schaust, bleibt die Uhr stehen.</p><p>Der Markt schließt um ${zeit(A.zu.markt)}. Um 20:00 schlägt Big Ben.</p></div></div></main><footer><button class="btn" id="kZu">Weiterlaufen</button></footer>`);malePlan($('plan'),true);$('kZu').onclick=closeOv}
@@ -1454,7 +1486,7 @@ function auswertung(){const a=A,p=a.karten.reduce((s,id)=>s+punkte(a,id),0),best
   if(wahl)$('aw').querySelectorAll('.pk').forEach(b=>b.onclick=()=>{a.gerettet=b.dataset.id;if(a.bilder[a.gerettet]){S.album[a.gerettet]=a.bilder[a.gerettet];save()}sfx.ok();auswertung()});
   $('eNoch').onclick=()=>{const plan=a.plan.slice(),sch=a.schaetz;neuerAbend(a.nr);A.best=a.best;A.plan=plan;A.schaetz=sch;planen(false)};$('eNeu').onclick=()=>{neuerAbend(a.nr+1);planen(true)};$('eAlbum').onclick=()=>album(auswertung)}
 function album(zurueck){const alle=[...ORTSLISTE,GLOCKE],hat=alle.filter(o=>S.album[o.id]).length;fenster('album',`<header><h2>Ellas Postkarten: ${hat} von ${alle.length}</h2></header><main><div class="album">${alle.map(o=>`<div class="pk">${S.album[o.id]?`<img src="${S.album[o.id]}" alt="Postkarte ${o.n}">`:'<span class="leer"></span>'}${o.n}${S.album[o.id]?'':'<small>fehlt noch</small>'}</div>`).join('')}</div></main><footer><button class="btn" id="aZ">Zurück</button></footer>`);$('aZ').onclick=()=>zurueck()}
-function menu(){const G=LON.GR;fenster('menu',`<header><h2>Pause</h2></header><main><p>${TOUCH?'Links laufen, rechts über das Bild streichen zum Umsehen.':'Laufen mit W A S D oder den Pfeiltasten, umsehen mit gedrückter Maus, rennen mit Umschalt, Stadtplan mit M, Aktion mit E.'}</p><p>Rennen kostet Puste. Der grüne Balken unter der Uhr zeigt, wie viel noch da ist.</p><div class="reihe"><button class="btn zwei" id="mTon">Ton: ${S.ton?'an':'aus'}</button><button class="btn zwei" id="mGr">Grafik: ${G.NAME[G.wahl]}</button><button class="btn zwei" id="mAb">Abend abbrechen</button></div></main><footer><button class="btn" id="mZ">Weiterspielen</button></footer>`,true);
+function menu(){const G=LON.GR;fenster('menu',`<header><h2>Pause</h2></header><main><p>${TOUCH?'Links laufen, rechts über das Bild streichen zum Umsehen.':'Laufen mit W A S D oder den Pfeiltasten, umsehen mit gedrückter Maus, rennen mit Umschalt, Stadtplan mit M, Aktion mit E. In Fenstern mit den Pfeiltasten wählen, mit Enter bestätigen.'}</p><p>Rennen kostet Puste. Der grüne Balken unter der Uhr zeigt, wie viel noch da ist.</p><div class="reihe"><button class="btn zwei" id="mTon">Ton: ${S.ton?'an':'aus'}</button><button class="btn zwei" id="mGr">Grafik: ${G.NAME[G.wahl]}</button><button class="btn zwei" id="mAb">Abend abbrechen</button></div></main><footer><button class="btn" id="mZ">Weiterspielen</button></footer>`,true);
   $('mZ').onclick=closeOv;$('mTon').onclick=()=>{S.ton=S.ton?0:1;LON.LIFE.BEN.laut=!!S.ton;save();menu()};$('mGr').onclick=()=>{G.setWahl(G.STUFEN[(G.STUFEN.indexOf(G.wahl)+1)%4]);menu()};$('mAb').onclick=()=>{closeOv();titel()}}
 function titel(){zustand='titel';closeOv();prompt(null);$('title').classList.remove('hide');const n=S.abende,hat=Object.keys(S.album).length,letzte=Object.keys(S.best).map(Number).sort((a,b)=>b-a)[0]||0;
   $('tText').textContent=n?`Schon ${mehr(n,'Abend','Abende')} in London, ${hat} von 12 Postkarten im Album. Jeder Abend ist anders. Welche Route schaffst du heute?`:'Du hast einen Abend in London. Sammle mit Rhys Postkarten von den schönsten Orten und sei rechtzeitig an der letzten U-Bahn.';
