@@ -199,11 +199,11 @@ const ton={
   wach(){if(AC&&AC.state!=='running'&&!document.hidden){const p=AC.resume();if(p)p.catch(()=>{})}},      // auch aus dem iOS-Zustand „interrupted“
   piep(f,d,art,v,wo){if(!AC)return;const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;o.type=art||'sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v||.06,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(wo||HAUPT);o.start(t);o.stop(t+d)},
   rausch(d,v,f){if(!AC)return;const s=AC.createBufferSource(),fl=AC.createBiquadFilter(),g=AC.createGain(),t=AC.currentTime;s.buffer=EIGEN.rausch;s.loop=true;fl.type='lowpass';fl.frequency.value=f||800;g.gain.setValueAtTime(v||.3,t);g.gain.exponentialRampToValueAtTime(.0005,t+d);s.connect(fl);fl.connect(g);g.connect(HAUPT);s.start(t,Math.random());s.stop(t+d)},
-  schritt(){ton.rausch(.09,.16,1500)},
   sprung(){ton.piep(392,.2,'triangle',.16);ton.piep(588,.16,'triangle',.07)},
   schub(){ton.rausch(.35,.4,2600);ton.piep(588,.24,'triangle',.14)},
   feder(){ton.piep(196,.3,'triangle',.3);ton.piep(392,.4,'triangle',.2);ton.piep(784,.5,'triangle',.12)},
-  lande(){ton.rausch(.24,.34,900)},
+  // Schritte sind absichtlich stumm (sie störten die Musik), nur die Landung nach einem Sprung ist leise und dumpf zu hören
+  lande(){ton.rausch(.15,.13,380);ton.piep(120,.16,'sine',.1)},
   hinweis(){ton.piep(880,.14,'sine',.09)},
   fund(){[523,659,784,1046].forEach((f,i)=>setTimeout(()=>ton.piep(f,.4,'triangle',.2),i*110))},
   klack(){ton.piep(330,.12,'square',.09);ton.rausch(.12,.3,2400)},
@@ -494,7 +494,7 @@ function schritt(dt){
   if(P.boden)P.zwei=false;EIN.sprung=0;
   if(P.boden&&P.y-b<.5)P.y=b;else{P.boden=false;P.vy-=G*dt;P.y+=P.vy*dt;if(P.y<=b&&P.vy<=0){P.y=b;if(P.vy<-2.2){ton.lande();wirbel(P.p.clone().multiplyScalar(b+.1),9,1.5)}P.vy=0;P.boden=true}}
   P.lauf+=P.spd*dt*1.5;
-  if(P.boden&&P.y-hoehe(P.p)<.1){fw+=P.spd*dt;if(fw>.6){fw=0;fs=-fs;abdruck(eigen,fi%FP,P.p,P.f,.17*fs,1,.05);fi++;eigen.count=Math.min(FP,fi);ton.schritt()}}}
+  if(P.boden&&P.y-hoehe(P.p)<.1){fw+=P.spd*dt;if(fw>.6){fw=0;fs=-fs;abdruck(eigen,fi%FP,P.p,P.f,.17*fs,1,.05);fi++;eigen.count=Math.min(FP,fi)}}}
 function heldStellen(){const x=P.p.clone().cross(P.f);mM.makeBasis(x,P.p,P.f);held.quaternion.setFromRotationMatrix(mM);held.position.copy(P.p).multiplyScalar(P.y);
   androidAnim(figur,P.lauf,P.boden?Math.min(1,P.spd/4):.35,!P.boden);
   const b=bodenBei(P.p,P.y);let n=P.p;if(b-hoehe(P.p)<.05){n=neigung(P.p);if(n.dot(P.p)<0)n.negate()}fleck.position.copy(P.p).multiplyScalar(b+.06);fleck.quaternion.setFromUnitVectors(V(0,0,1),n);const h=P.y-b;fleck.material.opacity=h<.05?.2:.5-.03*Math.min(6,h);fleck.scale.setScalar(1+.05*h);
@@ -727,7 +727,7 @@ function wegLegen(z){const t=tor(z),ende=t&&t.ende||z;let via=null;
   // Schwung, an Felsen kleiner, am Ziel null
   for(let i=0;i<n;i++){let f=SCHWUNG;for(const o of nah)f=Math.min(f,m(o.d,pkt[i])-o.r-.35);frei[i]=Math.max(0,f)}
   for(let g=0;g<6;g++)for(let i=1;i<n-1;i++)frei[i]=Math.min(frei[i],(frei[i-1]+frei[i+1])/2+.03);
-  for(let i=0;i<n;i++)pkt[i].addScaledVector(quer[i],frei[i]*sm(clamp((ges-lauf[i])/5,0,1))*Math.sin((rest-lauf[i])*WELLE)/R).normalize();
+  for(let i=0;i<n;i++)pkt[i].addScaledVector(quer[i],frei[i]*sm(clamp((ges-lauf[i])/2.4,0,1))*Math.sin((rest-lauf[i])*WELLE)/R).normalize();
   richten(n);return{n,rest}}
 const frei=new Float32Array(N1),quer=pkt.map(()=>V(0,0,0));       // quer: Richtung nach rechts, quer zum Weg
 function richten(n){for(let i=0;i<n;i++)quer[i].copy(pkt[Math.min(n-1,i+1)]).sub(pkt[Math.max(0,i-1)]).cross(pkt[i]).normalize()}
@@ -748,7 +748,7 @@ void main(){float x=abs(d.x),fl=d.y+zeit*2.6;
   float w=fract((fl-x*x*1.1)/3.2),kopf=smoothstep(0.,.05,w)*pow(1.-w,1.9);            // Welle: vorn hell und spitz, nach hinten auslaufend
   float schmal=mix(.42,1.,kopf),q=1.-smoothstep(0.,1.,x/schmal);
   float k=korn(vec2(fl*7.,d.x*4.6),.45)+korn(vec2(fl*13.+5.,d.x*8.+3.),.55);
-  float ein=smoothstep(-3.,-.6,d.z)*(1.-smoothstep(lang*.55,lang,d.z))*an;
+  float ein=smoothstep(-3.4,1.4,d.z)*(1.-smoothstep(lang*.55,lang,d.z))*an;
   float a=q*(.2+.62*kopf)*ein,g=k*(1.-x)*(.3+.9*kopf)*ein;
   vec3 f=mix(vec3(1.,.6,.1),vec3(1.,.83,.36),kopf*q);
   gl_FragColor=vec4(f*a+vec3(1.,.86,.5)*g*.75,min(1.,a+g*.45));}`},misch));
@@ -772,7 +772,7 @@ function lege(dt,laufend){zeit+=dt;const z=laufend?WELT.ziel:null;let w=null;if(
   const unten=w.rest-lang,ganz=lang+HINTEN;let j=0;
   for(let i=0;i<NP;i++){const t=korn[i];t.u-=dt*t.v;t.u=unten+(((t.u-unten)%ganz)+ganz)%ganz;const s=w.rest-t.u;j=clamp(Math.floor((s+HINTEN)/(ges+HINTEN)*(n-1)),0,n-2);while(j<n-2&&lauf[j+1]<s)j++;while(j>0&&lauf[j]>s)j--;
     const k=clamp((s-lauf[j])/Math.max(1e-4,lauf[j+1]-lauf[j]),0,1);sitz.copy(pkt[j]).lerp(pkt[j+1],k).addScaledVector(quer[j],(t.q+.12*Math.sin(zeit*1.3+t.f))/R).normalize();sitz.multiplyScalar(WELT.boden(sitz)+t.h+.08*Math.sin(zeit*1.7+t.f));
-    pp[i*3]=sitz.x;pp[i*3+1]=sitz.y;pp[i*3+2]=sitz.z;pa[i*2]=sm(clamp((s+HINTEN)/2.2,0,1))*sm(clamp((lang-s)/4,0,1))*(.6+.4*Math.sin(zeit*3.1+t.f*3));pa[i*2+1]=t.g*2}
+    pp[i*3]=sitz.x;pp[i*3+1]=sitz.y;pp[i*3+2]=sitz.z;pa[i*2]=sm(clamp((s+HINTEN)/4.4,0,1))*sm(clamp((lang-s)/4,0,1))*(.6+.4*Math.sin(zeit*3.1+t.f*3));pa[i*2+1]=t.g*2}
   punktG.attributes.position.needsUpdate=punktG.attributes.sg.needsUpdate=true}
 return{lege,da,pkt,lauf,wegLegen,TURMFUSS}
 })();
