@@ -398,6 +398,8 @@ for(const b of D.geb){let P=b.p,s=b.s;if(flaeche(P)>0){P=P.slice().reverse();s=b
 // ---------- Grenzen der ersten Fassung: niedrige Mauer mit Eisengitter, an Straßenenden Absperrung ----------
 for(const w of D.W)for(const P of[w.a,...w.i])for(let i=0;i<P.length;i++)RAUM.wand(P[i],P[(i+1)%P.length],-1,1.5);
 const zaun=(a,b,y,h,ab)=>{const L=L2(a,b),w=Math.atan2(-(b[1]-a[1]),b[0]-a[0]),m=mix2(a,b,0.5);kasten('eisen',m[0],y+h-0.07,m[1],L,0.06,0.07,w,EISEN,1);kasten('eisen',m[0],y+0.08,m[1],L,0.04,0.05,w,EISEN,1);const n=Math.max(1,Math.round(L/ab));for(let i=0;i<=n;i++){const p=mix2(a,b,i/n);kasten('eisen',p[0],y,p[1],0.03,h,0.03,w,EISEN,1,true)}};
+// Lücken, an denen die Karte endet, die aber offen aussahen: Rand hier immer sichtbar machen
+D.grenz.push([[132.4,-18.39],[131.24,-18.02]],[[-49.18,26.02],[-48.7,27.74]],[[-46.09,-112.31],[-47.73,-112.64]],[[-116.57,-138.87],[-116.17,-136.36]]);
 for(const G of D.grenz)for(let i=1;i<G.length;i++){const a=G[i-1],b=G[i],L=L2(a,b);if(L<0.25)continue;const w=Math.atan2(-(b[1]-a[1]),b[0]-a[0]),m=mix2(a,b,0.5);kasten('sandstein',m[0],0,m[1],L+0.3,0.75,0.34,w,SAND,3,true);if(L>1)zaun(a,b,0.75,0.8,0.22)}
 // ---------- Rows ----------
 const GH=2.6,GT=D.RT,OB=5.2,HAUSKANTE=[];
@@ -498,8 +500,8 @@ function torbau(t,o){const a=mauerPunkt(t.a).p,b=mauerPunkt(t.b).p,L=L2(a,b),ux=
   const H=o.H,B=L/2+0.35,sh=bogenform(B,H,o.bogen.map(([m,r,st])=>[m,r,st,o.flach&&r>2?0.72:1]));
   const g=new THREE.ExtrudeGeometry(sh,{depth:T,bevelEnabled:false,curveSegments:14});g.translate(0,0,-T/2);const u=g.attributes.uv;for(let i=0;i<u.count;i++)u.setXY(i,u.getX(i)/3,u.getY(i)/3);
   einbacken('sandstein',g,new THREE.Matrix4().makeRotationY(w).setPosition(c[0],0,c[1]),SAND);
-  // Pfeiler als Hindernisse
-  const kant=[-B,...o.bogen.flatMap(([m,r])=>[m-r,m+r]),B];for(let i=0;i<kant.length;i+=2)if(kant[i+1]-kant[i]>0.05)RAUM.solid([q(kant[i],-T/2),q(kant[i+1],-T/2),q(kant[i+1],T/2),q(kant[i],T/2)],0,5.1,{});
+  // Pfeiler als Hindernisse (Bögen von links nach rechts, sonst sperrt ein Pfeiler die Öffnung)
+  const kant=[-B,...o.bogen.slice().sort((p,q)=>p[0]-q[0]).flatMap(([m,r])=>[m-r,m+r]),B];for(let i=0;i<kant.length;i+=2)if(kant[i+1]-kant[i]>0.05)RAUM.solid([q(kant[i],-T/2),q(kant[i+1],-T/2),q(kant[i+1],T/2),q(kant[i],T/2)],0,5.1,{});
   // Gesims und Schlusssteine
   for(const v of[-T/2,T/2]){const p=q(0,v);kasten('fein',p[0],H-0.45,p[1],B*2+0.2,0.4,0.3,w,0xe3b7a2,1);for(const[m,r,st]of o.bogen){const k=q(m,v*1.03);kasten('fein',k[0],st+(o.flach&&r>2?r*0.72:r)-0.15,k[1],r>2?0.7:0.4,r>2?0.75:0.5,0.3,w,0xf0cdb8,1)}}
   return{c,w,q,L,B}}
@@ -587,7 +589,8 @@ const HC=[-43.2,52.6];for(const[r,h,y]of[[1.9,.28,0],[1.45,.28,.28],[1,.28,.56]]
 // ---------- Abbey Gateway ----------
 {const P=D.abbey,c=[(P[1][0]+P[5][0]+P[2][0]+P[4][0])/4,(P[1][1]+P[5][1]+P[2][1]+P[4][1])/4],w=Math.atan2(-(P[5][1]-P[1][1]),P[5][0]-P[1][0]);RAUM.solid(P,0,10,{blick:1});const K=kreuz(c[0],c[1],w+Math.PI/2+Math.PI/2);const q=[P[1],P[2],P[4],P[5]];
  const L=L2(P[5],P[1]),m=mix2(P[5],P[1],.5),nn=[-(P[1][1]-P[5][1])/L,(P[1][0]-P[5][0])/L],si=nn[0]<0?1:-1,g=bogenform(L/2,10,[[0,2.1,3,1.25]]);
- const e=new THREE.ExtrudeGeometry(g,{depth:10,bevelEnabled:false});const u=e.attributes.uv;for(let i=0;i<u.count;i++)u.setXY(i,u.getX(i)/3,u.getY(i)/3);e.translate(0,0,-10);const a=Math.atan2(nn[0]*si,nn[1]*si);einbacken('sandstein',e,new THREE.Matrix4().makeRotationY(a).setPosition(m[0],0,m[1]),SAND);const Kk=kreuz(m[0],m[1],a);Kk.zinnen(-L/2,-10,L/2,0,10,SAND,1.5);const b=Kk.P(0,-9);kasten('eisen',b[0],0,b[1],4.2,5.6,.2,a,0x1c1a19,1)}
+ const e=new THREE.ExtrudeGeometry(g,{depth:10,bevelEnabled:false});const u=e.attributes.uv;for(let i=0;i<u.count;i++)u.setXY(i,u.getX(i)/3,u.getY(i)/3);e.translate(0,0,-10);const a=Math.atan2(nn[0]*si,nn[1]*si);einbacken('sandstein',e,new THREE.Matrix4().makeRotationY(a).setPosition(m[0],0,m[1]),SAND);const Kk=kreuz(m[0],m[1],a);Kk.zinnen(-L/2,-10,L/2,0,10,SAND,1.5);// Geschlossenes Holztor vorn im Bogen: dahinter endet die Karte
+ {const t=(k,u,y,v,b,h,d,c,sk)=>{const q=Kk.P(u,v);kasten(k,q[0],y,q[1],b,h,d,a,c,sk||1)};t('holz',-1.1,0,-.4,2.17,5.8,.16,0x8a5f3c,2);t('holz',1.1,0,-.4,2.17,5.8,.16,0x8a5f3c,2);t('eisen',0,0,-.42,.06,5.8,.14,EISEN);for(const y of[.7,2.1,3.5])for(const s of[-1,1])t('eisen',s*1.05,y,-.31,1.9,.13,.05,EISEN);for(const s of[-1,1])t('eisen',s*.28,1.25,-.29,.09,.3,.08,0x6d6250)}}
 // ---------- Amphitheater: Oval mit Erdwall, Nordhälfte frei, Südhälfte Mauer ----------
 const AMP={x:249,z:163,a:29,b:25};
 {const E=(w,k)=>[AMP.x+Math.cos(w)*AMP.a*k,AMP.z+Math.sin(w)*AMP.b*k],n=40;const A=[];for(let i=0;i<n;i++)A.push(E(-i/n*Math.PI*2,.72));deckel('sandboden',A,0,4);
@@ -1027,7 +1030,7 @@ function bildRaus(){renderer.render(scene,camera);if(schuss>=0)fotoNach();marken
 function schleife(n){requestAnimationFrame(schleife);const dt=Math.min(.05,(n-letzt)/1000);letzt=n;if(dt<=0)return;tick(dt);bildRaus()}
 ZIEGEL_L.forEach((z,i)=>z.m.visible=!S.ziegel[i]);if(S.phase>=3)abend(.55);START();titel();requestAnimationFrame(schleife);
 addEventListener('pagehide',merke);
-if(location.hash==='#pruefung')window.__C={get S(){return S},scene,camera,renderer,car,setze,RAUM,D,LOOK,laufen,kamera,LEUTE,MOEWEN,sonneFolgt,HIMMEL,abend,innen,DREIECKE,KEY,uhrzeit,du,GR,THREE,ROWP,TUER,WT,UHR,mauerPunkt,FAHRTEN,rechneFahrt,seilY,SEIL,tick,bildRaus,G,ORTE,NPC,act,sucheOrt,bau,plan,fahre,geheRein,verlasse,ZIEGEL_L,INTRO,STADT,INNEN,BUSY:busy,get CS(){return CS},los,zeichnePlan,GTUER,offenF:()=>offen,schildTex};
+if(location.hash==='#pruefung')window.__C={get S(){return S},IN,TORE:[["Eastgate",EG,[[0,3.15],[-4.75,.85],[4.75,.85]]],["Newgate",NG,[[0,4.3]]]],scene,camera,renderer,car,setze,RAUM,D,LOOK,laufen,kamera,LEUTE,MOEWEN,sonneFolgt,HIMMEL,abend,innen,DREIECKE,KEY,uhrzeit,du,GR,THREE,ROWP,TUER,WT,UHR,mauerPunkt,FAHRTEN,rechneFahrt,seilY,SEIL,tick,bildRaus,G,ORTE,NPC,act,sucheOrt,bau,plan,fahre,geheRein,verlasse,ZIEGEL_L,INTRO,STADT,INNEN,BUSY:busy,get CS(){return CS},los,zeichnePlan,GTUER,offenF:()=>offen,schildTex};
 
 })();
 </script>
