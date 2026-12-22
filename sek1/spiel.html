@@ -20,14 +20,17 @@ main{flex:1 1 auto;position:relative;min-height:0}
 iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#0b141b}
 #hinweis{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:24px;color:var(--muted)}
 #hinweis a{color:var(--accent)}
+#hinweis.panne{z-index:2;background:#0b141b;justify-items:center}
+#hinweis.panne div{max-width:420px}
+#hinweis.panne h2{margin:0 0 8px;font-size:20px;color:var(--text)}
 dialog{max-width:min(420px,calc(100vw - 32px));border:1px solid #35495a;border-radius:14px;background:var(--bar);color:var(--text);padding:20px}
 dialog::backdrop{background:#0b141bcc}
 dialog h2{margin:0 0 8px;font-size:20px}
 dialog p{margin:0 0 16px;color:var(--muted)}
 dialog div{display:flex;flex-wrap:wrap;gap:10px}
-dialog button{min-height:44px;padding:0 16px;border:1px solid #35495a;border-radius:10px;background:#1b2e3c;color:var(--text);font:inherit;font-weight:650;cursor:pointer}
-dialog button.haupt{background:var(--accent);border-color:var(--accent);color:#1d1503}
-dialog button:focus-visible{outline:2px solid var(--text);outline-offset:2px}
+dialog button,.panne button{min-height:44px;padding:0 16px;border:1px solid #35495a;border-radius:10px;background:#1b2e3c;color:var(--text);font:inherit;font-weight:650;cursor:pointer}
+dialog button.haupt,.panne button{background:var(--accent);border-color:var(--accent);color:#1d1503}
+dialog button:focus-visible,.panne button:focus-visible{outline:2px solid var(--text);outline-offset:2px}
 @media (max-width:520px){.lang{display:none}}
 </style>
 </head>
@@ -51,15 +54,33 @@ const id = new URLSearchParams(location.search).get('s');
 const spiel = STUDIO.spiele.find(s => s.id === id);
 const buehne = document.getElementById('buehne');
 const $ = i => document.getElementById(i);
-let rahmen = null, gespielt = false; // gespielt: Im Spiel wurde schon getippt oder eine Taste gedrückt
+let rahmen = null, uhr = 0, gespielt = false; // gespielt: Im Spiel wurde schon getippt oder eine Taste gedrückt
 function lade() {
   gespielt = false;
   buehne.querySelectorAll('iframe').forEach(f => f.remove());
   const f = document.createElement('iframe');
   f.title = spiel.name; f.allow = 'accelerometer; gyroscope; gamepad; fullscreen; autoplay';
-  f.onload = () => { document.getElementById('hinweis').textContent = ''; f.contentWindow.focus(); belausche(f) };
-  f.src = spiel.datei + (window.STAND && STAND[spiel.datei] ? '?v=' + STAND[spiel.datei] : ''); buehne.appendChild(f); rahmen = f;
+  clearTimeout(uhr); uhr = setTimeout(() => melde('Das Spiel lädt ungewöhnlich lange.', 'Vielleicht ist das WLAN gerade langsam. Du kannst noch warten oder neu laden.'), 15000);
+  f.onload = () => {
+    clearTimeout(uhr);
+    // Netz weg oder Datei fehlt: Der Rahmen meldet trotzdem „geladen“, enthält aber kein Spiel
+    let da = false; try { da = !!f.contentDocument.querySelector('script') && !/not found/i.test(f.contentDocument.title) } catch (e) { }
+    if (!da) return melde('Das Spiel konnte nicht geladen werden.', 'Prüfe die Internetverbindung und lade dann neu.');
+    $('hinweis').className = $('hinweis').textContent = ''; f.contentWindow.focus(); belausche(f);
+  };
+  f.src = spiel.datei + (window.STAND && STAND[spiel.datei] ? '?v=' + STAND[spiel.datei] : ''); buehne.appendChild(f); rahmen = f; merke(true);
 }
+// Hinweis über dem Spiel, wenn etwas nicht klappt. ja: was der Knopf tut
+function melde(titel, text, knopf = 'Neu laden', ja = lade) {
+  const h = $('hinweis'); h.className = 'panne'; h.innerHTML = '<div><h2></h2><p></p><button type="button"></button><p><a href="./">Zur Übersicht</a></p></div>';
+  h.querySelector('h2').textContent = titel; h.querySelector('p').textContent = text;
+  const k = h.querySelector('button'); k.textContent = knopf; k.onclick = () => { h.className = ''; h.textContent = 'Lädt …'; ja() };
+}
+// Geht einem Handy der Speicher aus, lädt es die Seite von selbst neu, ohne etwas zu sagen. Daran zu erkennen, dass das Spiel offen war und die Seite nie verlassen wurde.
+const OFFEN = 'studio-offen', merke = an => { try { an ? sessionStorage.setItem(OFFEN, spiel.id) : sessionStorage.removeItem(OFFEN) } catch (e) { } };
+const abgestuerzt = () => { try { return sessionStorage.getItem(OFFEN) === spiel.id } catch (e) { return false } };
+addEventListener('pagehide', () => merke(false));
+document.addEventListener('visibilitychange', () => { if (rahmen) merke(!document.hidden) });
 function belausche(f) {
   const w = f.contentWindow, d = f.contentDocument;
   for (const art of ['pointerdown', 'keydown']) w.addEventListener(art, () => { gespielt = true }, true);
@@ -123,7 +144,7 @@ if (spiel) {
   }
   const voll = document.getElementById('voll');
   if (document.fullscreenEnabled) { voll.hidden = false; voll.onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen() }
-  lade();
+  if (abgestuerzt()) { merke(false); melde('Das Spiel ist eben abgebrochen.', 'Wahrscheinlich hatte das Gerät nicht genug Speicher. Schließe andere Tabs und versuch es noch einmal. Sag deiner Lehrkraft Bescheid, bei welchem Spiel das passiert ist.', 'Noch einmal versuchen') } else lade();
 } else {
   document.getElementById('neu').hidden = true;
   document.getElementById('hinweis').innerHTML = '<p>Dieses Spiel gibt es im Studio nicht.</p><p><a href="./">Zur Übersicht</a></p>';
