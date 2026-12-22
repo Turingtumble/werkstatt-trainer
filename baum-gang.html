@@ -290,12 +290,13 @@ const HILFE = `<ul class="mw"><li><b>Pfadregel:</b> Entlang eines Pfades multipl
 <li><b>Gegenereignis:</b> P(mindestens einmal) = 1 − P(keinmal).</li><li><b>Ohne Zurücklegen:</b> Auf der 2. Stufe ist ein Los weniger da. Nach einem Gewinn ist auch ein Gewinn weniger da.</li>
 <li><b>Kontrolle:</b> Die Äste an jeder Verzweigung ergeben zusammen 1.</li></ul>`;
 const STEUER = () => TOUCH ? 'Joystick links unten: laufen · rechts wischen: umschauen · Plakat antippen: groß ansehen' : 'W A S D oder Pfeiltasten: laufen · Maus ziehen: umschauen · Plakat anklicken: groß ansehen · H: Hilfe · M: Menü';
-function menu() {
+function menu(weiter) { const mitten = weiter === true && !!G; // mitten im Lauf geöffnet: Rückweg anbieten
   show(`<h1>Baum-Gang</h1><p>Im Familienzentrum Sonnenhügel hängen die Plakate für den Spielenachmittag. Ihr prüft sie, bevor die Kinder kommen. Nach jedem Abschnitt beginnt der Flur von vorn, mit neuen Plakaten. Wer acht Abschnitte hintereinander richtig beurteilt, findet den Ausgang.</p>
-  ${REGEL}<p class="small">${STEUER()}</p><div class="btns"><button class="b" id="los">Los geht’s</button></div>`);
+  ${REGEL}<p class="small">${STEUER()}</p><div class="btns">${mitten ? '<button class="b" id="wp">Weiter prüfen</button><button class="b alt" id="los">Neu anfangen</button>' : '<button class="b" id="los">Los geht’s</button>'}</div>`);
+  if (mitten) $('wp').onclick = hide;
   $('los').onclick = () => { audio(); start(); }; }
 function hilfe() { if (!G) return; show(`<h1>Hilfe</h1><h2>Kurz erinnert</h2>${HILFE}<p class="small">${STEUER()}</p><div class="btns"><button class="b" id="zu">Weiter prüfen</button><button class="b alt" id="mn">Menü</button></div>`);
-  $('zu').onclick = hide; $('mn').onclick = menu; }
+  $('zu').onclick = hide; $('mn').onclick = () => menu(true); }
 function zoom(i) { const p = G.cur[i]; show(`<h2>Plakat ${i + 1}: ${esc(p.titel)}</h2><img class="big" src="${imgOf(p.c)}" alt="${esc(p.r.s.ctx + ' ' + p.r.claim)}"><div class="btns"><button class="b" id="zu">Zurück in den Flur</button></div>`); $('zu').onclick = hide; }
 function start() { G = { n: 0, ok: 0, err: 0, seen: 0, t0: performance.now(), busy: false }; newLoop(); hide(); msg('ABSCHNITT 1', 'Lest die Plakate. Fehler? Umkehren!', 2800); }
 /* Entscheidung an den Enden des Flurs */
@@ -330,7 +331,7 @@ function tone(f, d, type = 'sine', v = 0.12) { if (!AC) return; const o = AC.cre
 
 // ---------- Steuerung ----------
 addEventListener('keydown', e => { if (e.target && e.target.tagName === 'INPUT') return; audio(); if (!ov.classList.contains('hide')) return; const k = e.key.toLowerCase();
-  if (k === 'm' || k === 'escape') { menu(); return; } if (k === 'h') { hilfe(); return; } keys.add(k); if (k.startsWith('arrow') || k === ' ') e.preventDefault(); });
+  if (k === 'm' || k === 'escape') { menu(true); return; } if (k === 'h') { hilfe(); return; } keys.add(k); if (k.startsWith('arrow') || k === ' ') e.preventDefault(); });
 addEventListener('keyup', e => keys.delete(e.key.toLowerCase())); addEventListener('blur', () => keys.clear());
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
 function plakatAn(x, y) { ndc.set(x / innerWidth * 2 - 1, -(y / innerHeight) * 2 + 1); ray.setFromCamera(ndc, cam); const h = ray.intersectObjects(posters.map(p => p.p)); if (h.length && h[0].distance < 9) zoom(h[0].object.userData.i); }
@@ -342,7 +343,7 @@ const lu = e => { if (look && e.pointerId === look.id) { if (Math.hypot(e.client
   const mv = e => { const r = jb.getBoundingClientRect(), R2 = r.width / 2; let x = (e.clientX - r.left - R2) / R2, y = (e.clientY - r.top - R2) / R2; const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } joy.x = x; joy.y = y; kn.style.transform = `translate(${x * R2 * 0.5}px,${y * R2 * 0.5}px)`; };
   jb.addEventListener('pointerdown', e => { audio(); id = e.pointerId; jb.setPointerCapture(id); mv(e); e.preventDefault(); }); jb.addEventListener('pointermove', e => { if (e.pointerId === id) mv(e); });
   const up = () => { id = null; joy.x = joy.y = 0; kn.style.transform = ''; }; jb.addEventListener('pointerup', up); jb.addEventListener('pointercancel', up); }
-$('bHilfe').onclick = () => { if (!paused) hilfe(); }; $('bMenu').onclick = () => { if (!paused) menu(); };
+$('bHilfe').onclick = () => { if (!paused) hilfe(); }; $('bMenu').onclick = () => { if (!paused) menu(true); };
 cv.addEventListener('webglcontextlost', e => { e.preventDefault(); show('<h1>Grafik neu laden</h1><p>Der Browser hat die 3D-Grafik beendet. Bitte die Seite neu laden.</p><div class="btns"><button class="b" onclick="location.reload()">Neu laden</button><a class="b alt" href="baum-werkstatt.html">Zur Baum-Werkstatt</a></div>'); });
 
 function loop(now) { requestAnimationFrame(loop); const dt = Math.min(0.05, (now - last) / 1000); last = now;

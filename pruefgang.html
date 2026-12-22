@@ -551,18 +551,19 @@ const imgOf = c => { try { return c.toDataURL(); } catch (e) { return ''; } };
 const codeBox = c => `<div class="code"><small>Code für ${esc(c.name)} · ${esc(c.gang || '')} · KW ${c.w}/${c.y}</small><div class="cbig">${c.code}</div><small>Tragt den Code in die Teams-Aufgabe ein. Er gilt nur für euren Namen.</small></div>`;
 const REGEL = `<div class="regel"><span>🚶</span><span>Ihr geht durch den hellen Flur im Prüfzentrum zum Messraum. An den Wänden hängen <b>vier Prüfprotokolle</b>.</span><span>🔍</span><span>Manchmal steckt in <b>einem</b> Protokoll ein <b>Fehler</b>.</span><span>↩️</span><span>Fehler entdeckt? <b>Dreht um</b>, geht zurück durch den roten Durchgang und zeigt, welches Protokoll falsch war.</span><span>⬆️</span><span>Alles korrekt? <b>Geht geradeaus weiter</b> durch den grünen Durchgang.</span><span>8️⃣</span><span>Richtig entschieden: Die Prüfstelle zählt hoch. Falsch: zurück auf <b>Prüfstelle 0</b>. Bei 8 seid ihr draußen und bekommt euren Code.</span></div>`;
 const STEUER = () => TOUCH ? 'Joystick links: laufen · rechts wischen: umschauen · Plakat antippen: vergrößern' : 'W A S D oder Pfeiltasten: laufen · Maus ziehen: umschauen · Plakat anklicken: vergrößern · H: Hilfe · M: Menü';
-function menu() {
+function menu(weiter) { const mitten = weiter === true && !!G; // mitten im Lauf geöffnet: Rückweg anbieten
   const last = store.get('code', null), nm = store.get('name', '') || '';
-  show(`<h1>Prüfgang</h1><p>Ihr seid QS-Azubis bei Brandt Fahrzeugtechnik. Auf dem Weg zum Messraum kommt ihr durch den Flur mit den Prüfprotokollen der Woche. Nach jedem Abschnitt beginnt der Flur von vorn, mit neuen Protokollen. Wer acht Abschnitte richtig beurteilt, ist am Messraum und bekommt den Code.</p>
+  show(`<h1>Prüfgang</h1>${mitten ? '<div class="btns" style="margin:4px 0 10px"><button class="b" id="wp">Weiter prüfen</button></div><p><b>Oder neu anfangen:</b> Wählt unten einen Gang.</p>' : ''}<p>Ihr seid QS-Azubis bei Brandt Fahrzeugtechnik. Auf dem Weg zum Messraum kommt ihr durch den Flur mit den Prüfprotokollen der Woche. Nach jedem Abschnitt beginnt der Flur von vorn, mit neuen Protokollen. Wer acht Abschnitte richtig beurteilt, ist am Messraum und bekommt den Code.</p>
   <details class="dt"><summary><b>Spielregeln</b> (antippen)</summary>${REGEL}</details>
   <div class="row"><label for="nm"><b>Name für den Code</b><br><small>Vorname und erster Buchstabe des Nachnamens</small></label><input id="nm" autocomplete="off" placeholder="z. B. Lena K." value="${esc(nm)}"></div>
   <div class="lvl">${Object.entries(MODES).map(([k, m]) => `<button data-m="${k}" class="${k === 'b' ? 'sp' : ''}"><b>${m.t}</b>${m.s}</button>`).join('')}</div><div class="err" id="er"></div>
   <p class="small">${STEUER()}</p>${last ? codeBox(last) : ''}<div id="hbkHier"></div>`);
+  if (mitten) $('wp').onclick = hide;
   $('nm').oninput = e => store.set('name', e.target.value);
   card.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { const v = $('nm').value; if (normName(v).length < 2) { $('er').textContent = 'Bitte zuerst den Namen eintragen.'; $('nm').focus(); return; } audio(); start(b.dataset.m, v.trim()) });
   holHbk(); }
 function hilfe() { if (!G) return; show(`<h1>Hilfe</h1><h2>Kurz erinnert: ${GANG[G.mode]}</h2>${HILFE[G.mode]}<p class="small">${STEUER()}</p><div class="btns"><button class="b" id="zu">Weiter prüfen</button><button class="b alt" id="mn">Menü</button></div>`);
-  $('zu').onclick = hide; $('mn').onclick = menu; }
+  $('zu').onclick = hide; $('mn').onclick = () => menu(true); }
 function zoom(i) { const p = G.cur[i]; show(`<h2>Protokoll ${i + 1}: ${esc(p.titel)}</h2><img class="big" src="${imgOf(p.c)}" alt="${esc(p.r.b.replace(/<[^>]+>/g, ' '))}"><div class="btns"><button class="b" id="zu">Zurück in den Gang</button></div>`); $('zu').onclick = hide; }
 function start(mode, name) { GAME_ID = MODES[mode].id; G = { mode, name, n: 0, ok: 0, err: 0, t0: performance.now(), busy: false, st: { an: '' } }; newLoop(); hide(); msg('PRÜFSTELLE 0', 'Lest die Protokolle. Fehler? Umkehren!', 2800) }
 /* Entscheidung an den Enden des Gangs */
@@ -596,7 +597,7 @@ function tone(f, d, type = 'sine', v = 0.12, f2) { if (!AC) return; const o = AC
 
 // ---------- Steuerung ----------
 addEventListener('keydown', e => { if (e.target && e.target.tagName === 'INPUT') return; audio(); if (!ov.classList.contains('hide')) return; const k = e.key.toLowerCase();
-  if (k === 'm' || k === 'escape') { menu(); return } if (k === 'h') { hilfe(); return } keys.add(k); if (k.startsWith('arrow') || k === ' ') e.preventDefault() });
+  if (k === 'm' || k === 'escape') { menu(true); return } if (k === 'h') { hilfe(); return } keys.add(k); if (k.startsWith('arrow') || k === ' ') e.preventDefault() });
 addEventListener('keyup', e => keys.delete(e.key.toLowerCase())); addEventListener('blur', () => keys.clear());
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
 function plakatAn(x, y) { ndc.set(x / innerWidth * 2 - 1, -(y / innerHeight) * 2 + 1); ray.setFromCamera(ndc, cam); const h = ray.intersectObjects(posters.map(p => p.p)); if (h.length && h[0].distance < 9) zoom(h[0].object.userData.i); }
@@ -608,7 +609,7 @@ const lu = e => { if (look && e.pointerId === look.id) { if (Math.hypot(e.client
   const mv = e => { const r = jb.getBoundingClientRect(), R2 = r.width / 2; let x = (e.clientX - r.left - R2) / R2, y = (e.clientY - r.top - R2) / R2; const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l } joy.x = x; joy.y = y; kn.style.transform = `translate(${x * R2 * 0.5}px,${y * R2 * 0.5}px)` };
   jb.addEventListener('pointerdown', e => { audio(); id = e.pointerId; jb.setPointerCapture(id); mv(e); e.preventDefault() }); jb.addEventListener('pointermove', e => { if (e.pointerId === id) mv(e) });
   const up = () => { id = null; joy.x = joy.y = 0; kn.style.transform = '' }; jb.addEventListener('pointerup', up); jb.addEventListener('pointercancel', up) }
-$('bHilfe').onclick = () => { if (!paused) hilfe(); }; $('bMenu').onclick = () => { if (!paused) menu(); };
+$('bHilfe').onclick = () => { if (!paused) hilfe(); }; $('bMenu').onclick = () => { if (!paused) menu(true); };
 cv.addEventListener('webglcontextlost', e => { e.preventDefault(); show('<h1>Grafik neu laden</h1><p>Der Browser hat die 3D-Grafik beendet. Bitte die Seite neu laden.</p><div class="btns"><button class="b" onclick="location.reload()">Neu laden</button><a class="b alt" href="' + KLASSISCH + '">Einfache Fassung</a></div>'); });
 
 function loop(now) { requestAnimationFrame(loop); const dt = Math.min(0.05, (now - last) / 1000); last = now;
