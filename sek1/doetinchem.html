@@ -1455,7 +1455,7 @@ if(!TOUCH)renderer.shadowMap.enabled=true;else SONNE.castShadow=false;FLECK.opac
 const GR=(()=>{const L=Leistung({name:'doetinchem',renderer,scene,camera});return{takt(){},get stufe(){return S.grafik},wahl(w){if(w==='sparsam')w='niedrig';S.grafik=w;w==='auto'?L.auto():L.fest(w);save()}}})();
 GR.wahl(S.grafik);
 
-// Getriebe-Bausatz 1.0 (22.12.2026): Zahnradgetriebe als drehbares 3D-Modell. Eigenständiger Baustein, braucht nur three.js r128 (globale Variable THREE).
+// Getriebe-Bausatz 1.1 (22.12.2026): Zahnradgetriebe als drehbares 3D-Modell. Eigenständiger Baustein, braucht nur three.js r128 (globale Variable THREE).
 // Räder, Wellen, Eingriffe und Enden sind Daten. Der Baustein rechnet Lage, Drehwinkel (Zahn in Lücke) und Umdrehungen selbst aus.
 //   const G = getriebe3d({ halter, daten });       halter: leeres Element mit position:relative und fester Größe
 //   daten = {
@@ -1469,6 +1469,8 @@ GR.wahl(S.grafik);
 //   G.setze(daten)        anderes Getriebe zeigen, Blick bleibt      G.dreh(r)          erste Welle auf r Umdrehungen stellen (Kommazahl)
 //   G.runden(w)           Umdrehungen der Welle w, null wenn sie nicht angetrieben ist      G.zaehlen(an, pfeile)   Umdrehungen an die Schilder schreiben, dazu Drehpfeile (pfeile:false = ohne)
 //   G.zurueck()           Startansicht                               G.groesse()        nach einer Größenänderung des Halters aufrufen
+//   G.start(seite, hoehe) neuen Startblick festlegen (etwa quer statt hochkant); wer schon selbst gedreht hat, behält seine Ansicht
+//   Niedriges, breites Bild: Eingriffe schräg legen (winkel -60 und 60 statt -90 und 90), sockel:false, lager:[] und bei Zwischenwellen oben:true (Schild über der Welle). So bleibt das Modell groß.
 //   G.treffer(x, y)       Nummer des Rads unter dem Bildschirmpunkt oder null               G.lage(i)     {x, y, b, h, tiefe} von Rad i im Halter, in CSS-Pixeln
 //   G.zeig(i|null)        Rad hervorheben                            G.weg()            aufräumen
 //   Weitere Felder von o: hoehe (Startblick in Grad, 24), seite (Startblick in Grad, -42), dreh:false (nicht drehbar), schild (Text neben der Zähnezahl, '' = nur die Zahl),
@@ -1492,7 +1494,7 @@ function flaeche(){if(tot)return null;if(R)return R;try{Cv=document.createElemen
 const hell=f=>{const c=new THREE.Color(f);return .3*c.r+.59*c.g+.11*c.b>.55};
 return function(o){
 if(!flaeche())return null;if(wer)wer.weg();
-const H=o.halter,DREH=o.dreh!==false,AZ0=o.seite==null?-42:o.seite,EL0=o.hoehe==null?24:o.hoehe;let D=null,az=AZ0,el=EL0,umdr=0,zaehl=false,pfeil=false,B=0,Ho=0,S=[],gesehen=false,vor=null;
+const H=o.halter,DREH=o.dreh!==false;let AZ0=o.seite==null?-42:o.seite,EL0=o.hoehe==null?24:o.hoehe,D=null,az=AZ0,el=EL0,umdr=0,zaehl=false,pfeil=false,B=0,Ho=0,S=[],gesehen=false,vor=null;
 H.classList.add('g3');H.classList.toggle('fest',!DREH);H.style.background=o.hintergrund||'radial-gradient(120% 90% at 50% 35%,#f4ead2,#e2cfa6)';H.insertBefore(Cv,H.firstChild);
 const el2=(t,k)=>{const e=document.createElement(t);e.className=k;H.appendChild(e);return e};
 const zur=el2('button','g3-zur');zur.type='button';zur.textContent='Ansicht zurück';zur.hidden=true;const hin=o.hinweis&&DREH?el2('span','g3-hin'):null;if(hin){hin.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18M7 7.5 2.5 12 7 16.5M17 7.5l4.5 4.5-4.5 4.5"/></svg>';hin.append(o.hinweis)}let klein=false;
@@ -1544,7 +1546,7 @@ function setze(d){D=d;leere();const n=d.wellen.length,zahn=i=>d.raeder[i].zaehne
   // Schilder: Zähnezahl am freien Rand jedes Rads, Name der Welle vorn am Sockel
   const RI=d.raeder.map(()=>-Math.PI/2);for(const e of d.eingriffe){RI[e.von]=(e.winkel+180)*RAD;RI[e.zu]=e.winkel*RAD}
   d.raeder.forEach((r,i)=>{if(!zahn(i))return;const w=W[r.welle],q=RD[i];S.push({art:'zahl',e:schild('g3-zahl',zahn(i)+(o.schild===''?'':'<small>'+(o.schild||'Zähne')+'</small>'),r.farbe||'#9a9a9a'),p:new THREE.Vector3(r.x,w.y+Math.sin(RI[i])*(q.rr+1),w.z+Math.cos(RI[i])*(q.rr+1)),oben:Math.sin(RI[i])>=0})});
-  W.forEach((w,i)=>{const e=w.daten;if(!e.name)return;const en=(d.enden||[]).find(q=>q.welle===i),gr=en&&(en.gross||{kurbel:13,fluegel:27,stein:14}[en.art]||10)+(en.art==='kurbel'?4:1),px=e.schild==null?en?en.x+(en.art==='stein'?4:en.art==='kurbel'?-5:0):(e.von+e.bis)/2:e.schild;S.push({art:'name',w:i,e:schild('g3-name',e.name,e.farbe,hell(e.farbe)?'#2a2118':'#ffffff'),l:en?null:el2('i','g3-s g3-linie'),z0:en?null:new THREE.Vector3(px,w.y-2.3,w.z),p:en?new THREE.Vector3(px,w.y-gr,w.z):new THREE.Vector3(px,boden-5,z1+2)})});
+  W.forEach((w,i)=>{const e=w.daten;if(!e.name)return;const en=(d.enden||[]).find(q=>q.welle===i),gr=en&&(en.gross||{kurbel:13,fluegel:27,stein:14}[en.art]||10)+(en.art==='kurbel'?4:1),px=e.schild==null?en?en.x+(en.art==='stein'?4:en.art==='kurbel'?-5:0):(e.von+e.bis)/2:e.schild;S.push({art:'name',w:i,oben:!en&&!!e.oben,e:schild('g3-name',e.name,e.farbe,hell(e.farbe)?'#2a2118':'#ffffff'),l:en?null:el2('i','g3-s g3-linie'),z0:en?null:new THREE.Vector3(px,w.y+(e.oben?2.3:-2.3),w.z),p:en?new THREE.Vector3(px,w.y-gr,w.z):e.oben?new THREE.Vector3(px,w.y+9,w.z):new THREE.Vector3(px,boden-5,z1+2)})});
   winkel(0).forEach((t,i)=>W[i].mk.rotation.x=(t||0));
   texte();dreh(umdr)}
 const zahlText=v=>(Math.round(v*10)/10).toString().replace('.',',');
@@ -1568,7 +1570,7 @@ const bild=p=>{v.copy(p).project(cam);return[(v.x+1)/2*B,(1-v.y)/2*Ho,v.z]};
 function lage(i){const q=RD[i],c=bild(new THREE.Vector3(q.x,q.w.y,q.w.z));let b=0,h=0;for(let k=0;k<16;k++){const a=k*TAU/16,p=bild(new THREE.Vector3(q.x,q.w.y+Math.sin(a)*q.rr,q.w.z+Math.cos(a)*q.rr));b=Math.max(b,Math.abs(p[0]-c[0]));h=Math.max(h,Math.abs(p[1]-c[1]))}return{x:c[0],y:c[1],b:b*2,h:h*2,tiefe:c[2]}}
 function male(){if(!D||wer!==G||!B||!Ho)return;blick();R.render(sc,cam);
   // Schilder setzen; überlappen sich zwei Zahlen, gewinnt die vordere
-  const L=S.map(s=>{const p=bild(s.p);if(!s.b){s.b=s.e.offsetWidth;s.h=s.e.offsetHeight}let x=(s.l?bild(s.z0)[0]:p[0])-s.b/2,y=s.art==='name'?p[1]+(s.l&&klein?-s.h*.7:2):s.oben?p[1]-s.h-1:p[1]+1;return{s,x:cl(x,3,Math.max(3,B-s.b-3)),y:cl(y,3,Math.max(3,Ho-s.h-3)),t:p[2]}});
+  const L=S.map(s=>{const p=bild(s.p);if(!s.b){s.b=s.e.offsetWidth;s.h=s.e.offsetHeight}let x=(s.l?bild(s.z0)[0]:p[0])-s.b/2,y=s.art==='name'&&!s.oben?p[1]+(s.l&&klein?-s.h*.7:2):s.oben?p[1]-s.h-1:p[1]+1;return{s,x:cl(x,3,Math.max(3,B-s.b-3)),y:cl(y,3,Math.max(3,Ho-s.h-3)),t:p[2]}});
   const nam=L.filter(q=>q.s.art==='name').sort((a,b)=>a.x-b.x);
   for(let g=0;g<6;g++)for(let i=1;i<nam.length;i++){const a=nam[i-1],b=nam[i];if(Math.abs(a.y-b.y)<a.s.h+2){const u=a.x+a.s.b+4-b.x;if(u>0){a.x=Math.max(3,a.x-u/2);b.x=Math.min(B-b.s.b-3,Math.max(b.x+u/2,a.x+a.s.b+4))}}}
   const da=[],belegt=q=>da.some(r=>q.x<r.x+r.s.b+1&&r.x<q.x+q.s.b+1&&q.y<r.y+r.s.h-2&&r.y<q.y+q.s.h-2);{const e=!zur.hidden?zur:hin&&hin.isConnected?hin:null;if(e)da.push({x:B-e.offsetWidth-9,y:7,s:{b:e.offsetWidth,h:e.offsetHeight}})}for(const q of L.sort((a,b)=>(a.s.art==='name'?-9:a.t)-(b.s.art==='name'?-9:b.t))){let zu=belegt(q);if(zu&&q.s.art==='zahl'){const x=q.x,y=q.y,b=q.s.b,h=q.s.h;for(const[u,w]of[[.5,0],[-.5,0],[0,.8],[0,-.8],[.8,.6],[-.8,.6],[.8,-.6],[-.8,-.6],[1.1,0],[-1.1,0]]){q.x=cl(x+u*b,3,B-b-3);q.y=cl(y+w*h,3,Ho-h-3);if(!belegt(q)){zu=false;break}}}q.s.e.style.opacity=zu&&q.s.art==='zahl'?0:1;if(!zu)da.push(q);q.s.e.style.transform='translate('+q.x.toFixed(1)+'px,'+q.y.toFixed(1)+'px)';if(q.s.l){const a=bild(q.s.z0),x=q.x+q.s.b/2,dx=a[0]-x,dy=a[1]-q.y;q.s.l.style.width=Math.hypot(dx,dy).toFixed(1)+'px';q.s.l.style.transform='translate('+x.toFixed(1)+'px,'+q.y.toFixed(1)+'px) rotate('+Math.atan2(dy,dx)+'rad)'}}
@@ -1584,13 +1586,15 @@ const runter=e=>{kuerz=0;if(!DREH||zug||e.button>0||e.target===zur)return;zug={i
  // Ein Ziehen ist kein Antippen: Der Klick danach wird verschluckt
  klick=e=>{if(kuerz&&performance.now()-kuerz<350&&e.target!==zur){e.stopImmediatePropagation();e.preventDefault()}kuerz=0};
 H.addEventListener('pointerdown',runter);H.addEventListener('pointermove',zieh);H.addEventListener('pointerup',hoch);H.addEventListener('pointercancel',hoch);H.addEventListener('click',klick,true);
+// Neuer Startblick, zum Beispiel nach dem Drehen des Handys; wer selbst gedreht hat, behält seine Ansicht
+function start(a,e){const g=anders();AZ0=a;EL0=e;if(!g){az=a;el=e}zur.hidden=!anders()}
 function zurueck(){az=AZ0;el=EL0;zur.hidden=true;male()}zur.addEventListener('click',e=>{e.stopPropagation();zurueck();o.nachZurueck&&o.nachZurueck()});
 const strahl=new THREE.Raycaster();
 function treffer(x,y){const r=H.getBoundingClientRect(),L=[];strahl.setFromCamera({x:(x-r.left)/r.width*2-1,y:1-(y-r.top)/r.height*2},cam);
   RD.forEach((q,i)=>{const s=strahl.ray,dx=s.direction.x;if(Math.abs(dx)<1e-4)return;for(const x0 of[q.x-DICKE/2,q.x+DICKE/2]){const t=(x0-s.origin.x)/dx,Y=s.origin.y+s.direction.y*t-q.w.y,Z=s.origin.z+s.direction.z*t-q.w.z;if(t>0&&Math.hypot(Y,Z)<=q.rr+1.5)L.push([t,i])}});L.sort((a,b)=>a[0]-b[0]);return L.length?L[0][1]:null}
 function zeig(i){if(vor===i)return;vor=i;RD.forEach((q,k)=>{if(q.da)q.k.material.emissive.setHex(k===i?0x3a3018:0)});male()}
 function weg(){if(wer!==G)return;wer=null;leere();for(const k in stoff)stoff[k].dispose();H.removeEventListener('pointerdown',runter);H.removeEventListener('pointermove',zieh);H.removeEventListener('pointerup',hoch);H.removeEventListener('pointercancel',hoch);H.removeEventListener('click',klick,true);zur.remove();if(hin)hin.remove();Cv.remove()}
-const G=wer={setze,dreh,runden,zaehlen(a,p){zaehl=!!a;pfeil=p==null?zaehl:!!p;texte();male()},zurueck,schwenk:(a,e)=>stell(az+a,el+e),groesse,treffer,lage,zeig,weg,male,canvas:Cv,get blick(){return[az,el]},get anders(){return anders()}};
+const G=wer={setze,dreh,runden,zaehlen(a,p){zaehl=!!a;pfeil=p==null?zaehl:!!p;texte();male()},zurueck,start,schwenk:(a,e)=>stell(az+a,el+e),groesse,treffer,lage,zeig,weg,male,canvas:Cv,get blick(){return[az,el]},get anders(){return anders()}};
 if(o.daten)setze(o.daten);groesse();return G}})();
 
 // ================= Rätsel: Probekasten, Zählbuch, Getriebe, Bremsprogramm, Weizen, Räder zählen =================
@@ -1652,9 +1656,10 @@ function werk(bildH,vorratH,hinweisH,o){const n=o.n,R=o.raeder,z=o.z;let sel=nul
   const winkel=ri=>{const a=[W.th,0,0,0],paar=(i,j,ri)=>{if(T(i)&&T(j))a[j]=ri+Math.PI-Math.PI/T(j)-(a[i]-ri)*T(i)/T(j)};paar(0,1,ri[0]);if(n>2){a[2]=a[1];paar(2,3,ri[1])}return a};
   // ---------- Drehbares Modell ----------
   const TT3=()=>[0,1,2,3].slice(0,n).map(T);
-  function daten(){const t=TT3(),X=46,rot={farbe:'#c8372c',von:-26,bis:6,name:o.namen[0],pfeil:-19},st={farbe:'#3f4650',name:o.namen[1]},rad=(i,welle,x)=>({welle,x,zaehne:t[i],farbe:RZF[t[i]]}),art=o.kurbel?'kurbel':'fluegel';
-    return n<3?{wellen:[rot,Object.assign(st,{von:-6,bis:34,pfeil:11})],raeder:[rad(0,0,0),rad(1,1,0)],eingriffe:[{von:0,zu:1,winkel:-90}],enden:[{welle:0,x:-26,art},{welle:1,x:34,art:'stein'}],lager:[{welle:0,x:-11},{welle:1,x:23}]}
-     :{wellen:[rot,{farbe:'#efe9dc',von:-6,bis:X+15,name:'weiße Welle',pfeil:X/2},Object.assign(st,{von:X-6,bis:X+30,pfeil:X+11})],raeder:[rad(0,0,0),rad(1,1,0),rad(2,1,X),rad(3,2,X)],eingriffe:[{von:0,zu:1,winkel:-90},{von:2,zu:3,winkel:90}],enden:[{welle:0,x:-26,art},{welle:2,x:X+30,art:'stein'}],lager:[{welle:0,x:-11},{welle:1,x:X+10},{welle:2,x:X+21}]}}
+  // Handy quer ist niedrig und breit: Räder schräg versetzt statt übereinander, ohne Sockel und Lager, damit das Modell groß bleibt
+  function daten(){const t=TT3(),Q=!hochF(),X=Q?60:46,rot={farbe:'#c8372c',von:-26,bis:6,name:o.namen[0],pfeil:-19},st={farbe:'#3f4650',name:o.namen[1]},rad=(i,welle,x)=>({welle,x,zaehne:t[i],farbe:RZF[t[i]]}),art=o.kurbel?'kurbel':'fluegel';
+    return n<3?{wellen:[rot,Object.assign(st,{von:-6,bis:34,pfeil:11})],raeder:[rad(0,0,0),rad(1,1,0)],eingriffe:[{von:0,zu:1,winkel:Q?-40:-90}],enden:[{welle:0,x:-26,art},{welle:1,x:34,art:'stein'}],sockel:!Q,lager:Q?[]:[{welle:0,x:-11},{welle:1,x:23}]}
+     :{wellen:[rot,{farbe:'#efe9dc',von:-6,bis:X+15,name:'weiße Welle',oben:Q,pfeil:X/2},Object.assign(st,{von:X-6,bis:X+30,pfeil:X+11})],raeder:[rad(0,0,0),rad(1,1,0),rad(2,1,X),rad(3,2,X)],eingriffe:[{von:0,zu:1,winkel:Q?-60:-90},{von:2,zu:3,winkel:Q?60:90}],enden:[{welle:0,x:-26,art},{welle:2,x:X+30,art:'stein'}],sockel:!Q,lager:Q?[]:[{welle:0,x:-11},{welle:1,x:X+10},{welle:2,x:X+21}]}}
   const main3=()=>bildH.closest('main'),knopfText=(i,t)=>'Zapfen '+(i+1)+', '+name(i)+(t?': Rad mit '+t+' Zähnen, antippen nimmt es ab':': leer');
   const G3=getriebe3d({halter:bildH,seite:-30,hoehe:18,hinweis:'Modell drehen',nurQuer:()=>{const m=main3();return !!m&&m.scrollHeight>m.clientHeight+1},
     beiBlick(){if(!G3||!Z.length)return;const L=Z.map((b,i)=>G3.lage(i)),R=L.map((l,i)=>i).sort((a,b)=>L[b].tiefe-L[a].tiefe);Z.forEach((b,i)=>{const l=L[i],t=T(i);b.style.left=l.x+'px';b.style.top=l.y+'px';b.style.width=(t?clamp(l.b*.8,34,170):42)+'px';b.style.height=(t?clamp(l.h*.8,38,170):42)+'px';b.style.zIndex=5+R.indexOf(i)})}});
@@ -1662,7 +1667,7 @@ function werk(bildH,vorratH,hinweisH,o){const n=o.n,R=o.raeder,z=o.z;let sel=nul
     bildH.onpointermove=e=>{if(e.pointerType==='mouse'&&!W.dreht){const i=G3.treffer(e.clientX,e.clientY);G3.zeig(i);bildH.style.cursor=i!=null&&!e.buttons?'pointer':''}};bildH.onpointerleave=()=>G3.zeig(null)}
   function passe3(){const m=main3();if(!m)return;const hoch=hochF(),mb=bildH.clientWidth,wunsch=Math.max(150,Math.min(innerHeight*.72,mb*(innerWidth<=620?1.02:.66)));let h=wunsch;const min=hoch?200:110;
     const spalte=innerWidth>=620?bildH.parentElement:null,pb=parseFloat(getComputedStyle(m).paddingBottom);for(let q=0;q<4;q++){bildH.style.height=Math.floor(h)+'px';const zu=spalte?spalte.getBoundingClientRect().bottom+m.scrollTop-m.getBoundingClientRect().bottom+pb:m.scrollHeight-m.clientHeight;if(zu<=0||h<=min)break;h=Math.max(min,h-zu-1)}G3.groesse()}
-  let gezeigt=null;function zeichne3(){const k=TT3().join();if(k!==gezeigt){gezeigt=k;G3.zeig(null);G3.setze(daten())}G3.zaehlen(!!W.start&&W.alle(),!!W.dreht);G3.dreh(W.start?(W.th-W.th0)/(Math.PI*2):0)}
+  let gezeigt=null;function zeichne3(){const k=TT3().join()+hochF();if(k!==gezeigt){gezeigt=k;G3.zeig(null);G3.start(...(hochF()?[-30,18]:[-38,10]));G3.setze(daten())}G3.zaehlen(!!W.start&&W.alle(),!!W.dreht);G3.dreh(W.start?(W.th-W.th0)/(Math.PI*2):0)}
   // ---------- Schrägblick (nur wenn es keine zweite 3D-Fläche gibt) ----------
   const c=G3?null:bildH.insertBefore(document.createElement('canvas'),bildH.firstChild);
   // Die Räder stehen quer zu ihren Wellen, die Wellen laufen als Stangen nach rechts in die Tiefe. So sieht man, welche Räder auf derselben Welle stecken:
