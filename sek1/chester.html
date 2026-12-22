@@ -139,6 +139,9 @@ body.touch #ovc .gewaehlt:not(:focus-visible){outline:none}
 .chat .msg small{display:block;font-weight:700;color:#1f5a4e;margin-bottom:4px;font-size:14px}
 .themen{margin:0 0 14px}.themen button{font-size:15px;height:42px}
 .legende i.ring{background:none;border:4px solid #d99a00;border-radius:50%;width:18px;height:18px}
+@media (max-height:520px){#toast{top:41%}}
+.tasche{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin-top:6px}.tasche i{font-style:normal;font-size:12.5px;font-weight:700;padding:2px 9px;border-radius:9px;border:1px dashed rgba(255,255,255,.55);color:#d9dcec}.tasche i.da{border:1px solid #8fe3c4;background:rgba(143,227,196,.2);color:#c9f7e2}
+@media (max-width:760px){.tasche{justify-content:flex-start}}
 </style>
 </head>
 <body>
@@ -177,6 +180,7 @@ if(TOUCH)document.body.classList.add('touch');
 const SKEY='sek1-chester-v1';
 const S0=()=>({phase:0,rolle:0,okay:0,laden:0,seil:0,fahrten:{},versuche:{},ziegel:{},intro:0,stempel:0,grafik:'auto',ton:1,hilfe:0,ort:null});
 let S=(()=>{try{return Object.assign(S0(),JSON.parse(localStorage.getItem(SKEY))||{})}catch(e){return S0()}})();for(const k of['fahrten','versuche','ziegel'])if(!S[k]||typeof S[k]!=='object')S[k]={};
+if(S.okay===1){S.okay=0;delete S.formB}   // frühere Fassung: Der Botengang mit Formular B entfällt
 function save(){try{localStorage.setItem(SKEY,JSON.stringify(S))}catch(e){}}
 
 const renderer=new THREE.WebGLRenderer({canvas:$('gl'),antialias:true,powerPreference:'high-performance'});
@@ -426,7 +430,7 @@ const ZIEGEL=[0xffffff,0xf2d9cc,0xe7c4b2,0xfff0e2,0xd9b3a2],PUTZ=[0xffffff,0xf5e
  for(const[pts,b]of D.strassen){if(b<3)continue;const h=b===12?3.2:Math.min(3.4,b*0.36);for(let i=1;i<pts.length;i++){const a=pts[i-1],c=pts[i],L=L2(a,c),ux=(c[0]-a[0])/L,uz=(c[1]-a[1])/L;const P=[[a[0]-uz*h,a[1]+ux*h],[c[0]-uz*h,c[1]+ux*h],[c[0]+uz*h,c[1]-ux*h],[a[0]+uz*h,a[1]-ux*h]];deckel('gasse',P,0,4);const n=8,K=[];for(let k=0;k<n;k++)K.push([c[0]+Math.cos(k/n*6.2832)*h,c[1]+Math.sin(k/n*6.2832)*h]);if(i<pts.length-1)deckel('gasse',K,0,4)}}}
 // ---------- Häuser aus den Kartendaten ----------
 function ladenBand(a,b,y0,y1,nr,col,vor){const L=L2(a,b),n=Math.max(1,Math.round(L/4.2)),ux=(b[0]-a[0])/L,uz=(b[1]-a[1])/L,ox=-uz*vor,oz=ux*vor;for(let i=0;i<n;i++){const p=mix2(a,b,i/n),q=mix2(a,b,(i+1)/n),k=(nr+i*5+(R1()*3|0))%16||2,u=(k%4)/4,v=1-((k/4|0)+1)/4;wandF('laden',[p[0]+ox,p[1]+oz],[q[0]+ox,q[1]+oz],y0,y1,[u+0.0008,v+0.0012,u+0.2492,v+0.2488],col)}}
-for(const b of D.geb){let P=b.p,s=b.s;if(flaeche(P)>0){P=P.slice().reverse();s=b.s.slice().reverse();s.push(s.shift())}
+let hausNr=0;for(const b of D.geb){hausNr++;let P=b.p,s=b.s;if(flaeche(P)>0){P=P.slice().reverse();s=b.s.slice().reverse();s.push(s.shift())}
   const A=Math.abs(flaeche(P)),r=R1(),gross=A>900,k=gross?'modern':r<0.62?'ziegel':'putz',col=(k==='putz'?PUTZ:ZIEGEL)[R1()*5|0],fh=3.2,h=Math.max(1,Math.round(b.h/fh))*fh+0.5;
   RAUM.solid(b.p,0,h,{blick:1});
   for(let i=0;i<P.length;i++){const a=P[i],c=P[(i+1)%P.length],L=L2(a,c),n=Math.round(L/3.2);if(L<0.05)continue;const kk=n<1?'blind':k,laden=s[i]&&L>3.4&&h>5;const y0=laden?3.5:0;
@@ -436,19 +440,19 @@ for(const b of D.geb){let P=b.p,s=b.s;if(flaeche(P)>0){P=P.slice().reverse();s=b
       if(w<.42){const et=Math.max(1,Math.round((h-y0)/2.95)),eh=(h-y0)/et,nb=Math.max(1,Math.round(l/4)),ar=R1()*4|0;for(let e=0;e<et;e++)for(let z=0;z<nb;z++){const u=((ar+e)%4)/4;wandF('fach',mix2(A1,B1,z/nb),mix2(A1,B1,(z+1)/nb),y0+e*eh,y0+(e+1)*eh,[u+.0006,0,u+.2494,1],0xffffff)}}
       else wandF(w<.75?'ziegel':'putz',A1,B1,y0,h,[0,(y0-.5)/fh,Math.max(1,Math.round(l/3.2)),(h-.5)/fh],(w<.75?ZIEGEL:PUTZ)[R1()*5|0]);
       for(const[P1,z]of[[A1,-1],[B1,1]]){const h0=[P1[0]-nx*(vor+.02),P1[1]-nz*(vor+.02)];z<0?wandF('glatt',h0,P1,y0,h,[0,0,.2,3],0x9a8d7c):wandF('glatt',P1,h0,y0,h,[0,0,.2,3],0x9a8d7c)}
-      kasten('fein',mm[0]+nx*.05,h-.32,mm[1]+nz*.05,l,.42,.36,wi,w<.42?0x2a211b:0xeadfce,1)}continue}
+      kasten('fein',mm[0]+nx*.05,h-.32,mm[1]+nz*.05,l-.016,.42,.36,wi,w<.42?0x2a211b:0xeadfce,1)}continue}
     wandF(kk==='modern'&&!(A>2600&&r<.4)?'ziegel':kk,a,c,y0,h,[0,(y0-0.5)/fh,Math.max(n,L/3.2<1?L/3.2:n),(h-0.5)/fh],col)}
   if(b.g){const g=b.g,w=L2(g[1],g[2])/2,H=Math.min(5,w*0.85),m0=mix2(g[1],g[2],0.5),m1=mix2(g[0],g[3],0.5),f=flaeche(g)<0?1:-1,L=L2(g[0],g[1]);const Q=(a,b2,c,d)=>f>0?vier('dach',a,b2,c,d,[0,0,L/4,w*1.4/4]):vier('dach',b2,a,d,c,[0,0,L/4,w*1.4/4]);
     const y=h-0.02,A0=[g[0][0],y,g[0][1]],A1=[g[1][0],y,g[1][1]],A2=[g[2][0],y,g[2][1]],A3=[g[3][0],y,g[3][1]],M0=[m1[0],y+H,m1[1]],M1=[m0[0],y+H,m0[1]];Q(A0,A1,M1,M0);Q(A2,A3,M0,M1);
     const T=(a,c,m)=>f>0?drei('blind',a,c,m,[0,0],[w*2/3.2,0],[w/3.2,H/3.2],col):drei('blind',c,a,m,[0,0],[w*2/3.2,0],[w/3.2,H/3.2],col);T(A1,A2,M1);T(A3,A0,M0);
     if(R1()<0.7){const c=mix2(m0,m1,0.15+R1()*0.2);kasten('blind',c[0],y+H*0.55,c[1],1.1,H*0.45+1.6,0.8,Math.atan2(-(g[1][1]-g[0][1]),g[1][0]-g[0][0]),col,3,true)}}
-  else{deckel('glatt',P,h-0.45,4,[0x6d6f70,0x7a746c,0x5f6467][R1()*3|0]);const lp=P;for(let i=0;i<lp.length;i++){const a=lp[i],c=lp[(i+1)%lp.length];if(L2(a,c)<0.05)continue;wandF('blind',c,a,h-0.45,h,[0,0,L2(a,c)/3.2,0.14],col)}}}
+  else{deckel('glatt',P,h-0.45+(hausNr%9)*.014,4,[0x6d6f70,0x7a746c,0x5f6467][R1()*3|0]);const lp=P;for(let i=0;i<lp.length;i++){const a=lp[i],c=lp[(i+1)%lp.length];if(L2(a,c)<0.05)continue;{const l=L2(a,c),ix=(c[1]-a[1])/l*.03,iz=-(c[0]-a[0])/l*.03;wandF('blind',[c[0]+ix,c[1]+iz],[a[0]+ix,a[1]+iz],h-0.45,h,[0,0,l/3.2,0.14],col)}}}}
 // ---------- Grenzen der ersten Fassung: niedrige Mauer mit Eisengitter, an Straßenenden Absperrung ----------
 for(const w of D.W)for(const P of[w.a,...w.i])for(let i=0;i<P.length;i++)RAUM.wand(P[i],P[(i+1)%P.length],-1,1.5);
 const zaun=(a,b,y,h,ab)=>{const L=L2(a,b),w=Math.atan2(-(b[1]-a[1]),b[0]-a[0]),m=mix2(a,b,0.5);kasten('eisen',m[0],y+h-0.07,m[1],L,0.06,0.07,w,EISEN,1);kasten('eisen',m[0],y+0.08,m[1],L,0.04,0.05,w,EISEN,1);const n=Math.max(1,Math.round(L/ab));for(let i=0;i<=n;i++){const p=mix2(a,b,i/n);kasten('eisen',p[0],y,p[1],0.03,h,0.03,w,EISEN,1,true)}};
 // Lücken, an denen die Karte endet, die aber offen aussahen: Rand hier immer sichtbar machen
 D.grenz.push([[132.4,-18.39],[131.24,-18.02]],[[-49.18,26.02],[-48.7,27.74]],[[-46.09,-112.31],[-47.73,-112.64]],[[-116.57,-138.87],[-116.17,-136.36]]);
-for(const G of D.grenz)for(let i=1;i<G.length;i++){const a=G[i-1],b=G[i],L=L2(a,b);if(L<0.25)continue;const w=Math.atan2(-(b[1]-a[1]),b[0]-a[0]),m=mix2(a,b,0.5);kasten('sandstein',m[0],0,m[1],L+0.3,0.75,0.34,w,SAND,3,true);if(L>1)zaun(a,b,0.75,0.8,0.22)}
+let grenzNr=0;for(const G of D.grenz)for(let i=1;i<G.length;i++){const a=G[i-1],b=G[i],L=L2(a,b);if(L<0.25)continue;const w=Math.atan2(-(b[1]-a[1]),b[0]-a[0]),m=mix2(a,b,0.5),gk=grenzNr++%6;kasten('sandstein',m[0],0,m[1],L+0.3,0.75-gk*.012,0.34-gk*.019,w,SAND,3,true);if(L>1)zaun(a,b,0.75,0.8,0.22)}
 // ---------- Rows ----------
 const GH=2.6,GT=D.RT,OB=5.2,HAUSKANTE=[];
 const normale=(a,b,s)=>{const L=L2(a,b);return[-(b[1]-a[1])/L*s,(b[0]-a[0])/L*s]};
@@ -456,7 +460,7 @@ function versatz(P,d,s){return P.map((p,i)=>{const n0=i?normale(P[i-1],p,s):null
 const ROWP=[];   // Punkte entlang der Galeriemitte für Ziele: ROWP[i](s) = {p, n (zur Straße), t}
 for(const P of D.lower)RAUM.solid(P,0,2.35,{offen:1});
 for(const P of D.deck){RAUM.solid(P,2.2,GH,{geh:1,offen:1});deckel('holz',P,GH,2.4,0xf0dcc0);deckel('decke',P,2.35,2.4,0xffffff,true);P.length&&(()=>{const Q=aussen(P);for(let i=0;i<Q.length;i++){const a=Q[i],b=Q[(i+1)%Q.length];wandF('fein',a,b,2.28,GH,[0,0,L2(a,b),0.3],0xb59a80)}})()}
-for(const P of D.lower){const Q=aussen(P);for(let i=0;i<Q.length;i++){const a=Q[i],b=Q[(i+1)%Q.length],L=L2(a,b);if(L>0.05)wandF('sandstein',a,b,0,2.3,[0,0,L/3,2.3/3],SAND)}}
+for(const P of D.lower){const Q=aussen(P);for(let i=0;i<Q.length;i++){const a=Q[i],b=Q[(i+1)%Q.length],L=L2(a,b);if(L>0.05)wandF('sandstein',a,b,0,2.28,[0,0,L/3,2.28/3],SAND)}}
 for(const P of D.kern)RAUM.solid(P,0,10,{});
 for(const P of D.oben)RAUM.solid(P,OB,10,{blick:1});
 let ladenNr=1;const FREIEWAND=[];   // Stellen, an denen später besondere Türen sitzen: [x,z,halbe Breite]
@@ -483,12 +487,12 @@ D.rows.forEach((R,ri)=>{const F=R.front,H=R.hinten,L0=[];let ges=0;for(let i=1;i
       const c=mix2(f0,f1,0.5),kc=mix2(k0,k1,0.5);
       // Pfosten und Querbalken der Galerie
       for(const q of[0.03,0.5,0.97]){const p=mix2(f0,f1,q);if(luecken.some(g=>{const x=L0[i-1]+l*(j+q)/n;return x>g[0]-0.12&&x<g[1]+0.12}))continue;fach?kasten('eisen',p[0]-nn[0]*0.16,GH,p[1]-nn[1]*0.16,0.2,OB-GH,0.2,w,0x2a211b,1,true):saeule('fein',p[0]-nn[0]*0.18,GH,p[1]-nn[1]*0.18,0.17,0.15,OB-GH,10,0xe9d9c4,1)}
-      kasten(fach?'eisen':'fein',c[0]-nn[0]*0.1,OB-0.18,c[1]-nn[1]*0.1,b0,0.55,0.42,w,fach?0x2a211b:0xe9d9c4,1);
+      kasten(fach?'eisen':'fein',c[0]-nn[0]*0.1,OB-0.18,c[1]-nn[1]*0.1,b0-.016,0.55,0.42,w,fach?0x2a211b:0xe9d9c4,1);
       const[A,B]=rechts(f0,f1),sf=(P,d)=>[P[0]+nn[0]*d,P[1]+nn[1]*d];const nb=Math.max(1,Math.round(b0/4));
       for(let e=0;e<et;e++){const y=OB+0.35+e*2.9,v=fach?0.12+e*0.1:0;const A2=sf(A,v),B2=sf(B,v);
         if(fach){for(let q=0;q<nb;q++){const p0=mix2(A2,B2,q/nb),p1=mix2(A2,B2,(q+1)/nb),u=((art+e)%4)/4;wandF('fach',p0,p1,y,y+2.9,[u+0.0006,0,u+0.2494,1],0xffffff)}
           vier('eisen',[A2[0],y,A2[1]],[A2[0]-nn[0]*0.3,y,A2[1]-nn[1]*0.3],[B2[0]-nn[0]*0.3,y,B2[1]-nn[1]*0.3],[B2[0],y,B2[1]],null,0x2a211b);
-          for(const[p,sg]of[[A2,-1],[B2,1]]){const q=[p[0]-nn[0]*0.4,p[1]-nn[1]*0.4];sg<0?wandF('glatt',q,p,y,y+2.9,[0,0,0.4,2.9],0x2a211b):wandF('glatt',p,q,y,y+2.9,[0,0,0.4,2.9],0x2a211b)}}
+          for(const[p,sg]of[[A2,-1],[B2,1]]){const q=[p[0]-nn[0]*v,p[1]-nn[1]*v];sg<0?wandF('glatt',q,p,y,y+2.9,[0,0,0.4,2.9],0x2a211b):wandF('glatt',p,q,y,y+2.9,[0,0,0.4,2.9],0x2a211b)}}
         else wandF(R1()<0.5?'ziegel':'putz',A2,B2,y,y+2.9,[0,0,Math.max(1,Math.round(b0/2.9)),1],col);
         // Erker
         if(fach&&e===0&&b0>5.5&&R1()<0.55){const m=sf(mix2(A2,B2,0.5),0.32);kasten('eisen',m[0],y+0.1,m[1],2.7,0.12,0.72,w,0x2a211b,1);const u=((art+2)%4)/4,h=2.3,q=(x,z)=>[m[0]+Math.cos(w2)*x+nn[0]*z,m[1]-Math.sin(w2)*x+nn[1]*z],P=[q(-1.3,0.32),q(1.3,0.32),q(1.3,-0.34),q(-1.3,-0.34)];wandF('fach',P[0],P[1],y+0.2,y+0.2+h,[u+0.0006,0.02,u+0.17,0.98],0xffffff);wandF('glatt',P[1],P[2],y+0.2,y+0.2+h,[0,0,1,1],0xf7f3e8);wandF('glatt',P[3],P[0],y+0.2,y+0.2+h,[0,0,1,1],0xf7f3e8);kasten('dach',m[0],y+0.2+h,m[1],2.9,0.14,0.86,w,0xffffff,2)}}
@@ -513,7 +517,7 @@ D.rows.forEach((R,ri)=>{const F=R.front,H=R.hinten,L0=[];let ges=0;for(let i=1;i
   for(const t of R.t){RAUM.treppe(t);stufen(t,'sandstein',SAND,0.17)}});
 // Treppe als Stufenkörper mit Handläufen
 function stufen(t,k,col,sh){const dx=t.o[0]-t.u[0],dz=t.o[1]-t.u[1],L=Math.hypot(dx,dz),ux=dx/L,uz=dz/L,H=t.y1-t.y0,n=Math.round(H/(sh||0.18)),w=Math.atan2(-uz,ux);
-  for(let i=0;i<n;i++){const a=(i+0.5)/n*L,y=H*(i+1)/n;kasten(k,t.u[0]+ux*a,t.y0+(i?H*Math.max(0,i-3)/n*0:0),t.u[1]+uz*a,L/n+0.005,y,t.w*2,w,col,3,true)}
+  for(let i=0;i<n;i++){const a=(i+0.5)/n*L,y=H*(i+1)/n;kasten(k,t.u[0]+ux*a,t.y0+(i?H*Math.max(0,i-3)/n*0:0),t.u[1]+uz*a,L/n,y,t.w*2,w,col,3,true)}
   for(const q of[-t.w+0.06,t.w-0.06]){const A=[t.u[0]-uz*q,t.u[1]+ux*q],B=[t.o[0]-uz*q,t.o[1]+ux*q],h=0.92;const N=Math.max(3,Math.round(L/1.1));for(let i=0;i<=N;i++){const p=mix2(A,B,i/N);kasten('eisen',p[0],t.y0+H*i/N,p[1],0.045,h,0.045,w,EISEN,1,true)}
     const a=[A[0],t.y0+h,A[1]],b=[B[0],t.y1+h,B[1]],d=0.035;for(const g of[[-1,1],[1,-1]]){const o=[-uz*d*g[0],ux*d*g[0]];const p=[a[0]+o[0],a[1]-0.05,a[2]+o[1]],r=[b[0]+o[0],b[1]-0.05,b[2]+o[1]];g[0]<0?vier('eisen',r,p,[p[0],p[1]+0.09,p[2]],[r[0],r[1]+0.09,r[2]],null,EISEN):vier('eisen',p,r,[r[0],r[1]+0.09,r[2]],[p[0],p[1]+0.09,p[2]],null,EISEN)}
     const e=[-uz*d,ux*d];vier('eisen',[a[0]+e[0],a[1]+0.04,a[2]+e[1]],[b[0]+e[0],b[1]+0.04,b[2]+e[1]],[b[0]-e[0],b[1]+0.04,b[2]-e[1]],[a[0]-e[0],a[1]+0.04,a[2]-e[1]],null,EISEN)}}
@@ -533,8 +537,8 @@ function mauerPunkt(s){let i=0;while(i<MP.length-2&&s>mauerL[i+1])i++;const l=ma
   if(!tor){wandF('sandstein',a1,a0,0,MH,[0,0,L/3,2],SAND);wandF('sandstein',i0,i1,0,MH,[0,0,L/3,2],SAND)}
   vier('gasse2',[i0[0],MH,i0[1]],[i1[0],MH,i1[1]],[a1[0],MH,a1[1]],[a0[0],MH,a0[1]],[0,0,L/4,1],0xe9dccd);
   // Brüstung außen, Geländer innen (an den Treppen offen)
-  const b=(P,Q)=>[mix2(P,Q,0.09)],q0=b(a0,i0)[0],q1=b(a1,i1)[0];wandF('sandstein',a1,a0,MH-0.02,MH+1.05,[0,0,L/3,0.36],SAND);wandF('sandstein',q0,q1,MH-0.02,MH+1.05,[0,0,L/3,0.36],SAND);vier('fein',[q0[0],MH+1.05,q0[1]],[q1[0],MH+1.05,q1[1]],[a1[0],MH+1.05,a1[1]],[a0[0],MH+1.05,a0[1]],[0,0,L,0.4],0xe3b7a2);RAUM.wand(q0,q1,MH-0.3,MH+1.2);
-  if(!offenI.some(([p,q])=>m>p&&m<q)){const z0=mix2(i0,a0,0.04),z1=mix2(i1,a1,0.04);if(tor){const r0=mix2(i0,a0,0.09),r1=mix2(i1,a1,0.09);wandF('sandstein',i0,i1,MH-0.02,MH+1.05,[0,0,L/3,0.36],SAND);wandF('sandstein',r1,r0,MH-0.02,MH+1.05,[0,0,L/3,0.36],SAND);vier('fein',[i0[0],MH+1.05,i0[1]],[i1[0],MH+1.05,i1[1]],[r1[0],MH+1.05,r1[1]],[r0[0],MH+1.05,r0[1]],[0,0,L,0.4],0xe3b7a2);RAUM.wand(r0,r1,MH-0.3,MH+1.2)}
+  const b=(P,Q)=>[mix2(P,Q,0.09)],q0=b(a0,i0)[0],q1=b(a1,i1)[0];wandF('sandstein',a1,a0,tor?MH-.08:MH,MH+1.05,[0,0,L/3,0.36],SAND);wandF('sandstein',q0,q1,MH-0.02,MH+1.05,[0,0,L/3,0.36],SAND);vier('fein',[q0[0],MH+1.05,q0[1]],[q1[0],MH+1.05,q1[1]],[a1[0],MH+1.05,a1[1]],[a0[0],MH+1.05,a0[1]],[0,0,L,0.4],0xe3b7a2);RAUM.wand(q0,q1,MH-0.3,MH+1.2);
+  if(!offenI.some(([p,q])=>m>p&&m<q)){const z0=mix2(i0,a0,0.04),z1=mix2(i1,a1,0.04);if(tor){const r0=mix2(i0,a0,0.09),r1=mix2(i1,a1,0.09);wandF('sandstein',i0,i1,MH-.08,MH+1.05,[0,0,L/3,0.36],SAND);wandF('sandstein',r1,r0,MH-0.02,MH+1.05,[0,0,L/3,0.36],SAND);vier('fein',[i0[0],MH+1.05,i0[1]],[i1[0],MH+1.05,i1[1]],[r1[0],MH+1.05,r1[1]],[r0[0],MH+1.05,r0[1]],[0,0,L,0.4],0xe3b7a2);RAUM.wand(r0,r1,MH-0.3,MH+1.2)}
     else{zaun(z0,z1,MH,1.05,0.16);RAUM.wand(z0,z1,MH-0.3,MH+1.2)}}}
  for(const s of[0,MGES]){const a=at(A,s),b=at(I,s),c=mauerPunkt(s?s-0.6:0.6).p,d=[c[0]+(a[0]-b[0])/2,c[1]+(a[1]-b[1])/2],e=[c[0]-(a[0]-b[0])/2,c[1]-(a[1]-b[1])/2];zaun(d,e,MH,1.5,0.14);RAUM.wand(d,e,MH-0.3,MH+1.6);s?wandF('sandstein',b,a,0,MH,[0,0,1.4,2],SAND):wandF('sandstein',a,b,0,MH,[0,0,1.4,2],SAND)}
  // Treppen zur Mauer mit Podest
@@ -544,6 +548,7 @@ function mauerPunkt(s){let i=0;while(i<MP.length-2&&s>mauerL[i+1])i++;const l=ma
 // Umriss einer Mauer mit Bogenöffnungen am Boden (als ein Linienzug, damit die Flächen sauber zerlegt werden)
 function bogenform(B,H,bogen){const s=new THREE.Shape();s.moveTo(-B,0);for(const[m,r,st,k]of bogen.slice().sort((a,b)=>a[0]-b[0])){s.lineTo(m-r,0);for(let i=0;i<=16;i++){const a=Math.PI*(1-i/16);s.lineTo(m+Math.cos(a)*r,st+Math.sin(a)*r*k)}s.lineTo(m+r,0)}s.lineTo(B,0);s.lineTo(B,H);s.lineTo(-B,H);s.closePath();return s}
 // Tor quer über die Straße: Bögen in Straßenrichtung, Mauerlauf obenauf
+// Oberseite liegt 4 cm unter dem Mauergang: Das Pflaster läuft darüber durch, zwei Flächen auf gleicher Höhe würden flimmern.
 function torbau(t,o){const a=mauerPunkt(t.a).p,b=mauerPunkt(t.b).p,L=L2(a,b),ux=(b[0]-a[0])/L,uz=(b[1]-a[1])/L,w=Math.atan2(-uz,ux),c=mix2(a,b,0.5),T=MB*2+0.5,q=(u,v)=>[c[0]+ux*u-uz*v,c[1]+uz*u+ux*v];
   const H=o.H,B=L/2+0.35,sh=bogenform(B,H,o.bogen.map(([m,r,st])=>[m,r,st,o.flach&&r>2?0.72:1]));
   const g=new THREE.ExtrudeGeometry(sh,{depth:T,bevelEnabled:false,curveSegments:14});g.translate(0,0,-T/2);const u=g.attributes.uv;for(let i=0;i<u.count;i++)u.setXY(i,u.getX(i)/3,u.getY(i)/3);
@@ -553,8 +558,8 @@ function torbau(t,o){const a=mauerPunkt(t.a).p,b=mauerPunkt(t.b).p,L=L2(a,b),ux=
   // Gesims und Schlusssteine
   for(const v of[-T/2,T/2]){const p=q(0,v);kasten('fein',p[0],H-0.45,p[1],B*2+0.2,0.4,0.3,w,0xe3b7a2,1);for(const[m,r,st]of o.bogen){const k=q(m,v*1.03);kasten('fein',k[0],st+(o.flach&&r>2?r*0.72:r)-0.15,k[1],r>2?0.7:0.4,r>2?0.75:0.5,0.3,w,0xf0cdb8,1)}}
   return{c,w,q,L,B}}
-const EG=torbau(D.mauer.tore[0],{H:MH,flach:1,bogen:[[0,3.15,2.7],[-4.75,0.85,2.1],[4.75,0.85,2.1]]});
-const NG=torbau(D.mauer.tore[1],{H:MH,flach:1,bogen:[[0,4.3,2.0]]});
+const EG=torbau(D.mauer.tore[0],{H:MH-.04,flach:1,bogen:[[0,3.15,2.7],[-4.75,0.85,2.1],[4.75,0.85,2.1]]});
+const NG=torbau(D.mauer.tore[1],{H:MH-.04,flach:1,bogen:[[0,4.3,2.0]]});
 // Türme des Newgate vor der Außenseite: auf der Mauerachse stünden sie mitten im Mauergang
 {const a=NG.q(0,1),v=(a[0]-NG.c[0]>0?1:-1)*(MB+2.05);for(const s of[-1,1]){const p=NG.q(s*(NG.B+0.6),v),P=[];saeule('sandstein',p[0],0,p[1],1.9,1.75,8.2,8,SAND,3,Math.PI/8);saeule('dach',p[0],8.2,p[1],2,0.001,2.4,8,0xffffff,3,Math.PI/8);
  for(let i=0;i<8;i++)P.push([p[0]+Math.cos(Math.PI/8+i*Math.PI/4)*1.9,p[1]+Math.sin(Math.PI/8+i*Math.PI/4)*1.9]);RAUM.solid(P,0,8.2,{})}}
@@ -665,6 +670,8 @@ zelle(-88,-112,.4);zelle(166,-13,.2);{const[x,z]=[-68,-79];saeule('eisen',x,0,z,
 
 // ================= Licht, Himmel, fertige Netze, Werkstatt innen =================
 const STADT=new THREE.Group(),INNEN=new THREE.Group();scene.add(STADT,INNEN);INNEN.visible=false;
+// Wo zwei Werkstoffe doch einmal genau in einer Ebene liegen, entscheidet diese Reihenfolge (klein = vorn), statt dass sie flimmern.
+const VORN={eisen:.5,fein:1,holz:1,dach:1.5,sandstein:2,putz:2.5,ziegel:3,modern:3,rathaus:3,dom:3,glatt:3.5,blind:4};for(const k in VORN)if(TEX[k]){TEX[k].polygonOffset=true;TEX[k].polygonOffsetFactor=VORN[k]*.25;TEX[k].polygonOffsetUnits=VORN[k]}
 const LAGE={asphalt:-9,rasen:-8,platten:-7,sandboden:-6,gasse:-5};
 function fertig(ziel){let t=0;for(const k in BAU){const N=BAU[k],g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(N.p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(N.n,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(N.u,2));g.setAttribute('color',new THREE.Float32BufferAttribute(N.c,3));
   const m=new THREE.Mesh(g,TEX[k]);m.name=k;const boden=k in LAGE&&TEX[k].depthWrite===false;if(boden)m.renderOrder=LAGE[k];m.receiveShadow=k!=='fern';m.castShadow=!boden&&k!=='fern'&&k!=='decke';m.matrixAutoUpdate=false;ziel.add(m);t+=N.p.length/9}BAU={};return t}
@@ -743,6 +750,59 @@ schild('CHESTER MAKERS\nExchange Workshop',2.6,.8,WX.x+.0,2.75,-7.32,0,{bg:'#1f5
 const TAFEL=(()=>{const c=document.createElement('canvas');c.width=1024;c.height=512;const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;const m=new THREE.Mesh(new THREE.PlaneGeometry(3.2,1.6),new THREE.MeshLambertMaterial({map:t}));m.position.set(WX.x-1.0,1.42,-7.33);INNEN.add(m);return{c,t}})();
 function innen(an){INNEN.visible=an;STADT.visible=!an;SONNE.visible=!an;scene.fog.near=an?40:120;scene.fog.far=an?90:760;INLICHT.intensity=an?1.5:0;INLICHT.position.set(WX.x,3.1,-1);HEMI.intensity=an?.75:lerp(1.0,.95,ABEND)}
 
+// ================= Tauben und Möwen: gegliederte Flügel, Schwarmflug (Baustein für alle Missionen) =================
+// const V=voegel({szene, tauben:24, moewen:5, bahn:(t)=>[x,y,z] Mitte des Taubenschwarms, kreise:[[x,z,h,r],…] für die Möwen}); V.step(t,dt)
+// Jeder Vogel: Rumpf mit Kopf, Schnabel und Schwanzfächer, dazu je Seite Arm- und Handschwinge. Fünf Zeichenaufrufe je Art, egal wie viele Vögel.
+function voegel(o){
+const Vv=(x,y,z)=>new THREE.Vector3(x,y,z),C=c=>new THREE.Color(c).convertSRGBToLinear();
+function sammler(){const P=[],N=[],F=[],v=Vv(0,0,0),n=Vv(0,0,0);return{
+  netz(g,farbe,m){g=g.index?g.toNonIndexed():g;const nm=new THREE.Matrix3().getNormalMatrix(m);for(let i=0;i<g.attributes.position.count;i++){v.fromBufferAttribute(g.attributes.position,i).applyMatrix4(m);n.fromBufferAttribute(g.attributes.normal,i).applyMatrix3(nm).normalize();P.push(v.x,v.y,v.z);N.push(n.x,n.y,n.z);const c=typeof farbe==='function'?farbe(v,n):farbe;F.push(c.r,c.g,c.b)}},
+  dreieck(a,b,c,ca,cb,cc){const e=Vv(b[0]-a[0],b[1]-a[1],b[2]-a[2]),f=Vv(c[0]-a[0],c[1]-a[1],c[2]-a[2]),k=e.cross(f).normalize();for(const[q,r]of[[a,ca],[b,cb],[c,cc]]){P.push(q[0],q[1],q[2]);N.push(k.x,k.y,k.z);F.push(r.r,r.g,r.b)}},
+  fertig(){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));g.setAttribute('color',new THREE.Float32BufferAttribute(F,3));return g}}}
+const M4=(x,y,z,rx,sx,sy,sz)=>new THREE.Matrix4().compose(Vv(x,y,z),new THREE.Quaternion().setFromEuler(new THREE.Euler(rx||0,0,0)),Vv(sx,sy,sz));
+// Rumpf als Drehkörper entlang z: [z, Breite, Höhe, Mitte y]. +z ist vorn.
+function rumpf(s,R,farbe){const n=12,p=(q,i)=>{const a=i/n*Math.PI*2;return[Math.cos(a)*q[1],q[3]+Math.sin(a)*q[2],q[0]]};for(let k=1;k<R.length;k++)for(let i=0;i<n;i++){const a=p(R[k-1],i),b=p(R[k-1],i+1),c=p(R[k],i+1),d=p(R[k],i),f=q=>farbe(q[2],q[1]);s.dreieck(a,b,c,f(a),f(b),f(c));s.dreieck(a,c,d,f(a),f(c),f(d))}}
+// Normalen gleicher Ecken mitteln: Der Rumpf wirkt rund statt kantig
+function glatt(g){const P=g.attributes.position,N=g.attributes.normal,m=new Map();for(let i=0;i<P.count;i++){const k=[P.getX(i),P.getY(i),P.getZ(i)].map(v=>Math.round(v*2e4)).join();let q=m.get(k);if(!q)m.set(k,q=[0,0,0,[]]);q[0]+=N.getX(i);q[1]+=N.getY(i);q[2]+=N.getZ(i);q[3].push(i)}for(const q of m.values()){const l=Math.hypot(q[0],q[1],q[2])||1;for(const i of q[3])N.setXYZ(i,q[0]/l,q[1]/l,q[2]/l)}return g}
+// Flügelteil: Vorder- und Hinterkante als Punktlisten [x, z vorn, z hinten, Wölbung], Farbe nach Ort
+function schwinge(R,farbe){const s=sammler();for(let i=1;i<R.length;i++){const a=R[i-1],b=R[i],T=[0,.3,.65,1];for(let k=1;k<T.length;k++){const q=(r,t)=>[r[0],r[3]*Math.sin(Math.PI*Math.min(1,t*1.3+.12)),r[1]+(r[2]-r[1])*t],A=q(a,T[k-1]),B=q(b,T[k-1]),D=q(b,T[k]),E=q(a,T[k]),f=p=>farbe(p[0],p[2],(T[k-1]+T[k])/2);s.dreieck(A,B,D,f(A),f(B),f(D));s.dreieck(A,D,E,f(A),f(D),f(E))}}return s.fertig()}
+const spiegel=g=>{const h=g.clone(),P=h.attributes.position,N=h.attributes.normal,F=h.attributes.color;for(let i=0;i<P.count;i++){P.setX(i,-P.getX(i));N.setX(i,-N.getX(i))}for(const a of[P,N,F])for(let i=0;i<a.count;i+=3)for(let k=0;k<3;k++){const t=a.array[(i+1)*3+k];a.array[(i+1)*3+k]=a.array[(i+2)*3+k];a.array[(i+2)*3+k]=t}return h};
+// ---------- Stadttaube: 33 cm lang, 66 cm Spannweite ----------
+function taube(){const s=sammler(),grau=C(0x8d98a8),hell=C(0xb4bcc6),dkl=C(0x59626f),hals=C(0x4d7f74),lila=C(0x7d5f86),schw=C(0x2e333b),kopf=C(0x66717f);
+  rumpf(s,[[-.13,.006,.006,.004],[-.10,.026,.022,.003],[-.05,.046,.042,0],[0,.056,.054,-.003],[.045,.052,.052,0],[.078,.038,.040,.010],[.102,.027,.030,.021],[.122,.026,.027,.028],[.142,.021,.021,.029],[.156,.010,.011,.027],[.160,.001,.001,.026]],(z,y)=>z>.112?kopf:z>.07?(y>.01?hals:lila):z<-.06?hell:grau);
+  const k=glatt(s.fertig()),t=sammler();t.netz(new THREE.ConeGeometry(1,1,6),C(0x3b3a3a),M4(0,.024,.170,Math.PI/2+.12,.0055,.026,.0055));for(const q of[-1,1])t.netz(new THREE.SphereGeometry(1,6,5),C(0xe0672c),M4(q*.0225,.032,.134,0,.0045,.0045,.0045));
+  // Schwanzfächer mit dunkler Endbinde
+  for(let i=0;i<8;i++){const a=(i-4)/4*.42,b=(i-3)/4*.42,p=(w,l)=>[Math.sin(w)*l*.95,.004-Math.abs(w)*.006,-.085-Math.cos(w)*l];t.dreieck(p(a,.012),p(b,.012),p(b,.085),grau,grau,grau);t.dreieck(p(a,.012),p(b,.085),p(a,.085),grau,grau,grau);t.dreieck(p(a,.085),p(b,.085),p(b,.125),schw,schw,schw);t.dreieck(p(a,.085),p(b,.125),p(a,.125),schw,schw,schw)}
+  const binde=(x,z,t)=>t>.45&&t<.7?schw:t>=.7?hell:grau;
+  return{k,h:t.fertig(),arm:schwinge([[0,.062,-.070,.012],[.05,.068,-.074,.014],[.10,.078,-.070,.012],[.135,.082,-.062,.009]],binde),hand:schwinge([[0,.082,-.062,.009],[.05,.066,-.064,.007],[.10,.036,-.066,.004],[.145,-.002,-.066,.002],[.180,-.044,-.070,0]],(x,z,t)=>x>.09||t>.7?dkl:t>.3?grau:hell),wx:.030,wy:.022,wz:.012,arml:.135,schlag:7.2,gleit:.32}}
+// ---------- Silbermöwe: 60 cm lang, 1,35 m Spannweite ----------
+function moewe(){const s=sammler(),w=C(0xfafaf6),gr=C(0xb9c1c9),schw=C(0x23262a);
+  rumpf(s,[[-.24,.008,.008,.006],[-.18,.036,.030,.004],[-.09,.070,.064,0],[0,.084,.080,-.004],[.08,.074,.072,0],[.135,.052,.052,.012],[.175,.040,.041,.024],[.210,.038,.038,.031],[.240,.028,.029,.032],[.258,.012,.014,.030],[.262,.001,.001,.028]],()=>w);
+  const k=glatt(s.fertig()),t=sammler();t.netz(new THREE.ConeGeometry(1,1,6),C(0xf0b43a),M4(0,.026,.288,Math.PI/2+.1,.010,.062,.012));for(const q of[-1,1])t.netz(new THREE.SphereGeometry(1,6,5),C(0x2a2418),M4(q*.033,.040,.222,0,.006,.006,.006));
+  for(let i=0;i<6;i++){const a=(i-3)/3*.34,b=(i-2)/3*.34,p=(u,l)=>[Math.sin(u)*l,.006,-.17-Math.cos(u)*l];t.dreieck(p(a,.02),p(b,.02),p(b,.17),w,w,w);t.dreieck(p(a,.02),p(b,.17),p(a,.17),w,w,w)}
+  return{k,h:t.fertig(),arm:schwinge([[0,.085,-.085,.022],[.12,.100,-.080,.024],[.24,.122,-.056,.020],[.30,.126,-.044,.016]],(x,z,t)=>t>.8?w:gr),hand:schwinge([[0,.126,-.044,.016],[.10,.100,-.052,.012],[.20,.050,-.060,.007],[.29,-.010,-.076,.003],[.36,-.078,-.104,0]],(x,z,t)=>x>.21?schw:t>.8?w:gr),wx:.045,wy:.034,wz:.01,arml:.30,schlag:2.5,gleit:.72}}
+const mat=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide});
+function art(b,n){const N=(g)=>{const m=new THREE.InstancedMesh(g,mat,n);m.frustumCulled=false;m.castShadow=false;o.szene.add(m);return m};return{b,n,k:N(b.k),h:N(b.h),a:[N(b.arm),N(spiegel(b.arm))],d:[N(b.hand),N(spiegel(b.hand))]}}
+const O=new THREE.Object3D(),A=new THREE.Object3D(),H=new THREE.Object3D(),_m=new THREE.Matrix4(),_n=new THREE.Matrix4();O.rotation.order='YXZ';A.rotation.order='ZYX';H.rotation.order='ZYX';
+// f: Auslenkung, g: 1 = gleitet
+function setz(T,i,q,t){const b=T.b;O.position.set(q.x,q.y,q.z);O.rotation.set(-q.steig,q.th,q.roll);O.scale.setScalar(q.gr);O.updateMatrix();T.k.setMatrixAt(i,O.matrix);T.h.setMatrixAt(i,O.matrix);
+  const s=Math.sin(q.ph),c=Math.cos(q.ph),k=1-q.gl,auf=k*(.12+s*.72)+q.gl*.13,hand=k*(-.10+Math.max(0,-c)*-.75+Math.max(0,c)*.12)-q.gl*.16,zug=k*Math.max(0,-c)*.42;    // Beim Aufschlag klappt die Handschwinge ein
+  for(const e of[0,1]){const v=e?-1:1;A.position.set(v*b.wx,b.wy,b.wz);A.rotation.set(-c*.18*k,v*zug*.5,v*auf);A.updateMatrix();_m.multiplyMatrices(O.matrix,A.matrix);T.a[e].setMatrixAt(i,_m);H.position.set(v*b.arml,0,0);H.rotation.set(-c*.22*k,v*zug,v*hand);H.updateMatrix();_n.multiplyMatrices(_m,H.matrix);T.d[e].setMatrixAt(i,_n)}}
+const fertig=T=>{for(const m of[T.k,T.h,...T.a,...T.d])m.instanceMatrix.needsUpdate=true};
+const z=(i,k)=>{const v=Math.sin(i*127.1+k*311.7)*43758.5453;return v-Math.floor(v)};
+const Tt=art(taube(),o.tauben||24),Tm=art(moewe(),o.moewen||5),VT=[],VM=[];
+for(let i=0;i<Tt.n;i++)VT.push({i,ph:z(i,1)*6,gr:.94+z(i,2)*.12,gl:0,roll:0,steig:0,th:0,x:0,y:0,z:0,neu:1,r:[(z(i,3)-.5)*7,(z(i,4)-.5)*2.8,(z(i,5)-.5)*9],f:[.23+z(i,6)*.3,.31+z(i,7)*.3,.19+z(i,8)*.3]});
+for(let i=0;i<Tm.n;i++)VM.push({i,ph:z(i,11)*6,gr:.95+z(i,12)*.1,gl:1,roll:0,steig:0,th:0,x:0,y:0,z:0,neu:1,k:o.kreise[i%o.kreise.length],a:i*2.4,v:.16+.05*z(i,13)});
+// Blick, Steigung und Schräglage folgen aus der Bewegung, darum neigen sich die Vögel in jede Kurve
+function flug(T,q,x,y,zz,t,dt){if(q.neu||dt<=0||Math.hypot(x-q.x,zz-q.z)>12){if(!q.neu&&dt<=0){setz(T,q.i,q,t);return}q.x=x;q.y=y;q.z=zz;q.neu=0;setz(T,q.i,q,t);return}
+  const vx=(x-q.x)/dt,vy=(y-q.y)/dt,vz=(zz-q.z)/dt,h=Math.hypot(vx,vz),th=Math.atan2(vx,vz);let d=q.erst===undefined?0:Math.atan2(Math.sin(th-q.th),Math.cos(th-q.th));if(q.erst===undefined){q.th=th;q.erst=1}const e=1-Math.exp(-dt*6);q.th+=d*e;const kurve=d*e/dt;q.roll+=(cl(-kurve*h/9.8*.9,-.85,.85)-q.roll)*(1-Math.exp(-dt*3));q.steig+=(cl(Math.atan2(vy,h),-.6,.6)-q.steig)*(1-Math.exp(-dt*3));q.x=x;q.y=y;q.z=zz;
+  // Steigen: kräftig schlagen, Sinken: gleiten
+  const will=vy>.5?0:Math.sin(t*(.5+.13*(q.i%5))+q.i*1.7)>1-2*T.b.gleit||vy<-1.1?1:0;q.gl+=(will-q.gl)*(1-Math.exp(-dt*5));q.ph+=dt*T.b.schlag*6.283*(1-.35*q.gl)*(vy>.5?1.12:1);setz(T,q.i,q,t)}
+const cl=(v,a,b)=>v<a?a:v>b?b:v;
+return{VT,VM,Tt,Tm,step(t,dt){for(const q of VT){const s=t-q.i*.012,m=o.bahn(s),n=o.bahn(s+.4),l=Math.hypot(n[0]-m[0],n[2]-m[2])||1,ux=(n[0]-m[0])/l,uz=(n[2]-m[2])/l,a=q.r[0]*(1+.25*Math.sin(t*.21))+1.1*Math.sin(t*q.f[0]*2+q.i),b=q.r[2]*(1+.2*Math.sin(t*.17+1))+1.3*Math.sin(t*q.f[2]*2+q.i*2);
+    flug(Tt,q,m[0]+uz*a+ux*b,m[1]+q.r[1]+.5*Math.sin(t*q.f[1]*2.2+q.i*3),m[2]-ux*a+uz*b,t,dt)}fertig(Tt);
+  for(const q of VM){const a=q.a+t*q.v,[cx,cz,h,r]=q.k;flug(Tm,q,cx+Math.cos(a)*r+4*Math.sin(t*.11+q.i),h+q.i*1.3+1.6*Math.sin(t*.23+q.a),cz+Math.sin(a)*r*.8+4*Math.cos(t*.13+q.i),t,dt)}fertig(Tm)}}}
+
 // ================= Figuren, Passanten, Möwen =================
 function figur(o){const g=new THREE.Group(),L=c=>new THREE.MeshLambertMaterial({color:new THREE.Color(c).convertSRGBToLinear()}),add=(p,geo,mat,x,y,z)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);if(!TOUCH)m.castShadow=true;p.add(m);return m};
   const jk=L(o.jacke),hs=L(o.hose),ht=L(o.haut),hr=L(o.haar),sc=L(o.schuh||0xf0efe9),ak=L(o.akzent);
@@ -781,17 +841,23 @@ const LEUTE=(()=>{const N=TOUCH?22:44,m=new THREE.MeshLambertMaterial({color:0xf
   const gew=[];LN.forEach((l,i)=>{const n=l.y?1:Math.max(1,Math.round(l.l.g/60));for(let k=0;k<n;k++)gew.push(i)});
   for(let i=0;i<N;i++){const l=LN[gew[i%gew.length]],col=(q,a)=>{c.set(a[rz()*a.length|0]).convertSRGBToLinear();q.setColorAt(i,c)};P.push({l,s:l.l.g*(.05+.9*rz()),d:rz()<.5?1:-1,v:1+rz()*.5,o:(rz()-.5)*2*l.o,ph:rz()*6,gr:.92+rz()*.14,cur:1,x:0,z:0});col(T,JA);T.getColorAt(i,c);Sx.setColorAt(i,c);col(K,HU);col(H,HA);c.set(HO[rz()*4|0]).convertSRGBToLinear();B.setColorAt(i*2,c);B.setColorAt(i*2+1,c);T.getColorAt(i,c);A.setColorAt(i*2,c);A.setColorAt(i*2+1,c);c.set(0x2a2522).convertSRGBToLinear();F.setColorAt(i*2,c);F.setColorAt(i*2+1,c)}
   const M=new THREE.Matrix4(),O=new THREE.Object3D(),Q=new THREE.Object3D();O.add(Q);
-  return{P,step(dt,px,py,pz){P.forEach((p,i)=>{const l=p.l.l;let k=1;const dd=Math.hypot(p.x-px,p.z-pz);if(dd<1.5&&Math.abs(p.l.y-py)<1.2)k=0;p.cur+=(k-p.cur)*Math.min(1,dt*6);p.s+=p.d*p.v*dt*p.cur;if(p.s<1.2){p.s=1.2;p.d=1}if(p.s>l.g-1.2){p.s=l.g-1.2;p.d=-1}
-      let j=0;while(j<l.pts.length-2&&p.s>l.L[j+1])j++;const a=l.pts[j],b=l.pts[j+1],t=(p.s-l.L[j])/(l.L[j+1]-l.L[j]),ux=(b[0]-a[0])/(l.L[j+1]-l.L[j]),uz=(b[1]-a[1])/(l.L[j+1]-l.L[j]),x=lerp(a[0],b[0],t)-uz*p.o,z=lerp(a[1],b[1],t)+ux*p.o;
+  // Ausweichen: seitlich an der Figur und an Entgegenkommenden vorbei, notfalls stehen bleiben, nach zwei Sekunden umdrehen
+  const PL=.95;function ausweichen(p,i,dt,px,py,pz,ux,uz,mx,mz){if(p.av===undefined){p.av=0;p.halt=0;p.wart=0}let will=null,halt=0;const grenze=p.l.o+(p.l.y?.25:.9),geht=q=>Math.abs(p.o+q)<=grenze&&!(!p.l.y&&RAUM.fest(mx-uz*(p.o+q),.9,mz+ux*(p.o+q),.28));
+    const pruef=(qx,qz,weit,R)=>{const dx=qx-p.x,dz=qz-p.z,vor=(dx*ux+dz*uz)*p.d,lat=dz*ux-dx*uz;if(vor<-.7||vor>weit||Math.abs(lat)>=R)return;const a=p.av+lat-R,b=p.av+lat+R,erst=lat>0?a:b,dann=lat>0?b:a;if(geht(erst))will=erst;else if(geht(dann)&&vor>.9)will=dann;else if(vor>0)halt=1;if(vor>0&&vor<.75&&Math.abs(lat)<.5)halt=1};
+    for(let j=0;j<P.length;j++){const q=P[j];if(j===i||q.l.y!==p.l.y||Math.abs(q.x-p.x)>1.6||Math.abs(q.z-p.z)>1.6||q.d===p.d&&q.l===p.l&&j>i)continue;pruef(q.x,q.z,1.4,.6)}
+    if(Math.abs(p.l.y-py)<1.2&&Math.abs(px-p.x)<3&&Math.abs(pz-p.z)<3)pruef(px,pz,2.8,PL);
+    p.halt=halt;p.wart=halt?p.wart+dt:0;if(p.wart>2){p.d*=-1;p.wart=0;p.halt=0}
+    const z=will===null?0:will,v=(will===null?.7:2.4)*dt;p.av+=clamp(z-p.av,-v,v)}
+  return{P,step(dt,px,py,pz){P.forEach((p,i)=>{const l=p.l.l;p.cur+=((p.halt?0:1)-p.cur)*Math.min(1,dt*6);p.s+=p.d*p.v*dt*p.cur;if(p.s<1.2){p.s=1.2;p.d=1}if(p.s>l.g-1.2){p.s=l.g-1.2;p.d=-1}
+      let j=0;while(j<l.pts.length-2&&p.s>l.L[j+1])j++;const a=l.pts[j],b=l.pts[j+1],t=(p.s-l.L[j])/(l.L[j+1]-l.L[j]),ux=(b[0]-a[0])/(l.L[j+1]-l.L[j]),uz=(b[1]-a[1])/(l.L[j+1]-l.L[j]),mx=lerp(a[0],b[0],t),mz=lerp(a[1],b[1],t);ausweichen(p,i,dt,px,py,pz,ux,uz,mx,mz);const x=mx-uz*(p.o+p.av),z=mz+ux*(p.o+p.av);
       if(p.th===undefined){p.x=x;p.z=z;p.th=Math.atan2(ux*p.d,uz*p.d)}p.x+=(x-p.x)*Math.min(1,dt*4+(dt?0:1));p.z+=(z-p.z)*Math.min(1,dt*4+(dt?0:1));let w=Math.atan2(ux*p.d,uz*p.d)-p.th;w=Math.atan2(Math.sin(w),Math.cos(w));p.th+=w*Math.min(1,dt*5);
       p.ph+=p.v*p.cur*dt*4.4;const s=Math.sin(p.ph)*p.cur;let y=p.l.y;O.scale.setScalar(p.gr);
       // Weicht vor Hindernissen und Treppen aus, indem er kurz unsichtbar bleibt, wenn die Figur im Bild feststecken würde
       const zu=!p.l.y&&RAUM.fest(p.x,.9,p.z,.25);p.zu=zu;if(zu)y=-40;O.position.set(p.x,y+Math.abs(Math.cos(p.ph))*.03*p.cur,p.z);O.rotation.y=p.th;O.updateMatrix();for(const q of[T,Sx,K,H])q.setMatrixAt(i,O.matrix);
       for(const e of[0,1]){const f=e?1:-1;Q.position.set(f*.09,.9,0);Q.rotation.set(s*f*.5,0,0);Q.updateMatrix();M.multiplyMatrices(O.matrix,Q.matrix);B.setMatrixAt(i*2+e,M);F.setMatrixAt(i*2+e,M);Q.position.set(f*.235,1.5,0);Q.rotation.set(-s*f*.45,0,f*.08);Q.updateMatrix();M.multiplyMatrices(O.matrix,Q.matrix);A.setMatrixAt(i*2+e,M)}});
     for(const q of[T,Sx,K,H,B,F,A])q.instanceMatrix.needsUpdate=true}}})();
-// ---------- Möwen kreisen über dem Kreuz und dem Rathausplatz ----------
-const MOEWEN=(()=>{const N=9,m=new THREE.MeshLambertMaterial({color:0xf6f6f4,side:THREE.DoubleSide}),d=new THREE.MeshLambertMaterial({color:0xaab2ba,side:THREE.DoubleSide});const A=[];for(let i=0;i<N;i++){const g=new THREE.Group(),k=new THREE.Mesh(new THREE.SphereGeometry(.13,8,6),m);k.scale.set(.8,.75,2.1);g.add(k);const F=[-1,1].map(s=>{const q=new THREE.BufferGeometry();q.setAttribute('position',new THREE.Float32BufferAttribute([0,0,.14,s*.42,.03,.1,0,0,-.12,s*.42,.03,.1,s*.42,.03,-.06,0,0,-.12,s*.42,.03,.1,s*.85,0,-.12,s*.42,.03,-.06],3));q.computeVertexNormals();const f=new THREE.Mesh(q,d);g.add(f);return f});STADT.add(g);A.push({g,F,r:14+i*4,c:i%2?[-90,-110]:[-30,40],h:17+i*1.7,a:i*1.9,v:.22+.03*(i%4)})}
-  return{step(t){for(const b of A){const a=b.a+t*b.v;b.g.position.set(b.c[0]+Math.cos(a)*b.r,b.h+Math.sin(t*.4+b.a)*1.5,b.c[1]+Math.sin(a)*b.r);b.g.rotation.set(0,-a,.25);const f=Math.sin(t*(5+b.v*4)+b.a)*(Math.sin(t*.5+b.a)>0?.55:.12);b.F[0].rotation.z=-f;b.F[1].rotation.z=f}}}})();
+// ---------- Taubenschwarm über Eastgate und Kreuz, Möwen höher über Rathausplatz und Altstadt ----------
+const MOEWEN=voegel({szene:STADT,tauben:TOUCH?16:28,moewen:TOUCH?4:6,bahn:t=>{const x=60+88*Math.sin(t*.083);return[x,24+2.6*Math.sin(t*.19)+1.2*Math.sin(t*.31+1),41-.34*x-26+11*Math.sin(t*.127+.6)]},kreise:[[-60,-60,33,26],[-30,45,31,22],[150,20,32,30]]});
 
 // ================= Spielfigur, Kamera, Grafikstufen =================
 const du=figur({jacke:0xf2b431,hose:0x2b3a5e,haut:0xd9a57c,haar:0x3a2417,akzent:0x2f7f78,lang:1});
@@ -813,6 +879,10 @@ function laufen(dt,lock){
   const b=RAUM.boden(car.x,car.z,car.y);if(car.y>b+.01){car.vy-=dt*14;car.y=Math.max(b,car.y+car.vy*dt)}else car.vy=0;
   if(car.seiteT>0){car.seiteT-=dt;if(car.seiteT<=0)car.seite=0}
   car.weg+=ds;car.echt=dt>0?ds/dt:0;const p0=Math.floor(car.ph/Math.PI);if(car.v>.1||ds>0)du.gang(Math.min(car.v,car.echt+.4),ds,car);else du.gang(0,0,car);if(Math.floor(car.ph/Math.PI)!==p0&&ds>0)sfx.schritt(car.y>2&&car.y<3)}
+// Personen sind weich: Die Figur gleitet an ihnen vorbei. Lässt eine Wand keinen Platz, kommt man trotzdem durch, niemand versperrt Tore oder Treppen.
+function vorbei(){let n=0;const schieb=(x,z,R)=>{const dx=car.x-x,dz=car.z-z,d=Math.hypot(dx,dz);if(d>=R||n>3)return;n++;const l=d||1,k=d<.02?0:car.v>.1?.45*(Math.sin(car.th)*dz-Math.cos(car.th)*dx>0?-1:1):0,w=Math.atan2(d<.02?1:dx/l,d<.02?0:dz/l)+k,r=schrittWeg(car.x,car.z,Math.sin(w)*(R-d),Math.cos(w)*(R-d));if(Math.abs(RAUM.boden(r.x,r.z,car.y)-car.y)<.3){car.x=r.x;car.z=r.z}};
+  if(!car.innen)for(const p of LEUTE.P)if(!p.zu&&Math.abs(p.l.y-car.y)<1.2&&Math.abs(p.x-car.x)<.6&&Math.abs(p.z-car.z)<.6)schieb(p.x,p.z,.52);
+  for(const k in NPC){const q=NPC[k];if(q.visible&&(k==='rhys')===car.innen&&Math.abs(q.position.y-car.y)<1.2)schieb(q.position.x,q.position.z,.56)}}
 function zeichne(){du.position.set(car.x,car.y,car.z);du.rotation.y=car.th}
 function kamera(dt){const cp=Math.cos(LOOK.pitch),sp=Math.sin(LOOK.pitch),sx=Math.sin(LOOK.yaw),sz=Math.cos(LOOK.yaw);camY+=(car.y-camY)*(1-Math.exp(-dt*12));if(Math.abs(camY-car.y)>3)camY=car.y;const y0=camY+1.58;let ziel=TOUCH?4.6:4.2;
   if(sp<0)ziel=Math.min(ziel,(y0-camY-.3)/-sp);const zu=d=>car.innen?(Math.abs(car.x-sx*cp*d-WX.x)>4.9||Math.abs(car.z-sz*cp*d)>7.1||y0+sp*d>3.4):RAUM.fest(car.x-sx*cp*d,y0+sp*d,car.z-sz*cp*d,.22);
@@ -865,8 +935,6 @@ const TIPPS={
  rolle:{n:'Umlenkrolle',spur:'rolle',t:['Frag den Küster (verger) nach der Umlenkrolle. Er steht an der Kathedrale.','„South door“: Auf dem Stadtplan ist Norden oben. An welcher Seite der Kathedrale musst du dann suchen? Und „north“ heißt von der Uhr aus auf dem Plan nach oben.','„Follow the river east and take the second bridge“: erst die Himmelsrichtung auf dem Plan suchen, dann unterwegs abzählen, was im Satz gezählt wird.']},
  turm:{n:'Umlenkrolle',spur:'rolle',t:['Den Schlüssel hast du. Jetzt brauchst du den Turm, in dem die Glocken wirklich hängen.','„On its own, next to the wall“: Welcher Turm ist an kein anderes Gebäude angebaut? Oben von der Mauer sieht man so etwas besser als von unten.','„The house that stands on its own, next to the station“ teilt keine Wand mit einem Nachbarn und hat den Bahnhof daneben. Beides muss stimmen.']},
  okay:{n:'Genehmigung',spur:'okay',t:['Hol die Genehmigung am Rathaus (Town Hall). Die Sachbearbeiterin steht oben auf der Treppe.','„Striped“ heißt gestreift, „spire“ Turmspitze. Such am großen Platz im Norden nach so einer Fassade. Und überleg beim Fragen, was im Englischen nach Bitte klingt und was nach Befehl.','Am Kiosk: „Give me a ticket“ gibt schlechte Laune, „Could I have a ticket, please?“ ein Ticket. Und „become“ heißt werden, nicht bekommen.']},
- formb:{n:'Genehmigung',spur:'okay',t:['Du brauchst Formular B. Der Stadtausrufer (town crier) hat welche.','„He’s at the Cross“: Das ist ein Ort in der Stadt, an dem sich die alten Straßen treffen. Der Name steht auf dem Stadtplan. Den Mann mit der Glocke hörst du, bevor du ihn siehst.','„She’s at the Circus“ hat in London nichts mit Clowns zu tun. Piccadilly Circus ist ein Platz. Bei großgeschriebenen Orten hilft der Stadtplan mehr als das Wörterbuch.']},
- formb2:{n:'Genehmigung',spur:'okay',t:['Mit Formular B zurück zur Sachbearbeiterin am Rathaus.','Gleiche Frage, anderer Ton: Welche deiner Antworten ist eine Bitte? Und wenn sie nach der Höhe fragt, denk an die Lieferwagen.','Eine Brücke für Laster mit 3,80 m Höhe baut man nicht genau 3,80 m hoch, sondern mit Luft darüber.']},
  seil:{n:'Seil',spur:'seil',t:['Das Seil verkauft Mrs Harker oben auf der Row. Vorher lohnt es sich zu wissen, wie weit es von der Uhr bis zum Cross ist.','Achte auf die Schilder über den Türen: kettle = Kessel, boot = Stiefel, key = Schlüssel. Kommen sie in falscher Reihenfolge, läufst du in die falsche Richtung. Für die Strecke: Schrittzähler an der Uhr starten und am Cross stoppen, oder den Maßstab auf dem Stadtplan benutzen.','80 Schritte mit je 0,75 m sind 80 · 0,75 = 60 m. Dazu 6 m für die Knoten, macht 66 m Seil.']},
  kauf:{n:'Seillänge',t:['Stell ein, wie viele Meter du kaufst: die Strecke von der Uhr bis zum Pfosten am Cross und 6 m für die Knoten.','Fehlt dir die Strecke? Entweder Schritte mal 0,75 m, oder auf dem Stadtplan: Wie oft passt das 50-m-Stück vom Maßstab zwischen die beiden gelben Punkte? Etwas zu viel Seil ist besser als zu wenig, solange das Geld reicht.','80 Schritte mit je 0,75 m sind 60 m. Dazu 6 m für die Knoten, macht 66 m Seil für 66 Pfund.']},
  werk:{n:'Werkstatt',spur:'werk',t:['Du hast alles. Bring es in die Werkstatt zu Rhys in der Bridge Street.','„Ground level“ heißt auf Straßenhöhe, also nicht auf die Row steigen. „Near the Cross“: Fang am Cross an und such die Bridge Street auf dem Stadtplan. Welche Tür hat oben einen Bogen?','„Second floor, red door, square window“: erst die Etage, dann die Farbe, dann die Form. So bleibt am Ende eine Tür übrig.']},
@@ -879,6 +947,82 @@ const TIPPS={
  messen:{n:'Strecke messen',t:['Finde heraus, wie viele Meter es von einem gelben Punkt zum anderen sind.','Unten im Plan steht ein Maßstab. Wie oft passt sein 50-m-Stück zwischen die Punkte? Auch die feinen Kästchen helfen, jedes ist 50 m breit. Oder du läufst die Strecke mit dem Schrittzähler ab.','Passt das 50-m-Stück zweimal hinein und bleibt noch die Hälfte übrig, sind es 50 + 50 + 25 = 125 m.']},
  frei:{n:'Freie Stadt',t:['Deinen Platz im Team hast du. Bei Rhys warten noch zwei Straßen, und in der Stadt liegen 8 Ziegel der 20. Legion.','Für jede neue Straße brauchst du eine neue Messung. Ziegel gibt es auf allen drei Etagen, am liebsten dort, wo man sonst vorbeiläuft.','100 m Strecke, oben 9 m, unten 5 m: 4 m Unterschied, also 4 %. Seil: 106 m.']}};
 
+// ================= Goldspur: fließender Goldstaub zum Ziel (Baustein für alle Missionen) =================
+// Aussehen aus der Mond-Mission (spur.js dort, für die Mondkugel), hier für ebene Welten mit Treppen und Stockwerken.
+// const GS=goldspur({scene, renderer, V, frei, punkte});  frei(x,z,y): Kann man hier stehen, ohne eine Wand zu berühren?
+// Jedes Bild: GS.lege(dt, weg, p, tag)
+//   weg: Liste [[x,y,z],…] mit Punkten etwa alle 0,3 bis 1 m vom Start zum Ziel, oder null. Neuer Weg = neue Liste.
+//   p: [x,y,z] der Figur. tag: 0 = Nacht, 1 = heller Tag (dann kräftiger und mit dunklem Saum, sonst geht Gold auf hellem Stein unter).
+// Ein Band und eine Punktwolke, also zwei Zeichenaufrufe. Kein Bestandteil bekommt oder wirft Schatten.
+function goldspur(o){
+const cl=(v,a,b)=>v<a?a:v>b?b:v,st=t=>t*t*(3-2*t);
+const N1=72,DS=.32,LANG=17,BREIT=.62,NP=o.punkte||150,HINTEN=3.2,SCHWUNG=1.45,WELLE=.6;
+// ---------- Weg vorbereiten: Länge, Querrichtung und seitlicher Platz je Punkt ----------
+let W=null;
+function bereite(P){const n=P.length,L=[0],Q=[],F=new Float32Array(n).fill(-1),H=[];for(let i=1;i<n;i++)L[i]=L[i-1]+Math.hypot(P[i][0]-P[i-1][0],P[i][2]-P[i-1][2]);
+  for(let i=0;i<n;i++){const a=P[Math.max(0,i-1)],b=P[Math.min(n-1,i+1)],l=Math.hypot(b[0]-a[0],b[2]-a[2])||1;Q[i]=[-(b[2]-a[2])/l,(b[0]-a[0])/l];H[i]=[-2,-1,0,1,2].some(k=>P[i+k]&&Math.abs(P[i+k][1]-P[i][1])>.02)}
+  return{P,L,Q,F,H,i:0,ges:L[n-1]}}
+// Platz zu beiden Seiten, erst gerechnet, wenn die Spur dort liegt. Auf Treppen schwingt sie nicht.
+function platz(w,i){if(w.F[i]>=0)return w.F[i];if(w.H[i])return w.F[i]=0;const p=w.P[i],q=w.Q[i];let d=SCHWUNG+BREIT;for(const s of[-1,1])for(let k=.35;k<d;k+=.35)if(!o.frei(p[0]+q[0]*k*s,p[2]+q[1]*k*s,p[1])){d=Math.max(0,k-.35);break}return w.F[i]=cl(d-BREIT*.55,0,SCHWUNG)}
+const stelle=(w,s)=>{let i=w.i;while(i<w.L.length-2&&w.L[i+1]<s)i++;while(i>0&&w.L[i]>s)i--;w.i=i;return i};
+// ---------- Stützpunkte im sichtbaren Stück ----------
+const pkt=Array.from({length:N1},()=>[0,0,0]),quer=pkt.map(()=>[0,0]),lauf=new Float32Array(N1),frei=new Float32Array(N1),halb=new Float32Array(N1);let s0=0,ab=[0,0];
+function lageStuetz(p){const w=W,P=w.P,Lg=w.L;
+  // Fußpunkt der Figur auf dem Weg, nahe der letzten Stelle gesucht
+  let d=1e9,s=s0;for(let i=0;i<P.length-1;i++){if(Lg[i+1]<s0-6||Lg[i]>s0+14)continue;const a=P[i],b=P[i+1],ex=b[0]-a[0],ez=b[2]-a[2],l=ex*ex+ez*ez||1,t=cl(((p[0]-a[0])*ex+(p[2]-a[2])*ez)/l,0,1),y=a[1]+(b[1]-a[1])*t,e=Math.hypot(p[0]-a[0]-ex*t,p[2]-a[2]-ez*t)+Math.abs(y-p[1])*2;if(e<d){d=e;s=Lg[i]+Math.sqrt(l)*t;ab=[p[0]-a[0]-ex*t,p[2]-a[2]-ez*t]}}
+  s0=s;const rest=w.ges-s0;let n=0;w.i=0;
+  // Neben dem Weg beginnt die Spur bei der Figur und schwenkt nach etwa drei Metern auf den Weg ein, wenn dazwischen Platz ist
+  const al=Math.hypot(ab[0],ab[1]);let ok=al<3.2;if(ok&&al>.4){const i=stelle(w,Math.min(w.ges,s0+2.5)),z=P[i];for(let k=1;k<6&&ok;k++)ok=o.frei(p[0]+(z[0]-p[0])*k/6,p[2]+(z[2]-p[2])*k/6,p[1])}if(!ok)ab=[0,0];
+  for(let u=-HINTEN;n<N1&&u<=Math.min(rest,LANG+1);u+=DS,n++){const q=s0+u,i=stelle(w,cl(q,0,w.ges)),a=P[i],b=P[i+1]||a,l=(Lg[i+1]-Lg[i])||1,t=cl((q-Lg[i])/l,q<0?-20:0,1),k=Math.exp(-(u*u)/7),r=pkt[n];r[0]=a[0]+(b[0]-a[0])*t+ab[0]*k;r[2]=a[2]+(b[2]-a[2])*t+ab[1]*k;r[1]=q<0?a[1]:a[1]+(b[1]-a[1])*t;halb[n]=w.H[i]?1:0;lauf[n]=u;frei[n]=q<0?0:platz(w,i)}
+  if(n<4)return{n,rest};
+  for(let g=0;g<6;g++)for(let i=1;i<n-1;i++){pkt[i][0]=(pkt[i-1][0]+2*pkt[i][0]+pkt[i+1][0])/4;pkt[i][2]=(pkt[i-1][2]+2*pkt[i][2]+pkt[i+1][2])/4}
+  for(let g=0;g<8;g++)for(let i=1;i<n-1;i++)frei[i]=Math.min(frei[i],(frei[i-1]+frei[i+1])/2+.03);
+  richten(n);for(let i=0;i<n;i++){const f=frei[i]*st(cl((rest-lauf[i])/2.4,0,1))*Math.sin((rest-lauf[i])*WELLE);pkt[i][0]+=quer[i][0]*f;pkt[i][2]+=quer[i][1]*f}richten(n);return{n,rest}}
+function richten(n){for(let i=0;i<n;i++){const a=pkt[Math.max(0,i-1)],b=pkt[Math.min(n-1,i+1)],l=Math.hypot(b[0]-a[0],b[2]-a[2])||1;quer[i][0]=-(b[2]-a[2])/l;quer[i][1]=(b[0]-a[0])/l}}
+// ---------- Band ----------
+const pos=new Float32Array(N1*9),dat=new Float32Array(N1*9),bandG=new THREE.BufferGeometry(),ix=[];for(let i=1;i<N1;i++)for(const k of[0,1]){const q=i*3+k;ix.push(q-3,q-2,q,q-2,q+1,q)}
+bandG.setIndex(ix);bandG.setAttribute('position',new THREE.BufferAttribute(pos,3).setUsage(THREE.DynamicDrawUsage));bandG.setAttribute('dat',new THREE.BufferAttribute(dat,3).setUsage(THREE.DynamicDrawUsage));
+const misch={transparent:true,depthWrite:false,blending:THREE.CustomBlending,blendEquation:THREE.AddEquation,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor};
+const U={zeit:{value:0},an:{value:0},lang:{value:LANG},px:{value:1},tag:{value:0}};
+const bandM=new THREE.ShaderMaterial(Object.assign({uniforms:U,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4,
+  vertexShader:'attribute vec3 dat;varying vec3 d;void main(){d=dat;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader:`precision highp float;uniform float zeit,an,lang,tag;varying vec3 d;
+float h(vec2 p){p=fract(p*vec2(.1031,.1130));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x*37.);}
+float korn(vec2 p,float g){vec2 z=floor(p),f=fract(p)-.5;float r=h(z);f+=(vec2(h(z+7.),h(z+19.))-.5)*.5;return smoothstep(.34,.08,length(f))*step(g,r)*(.55+.45*sin(zeit*(2.+4.*r)+r*40.));}
+void main(){float x=abs(d.x),fl=d.y+zeit*2.6;
+  float w=fract((fl-x*x*1.1)/3.2),kopf=smoothstep(0.,.05,w)*pow(1.-w,1.9);            // Welle: vorn hell und spitz, nach hinten auslaufend
+  float schmal=mix(.42,1.,kopf),q=1.-smoothstep(0.,1.,x/schmal);
+  float k=korn(vec2(fl*7.,d.x*4.6),.45)+korn(vec2(fl*13.+5.,d.x*8.+3.),.55);
+  float ein=smoothstep(-3.4,1.4,d.z)*(1.-smoothstep(lang*.55,lang,d.z))*an;
+  float a=q*(.2+.62*kopf)*ein,g=k*(1.-x)*(.3+.9*kopf)*ein;
+  vec3 nacht=mix(vec3(1.,.6,.1),vec3(1.,.83,.36),kopf*q);vec4 n=vec4(nacht*a+vec3(1.,.86,.5)*g*.75,min(1.,a+g*.45));
+  // Am Tag deckend statt leuchtend: bernsteinbrauner Saum, sattes Gold, helle Körner
+  float at=(1.-smoothstep(.25,1.,x/mix(.62,1.,kopf)))*(.5+.45*kopf)*ein,gt=min(1.,g*1.5);
+  vec3 ft=mix(vec3(.66,.30,.0),mix(vec3(.93,.56,.02),vec3(1.,.76,.12),kopf),smoothstep(.1,.75,q+.25*kopf));
+  vec4 t=vec4(ft*at,at);t=mix(t,vec4(1.,.95,.62,1.),gt*.85*min(1.,at*2.));
+  gl_FragColor=mix(n,t,tag);}`},misch));
+const band=new THREE.Mesh(bandG,bandM);band.frustumCulled=false;band.visible=false;band.renderOrder=2;o.scene.add(band);
+// ---------- Goldstaub darüber ----------
+const pp=new Float32Array(NP*3),pa=new Float32Array(NP*2),punktG=new THREE.BufferGeometry();punktG.setAttribute('position',new THREE.BufferAttribute(pp,3).setUsage(THREE.DynamicDrawUsage));punktG.setAttribute('sg',new THREE.BufferAttribute(pa,2).setUsage(THREE.DynamicDrawUsage));
+const punktM=new THREE.ShaderMaterial(Object.assign({uniforms:U,
+  vertexShader:'attribute vec2 sg;uniform float px,tag;varying float a;void main(){a=sg.x;vec4 v=modelViewMatrix*vec4(position,1.);gl_PointSize=clamp(sg.y*(1.-.28*tag)*px/-v.z,1.5+tag,28.);gl_Position=projectionMatrix*v;}',
+  fragmentShader:`precision highp float;uniform float an,tag;varying float a;void main(){float r=length(gl_PointCoord-.5)*2.,k=smoothstep(1.,0.,r),b=k*k*a*an;
+  vec4 n=vec4(mix(vec3(1.,.66,.16),vec3(1.,.95,.75),k*k)*b,b*.55);
+  float bt=smoothstep(0.,.6,k)*a*an;vec4 t=vec4(mix(vec3(.80,.42,.0),vec3(1.,.93,.5),smoothstep(.2,.75,k)),1.)*bt;gl_FragColor=mix(n,t,tag);}`},misch));
+const punkte=new THREE.Points(punktG,punktM);punkte.frustumCulled=false;punkte.visible=false;punkte.renderOrder=3;o.scene.add(punkte);
+const korn=Array.from({length:NP},()=>({u:Math.random()*(LANG+HINTEN),q:(Math.random()+Math.random()-1)*BREIT*1.15,h:.06+Math.pow(Math.random(),2)*1.1,v:2.1+Math.random()*1.3,g:.045+Math.random()*.075,f:Math.random()*6.3}));
+let zeit=0,an=0;const hoch=i=>pkt[i][1]+(halb[i]?.24:.06);
+function lege(dt,weg,p,tag){zeit+=dt;if(!weg||weg.length<3)W=null;else if(!W||W.P!==weg){W=bereite(weg);s0=0;let b=1e9;weg.forEach((q,i)=>{const d=Math.hypot(q[0]-p[0],q[2]-p[2])+Math.abs(q[1]-p[1])*2;if(d<b){b=d;s0=W.L[i]}});if(band.visible===false)an=0}
+  const w=W&&lageStuetz(p);if(!w||w.n<7){an=0;band.visible=punkte.visible=false;return}
+  an=Math.min(1,an+dt*2.2);band.visible=punkte.visible=true;const n=w.n,ges=lauf[n-1],lang=Math.min(LANG,ges);U.zeit.value=zeit%4000;U.an.value=an;U.tag.value=tag||0;U.lang.value=ges<LANG?ges*1.35:LANG;U.px.value=o.renderer.domElement.height*.9;
+  for(let i=0;i<N1;i++){const j=Math.min(i,n-1),y=hoch(j);for(let k=0;k<3;k++){const c=(i*3+k)*3;pos[c]=pkt[j][0]+quer[j][0]*(k-1)*BREIT;pos[c+1]=y;pos[c+2]=pkt[j][2]+quer[j][1]*(k-1)*BREIT;dat[c]=k-1;dat[c+1]=w.rest-lauf[j];dat[c+2]=lauf[j]}}
+  bandG.attributes.position.needsUpdate=bandG.attributes.dat.needsUpdate=true;bandG.setDrawRange(0,(n-1)*12);
+  const unten=w.rest-lang,ganz=lang+HINTEN;for(let i=0;i<NP;i++){const t=korn[i];t.u-=dt*t.v;t.u=unten+(((t.u-unten)%ganz)+ganz)%ganz;const s=w.rest-t.u,f=cl((s+HINTEN)/DS,0,n-1.001),j=f|0,k=f-j,a=pkt[j],b=pkt[j+1],q=t.q+.12*Math.sin(zeit*1.3+t.f);
+    pp[i*3]=a[0]+(b[0]-a[0])*k+quer[j][0]*q;pp[i*3+1]=hoch(j)*(1-k)+hoch(j+1)*k+t.h+.08*Math.sin(zeit*1.7+t.f);pp[i*3+2]=a[2]+(b[2]-a[2])*k+quer[j][1]*q;
+    pa[i*2]=st(cl((s+HINTEN)/4.4,0,1))*st(cl((lang-s)/4,0,1))*(.6+.4*Math.sin(zeit*3.1+t.f*3));pa[i*2+1]=t.g*2}
+  punktG.attributes.position.needsUpdate=punktG.attributes.sg.needsUpdate=true}
+return{lege,band,punkte,get rest(){return W?W.ges-s0:0},get neben(){return Math.hypot(ab[0],ab[1])}}}
+
 // ================= Orientierung: Auftrag, Aufleuchten, Tipps, Goldspur =================
 // Kurz größer werden und dreimal sanft leuchten, danach Ruhe
 const leuchte=e=>{if(!e||e.classList.contains('hide'))return;e.classList.remove('leucht');void e.offsetWidth;e.classList.add('leucht')};
@@ -886,15 +1030,17 @@ addEventListener('animationend',e=>{if(e.animationName.startsWith('leucht'))e.ta
 // Was gerade zu tun ist, als Satz, und welches Bedienelement dabei hilft
 function auftrag(){const o=offeneN();
   if(S.phase===0)return{t:'Triff Ella unter der Uhr (The Clock). Der Weg steht im Handy.',el:'bHandy'};
-  if(S.phase===1){const rest=o.map(n=>({rolle:'Umlenkrolle',okay:'Genehmigung',seil:'Seil'})[n.id]),jetzt=S.okay===1&&!S.formB?'Hol Formular B beim Town Crier am Cross.':S.formB?'Bring Formular B zum Rathaus.':S.rolle===1?'Die Umlenkrolle liegt im Glockenturm.':'';
-    return jetzt?{t:jetzt,el:null}:rest.length===3?{t:'Hol Umlenkrolle, Genehmigung und Seil. Die Wege stehen im Handy.',el:'bHandy'}:{t:'Noch zu holen: '+rest.join(', ')+'. Wege: Handy',el:S.rolle===2&&S.okay===2&&!(S.mess&&S.mess.length)?'messen':null}}
+  if(S.phase===1){const rest=o.map(n=>({rolle:'die Umlenkrolle',okay:'die Genehmigung',seil:'das Seil'})[n.id]);
+    return S.rolle===1?{t:'Die Umlenkrolle liegt im Glockenturm.',el:null}:!rest.length?{t:'Alles beisammen.',el:null}:rest.length===3?{t:'Hol Umlenkrolle, Genehmigung und Seil. Die Wege stehen im Handy.',el:'bHandy'}:{t:'Hol '+rest.join(' und ')+'. Der Weg steht im Handy.',el:S.rolle===2&&S.okay===2&&!(S.mess&&S.mess.length)?'messen':null}}
   if(S.phase===2)return car.innen?{t:'Sprich mit Rhys am Werktisch.',el:null}:{t:'Alles beisammen. Bring es in die Werkstatt.',el:'bHandy'};
   return{t:car.innen?'Rhys hat noch Straßen auf der Liste':'',el:null}}
 let zielNeu=false,ruhe=0,nochmal=false,schritt='';const angeboten=new Set();
-function zeigAuftrag(){const a=auftrag(),z=$('ziel');if(z.textContent!==a.t){z.textContent=a.t;zielNeu=!!a.t}$('hud').style.setProperty('--zh',z.offsetHeight+'px')}
+// Tasche: Was habe ich schon, was fehlt? Steht immer unter dem Auftrag
+const tasche=()=>S.phase<1||S.phase>2?'':'<span class="tasche">'+[['Umlenkrolle',S.rolle===2],['Genehmigung',S.okay===2],['Seil',S.seil>0]].map(([n,k])=>'<i'+(k?' class="da"':'')+'>'+(k?'✓ ':'')+n+'</i>').join('')+(S.rolle===1?'<i class="da">✓ Turmschlüssel</i>':'')+'</span>';
+let zielAlt='',tascheAlt='';function zeigAuftrag(){const a=auftrag(),z=$('ziel'),b=tasche();if(zielAlt!==a.t||tascheAlt!==b){if(zielAlt!==a.t)zielNeu=!!a.t;zielAlt=a.t;tascheAlt=b;z.innerHTML=a.t+b}$('hud').style.setProperty('--zh',z.offsetHeight+'px')}
 function hilfeTakt(dt){if(!spielt()||busy())return;
   if(hint&&NACHR.some(n=>n.ziel===hint&&n.fertig()))hint=null;
-  const k=[S.phase,S.rolle,S.okay,S.formB?1:0,S.seil>0?1:0,car.innen?1:0,mess===null?0:1].join();if(k!==schritt){schritt=k;ruhe=0;nochmal=false}
+  const k=[S.phase,S.rolle,S.okay,S.seil>0?1:0,car.innen?1:0,mess===null?0:1].join();if(k!==schritt){schritt=k;ruhe=0;nochmal=false}
   if(zielNeu){zielNeu=false;leuchte($('ziel'));const a=auftrag();if(a.el&&(a.el!=='bHandy'||neu()))leuchte($(a.el))}
   if(S.phase>2)return;ruhe+=dt;
   if(ruhe>70&&!nochmal){nochmal=true;leuchte($('ziel'))}
@@ -903,7 +1049,7 @@ function hilfeTakt(dt){if(!spielt()||busy())return;
 const tippStufe={};
 // Welche Aufgabenschritte sind gerade offen?
 function offeneTipps(){if(S.phase===0)return['ella'];if(S.phase===2)return[car.innen?'rhys':'werk'];if(S.phase>2)return[car.innen?'plan':'frei'];
-  const L=[];if(S.rolle!==2)L.push(S.rolle===1?'turm':'rolle');if(S.okay!==2)L.push(S.okay===1&&!S.formB?'formb':S.formB?'formb2':'okay');if(!S.seil)L.push('seil');const h=L.findIndex(i=>TIPPS[i].spur===hint);if(h>0)L.unshift(L.splice(h,1)[0]);return L}
+  const L=[];if(S.rolle!==2)L.push(S.rolle===1?'turm':'rolle');if(S.okay!==2)L.push('okay');if(!S.seil)L.push('seil');const h=L.findIndex(i=>TIPPS[i].spur===hint);if(h>0)L.unshift(L.splice(h,1)[0]);return L}
 function tipp(id,zu){const L=id?[id]:offeneTipps();id=id||L[0];if(!id)return;zeigTipp(id,L,zu)}
 function zeigTipp(id,L,zu){const q=TIPPS[id],n=tippStufe[id]=clamp(tippStufe[id]||1,1,q.t.length),K=['Was ist zu tun?','In welche Richtung denken?','Ein ähnliches Beispiel'];ruhe=0;
   fenster('tipp','<header><h2>Tipp von Ella</h2><button class="btn zwei" data-zu>Schließen</button></header><main class="chat">'+(L.length>1?'<div class="wahl themen">'+L.map(i=>'<button data-thema="'+i+'"'+(i===id?' class="an"':'')+'>'+TIPPS[i].n+'</button>').join('')+'</div>':'')+
@@ -918,11 +1064,9 @@ const tippKnopf='<button class="btn zwei tk" data-tipp>Tipp</button>';
 $('bTipp').onclick=()=>!busy()&&tipp();
 // ---------- Goldspur: kürzester Fußweg über Straße, Treppen, Rows und Mauer ----------
 let spurAn=false;
-const SPUR=(()=>{const N=40,geo=new THREE.PlaneGeometry(.62,.62);geo.rotateX(-Math.PI/2);geo.rotateY(Math.PI);   // Pfeilspitze zeigt nach +z
-  const c=document.createElement('canvas');c.width=c.height=128;{const g=c.getContext('2d');g.lineJoin='round';g.beginPath();for(const[x,y]of[[64,14],[114,74],[114,112],[64,58],[14,112],[14,74]])g.lineTo(x,y);g.closePath();g.lineWidth=20;g.strokeStyle='#6b4300';g.stroke();g.fillStyle='#ffc21a';g.fill()}
-  const tx=new THREE.CanvasTexture(c);tx.encoding=THREE.sRGBEncoding;tx.anisotropy=4;const M=new THREE.InstancedMesh(geo,new THREE.MeshBasicMaterial({map:tx,alphaTest:.45,toneMapped:false,fog:false,side:THREE.DoubleSide}),N);M.frustumCulled=false;M.visible=false;M.castShadow=false;STADT.add(M);const m4=new THREE.Matrix4(),q0=new THREE.Quaternion(),p=V(0,0,0),s=V(1,1,1),eu=new THREE.Euler(0,0,0,'YXZ');
+const SPUR=(()=>{const GS=goldspur({scene:STADT,renderer,punkte:TOUCH?140:260,frei:(x,z,y)=>!RAUM.schieb(x,z,y,.2).hit&&Math.abs(RAUM.boden(x,z,y)-y)<.05}),aus=()=>GS.lege(0,null);
   let fuer=null,Z=null,P=null,such=null,i=0,warte=0;const G=.7,DIR=[[1,0],[-1,0],[0,1],[0,-1],[.7071,.7071],[-.7071,.7071],[.7071,-.7071],[-.7071,-.7071]],key=(x,y,z)=>Math.round(x/G)+'|'+Math.round(z/G)+'|'+Math.round(y/1.3);
-  const boden=k=>{const z=zielP(k);return k==='ella'?[z[0],MH,z[2]]:k==='seil'?[z[0],2.6,z[2]]:k==='okay'&&!(S.okay===1&&!S.formB)?[z[0],RH1.e,z[2]]:[z[0],0,z[2]]};
+  const boden=k=>{const z=zielP(k);return k==='ella'?[z[0],MH,z[2]]:k==='seil'?[z[0],2.6,z[2]]:k==='okay'?[z[0],RH1.e,z[2]]:[z[0],0,z[2]]};
   const h=(x,y,z)=>(Math.hypot(x-Z[0],z-Z[2])+Math.abs(y-Z[1])*2)*1.1;
   // Haufen nach geschätzter Gesamtlänge
   const rein=(H,n)=>{H.push(n);let c=H.length-1;while(c){const e=c-1>>1;if(H[e].f<=H[c].f)break;[H[e],H[c]]=[H[c],H[e]];c=e}},raus=H=>{const r=H[0],l=H.pop();if(H.length){H[0]=l;let c=0;for(;;){let a=2*c+1;if(a>=H.length)break;if(a+1<H.length&&H[a+1].f<H[a].f)a++;if(H[c].f<=H[a].f)break;[H[c],H[a]]=[H[a],H[c]];c=a}}return r};
@@ -935,16 +1079,16 @@ const SPUR=(()=>{const N=40,geo=new THREE.PlaneGeometry(.62,.62);geo.rotateX(-Ma
   function gerade(R){const E=[R[0]];let a=0;while(a<R.length-1){let b=a+1;for(const w of[64,40,24,14,8,5,3,2])if(a+w<R.length&&frei(R[a],R[a+w])){b=a+w;break}
       const p=R[a],q=R[b],n=Math.max(1,Math.round(Math.hypot(q[0]-p[0],q[2]-p[2])/G));for(let k=1;k<=n;k++)E.push([0,1,2].map(v=>p[v]+(q[v]-p[v])*k/n));a=b}return E}
   function fertigW(c){const R=[];for(let q=c;q;q=q.v)R.unshift([q.x,q.y,q.z]);P=gerade(gerade(R));such=null;i=0}
-  function takt(dt){const k=spurAn&&hint&&!car.innen?hint:null;if(!hint)spurAn=false;if(!k){M.visible=false;fuer=null;P=null;such=null;return}
+  function takt(dt){const k=spurAn&&hint&&!car.innen?hint:null;if(!hint)spurAn=false;if(!k){aus();fuer=null;P=null;such=null;return}
     const b=boden(k),id=k+b.map(v=>v.toFixed(1));warte-=dt;if(id!==fuer){fuer=id;Z=b;P=null;los()}
-    if(such)weiter(5);if(!P){M.visible=false;return}
+    if(such)weiter(5);if(!P){aus();return}
     let d=1e9;for(let j=Math.max(0,i-8);j<Math.min(P.length,i+30);j++){const e=Math.hypot(P[j][0]-car.x,P[j][2]-car.z)+Math.abs(P[j][1]-car.y)*2;if(e<d){d=e;i=j}}
-    if(d>5&&!such&&warte<=0){warte=2;los()}
-    if(Math.hypot(car.x-Z[0],car.z-Z[2])<2.2&&Math.abs(car.y-Z[1])<1){spurAn=false;M.visible=false;return}
+    if(d>4&&!such&&warte<=0){warte=2;los()}
+    if(Math.hypot(car.x-Z[0],car.z-Z[2])<2.2&&Math.abs(car.y-Z[1])<1){spurAn=false;aus();return}
     // Einmal in die Richtung der Spur schauen, sonst läge sie im Rücken
-    if(drehe>0&&!busy()){drehe=LOOK.frei>0&&drehe<1.2?0:drehe-dt;const q=P[Math.min(P.length-1,i+9)],w=Math.atan2(q[0]-car.x,q[2]-car.z)+.24-LOOK.yaw,e=Math.atan2(Math.sin(w),Math.cos(w))*Math.min(1,dt*5);LOOK.yaw+=e;if(car.v<.05)car.th+=e}
-    M.visible=true;let n=0;for(let j=i+2;j<P.length-1&&n<N;j+=2){const a=P[j],b=P[j+1],hang=Math.abs(b[1]-a[1])>.02;p.set(a[0],a[1]+(hang?.26:.05),a[2]);const l=Math.hypot(b[0]-a[0],b[2]-a[2]);eu.set(-Math.atan2(b[1]-a[1],l),Math.atan2(b[0]-a[0],b[2]-a[2]),0);q0.setFromEuler(eu);s.setScalar(.9+.3*Math.max(0,Math.sin(T*4.5-n*.6)));M.setMatrixAt(n++,m4.compose(p,q0,s))}M.count=n;M.instanceMatrix.needsUpdate=true}
-  return{takt,get P(){return P},get such(){return !!such},M}})();
+    if(drehe>0&&!busy()){drehe=LOOK.frei>0&&drehe<1.2?0:drehe-dt;const q=P[Math.min(P.length-1,i+9)],w=Math.atan2(q[0]-car.x,q[2]-car.z)+.12-LOOK.yaw,e=Math.atan2(Math.sin(w),Math.cos(w))*Math.min(1,dt*5);LOOK.yaw+=e;if(car.v<.05)car.th+=e}
+    GS.lege(dt,P,[car.x,car.y,car.z],1-.75*ABEND)}
+  return{takt,get P(){return P},get such(){return !!such},M:GS.band,GS}})();
 
 // ================= Mission: Ella finden, Teile holen, Seilkamera zum Laufen bringen =================
 let TALK=null,talkK=0,modus='titel',ZEIT=945,T=0,hint=null,mess=null,laeuft=false;   // Uhrzeit in Minuten: 15:45
@@ -981,7 +1125,7 @@ const NACHR=[
  {id:'okay',wenn:()=>S.phase>0,ziel:'okay',n:'Permit',e:'The {permit|Genehmigung}: the {clerk|Sachbearbeiterin} stands at the top of the steps of the Town Hall. That’s the {striped|gestreift} building with the {spire|Turmspitze}. Be {polite|höflich}. Seriously.',d:'Die Genehmigung: Die Sachbearbeiterin steht oben auf der Treppe vom Rathaus. Das ist das gestreifte Gebäude mit der Turmspitze. Sei höflich. Im Ernst.',fertig:()=>S.okay===2},
  {id:'seil',wenn:()=>S.phase>0,ziel:'seil',n:'Rope',e:'The {rope|Seil}: Mrs Harker. Go up to the {Row|überdachter Gang im ersten Stock} on the {south side|Südseite} of Eastgate Street and walk {towards|in Richtung} the Cross. You’ll {pass|kommst vorbei an} a kettle, then a boot, then a key. Hers is the door {right after|direkt nach} the key.',d:'Das Seil: Mrs Harker. Geh auf die Row an der Südseite der Eastgate Street und lauf Richtung Cross. Du kommst an einem Kessel, einem Stiefel und einem Schlüssel vorbei. Ihre Tür ist direkt nach dem Schlüssel.',fertig:()=>S.seil>0},
  {id:'werk',wenn:()=>S.phase>1,ziel:'werk',n:'Workshop',e:'You’ve got everything? {Brilliant|super}. The {workshop|Werkstatt} is in an old {undercroft|Gewölbekeller}, Bridge Street, {ground level|auf Straßenhöhe}, near the Cross. Green door, {round arch|Rundbogen}.',d:'Du hast alles? Super. Die Werkstatt ist in einem alten Gewölbekeller in der Bridge Street, auf Straßenhöhe, nah am Cross. Grüne Tür, Rundbogen.',fertig:()=>S.phase>2}];
-const ZIELP={ella:[ELLA_P[0],MH+2.1,ELLA_P[1]],rolle:()=>S.rolle===1?[GTUER[0],2.4,GTUER[1]]:[NPC.verger.position.x,2.3,NPC.verger.position.z],okay:()=>S.okay===1&&!S.formB?[NPC.crier.position.x,2.4,NPC.crier.position.z]:[NPC.clerk.position.x,RH1.e+2.2,NPC.clerk.position.z],seil:[TUER.harker.p[0],4.8,TUER.harker.p[1]],werk:[WT.p[0],2.6,WT.p[1]]};
+const ZIELP={ella:[ELLA_P[0],MH+2.1,ELLA_P[1]],rolle:()=>S.rolle===1?[GTUER[0],2.4,GTUER[1]]:[NPC.verger.position.x,2.3,NPC.verger.position.z],okay:()=>[NPC.clerk.position.x,RH1.e+2.2,NPC.clerk.position.z],seil:[TUER.harker.p[0],4.8,TUER.harker.p[1]],werk:[WT.p[0],2.6,WT.p[1]]};
 const zielP=k=>typeof ZIELP[k]==='function'?ZIELP[k]():ZIELP[k];
 const offeneN=()=>NACHR.filter(n=>n.wenn()&&!n.fertig());
 let gelesen=new Set();const neu=()=>offeneN().some(n=>!gelesen.has(n.id));
@@ -1005,27 +1149,27 @@ const G={
    e:{t:'Im Austausch-Team ist noch ein Platz frei. Rhys sagt: Wer die Kamera zum Laufen bringt, bekommt ihn.',o:[['Und wenn sie abstürzt?','f'],['Klingt machbar','g']]},f:{t:'Dann ist der Platz weiterhin frei.',o:[['Weiter','h']]},g:{t:'Das habe ich an meinem ersten Tag auch gesagt.',o:[['Weiter','h']]},
    h:{t:'Ich schicke dir die Wegbeschreibungen aufs Handy. Auf Englisch, mein Team liest mit. Die Reihenfolge ist egal.',o:[['Los geht’s',()=>{S.phase=1;hint=null;save();NPC.ella.geste='';nachricht('Drei Wegbeschreibungen von Ella');rede('Ella','Für das Seil musst du wissen, wie weit es von hier bis zum Cross ist. Den Schrittzähler findest du links am Bild.',7);setTimeout(()=>leuchte($('messen')),2600)}]]}},'a');
   else gespraech('ella',{a:{t:S.phase===1?'Ich halte hier die Stellung. '+(['Umlenkrolle','Genehmigung','Seil'].filter((_,i)=>[S.rolle!==2,S.okay!==2,!S.seil][i]).join(', '))+' fehlt noch.':S.phase===2?'Alles da? Dann ab in die Werkstatt. Bridge Street, grüne Tür, auf Straßenhöhe.':'Der Platz gehört dir. Rhys hat noch zwei Straßen, die gefilmt werden wollen.',o:[['Wie weit ist es bis zum Cross?','b'],['Bis gleich',null]]},b:{t:'Keine Ahnung, ich bin für den Ton zuständig. Lauf es ab, ein Schritt sind 0,75 Meter. Oder nimm den Maßstab auf dem Stadtplan.',o:[['Danke',null]]}},'a')},
- crier(){sfx.glocke(880,.06);if(S.okay===1&&!S.formB)gespraech('crier',{a:{t:'Oyez! Oyez! Form B? Nobody has been {rude|unhöflich} enough to need Form B since March. Here you are.',d:'Hört, hört! Formular B? Seit März war niemand unhöflich genug, um Formular B zu brauchen. Bitte sehr.',o:[['Thank you, I suppose',()=>{S.formB=1;pruefeAlles();rede('','Formular B dabei. Zurück zum Rathaus, diesmal höflich.')}]]}},'a');
-  else gespraech('crier',{a:{t:'Oyez! Oyez! I am the {town crier|Stadtausrufer}. I read the news out loud. Like your phone, but with a better hat.',d:'Hört, hört! Ich bin der Stadtausrufer. Ich lese die Nachrichten laut vor. Wie dein Handy, nur mit besserem Hut.',o:[['Where is the Town Hall, please?','b'],['Where is the cathedral, please?','c'],['What’s the news?','d'],['Goodbye',null]]},
+ crier(){sfx.glocke(880,.06);gespraech('crier',{a:{t:'Oyez! Oyez! I am the {town crier|Stadtausrufer}. I read the news out loud. Like your phone, but with a better hat.',d:'Hört, hört! Ich bin der Stadtausrufer. Ich lese die Nachrichten laut vor. Wie dein Handy, nur mit besserem Hut.',o:[['Where is the Town Hall, please?','b'],['Where is the cathedral, please?','c'],['What’s the news?','d'],['Goodbye',null]]},
    b:{t:'Go up Northgate Street, {past|vorbei an} the church, and {keep going|weitergehen}. It’s on your left. If you see a striped tower, you’re there.',d:'Geh die Northgate Street hoch, an der Kirche vorbei und immer weiter. Es ist auf der linken Seite. Wenn du einen gestreiften Turm siehst, bist du da.',o:[['Thanks','a']]},
    c:{t:'Up Northgate Street, then turn right {opposite|gegenüber} the Town Hall. You can’t miss it. It’s been there for nine hundred years.',d:'Die Northgate Street hoch, dann gegenüber vom Rathaus rechts. Nicht zu übersehen. Sie steht dort seit neunhundert Jahren.',o:[['Thanks','a']]},
    d:{t:'A seagull {stole|hat gestohlen} a sausage roll on Bridge Street. Police are looking for {witnesses|Zeugen}. The seagull is looking for {ketchup|Ketchup}.',d:'Eine Möwe hat in der Bridge Street ein Würstchen im Teigmantel gestohlen. Die Polizei sucht Zeugen. Die Möwe sucht Ketchup.',o:[['Terrible','a']]}},'a')},
  clerk(){if(S.phase<1)return gespraech('clerk',{a:{t:'Good afternoon. If you’re {lost|verirrt}, your sister is under the clock. She asked me for a cable permit. Twice.',d:'Guten Tag. Falls du dich verlaufen hast: Deine Schwester steht unter der Uhr. Sie hat mich schon zweimal nach einer Seilbahn-Genehmigung gefragt.'}},'a');
   if(S.okay===2)return gespraech('clerk',{a:{t:'Five metres at the {lowest point|tiefster Punkt}. I will be watching from the window.',d:'Fünf Meter am tiefsten Punkt. Ich schaue vom Fenster aus zu.'}},'a');
-  if(S.okay===1&&!S.formB)return gespraech('clerk',{a:{t:'Form B, please. The town crier has them. He’s at the Cross.',d:'Formular B, bitte. Der Stadtausrufer hat welche. Er steht am Cross.'}},'a');
-  const K={a:{t:S.formB?'Ah, Form B. Lovely. Shall we try that again?':'Good afternoon. Can I help you?',d:S.formB?'Ah, Formular B. Wunderbar. Versuchen wir es noch einmal?':'Guten Tag. Kann ich helfen?',o:[['I want a permit. Now.','b'],['Could I have a permit for a cable camera, please?','c'],['Do you become a permit?','d']]},
-   b:{t:'And I want a {seaside holiday|Urlaub am Meer}. Form B, please. The town crier has them. He’s at the Cross.',d:'Und ich will Urlaub am Meer. Formular B, bitte. Der Stadtausrufer hat welche. Er steht am Cross.',o:[['Oh.',()=>{S.okay=1;S.formB=0;save();rede('','„I want“ klingt im Englischen schnell nach Befehl. Mit „Could I have …, please?“ wäre es glatt gelaufen.',7)}]]},
+  const K={a:{t:'Good afternoon. Can I help you?',d:'Guten Tag. Kann ich helfen?',o:[['I want a permit. Now.','b'],['Could I have a permit for a cable camera, please?','c'],['Do you become a permit?','d']]},
+   b:{t:'And I want a {seaside holiday|Urlaub am Meer}. People who say “I want” get Form B. It’s nine pages long.',d:'Und ich will Urlaub am Meer. Wer „I want“ sagt, bekommt Formular B. Das hat neun Seiten.',o:[['Oh. Could I have a permit instead, please?','b2'],['I want Form C.','b3']]},
+   b2:{t:'There you go. “Could I have” is {free of charge|kostenlos}.',d:'Na bitte. „Could I have“ kostet nichts.',o:[['Weiter','c']]},
+   b3:{t:'Form C is for people who want Form B. Have another go, love.',d:'Formular C ist für Leute, die Formular B wollen. Versuch es noch mal.',o:[['Could I have a permit, please?','b2']]},
    d:{t:'I don’t think I will ever {become|werden} a permit, love. Do you mean “get”?',d:'Ich glaube nicht, dass ich je eine Genehmigung werde. Meinst du „get“? (become heißt werden, bekommen heißt get)',o:[['Sorry. Could I get a permit, please?','c']]},
    c:{t:'Much better. How high will it be above the street? Our {delivery vans|Lieferwagen} are four metres twenty.',d:'Viel besser. Wie hoch hängt sie über der Straße? Unsere Lieferwagen sind vier Meter zwanzig hoch.',o:[['At least five metres everywhere.','e'],['About two metres.','f'],['Very high.','g']]},
    f:{t:'Then you’ll need a second permit. For the {accident|Unfall}. Try again.',d:'Dann brauchst du eine zweite Genehmigung. Für den Unfall. Noch mal.',o:[['At least five metres?','e']]},g:{t:'That’s not a number, love.',d:'Das ist keine Zahl.',o:[['At least five metres.','e'],['About two metres.','f']]},
-   e:{t:'Five metres at the lowest point. I’ve written that down, and so have the van drivers. Here’s your permit.',d:'Fünf Meter am tiefsten Punkt. Das habe ich notiert, und die Lieferwagenfahrer auch. Hier ist deine Genehmigung.',o:[['Thank you very much',()=>{S.okay=2;S.formB=0;sfx.win();toast('Genehmigung','Das Seil muss überall mindestens 5 m hoch hängen.',4);pruefeAlles()}]]}};gespraech('clerk',K,'a')},
+   e:{t:'Five metres at the lowest point. I’ve written that down, and so have the van drivers. Here’s your permit.',d:'Fünf Meter am tiefsten Punkt. Das habe ich notiert, und die Lieferwagenfahrer auch. Hier ist deine Genehmigung.',o:[['Thank you very much',()=>{S.okay=2;sfx.win();toast('Genehmigung eingesteckt','Das Seil muss überall mindestens 5 m hoch hängen.',4);pruefeAlles()}]]}};gespraech('clerk',K,'a')},
  verger(){if(S.phase<1)return gespraech('verger',{a:{t:'Welcome. The cathedral is open, but somebody is {waving|winkt} at you from the wall. She’s been doing it for a while.',d:'Willkommen. Die Kathedrale ist offen, aber auf der Mauer winkt dir jemand zu. Schon eine ganze Weile.'}},'a');
   if(S.rolle)return gespraech('verger',{a:{t:S.rolle===1?'The bell tower is the one that stands on its own, next to the city wall.':'Do bring the pulley back. The bells get {jealous|eifersüchtig}.',d:S.rolle===1?'Der Glockenturm ist der, der allein steht, direkt an der Stadtmauer.':'Bring die Rolle bitte zurück. Die Glocken werden sonst eifersüchtig.'}},'a');
   gespraech('verger',{a:{t:'The pulley? The {bell ringers|Glöckner} {borrowed|ausgeliehen} it. It’s in the bell tower.',d:'Die Umlenkrolle? Die haben sich die Glöckner ausgeliehen. Sie liegt im Glockenturm.',o:[['The big tower in the middle?','b'],['The tower that stands apart?','c'],['The clock tower?','d']]},
-   b:{t:'No bells in there. They {moved out|sind ausgezogen} in the seventies. You want the tower that stands {on its own|für sich allein}, next to the wall. Here’s the key.',d:'Da sind keine Glocken drin. Die sind in den Siebzigern ausgezogen. Du suchst den Turm, der für sich allein an der Mauer steht. Hier ist der Schlüssel.',o:[['Thank you',()=>{S.rolle=1;hint=null;sfx.ok();pruefeAlles()}]]},
-   c:{t:'You have eyes. Most visitors only bring cameras. Here’s the key.',d:'Du hast Augen. Die meisten Gäste bringen nur Kameras mit. Hier ist der Schlüssel.',o:[['Thank you',()=>{S.rolle=1;hint=null;sfx.ok();pruefeAlles()}]]},
-   d:{t:'That one belongs to Queen Victoria. Ours has bells and stands on its own, next to the wall. Here’s the key.',d:'Der gehört Königin Victoria. Unserer hat Glocken und steht für sich allein an der Mauer. Hier ist der Schlüssel.',o:[['Thank you',()=>{S.rolle=1;hint=null;sfx.ok();pruefeAlles()}]]}},'a')},
- turm(){if(!S.rolle)return rede('','Abgeschlossen. Der Küster am Südportal hat bestimmt einen Schlüssel.');if(S.rolle===2)return rede('','Hier ist nur noch ein Zettel: „Ring us if you need anything.“');S.rolle=2;for(let i=0;i<4;i++)setTimeout(()=>sfx.glocke([523,466,415,349][i],.05),i*420);toast('Umlenkrolle','Sie lag zwischen Keksen und Ersatzseilen.',4);pruefeAlles()},
+   b:{t:'No bells in there. They {moved out|sind ausgezogen} in the seventies. You want the tower that stands {on its own|für sich allein}, next to the wall. Here’s the key.',d:'Da sind keine Glocken drin. Die sind in den Siebzigern ausgezogen. Du suchst den Turm, der für sich allein an der Mauer steht. Hier ist der Schlüssel.',o:[['Thank you',()=>{S.rolle=1;hint=null;sfx.ok();toast('Schlüssel eingesteckt','Er passt zum Glockenturm an der Stadtmauer.',4);pruefeAlles()}]]},
+   c:{t:'You have eyes. Most visitors only bring cameras. Here’s the key.',d:'Du hast Augen. Die meisten Gäste bringen nur Kameras mit. Hier ist der Schlüssel.',o:[['Thank you',()=>{S.rolle=1;hint=null;sfx.ok();toast('Schlüssel eingesteckt','Er passt zum Glockenturm an der Stadtmauer.',4);pruefeAlles()}]]},
+   d:{t:'That one belongs to Queen Victoria. Ours has bells and stands on its own, next to the wall. Here’s the key.',d:'Der gehört Königin Victoria. Unserer hat Glocken und steht für sich allein an der Mauer. Hier ist der Schlüssel.',o:[['Thank you',()=>{S.rolle=1;hint=null;sfx.ok();toast('Schlüssel eingesteckt','Er passt zum Glockenturm an der Stadtmauer.',4);pruefeAlles()}]]}},'a')},
+ turm(){if(!S.rolle)return rede('','Abgeschlossen. Der Küster am Südportal hat bestimmt einen Schlüssel.');if(S.rolle===2)return rede('','Hier ist nur noch ein Zettel: „Ring us if you need anything.“');S.rolle=2;for(let i=0;i<4;i++)setTimeout(()=>sfx.glocke([523,466,415,349][i],.05),i*420);toast('Umlenkrolle eingesteckt','Sie lag zwischen Keksen und Ersatzseilen.',4);pruefeAlles()},
  harker(){if(S.phase<1)return rede('Mrs Harker','“We’re open, love, but do you know what you need?”');if(S.phase>2)return rede('Mrs Harker','“Back for more rope? Rhys can fetch it, love.”');
   gespraech('harker',{a:{t:S.seil?'Back again, {love|hier: freundliche Anrede}? How long this time?':'What can I do for you, {love|hier: freundliche Anrede}?',d:S.seil?'Wieder da? Wie lang diesmal?':'Was kann ich für dich tun?',o:S.seil?[['A new rope, please.',()=>seilKauf()],['Just looking, thanks.',null]]:[['I need some rope, please.','b'],['I need some soap, please.','c']]},c:{t:'{Soap|Seife} is at the barber’s. You look more like a rope person to me.',d:'Seife gibt es beim Friseur. Du siehst mir eher nach Seil aus.',o:[['Rope. Sorry.','b']]},
    b:{t:'One pound a metre. Take six metres {extra|zusätzlich} for the knots, or you’ll be back here in ten minutes. How long?',d:'Ein Pfund pro Meter. Nimm sechs Meter mehr für die Knoten, sonst stehst du in zehn Minuten wieder hier. Wie lang?',o:[['Länge wählen',()=>seilKauf()],['I’ll measure first.',()=>rede('','Von der Uhr bis zum Cross: Schrittzähler links am Bild oder Maßstab auf dem Stadtplan.',6)]]}},'a')},
@@ -1162,11 +1306,11 @@ let talkP=null;function redeKamera(dt){if(talkP&&TALK&&talkP.n!==TALK)talkP=null
 let schrittT=0,letzt=performance.now();
 function tick(dt){T+=dt;if(toastT>0){toastT-=dt;if(toastT<=0)$('toast').classList.remove('on')}if(redeT>0){redeT-=dt;if(redeT<=0)$('rede').classList.remove('on')}
   if(modus==='titel'){const w=T*.03;camAt(V(168+Math.sin(w)*6,9.5+Math.sin(w*.7),-13-Math.cos(w)*2),V(118,8.6,-2))}
-  else if(CS)updCS(dt);else{laufen(dt,busy());kamera(dt);redeKamera(dt)}
+  else if(CS)updCS(dt);else{laufen(dt,busy());vorbei();kamera(dt);redeKamera(dt)}
   zeichne();if(!CS&&modus==='spiel'){du.visible=camD>1.05||talkK>.4}else if(modus==='titel')du.visible=false;
   for(const k in NPC){const n=NPC[k];if(n.visible){let g=n.geste;if(g==='laeut'&&(T%9>2.2))g='';n.steh(T+k.length,g);if(k==='crier'&&n.geste==='laeut'&&T%9<dt&&Math.hypot(car.x-n.position.x,car.z-n.position.z)<45&&spielt()&&!busy())sfx.glocke(880,.03)}}
   for(const z of ZIEGEL_L)if(z.m.visible)z.m.rotation.y=z[3]+Math.sin(T*.8)*.6;
-  if(STADT.visible){LEUTE.step(dt,car.x,car.y,car.z);MOEWEN.step(T);if(Math.random()<dt*.04)sfx.moewe()}
+  if(STADT.visible){LEUTE.step(dt,car.x,car.y,car.z);MOEWEN.step(T,dt);if(Math.random()<dt*.04)sfx.moewe()}
   uhrzeit(ZEIT+T/60);HIMMEL.U.uT.value=T;HIMMEL.q.position.copy(camera.position);if(CS||modus!=='spiel'){const v=_p.set(0,0,-1).applyQuaternion(camera.quaternion);sonneFolgt(camera.position.x+v.x*42,0,camera.position.z+v.z*42)}else sonneFolgt(car.x,0,car.z);
   if(modus==='spiel'){sucheOrt();hilfeTakt(dt);SPUR.takt(dt);if(zeigMessen&&!busy()){zeigMessen=false;leuchte($('messen'))}if(mess!==null&&!busy())zeigMess();schrittT+=dt;if(schrittT>4&&!busy()){schrittT=0;merke()}if((miniT-=dt)<0&&!busy()){miniT=.08;mini()}}
   GR.takt(dt)}
@@ -1174,7 +1318,7 @@ function bildRaus(){renderer.render(scene,camera);if(schuss>=0)fotoNach();marken
 function schleife(n){requestAnimationFrame(schleife);const dt=Math.min(.05,(n-letzt)/1000);letzt=n;if(dt<=0)return;tick(dt);bildRaus()}
 ZIEGEL_L.forEach((z,i)=>z.m.visible=!S.ziegel[i]);if(S.phase>=3)abend(.55);START();titel();requestAnimationFrame(schleife);
 addEventListener('pagehide',merke);
-if(location.hash==='#pruefung')window.__C={get S(){return S},TAST,SPUR,TIPPS,tipp,offeneTipps,hilfeTakt,get HINT(){return hint},wegZeigen,IN,TORE:[["Eastgate",EG,[[0,3.15],[-4.75,.85],[4.75,.85]]],["Newgate",NG,[[0,4.3]]]],scene,camera,renderer,car,setze,RAUM,D,LOOK,laufen,kamera,LEUTE,MOEWEN,sonneFolgt,HIMMEL,abend,innen,DREIECKE,KEY,uhrzeit,du,GR,THREE,ROWP,TUER,WT,UHR,mauerPunkt,FAHRTEN,rechneFahrt,seilY,SEIL,tick,bildRaus,G,ORTE,NPC,act,sucheOrt,bau,plan,fahre,geheRein,verlasse,ZIEGEL_L,INTRO,STADT,INNEN,BUSY:busy,get CS(){return CS},los,zeichnePlan,GTUER,offenF:()=>offen,schildTex};
+if(location.hash==='#pruefung')window.__C={get S(){return S},TEXN:m=>Object.keys(TEX).find(k=>TEX[k]===m),TAST,SPUR,TIPPS,tipp,offeneTipps,hilfeTakt,get HINT(){return hint},wegZeigen,IN,TORE:[["Eastgate",EG,[[0,3.15],[-4.75,.85],[4.75,.85]]],["Newgate",NG,[[0,4.3]]]],scene,camera,renderer,car,setze,RAUM,D,LOOK,laufen,kamera,LEUTE,MOEWEN,sonneFolgt,HIMMEL,abend,innen,DREIECKE,KEY,uhrzeit,du,GR,THREE,ROWP,TUER,WT,UHR,mauerPunkt,FAHRTEN,rechneFahrt,seilY,SEIL,tick,bildRaus,G,ORTE,NPC,act,sucheOrt,bau,plan,fahre,geheRein,verlasse,ZIEGEL_L,INTRO,STADT,INNEN,BUSY:busy,get CS(){return CS},los,zeichnePlan,GTUER,offenF:()=>offen,schildTex};
 
 })();
 </script>

@@ -1363,6 +1363,81 @@ return{scene,car,R,K,D,frei,sky,LIFE,WELT,GR,MAPC,MO,weg,setze,schritt,TEMPO,get
 })();
 LON.setze(LON.car.x,LON.car.z,LON.car.th);
 
+// ================= Goldspur: fließender Goldstaub zum Ziel (Baustein für alle Missionen) =================
+// Aussehen aus der Mond-Mission (spur.js dort, für die Mondkugel), hier für ebene Welten mit Treppen und Stockwerken.
+// const GS=goldspur({scene, renderer, V, frei, punkte});  frei(x,z,y): Kann man hier stehen, ohne eine Wand zu berühren?
+// Jedes Bild: GS.lege(dt, weg, p, tag)
+//   weg: Liste [[x,y,z],…] mit Punkten etwa alle 0,3 bis 1 m vom Start zum Ziel, oder null. Neuer Weg = neue Liste.
+//   p: [x,y,z] der Figur. tag: 0 = Nacht, 1 = heller Tag (dann kräftiger und mit dunklem Saum, sonst geht Gold auf hellem Stein unter).
+// Ein Band und eine Punktwolke, also zwei Zeichenaufrufe. Kein Bestandteil bekommt oder wirft Schatten.
+function goldspur(o){
+const cl=(v,a,b)=>v<a?a:v>b?b:v,st=t=>t*t*(3-2*t);
+const N1=72,DS=.32,LANG=17,BREIT=.62,NP=o.punkte||150,HINTEN=3.2,SCHWUNG=1.45,WELLE=.6;
+// ---------- Weg vorbereiten: Länge, Querrichtung und seitlicher Platz je Punkt ----------
+let W=null;
+function bereite(P){const n=P.length,L=[0],Q=[],F=new Float32Array(n).fill(-1),H=[];for(let i=1;i<n;i++)L[i]=L[i-1]+Math.hypot(P[i][0]-P[i-1][0],P[i][2]-P[i-1][2]);
+  for(let i=0;i<n;i++){const a=P[Math.max(0,i-1)],b=P[Math.min(n-1,i+1)],l=Math.hypot(b[0]-a[0],b[2]-a[2])||1;Q[i]=[-(b[2]-a[2])/l,(b[0]-a[0])/l];H[i]=[-2,-1,0,1,2].some(k=>P[i+k]&&Math.abs(P[i+k][1]-P[i][1])>.02)}
+  return{P,L,Q,F,H,i:0,ges:L[n-1]}}
+// Platz zu beiden Seiten, erst gerechnet, wenn die Spur dort liegt. Auf Treppen schwingt sie nicht.
+function platz(w,i){if(w.F[i]>=0)return w.F[i];if(w.H[i])return w.F[i]=0;const p=w.P[i],q=w.Q[i];let d=SCHWUNG+BREIT;for(const s of[-1,1])for(let k=.35;k<d;k+=.35)if(!o.frei(p[0]+q[0]*k*s,p[2]+q[1]*k*s,p[1])){d=Math.max(0,k-.35);break}return w.F[i]=cl(d-BREIT*.55,0,SCHWUNG)}
+const stelle=(w,s)=>{let i=w.i;while(i<w.L.length-2&&w.L[i+1]<s)i++;while(i>0&&w.L[i]>s)i--;w.i=i;return i};
+// ---------- Stützpunkte im sichtbaren Stück ----------
+const pkt=Array.from({length:N1},()=>[0,0,0]),quer=pkt.map(()=>[0,0]),lauf=new Float32Array(N1),frei=new Float32Array(N1),halb=new Float32Array(N1);let s0=0,ab=[0,0];
+function lageStuetz(p){const w=W,P=w.P,Lg=w.L;
+  // Fußpunkt der Figur auf dem Weg, nahe der letzten Stelle gesucht
+  let d=1e9,s=s0;for(let i=0;i<P.length-1;i++){if(Lg[i+1]<s0-6||Lg[i]>s0+14)continue;const a=P[i],b=P[i+1],ex=b[0]-a[0],ez=b[2]-a[2],l=ex*ex+ez*ez||1,t=cl(((p[0]-a[0])*ex+(p[2]-a[2])*ez)/l,0,1),y=a[1]+(b[1]-a[1])*t,e=Math.hypot(p[0]-a[0]-ex*t,p[2]-a[2]-ez*t)+Math.abs(y-p[1])*2;if(e<d){d=e;s=Lg[i]+Math.sqrt(l)*t;ab=[p[0]-a[0]-ex*t,p[2]-a[2]-ez*t]}}
+  s0=s;const rest=w.ges-s0;let n=0;w.i=0;
+  // Neben dem Weg beginnt die Spur bei der Figur und schwenkt nach etwa drei Metern auf den Weg ein, wenn dazwischen Platz ist
+  const al=Math.hypot(ab[0],ab[1]);let ok=al<3.2;if(ok&&al>.4){const i=stelle(w,Math.min(w.ges,s0+2.5)),z=P[i];for(let k=1;k<6&&ok;k++)ok=o.frei(p[0]+(z[0]-p[0])*k/6,p[2]+(z[2]-p[2])*k/6,p[1])}if(!ok)ab=[0,0];
+  for(let u=-HINTEN;n<N1&&u<=Math.min(rest,LANG+1);u+=DS,n++){const q=s0+u,i=stelle(w,cl(q,0,w.ges)),a=P[i],b=P[i+1]||a,l=(Lg[i+1]-Lg[i])||1,t=cl((q-Lg[i])/l,q<0?-20:0,1),k=Math.exp(-(u*u)/7),r=pkt[n];r[0]=a[0]+(b[0]-a[0])*t+ab[0]*k;r[2]=a[2]+(b[2]-a[2])*t+ab[1]*k;r[1]=q<0?a[1]:a[1]+(b[1]-a[1])*t;halb[n]=w.H[i]?1:0;lauf[n]=u;frei[n]=q<0?0:platz(w,i)}
+  if(n<4)return{n,rest};
+  for(let g=0;g<6;g++)for(let i=1;i<n-1;i++){pkt[i][0]=(pkt[i-1][0]+2*pkt[i][0]+pkt[i+1][0])/4;pkt[i][2]=(pkt[i-1][2]+2*pkt[i][2]+pkt[i+1][2])/4}
+  for(let g=0;g<8;g++)for(let i=1;i<n-1;i++)frei[i]=Math.min(frei[i],(frei[i-1]+frei[i+1])/2+.03);
+  richten(n);for(let i=0;i<n;i++){const f=frei[i]*st(cl((rest-lauf[i])/2.4,0,1))*Math.sin((rest-lauf[i])*WELLE);pkt[i][0]+=quer[i][0]*f;pkt[i][2]+=quer[i][1]*f}richten(n);return{n,rest}}
+function richten(n){for(let i=0;i<n;i++){const a=pkt[Math.max(0,i-1)],b=pkt[Math.min(n-1,i+1)],l=Math.hypot(b[0]-a[0],b[2]-a[2])||1;quer[i][0]=-(b[2]-a[2])/l;quer[i][1]=(b[0]-a[0])/l}}
+// ---------- Band ----------
+const pos=new Float32Array(N1*9),dat=new Float32Array(N1*9),bandG=new THREE.BufferGeometry(),ix=[];for(let i=1;i<N1;i++)for(const k of[0,1]){const q=i*3+k;ix.push(q-3,q-2,q,q-2,q+1,q)}
+bandG.setIndex(ix);bandG.setAttribute('position',new THREE.BufferAttribute(pos,3).setUsage(THREE.DynamicDrawUsage));bandG.setAttribute('dat',new THREE.BufferAttribute(dat,3).setUsage(THREE.DynamicDrawUsage));
+const misch={transparent:true,depthWrite:false,blending:THREE.CustomBlending,blendEquation:THREE.AddEquation,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor};
+const U={zeit:{value:0},an:{value:0},lang:{value:LANG},px:{value:1},tag:{value:0}};
+const bandM=new THREE.ShaderMaterial(Object.assign({uniforms:U,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4,
+  vertexShader:'attribute vec3 dat;varying vec3 d;void main(){d=dat;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader:`precision highp float;uniform float zeit,an,lang,tag;varying vec3 d;
+float h(vec2 p){p=fract(p*vec2(.1031,.1130));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x*37.);}
+float korn(vec2 p,float g){vec2 z=floor(p),f=fract(p)-.5;float r=h(z);f+=(vec2(h(z+7.),h(z+19.))-.5)*.5;return smoothstep(.34,.08,length(f))*step(g,r)*(.55+.45*sin(zeit*(2.+4.*r)+r*40.));}
+void main(){float x=abs(d.x),fl=d.y+zeit*2.6;
+  float w=fract((fl-x*x*1.1)/3.2),kopf=smoothstep(0.,.05,w)*pow(1.-w,1.9);            // Welle: vorn hell und spitz, nach hinten auslaufend
+  float schmal=mix(.42,1.,kopf),q=1.-smoothstep(0.,1.,x/schmal);
+  float k=korn(vec2(fl*7.,d.x*4.6),.45)+korn(vec2(fl*13.+5.,d.x*8.+3.),.55);
+  float ein=smoothstep(-3.4,1.4,d.z)*(1.-smoothstep(lang*.55,lang,d.z))*an;
+  float a=q*(.2+.62*kopf)*ein,g=k*(1.-x)*(.3+.9*kopf)*ein;
+  vec3 nacht=mix(vec3(1.,.6,.1),vec3(1.,.83,.36),kopf*q);vec4 n=vec4(nacht*a+vec3(1.,.86,.5)*g*.75,min(1.,a+g*.45));
+  // Am Tag deckend statt leuchtend: bernsteinbrauner Saum, sattes Gold, helle Körner
+  float at=(1.-smoothstep(.25,1.,x/mix(.62,1.,kopf)))*(.5+.45*kopf)*ein,gt=min(1.,g*1.5);
+  vec3 ft=mix(vec3(.66,.30,.0),mix(vec3(.93,.56,.02),vec3(1.,.76,.12),kopf),smoothstep(.1,.75,q+.25*kopf));
+  vec4 t=vec4(ft*at,at);t=mix(t,vec4(1.,.95,.62,1.),gt*.85*min(1.,at*2.));
+  gl_FragColor=mix(n,t,tag);}`},misch));
+const band=new THREE.Mesh(bandG,bandM);band.frustumCulled=false;band.visible=false;band.renderOrder=2;o.scene.add(band);
+// ---------- Goldstaub darüber ----------
+const pp=new Float32Array(NP*3),pa=new Float32Array(NP*2),punktG=new THREE.BufferGeometry();punktG.setAttribute('position',new THREE.BufferAttribute(pp,3).setUsage(THREE.DynamicDrawUsage));punktG.setAttribute('sg',new THREE.BufferAttribute(pa,2).setUsage(THREE.DynamicDrawUsage));
+const punktM=new THREE.ShaderMaterial(Object.assign({uniforms:U,
+  vertexShader:'attribute vec2 sg;uniform float px,tag;varying float a;void main(){a=sg.x;vec4 v=modelViewMatrix*vec4(position,1.);gl_PointSize=clamp(sg.y*(1.-.28*tag)*px/-v.z,1.5+tag,28.);gl_Position=projectionMatrix*v;}',
+  fragmentShader:`precision highp float;uniform float an,tag;varying float a;void main(){float r=length(gl_PointCoord-.5)*2.,k=smoothstep(1.,0.,r),b=k*k*a*an;
+  vec4 n=vec4(mix(vec3(1.,.66,.16),vec3(1.,.95,.75),k*k)*b,b*.55);
+  float bt=smoothstep(0.,.6,k)*a*an;vec4 t=vec4(mix(vec3(.80,.42,.0),vec3(1.,.93,.5),smoothstep(.2,.75,k)),1.)*bt;gl_FragColor=mix(n,t,tag);}`},misch));
+const punkte=new THREE.Points(punktG,punktM);punkte.frustumCulled=false;punkte.visible=false;punkte.renderOrder=3;o.scene.add(punkte);
+const korn=Array.from({length:NP},()=>({u:Math.random()*(LANG+HINTEN),q:(Math.random()+Math.random()-1)*BREIT*1.15,h:.06+Math.pow(Math.random(),2)*1.1,v:2.1+Math.random()*1.3,g:.045+Math.random()*.075,f:Math.random()*6.3}));
+let zeit=0,an=0;const hoch=i=>pkt[i][1]+(halb[i]?.24:.06);
+function lege(dt,weg,p,tag){zeit+=dt;if(!weg||weg.length<3)W=null;else if(!W||W.P!==weg){W=bereite(weg);s0=0;let b=1e9;weg.forEach((q,i)=>{const d=Math.hypot(q[0]-p[0],q[2]-p[2])+Math.abs(q[1]-p[1])*2;if(d<b){b=d;s0=W.L[i]}});if(band.visible===false)an=0}
+  const w=W&&lageStuetz(p);if(!w||w.n<7){an=0;band.visible=punkte.visible=false;return}
+  an=Math.min(1,an+dt*2.2);band.visible=punkte.visible=true;const n=w.n,ges=lauf[n-1],lang=Math.min(LANG,ges);U.zeit.value=zeit%4000;U.an.value=an;U.tag.value=tag||0;U.lang.value=ges<LANG?ges*1.35:LANG;U.px.value=o.renderer.domElement.height*.9;
+  for(let i=0;i<N1;i++){const j=Math.min(i,n-1),y=hoch(j);for(let k=0;k<3;k++){const c=(i*3+k)*3;pos[c]=pkt[j][0]+quer[j][0]*(k-1)*BREIT;pos[c+1]=y;pos[c+2]=pkt[j][2]+quer[j][1]*(k-1)*BREIT;dat[c]=k-1;dat[c+1]=w.rest-lauf[j];dat[c+2]=lauf[j]}}
+  bandG.attributes.position.needsUpdate=bandG.attributes.dat.needsUpdate=true;bandG.setDrawRange(0,(n-1)*12);
+  const unten=w.rest-lang,ganz=lang+HINTEN;for(let i=0;i<NP;i++){const t=korn[i];t.u-=dt*t.v;t.u=unten+(((t.u-unten)%ganz)+ganz)%ganz;const s=w.rest-t.u,f=cl((s+HINTEN)/DS,0,n-1.001),j=f|0,k=f-j,a=pkt[j],b=pkt[j+1],q=t.q+.12*Math.sin(zeit*1.3+t.f);
+    pp[i*3]=a[0]+(b[0]-a[0])*k+quer[j][0]*q;pp[i*3+1]=hoch(j)*(1-k)+hoch(j+1)*k+t.h+.08*Math.sin(zeit*1.7+t.f);pp[i*3+2]=a[2]+(b[2]-a[2])*k+quer[j][1]*q;
+    pa[i*2]=st(cl((s+HINTEN)/4.4,0,1))*st(cl((lang-s)/4,0,1))*(.6+.4*Math.sin(zeit*3.1+t.f*3));pa[i*2+1]=t.g*2}
+  punktG.attributes.position.needsUpdate=punktG.attributes.sg.needsUpdate=true}
+return{lege,band,punkte,get rest(){return W?W.ges-s0:0},get neben(){return Math.hypot(ab[0],ab[1])}}}
 // ================= Mission „Der letzte Zug nach Chester“ =================
 // Maßstab: Die Stadt ist auf 60 % gestaucht, angezeigt werden echte Meter (Spielmeter : 0,6). Zu Fuß 4 Spielmeter je Sekunde
 // und 5 Spielsekunden je echter Sekunde ergeben genau 80 m je Minute auf der Uhr.
@@ -1388,7 +1463,7 @@ function bestes(a){const n=ORTSLISTE.length,st=a.start.slice(0,2),D=ORTSLISTE.ma
   const N=1<<n,f=new Float64Array(N*n).fill(1e9);let best=0;ORTSLISTE.forEach((o,i)=>{const t=a.von+S0[i];if(t<=(a.zu[o.id]||1e9))f[(1<<i)*n+i]=t+o.d});
   for(let m=1;m<N;m++){let w=0;for(let i=0;i<n;i++)if(m>>i&1)w+=punkte(a,ORTSLISTE[i].id);for(let i=0;i<n;i++){const t=f[m*n+i];if(t>=1e9)continue;if(t+Z[i]<=a.bis&&w>best)best=w;for(let j=0;j<n;j++){if(m>>j&1)continue;const u=t+D[i][j];if(u>a.bis||u>(a.zu[ORTSLISTE[j].id]||1e9))continue;const k=(m|1<<j)*n+j;if(u+ORTSLISTE[j].d<f[k])f[k]=u+ORTSLISTE[j].d}}}return best}
 
-function neuerAbend(nr){A=Object.assign(abend(nr),{t:1185,karten:[],bilder:{},protokoll:[],plan:[],schaetz:null,geplant:false,glocke:false,meld:{},gelaufen:0});LON.setze(A.start[0],A.start[1],A.start[2])}
+function neuerAbend(nr){A=Object.assign(abend(nr),{t:1185,karten:[],bilder:{},protokoll:[],plan:[],schaetz:null,geplant:false,glocke:false,meld:{},gelaufen:0});spurZu=null;LON.setze(A.start[0],A.start[1],A.start[2])}
 
 // ---------- Oberfläche ----------
 function zeigUI(){const an=zustand==='lauf'&&!CS;$('hud').classList.toggle('hide',!an);$('marken').classList.toggle('hide',!an||ovOpen());$('tc').classList.toggle('hide',!TOUCH||!an||ovOpen())}
@@ -1441,12 +1516,20 @@ function planen(neu){zustand='plan';prompt(null);if(neu){A.plan=[];A.schaetz=nul
       :'<p><b>'+(TOUCH?'Tippe auf dem Stadtplan Orte an':'Wähle Orte auf dem Stadtplan oder unten in der Liste')+'</b>, in der Reihenfolge, in der ihr sie besuchen wollt. Zum Schluss geht es immer zur U-Bahn.</p>';
     $('pLos').disabled=!A.plan.length;if(!A.plan.length)return;$('pZ').onclick=()=>{A.plan.pop();neuZ()};if($('pH'))$('pH').onclick=()=>{hilfe=true;neuZ()};
     const st=d=>{A.schaetz=clamp(A.schaetz+d,A.von+1,A.von+75);$('pS').textContent=zeit(A.schaetz)};for(const[id,d]of[['pM',-1],['pP',1]]){let iv=null;const e=$(id),aus=()=>{clearInterval(iv);clearTimeout(iv);iv=null};e.onclick=ev=>{if(ev.detail===0)st(d)};e.onpointerdown=()=>{st(d);iv=setTimeout(()=>{iv=setInterval(()=>st(d),90)},380)};e.onpointerup=e.onpointerleave=e.onpointercancel=aus}};
-  cv.onclick=e=>{const r=cv.getBoundingClientRect(),f=Math.min(r.width/cv.width,r.height/cv.height),ox=(r.width-cv.width*f)/2,oy=(r.height-cv.height*f)/2,x=(e.clientX-r.left-ox)/f/(cv.width/AUSS.b)+AUSS.x,z=(e.clientY-r.top-oy)/f/(cv.width/AUSS.b)+AUSS.z;
-    let b=null,bd=24;for(const o of ORTSLISTE){const d=abst(o.p,[x,z]);if(d<bd){bd=d;b=o}}if(b)ort(b.id)};
+  cv.onclick=e=>{const id=planOrt(e);if(id)ort(id)};
   const ort=id=>{sfx.init();sfx.tick();const i=A.plan.indexOf(id);if(i>=0)A.plan.splice(i,1);else A.plan.push(id);neuZ()};$('ovc').querySelectorAll('[data-ort]').forEach(b=>b.onclick=()=>ort(b.dataset.ort));
   $('pLos').onclick=()=>{A.geplant=true;closeOv();los()};$('pOhne').onclick=()=>{A.plan=[];A.schaetz=null;A.geplant=false;closeOv();los()};neuZ()}
+// Welcher Ort liegt auf dem Stadtplan unter dem Finger? mitBahn: auch die U-Bahn zählt
+function planOrt(e,mitBahn){const cv=e.currentTarget,r=cv.getBoundingClientRect(),f=Math.min(r.width/cv.width,r.height/cv.height),ox=(r.width-cv.width*f)/2,oy=(r.height-cv.height*f)/2,x=(e.clientX-r.left-ox)/f/(cv.width/AUSS.b)+AUSS.x,z=(e.clientY-r.top-oy)/f/(cv.width/AUSS.b)+AUSS.z;let b=null,bd=24;for(const o of mitBahn?[...ORTSLISTE,{id:'bahn',p:BAHN.p}]:ORTSLISTE){const d=abst(o.p,[x,z]);if(d<bd){bd=d;b=o}}return b&&b.id}
 function hilfeText(z){const e=z.et[0],m=meter(e.l),k=(m/100).toFixed(1).replace('.',','),min=(m/GEH).toFixed(1).replace('.',',');return `<div class="hilfe"><b>${e.von} → ${e.nach}:</b> Zähle die Kästchen am roten Weg entlang. Es sind etwa ${k}, also ${m} m.<br>${m} : 80 ≈ ${min} Minuten Weg${e.d?`, dazu ${e.d} min Aufenthalt`:''}.<br>Mach das für jeden Abschnitt und zähle alles zu ${zeit(A.von)} Uhr dazu.</div>`}
-function stadtplan(){if(busy())return;fenster('karte',`<header><h2>Stadtplan · ${zeit(A.t)}</h2><span style="font-weight:700">Letzte Bahn ${zeit(A.bis)}</span></header><main><div class="plan">${karteHTML}<div><p class="regel">1 Kästchen = 100 m. Zu Fuß schafft ihr 80 m in einer Minute, also 4 Kästchen in 5 Minuten.</p><p>Solange du auf den Plan schaust, bleibt die Uhr stehen.</p><p>Der Markt schließt um ${zeit(A.zu.markt)}. Um 20:00 schlägt Big Ben.</p></div></div></main><footer><button class="btn" id="kZu">Weiterlaufen</button></footer>`);malePlan($('plan'),true);$('kZu').onclick=closeOv}
+// ---------- Goldspur zu einem Ort, den man auf dem Stadtplan auswählt ----------
+const GOLD=goldspur({scene:LON.scene,renderer,punkte:TOUCH?110:200,frei:(x,z)=>LON.frei(x,z,.3)});
+let spurZu=null,spurWeg=null,spurWart=0;
+function spurLegen(){const a=[LON.car.x,LON.car.z],r=LON.weg(a,spurZu.p).p,P=[];for(let i=1;i<r.length;i++){const p=r[i-1],q=r[i],l=abst(p,q),n=Math.max(1,Math.round(l/.7));if(l<.05)continue;for(let k=P.length?1:0;k<=n;k++)P.push([p[0]+(q[0]-p[0])*k/n,0,p[1]+(q[1]-p[1])*k/n])}spurWeg=P}
+function spurStart(id){spurZu=id==='bahn'?{id,p:BAHN.p,n:'zur U-Bahn'}:{id,p:O[id].p,n:'zu diesem Ort: '+O[id].n};spurLegen();rede('Die Goldspur führt dich '+spurZu.n+'.',4)}
+function spurTakt(dt){spurWart-=dt;if(spurZu&&(abst(spurZu.p,[LON.car.x,LON.car.z])<3.2||A.karten.includes(spurZu.id)))spurZu=null;if(!spurZu){spurWeg=null;GOLD.lege(dt,null);return}if(GOLD.neben>4&&spurWart<=0){spurWart=2;spurLegen()}GOLD.lege(dt,spurWeg,[LON.car.x,0,LON.car.z],.45)}
+function stadtplan(){if(busy())return;fenster('karte',`<header><h2>Stadtplan · ${zeit(A.t)}</h2><span style="font-weight:700">Letzte Bahn ${zeit(A.bis)}</span></header><main><div class="plan">${karteHTML}<div><p class="regel">1 Kästchen = 100 m. Zu Fuß schafft ihr 80 m in einer Minute, also 4 Kästchen in 5 Minuten.</p><p>Solange du auf den Plan schaust, bleibt die Uhr stehen.</p><p>Der Markt schließt um ${zeit(A.zu.markt)}. Um 20:00 schlägt Big Ben.</p><p><b>${TOUCH?'Tippe einen Ort an':'Wähle einen Ort'}</b>, dann führt dich eine Goldspur hin.</p>${TOUCH?'':`<div class="orte">${[{id:'bahn',i:'🚇',n:'U-Bahn'},...ORTSLISTE].map(o=>`<button data-ort="${o.id}"${spurZu&&spurZu.id===o.id?' class="an"':''}>${o.i} ${o.n}</button>`).join('')}</div>`}</div></div></main><footer>${spurZu?'<button class="btn zwei" id="kAus">Goldspur ausschalten</button>':''}<button class="btn" id="kZu">Weiterlaufen</button></footer>`);malePlan($('plan'),true);$('kZu').onclick=closeOv;if($('kAus'))$('kAus').onclick=()=>{spurZu=null;closeOv()};
+  const zu=id=>{sfx.init();sfx.tick();closeOv();spurStart(id)};$('ovc').querySelectorAll('[data-ort]').forEach(b=>b.onclick=()=>zu(b.dataset.ort));$('plan').onclick=e=>{const id=planOrt(e,true);if(id)zu(id)}}
 $('mini').onclick=$('bKarte').onclick=()=>stadtplan();$('bMenu').onclick=()=>{if(!busy())menu()};
 
 // ---------- Ablauf ----------
@@ -1498,14 +1581,14 @@ let hudT=0;
 function tick(dt){
   if(CS){updCS(dt);LON.anim(dt,A.t)}
   else if(zustand==='titel'){const w=LON.T*0.02;camAt(V(-8+Math.sin(w)*14,8,-30+Math.cos(w)*4),V(-100,40,18));LON.anim(dt,1190)}
-  else if(zustand==='lauf'){const lock=ovOpen(),t0=A.t;LON.update(dt,A.t,lock);if(!lock){A.t+=dt*ZEITRAFFER/60;ereignisse(t0)}if(zustand==='lauf'&&!CS){hudT-=dt;if(!lock)pruefeNah();zeigMarken();if(hudT<=0){hudT=0.12;hud();mini()}}}
+  else if(zustand==='lauf'){const lock=ovOpen(),t0=A.t;LON.update(dt,A.t,lock);if(!lock){A.t+=dt*ZEITRAFFER/60;ereignisse(t0)}if(zustand==='lauf'&&!CS){hudT-=dt;if(!lock)pruefeNah();spurTakt(dt);zeigMarken();if(hudT<=0){hudT=0.12;hud();mini()}}}
   else LON.anim(dt,A.t);
   if(toastT>0){toastT-=dt;if(toastT<=0)$('toast').classList.remove('on')}if(redeT>0){redeT-=dt;if(redeT<=0)$('rede').classList.remove('on')}}
 function bild(){renderer.render(LON.scene,camera);if(schnapp){nimmBild(schnapp);schnapp=null}}
 let last=performance.now();function loop(now){requestAnimationFrame(loop);const dt=Math.min(0.05,Math.max(0,(now-last)/1000));last=now;tick(dt);bild()}
 if(TOUCH&&S.lonG==='auto')$('tasten').remove();
 titel();requestAnimationFrame(loop);
-window.__L={LON,O,ORTSLISTE,BAHN,strecke,bestes,abend,planZeit,neuerAbend,planen,los,act,tick,bild,titel,auswertung,KEY,IN,LOOK,SMIN,get A(){return A},get S(){return S},get CS(){return CS},get zustand(){return zustand},get nah(){return nah}};
+window.__L={LON,O,ORTSLISTE,BAHN,strecke,bestes,abend,planZeit,neuerAbend,planen,los,act,tick,bild,titel,auswertung,KEY,IN,LOOK,SMIN,get A(){return A},get S(){return S},get CS(){return CS},get zustand(){return zustand},get nah(){return nah},stadtplan,SPURZU:()=>spurZu,SPURWEG:()=>spurWeg};
 
 </script>
 </body>
