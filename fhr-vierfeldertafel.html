@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vierfeldertafel-Werkstatt</title>
+<meta name="description" content="Lernspiel Stochastik: Gegenereignis finden, als Menge angeben und mit 1 − P(E) rechnen">
+<style>
+:root{
+  --blue:#1F4E79; --blueL:#BDD7EE; --yel:#B7860B; --yelL:#FFE08A; --grn:#38761D; --grnL:#A9D18E;
+  --or:#B45309; --orL:#FDF1E3; --bg:#F5F7FA; --card:#FFFFFF; --ink:#1d2430; --mut:#5b6573; --bad:#B3261E; --badL:#FCE4E2;
+  --shade:#6AA84F;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:Arial,"Liberation Sans",Helvetica,sans-serif;font-size:17px;line-height:1.4;
+  -webkit-tap-highlight-color:transparent;padding:0 16px calc(24px + env(safe-area-inset-bottom))}
+.wrap{max-width:720px;margin:0 auto}
+header{display:flex;align-items:center;gap:10px;padding:14px 0 8px}
+header .area{font-weight:700;color:var(--blue)}
+header h1{font-size:clamp(17px,4.6vw,22px);margin:0;flex:1;line-height:1.15}
+.pill{background:var(--blue);color:#fff;border-radius:999px;padding:4px 12px;font-weight:700;font-size:15px;white-space:nowrap}
+.card{background:var(--card);border-radius:14px;box-shadow:0 1px 4px rgba(0,0,0,.08);padding:16px;margin:12px 0}
+h2{font-size:19px;margin:0 0 8px;color:var(--blue)}
+p{margin:6px 0}
+.ov{text-decoration:overline}
+.sym{font-family:"Cambria Math","DejaVu Sans","Segoe UI Symbol",sans-serif}
+button{font:inherit;cursor:pointer;border:none;border-radius:12px;min-height:52px;padding:12px 16px;touch-action:manipulation}
+.btn{background:var(--blue);color:#fff;font-weight:700;width:100%;margin-top:10px}
+.btn.sec{background:#e3e8ef;color:var(--ink)}
+.btn:disabled{opacity:.45;cursor:default}
+.levels{display:grid;gap:12px}
+.lvl{display:flex;align-items:center;gap:14px;text-align:left;background:var(--card);border:2px solid #dde3ea;width:100%}
+.lvl .num{flex:0 0 46px;height:46px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:20px;color:#fff}
+.lvl b{display:block;font-size:18px}
+.lvl small{color:var(--mut);font-size:15px}
+.lvl .stars{margin-left:auto;font-size:20px;color:#E0A300;white-space:nowrap}
+.task{font-size:22px;font-weight:700;text-align:center;margin:4px 0 2px}
+.hint{color:var(--mut);font-size:15px;text-align:center}
+svg.venn{width:100%;height:auto;display:block;touch-action:manipulation;user-select:none}
+svg.venn .rg{cursor:pointer;transition:fill .15s}
+svg.venn .lab{font:700 22px Arial,sans-serif;pointer-events:none}
+svg.venn .el{font:700 20px Arial,sans-serif;pointer-events:none;fill:#1F3864}
+.fb{border-radius:12px;padding:12px 14px;margin-top:10px;font-weight:700;display:none}
+.fb.ok{display:block;background:#EAF4EA;color:var(--grn)}
+.fb.no{display:block;background:var(--badL);color:var(--bad)}
+.fb>span{font-weight:400;color:var(--ink);display:block;margin-top:4px}
+.chips{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:10px 0}
+.chip{min-width:64px;background:#fff;border:2px solid #9aa7b5;font-weight:700;font-size:19px}
+.chip.sel{border-color:var(--or);background:var(--orL);box-shadow:0 0 0 3px rgba(180,83,9,.25)}
+.chip.wrong{border-color:var(--bad);background:var(--badL)}
+.chip.right{border-color:var(--grn);background:#EAF4EA}
+.def{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.def div{border-radius:10px;padding:8px 10px;font-size:15px}
+.def .a{background:#E8F1FA;border-left:5px solid var(--blue)}
+.def .b{background:#FFF6D6;border-left:5px solid var(--yel)}
+.opts{display:grid;gap:10px;margin-top:10px}
+.opt{background:#fff;border:2px solid #c9d2dc;font-size:20px;font-weight:700}
+.opt.right{border-color:var(--grn);background:#EAF4EA}
+.opt.wrong{border-color:var(--bad);background:var(--badL)}
+.bar{height:10px;background:#e3e8ef;border-radius:99px;overflow:hidden;margin:6px 0 0}
+.bar i{display:block;height:100%;background:var(--grn);width:0;transition:width .3s}
+.info{background:var(--orL);border-left:5px solid var(--or)}
+.end{text-align:center}
+.end .big{font-size:44px;color:#E0A300;margin:6px 0}
+footer{color:var(--mut);font-size:13px;text-align:center;margin:18px 0 4px}
+footer b{color:var(--blue)}
+@media (min-width:600px){ body{font-size:18px} .opts{grid-template-columns:1fr 1fr} }
+table.vft{border-collapse:collapse;margin:10px auto;font-size:16px}
+table.vft th,table.vft td{border:1px solid #9fb3c8;padding:7px 10px;text-align:center;min-width:58px}
+table.vft th{background:#1F4E79;color:#fff;font-weight:600}
+table.vft td.rand{background:#EEF4FA;font-weight:600}
+table.vft td.miss{background:#FFE08A;font-weight:700}
+table.vft td.hl{background:#A9D18E;font-weight:700}
+.mem{background:#E8F1FA;border-left:5px solid var(--blue);border-radius:10px;padding:8px 12px;margin:10px 0 0;font-size:16px}.mem summary{cursor:pointer;font-weight:700;color:var(--blue)}.mem p{margin:6px 0 0}
+#calcBtn{position:fixed;right:14px;bottom:14px;z-index:20;background:var(--or);color:#fff;border:0;border-radius:999px;padding:12px 18px;font-weight:700;font-size:17px;box-shadow:0 2px 6px rgba(0,0,0,.25);cursor:pointer}
+#calc{position:fixed;right:14px;bottom:70px;z-index:21;width:270px;background:#fff;border:2px solid var(--or);border-radius:14px;padding:10px;box-shadow:0 4px 14px rgba(0,0,0,.25);display:none}
+#calc.open{display:block}#calcIn{width:100%;box-sizing:border-box;font-size:20px;padding:6px 8px;border:1px solid #c9d2dc;border-radius:8px;text-align:right}
+#calcOut{min-height:24px;text-align:right;font-weight:700;color:var(--blue);margin:6px 2px}
+#calc .k{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}#calc .k button{font-size:18px;padding:10px 0;border:1px solid #c9d2dc;border-radius:8px;background:#f4f6f9;cursor:pointer;margin:0;width:auto}
+#calc .k button.eq{background:var(--blue);color:#fff}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><span class="area">Stochastik</span><h1>Vierfeldertafel-Werkstatt</h1><span class="pill" id="pts">0 Punkte</span></header>
+  <main id="app"></main>
+  <footer><b>Stochastik</b> · Qualität in Zahlen bei Brandt Fahrzeugtechnik · FHR · Wochenblatt 2 · Lernspiel Vierfeldertafel · v1.2</footer>
+</div>
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+const app = $('#app');
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const gcd = (a, b) => b ? gcd(b, a % b) : Math.abs(a);
+const frac = (z, n) => { if (z === 0) return '0'; if (z === n) return '1'; const g = gcd(z, n); return (z / g) + '/' + (n / g); };
+const pct = (z, n) => (Math.round(1000 * z / n) / 10).toString().replace('.', ',') + ' %';
+const OV = x => '<span class="ov">' + x + '</span>';
+let points = 0;
+const store = { get(k, d) { try { const v = localStorage.getItem('fhrvft_' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+                set(k, v) { try { localStorage.setItem('fhrvft_' + k, JSON.stringify(v)); } catch (e) {} } };
+function addPts(n) { points += n; $('#pts').textContent = points + ' Punkte'; }
+/* Kontexte: zwei Merkmale mit ja/nein */
+const CTX = [
+  { n: 'Bremsklammern', A: 'Grat', B: 'Riss', a: 'G', b: 'R', N: [200, 250, 400, 500] },
+  { n: 'Bremskolben', A: 'Kratzer', B: 'Maßfehler', a: 'K', b: 'M', N: [100, 200, 250, 400] },
+  { n: 'Besucher am Messestand', A: 'Schüler', B: 'dreht am Rad', a: 'S', b: 'D', N: [80, 100, 120, 160], person: true },
+  { n: 'Bremsbeläge', A: 'Lieferant Nordbelag', B: 'quietscht', a: 'N', b: 'Q', N: [200, 400, 500, 1000] }
+];
+function mk() {
+  const c = CTX[rnd(0, CTX.length - 1)], N = c.N[rnd(0, c.N.length - 1)];
+  let ab, aNb, Nab, NaNb;
+  do { ab = rnd(2, Math.round(N * .12)); aNb = rnd(Math.round(N * .04), Math.round(N * .3)); Nab = rnd(Math.round(N * .02), Math.round(N * .2)); NaNb = N - ab - aNb - Nab; } while (NaNb < N * .3);
+  return { c, N, ab, aNb, Nab, NaNb, A: ab + aNb, nA: Nab + NaNb, B: ab + Nab, nB: aNb + NaNb };
+}
+/* Zellen: Schlüssel und Text */
+const CELLS = ['ab', 'aNb', 'A', 'Nab', 'NaNb', 'nA', 'B', 'nB', 'N'];
+function tbl(t, opt) {
+  opt = opt || {}; const c = t.c, show = k => (opt.hide && opt.hide.includes(k)) ? (k === opt.miss ? '?' : '') : t[k];
+  const cls = k => (k === opt.miss ? 'miss' : (opt.hl && opt.hl.includes(k)) ? 'hl' : (['A', 'nA', 'B', 'nB', 'N'].includes(k) ? 'rand' : ''));
+  const td = k => `<td class="${cls(k)}">${show(k)}</td>`;
+  return `<table class="vft"><tr><th></th><th>${c.B} (${c.b})</th><th>nicht ${c.B} (${OV(c.b)})</th><th>Summe</th></tr>
+    <tr><th>${c.A} (${c.a})</th>${td('ab')}${td('aNb')}${td('A')}</tr>
+    <tr><th>nicht ${c.A} (${OV(c.a)})</th>${td('Nab')}${td('NaNb')}${td('nA')}</tr>
+    <tr><th>Summe</th>${td('B')}${td('nB')}${td('N')}</tr></table>`;
+}
+const LEVELS = [
+  { id: 1, t: 'Tafel ergänzen', d: 'Findet die fehlende Zahl in der Vierfeldertafel.', c: '#1F4E79' },
+  { id: 2, t: 'Wahrscheinlichkeiten ablesen', d: 'UND, ODER und nicht direkt aus der Tafel.', c: '#5B3F8C' },
+  { id: 3, t: 'Vom Text zur Tafel', d: 'Lest den Bericht, denkt an die Tafel, wählt die Antwort.', c: '#38761D' }
+];
+function home() {
+  const best = store.get('best', {});
+  app.innerHTML = `<div class="card info"><p><b>So geht's:</b> Drei Stufen mit je 4 bis 6 Aufgaben. Unten rechts gibt es einen Rechner. Für jede richtige Antwort im ersten Versuch gibt es 10 Punkte, im zweiten Versuch 5.</p>
+    <p>In der <b>Vierfeldertafel</b> ist jedes innere Feld ein UND-Ereignis. Zeilen und Spalten ergeben die Randsummen.</p></div>
+    <div class="levels">${LEVELS.map(l => `<button class="lvl" data-l="${l.id}"><span class="num" style="background:${l.c}">${l.id}</span>
+      <span><b>${l.t}</b><small>${l.d}</small></span><span class="stars">${'★'.repeat(best[l.id] || 0)}${'☆'.repeat(3 - (best[l.id] || 0))}</span></button>`).join('')}</div>`;
+  app.querySelectorAll('.lvl').forEach(b => b.onclick = () => startLevel(+b.dataset.l));
+}
+let L = null;
+function startLevel(id) { L = { id, tasks: ({ 1: genL1, 2: genL2, 3: genL3 })[id](), i: 0, score: 0, max: 0 }; next(); }
+const MEM = {1: ["Jede Zeile und jede Spalte ergibt ihre Summe. Unten rechts steht die Gesamtzahl.", "Fehlende Zahl: Summe minus bekannter Teil."], 2: ["Innere Felder = UND (beides zugleich). Randsummen = ein Merkmal allein.", "P = Feld : Gesamtzahl.", "ODER: P(A) + P(B) − P(A und B). Nicht A: 1 − P(A)."], 3: ["Erst die Tafel im Kopf (oder auf Papier) aufbauen: Zeilen = erstes Merkmal, Spalten = zweites.", "„beides“ kommt in das innere Feld, „insgesamt“ an den Rand.", "Dann ablesen und durch die Gesamtzahl teilen."]};
+function memBox() { const m = MEM[L.id] || []; return m.length ? `<details class="mem"><summary>Kurz erinnert (antippen)</summary>${m.map(x => "<p>" + x + "</p>").join("")}</details>` : ""; }
+function next() {
+  if (L.i >= L.tasks.length) return finish();
+  const task = L.tasks[L.i]; L.tries = 0;
+  app.innerHTML = `<div class="card"><div class="hint">Stufe ${L.id} · Aufgabe ${L.i + 1} von ${L.tasks.length}</div>
+     <div class="bar"><i style="width:${100 * L.i / L.tasks.length}%"></i></div>${memBox()}<div id="t"></div></div>
+     <button class="btn sec" id="home">Zur Übersicht</button>`;
+  $('#home').onclick = home; L.max += 10; showChoice(task, $('#t'));
+}
+function scoreTry(ok) { L.tries++; if (ok) { const p = L.tries === 1 ? 10 : (L.tries === 2 ? 5 : 0); L.score += p; addPts(p); } }
+function fb(el, ok, title, text) { el.className = 'fb ' + (ok ? 'ok' : 'no'); el.innerHTML = title + (text ? '<span>' + text + '</span>' : ''); }
+function nextBtn(c) { const b = document.createElement('button'); b.className = 'btn'; b.textContent = L.i + 1 < L.tasks.length ? 'Weiter' : 'Auswertung';
+  b.onclick = () => { L.i++; next(); }; c.appendChild(b); b.focus(); }
+function finish() {
+  const r = L.score / L.max, stars = r >= .9 ? 3 : r >= .6 ? 2 : r >= .3 ? 1 : 0;
+  const best = store.get('best', {}); if ((best[L.id] || 0) < stars) { best[L.id] = stars; store.set('best', best); }
+  const msg = stars === 3 ? 'Stark! Ihr habt das sicher drauf.' : stars === 2 ? 'Gut! Ein paar Fehler waren dabei. Spielt die Stufe ruhig noch einmal.' : 'Schaut euch noch einmal den Merkkasten zur Vierfeldertafel im Wochenblatt an und versucht es dann erneut.';
+  app.innerHTML = `<div class="card end"><h2>Stufe ${L.id} geschafft</h2><div class="big">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>
+    <p><b>${L.score} von ${L.max} Punkten</b></p><p>${msg}</p>
+    <button class="btn" id="again">Noch einmal (neue Aufgaben)</button><button class="btn sec" id="home">Zur Übersicht</button></div>`;
+  $('#again').onclick = () => startLevel(L.id); $('#home').onclick = home;
+}
+function opts(right, wrongs) { const set = [right]; wrongs.forEach(w => { if (!set.includes(w) && set.length < 4) set.push(w); }); return { right, list: shuffle(set) }; }
+function showChoice(task, el) {
+  el.innerHTML = `${task.pre || ''}<p style="margin-top:10px">${task.q}</p><div class="opts" id="op"></div><div class="fb" id="fb"></div>`;
+  task.o.list.forEach(v => {
+    const b = document.createElement('button'); b.className = 'opt'; b.innerHTML = v;
+    b.onclick = () => {
+      if (b.disabled) return;
+      const ok = v === task.o.right; scoreTry(ok);
+      if (ok || L.tries >= 2) {
+        $('#op').querySelectorAll('.opt').forEach(x => { x.disabled = true; if (x.innerHTML === task.o.right) x.classList.add('right'); });
+        if (!ok) b.classList.add('wrong');
+        fb($('#fb'), ok, ok ? 'Richtig!' : 'Leider nicht.', task.w); nextBtn(el);
+      } else { b.classList.add('wrong'); b.disabled = true; fb($('#fb'), false, 'Noch nicht. Ihr habt einen zweiten Versuch.', 'Tipp: ' + task.t); }
+    };
+    $('#op').appendChild(b);
+  });
+}
+/* Rechenwege für fehlende Zellen */
+function way(t, k) {
+  const W = {
+    ab: [`${t.A} − ${t.aNb}`, t.A - t.aNb], aNb: [`${t.A} − ${t.ab}`, t.A - t.ab], Nab: [`${t.B} − ${t.ab}`, t.B - t.ab], NaNb: [`${t.nA} − ${t.Nab}`, t.nA - t.Nab],
+    A: [`${t.ab} + ${t.aNb}`, t.ab + t.aNb], nA: [`${t.N} − ${t.A}`, t.N - t.A], B: [`${t.ab} + ${t.Nab}`, t.ab + t.Nab], nB: [`${t.N} − ${t.B}`, t.N - t.B], N: [`${t.A} + ${t.nA}`, t.A + t.nA] };
+  return W[k];
+}
+function genL1() {
+  const T = [];
+  const sets = [['ab', 'aNb', 'nA', 'Nab', 'B', 'nB'], ['aNb', 'NaNb', 'Nab', 'nA', 'nB'], ['ab', 'Nab', 'NaNb', 'nA', 'nB'], ['ab', 'aNb', 'Nab', 'NaNb']];
+  for (let i = 0; i < 4; i++) {
+    const t = mk(); const hideSet = shuffle(sets)[0]; const miss = hideSet[0];
+    // fehlende Zelle muss aus sichtbaren Werten berechenbar sein: wir zeigen dafür die nötigen Werte
+    const need = { ab: ['A', 'aNb'], aNb: ['A', 'ab'], Nab: ['B', 'ab'], NaNb: ['nA', 'Nab'] }[miss] || [];
+    const hide = hideSet.filter(k => !need.includes(k));
+    if (!hide.includes(miss)) hide.unshift(miss);
+    const [txt, val] = way(t, miss);
+    T.push({ pre: tbl(t, { hide, miss }), q: 'Welche Zahl gehört in das gelbe Feld?', o: opts(String(val), [String(val + t.ab), String(Math.abs(val - 2 * t.ab) || val + 1), String(t.N - val), String(val + 10)]),
+      w: `${txt} = ${val}. Zeilen und Spalten müssen die Randsummen ergeben.`, t: 'Sucht eine Zeile oder Spalte, in der nur diese Zahl fehlt.' });
+  }
+  return T;
+}
+function genL2() {
+  const T = [];
+  for (let i = 0; i < 4; i++) {
+    const t = mk(), c = t.c, kind = i % 4, U = t.A + t.B - t.ab;
+    let q, r, ws, w, hl;
+    if (kind === 0) { q = `Bestimmt P(${c.a} ∩ ${c.b}): „${c.A}“ und „${c.B}“.`; r = frac(t.ab, t.N); ws = [frac(t.A, t.N), frac(t.ab, t.A), frac(U, t.N)]; w = `Inneres Feld oben links: ${t.ab}/${t.N} = ${r} ≈ ${pct(t.ab, t.N)}.`; hl = ['ab']; }
+    if (kind === 1) { q = `Bestimmt P(${c.a} ∪ ${c.b}): „${c.A}“ oder „${c.B}“.`; r = frac(U, t.N); ws = [frac(t.A + t.B, t.N), frac(t.ab, t.N), frac(t.NaNb, t.N)]; w = `${t.A}/${t.N} + ${t.B}/${t.N} − ${t.ab}/${t.N} = ${U}/${t.N} = ${r}. Zweiter Weg: 1 − ${t.NaNb}/${t.N}.`; hl = ['ab', 'aNb', 'Nab']; }
+    if (kind === 2) { q = `Bestimmt P(${OV(c.a)} ∩ ${OV(c.b)}): weder „${c.A}“ noch „${c.B}“.`; r = frac(t.NaNb, t.N); ws = [frac(t.nA, t.N), frac(U, t.N), frac(t.nB, t.N)]; w = `Inneres Feld unten rechts: ${t.NaNb}/${t.N} = ${r}. Das ist das Gegenereignis von ${c.a} ∪ ${c.b}.`; hl = ['NaNb']; }
+    if (kind === 3) { q = `Bestimmt P(${c.a} ∩ ${OV(c.b)}): „${c.A}“, aber nicht „${c.B}“.`; r = frac(t.aNb, t.N); ws = [frac(t.A, t.N), frac(t.ab, t.N), frac(t.nB, t.N)]; w = `Inneres Feld oben rechts: ${t.aNb}/${t.N} = ${r}.`; hl = ['aNb']; }
+    T.push({ pre: tbl(t), q, o: opts(r, ws), w, t: 'UND = ein inneres Feld. ODER = drei innere Felder (oder 1 − das Feld „weder … noch“).' });
+  }
+  return T;
+}
+function genL3() {
+  const T = [];
+  for (let i = 0; i < 4; i++) {
+    const t = mk(), c = t.c, kind = i % 4, U = t.A + t.B - t.ab, it = c.person ? 'Personen' : 'Teile';
+    const intro = c.person ? `Von ${t.N} Besuchern am Messestand sind ${t.A} Schüler. ${t.B} Besucher drehen am Rad, darunter ${t.ab} Schüler.`
+      : `Von ${t.N} ${c.n} haben ${t.A} das Merkmal „${c.A}“ und ${t.B} das Merkmal „${c.B}“. ${t.ab} haben beides.`;
+    if (kind === 0) T.push({ q: intro + `<br>Wie viele ${it} haben „${c.A}“, aber nicht „${c.B}“?`, o: opts(String(t.aNb), [String(t.A), String(t.ab), String(t.B - t.ab)]), w: `${t.A} − ${t.ab} = ${t.aNb}.`, t: 'Zuerst das Feld „beides“ eintragen, dann die Zeile auffüllen.' });
+    if (kind === 1) T.push({ q: intro + `<br>Wie viele ${it} haben keins von beidem?`, o: opts(String(t.NaNb), [String(t.N - t.A - t.B), String(t.N - t.ab), String(t.nA)]), w: `${t.N} − (${t.A} + ${t.B} − ${t.ab}) = ${t.N} − ${U} = ${t.NaNb}.`, t: 'Wer A + B rechnet, hat die Teile mit beidem doppelt.' });
+    if (kind === 2) T.push({ q: intro + `<br>Bestimmt P(${c.a} ∪ ${c.b}) in Prozent.`, o: opts(pct(U, t.N), [pct(t.A + t.B, t.N), pct(t.ab, t.N), pct(t.NaNb, t.N)]), w: `(${t.A} + ${t.B} − ${t.ab}) : ${t.N} = ${U} : ${t.N} ≈ ${pct(U, t.N)}.`, t: 'Additionssatz: die Überlappung einmal abziehen.' });
+    if (kind === 3) T.push({ q: intro + `<br>Timo rechnet: P(weder noch) = 1 − ${t.A}/${t.N} − ${t.B}/${t.N}. Was stimmt?`, o: opts('Timo zieht die Überlappung doppelt ab.', ['Timo hat recht.', 'Timo muss durch ' + (2 * t.N) + ' teilen.', 'Timo darf nur ' + t.A + '/' + t.N + ' abziehen.']),
+      w: `Richtig: 1 − (${t.A} + ${t.B} − ${t.ab})/${t.N} = ${t.NaNb}/${t.N}. Timo hat die ${t.ab} ${it} mit beidem zweimal abgezogen.`, t: 'Denkt an die Mitte im Mengenbild.' });
+  }
+  return shuffle(T);
+}
+home();
+</script>
+<button id="calcBtn" type="button">Rechner</button>
+<div id="calc"><input id="calcIn" inputmode="decimal" autocomplete="off" placeholder="z. B. 1 - 18/37"><div id="calcOut"></div>
+<div class="k"><button>7</button><button>8</button><button>9</button><button>÷</button><button>4</button><button>5</button><button>6</button><button>×</button><button>1</button><button>2</button><button>3</button><button>−</button><button>0</button><button>,</button><button>(</button><button>)</button><button>C</button><button>⌫</button><button>+</button><button class="eq">=</button></div></div>
+<script>
+(function(){
+  const inp = document.getElementById('calcIn'), out = document.getElementById('calcOut'), box = document.getElementById('calc');
+  document.getElementById('calcBtn').onclick = () => { box.classList.toggle('open'); if (box.classList.contains('open')) inp.focus(); };
+  function frac(x){ if (!isFinite(x)) return ''; let best=null; for (let d=1; d<=1000; d++){ const n=Math.round(x*d); if (Math.abs(n/d-x)<1e-9){ best=[n,d]; break; } } return best && best[1]>1 ? ' = ' + best[0] + '/' + best[1] : ''; }
+  function fmt(x){ return (Math.round(x*10000)/10000).toString().replace('.', ','); }
+  function calc(){ const s = inp.value.replace(/×/g,'*').replace(/÷|:/g,'/').replace(/−/g,'-').replace(/,/g,'.').replace(/\s/g,'');
+    if (!s) { out.textContent=''; return; }
+    if (!/^[0-9.+\-*\/()]+$/.test(s)) { out.textContent='Nur Zahlen und + − × ÷ ( )'; return; }
+    try { const v = Function('"use strict";return (' + s + ')')(); out.textContent = isFinite(v) ? fmt(v) + frac(v) + (v>=0 && v<=1 ? '  ≈ ' + (Math.round(v*10000)/100).toString().replace('.', ',') + ' %' : '') : 'nicht definiert'; } catch(e) { out.textContent = '…'; } }
+  box.querySelectorAll('.k button').forEach(b => b.onclick = () => { const t=b.textContent;
+    if (t==='C') inp.value=''; else if (t==='⌫') inp.value=inp.value.slice(0,-1); else if (t!=='=') inp.value+=t; calc(); });
+  inp.addEventListener('input', calc); inp.addEventListener('keydown', e => { if (e.key==='Enter') calc(); });
+})();
+</script>
+<script src="hbk-live.js?v=1"></script>
+</body>
+</html>

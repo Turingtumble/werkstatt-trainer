@@ -1,0 +1,101 @@
+// Beta-Test-Studio: löst die eingebetteten Spiele aus ../schulgelaende.html heraus und legt jedes als eigene Seite ab.
+// Aufruf nach jeder neuen Version des Hauptspiels:  node sek1/studio/bauen.mjs
+// Auch nach dem Austausch einer einzelnen Spieldatei (mondsprung.html, london-zug.html …) aufrufen, damit stand.js stimmt.
+// Geändert werden nur technische Stellen (siehe unten), nie Inhalte, Kennungen oder Spielstand-Schlüssel.
+import { readFileSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const HIER = dirname(fileURLToPath(import.meta.url));
+const haupt = oeffentlich(readFileSync(join(HIER, '../schulgelaende.html'), 'utf8'));
+writeFileSync(join(HIER, '../schulgelaende.html'), haupt);
+
+// Diese Seite ist öffentlich: Von den Schulgebäuden bleibt nur, was man auch von außen sieht (Umrisse, Außenwände, Fenster).
+// Seit Schulgelände 2.0 ist die Vorlage schon so gebaut (offene Etagen, erfundene Plätze) und bleibt unverändert. Das hier ist die zweite Sicherung:
+// Fände sich doch eine Innenwand, fällt sie weg, und je Fachraum steht nur noch ein erfundener Raum für die Lernpatin.
+function oeffentlich(html) {
+  const lies = (t, T) => { const b = Buffer.from(t, 'base64'); return new T(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)) };
+  const FACHRAUM = ['H0', 'H1', 'M0', 'G1', 'G2', 'N1', 'SLZ0'], NAH = 80; // cm
+  let n = 0, entfernt = 0;
+  html = html.replace(/(?:^\/\/[^\n]*\n){0,3}const GEBAEUDE = (\{"TH":[^\n]*\});?$/m, (alles, json) => {
+    n++; const D = JSON.parse(json);
+    for (const T of D.teile) {
+      const rand = []; let innen = 0;
+      for (const { p } of T.d) { const P = lies(p, Int32Array); for (let i = 0, j = P.length - 2; i < P.length; j = i, i += 2) rand.push([P[j], P[j + 1], P[i], P[i + 1]]) }
+      const nah = (x, y) => rand.some(([a, b, c, d]) => { const u = c - a, v = d - b, t = Math.max(0, Math.min(1, ((x - a) * u + (y - b) * v) / (u * u + v * v || 1))); return Math.hypot(x - a - t * u, y - b - t * v) < NAH });
+      const aussen = t => { const Q = lies(t, Int16Array), R = []; for (let i = 0; i < Q.length; i += 4) { const [a, b, c, d] = Q.slice(i, i + 4); if (nah(a, b) && nah(c, d) && nah(a, d) && nah(c, b) && nah((a + c) / 2, (b + d) / 2)) R.push(a, b, c, d); else innen++ } return Buffer.from(new Int16Array(R).buffer).toString('base64') };
+      T.w = aussen(T.w); if (T.l) T.l = aussen(T.l);
+      if (!innen) continue;
+      entfernt += innen;
+      const raum = (T.r || []).find(r => r[2] >= 55 && r[2] <= 130 && r[3] >= 2.6) || (T.r || [])[0];
+      T.r = FACHRAUM.includes(T.b + T.e) && raum ? [[Math.round(raum[0] / 200) * 200, Math.round(raum[1] / 200) * 200, 60, 3]] : [];
+    }
+    if (!entfernt) return alles;
+    console.log('Achtung: Innenwände aus den Gebäudedaten entfernt:', entfernt);
+    return '// Sek 1 · Schulgebäude, vereinfacht für die öffentliche Seite (studio/bauen.mjs)\nconst GEBAEUDE = ' + JSON.stringify(D) + ';';
+  });
+  if (n !== 1) throw new Error('Gebäudedaten nicht gefunden, bitte prüfen, bevor die Seite öffentlich wird');
+  for (const [alt, neu] of [
+    ['Gebäude nach den Brandschutzplänen (nur Raumaufteilung), echte Dächer', 'Echte Dächer'],
+    [' und Brandschutz-Übersicht 2020', ''], [/ nach den Brandschutzplänen(?: 2020)?(?: \([^)\n]*\))?/g, ''], [' (Brandschutzplan)', ''], ['Brandschutzplan-Namen: ', ''],
+  ]) html = html.replaceAll(alt, neu);
+  if (/Brandschutz|nicht weitergeben/i.test(html)) throw new Error('Hinweis auf interne Pläne gefunden, bitte prüfen, bevor die Seite öffentlich wird');
+  return html;
+}
+
+const zwischen = (von, bis) => {
+  const i = haupt.indexOf(von); if (i < 0) throw new Error('Nicht gefunden: ' + von);
+  return haupt.slice(i + von.length, haupt.indexOf(bis, i));
+};
+const fenster = {};
+new Function('window', 'window.GAMES=' + zwischen('<script>window.GAMES=', '</script>'))(fenster);
+const GAMES = fenster.GAMES;
+
+// Einmal für alle: three.js liegt im Hauptspiel nur einmal, die Spiele holen es sich dort aus dem Elternfenster.
+writeFileSync(join(HIER, 'three-src.js'), zwischen('<script id="three-src">', '</script>'));
+
+const TOUCH = "matchMedia('(pointer:coarse)').matches";
+const LADER = /<script>\(function \(\) \{ var w = window, q = null;(?:(?!<\/script>)[^])*?getElementById\('three-src'\)(?:(?!<\/script>)[^])*?\}\)\(\);/g;
+// [Spiel, alt, neu]: Das Hauptspiel enthält die PC-Fassungen. Hier entscheidet das Gerät über die Bedienung.
+const ERSETZEN = [
+  ['gang', 'const PC = true;', `const PC = !${TOUCH};`],
+  ['backrooms', 'const PC = true;', `const PC = !${TOUCH};`],
+  ['block', 'const TOUCH=false;', `const TOUCH=${TOUCH};`],
+  ['galton', 'window.KM_PC=true;', `window.KM_PC=!${TOUCH};`],
+  ['london', "const MODE='pc'", `const MODE=${TOUCH}?'ios':'pc'`],
+  // Die Tastaturzeile lag am Handy unter den Knöpfen für Lenken und Gas
+  ['formel', '#kh{position:absolute;', '@media (pointer:coarse){#kh{display:none}}#kh{position:absolute;'],
+  // Querverweise auf claude.ai verlangen eine Anmeldung, im Studio liegen beide Spiele nebenan
+  ['menden', 'https://claude.ai/artifact/PLf4ZFarJp5aATQp95WyCZ', '../spiel.html?s=offroad'],
+  ['nrw', 'https://claude.ai/artifact/UEcEKhG6QGuSBTMb2cSqfw', '../spiel.html?s=parabel'],
+];
+
+for (const [id, quelle] of Object.entries(GAMES)) {
+  let n = 0;
+  let html = quelle.replace(LADER, () => { n++; return '<script src="three-src.js"></script>\n<script>'; });
+  for (const [spiel, alt, neu] of ERSETZEN) if (spiel === id) {
+    if (html.split(alt).length !== 2) throw new Error(`${id}: „${alt}“ kommt ${html.split(alt).length - 1}-mal vor, erwartet 1`);
+    html = html.replace(alt, () => neu);
+  }
+  if (html.includes("getElementById('three-src')")) throw new Error(id + ': three.js-Lader nicht ersetzt');
+  writeFileSync(join(HIER, id + '.html'), html);
+  console.log(id.padEnd(10), (html.length / 1024).toFixed(0).padStart(5), 'KB, three.js-Lader ersetzt:', n);
+}
+
+// Diese Seiten werden per QR-Code direkt geöffnet und hätten dann keinen Rückweg: Sie wechseln auf die Spielseite mit der Leiste.
+// Nicht im Hauptspiel, denn dort stecken Klasse und Bildungsgang in der Adresse.
+for (const id of ['mondsprung', 'querpass', 'mondstation']) {
+  const pfad = join(HIER, '..', id + '.html'), html = readFileSync(pfad, 'utf8');
+  const zeile = `<script>if (top === self) location.replace('spiel.html?s=${id}')</script>`;
+  if (html.includes(zeile)) continue;
+  if (html.split('<head>').length !== 2) throw new Error(id + ': <head> nicht eindeutig');
+  writeFileSync(pfad, html.replace('<head>', () => '<head>\n' + zeile));
+}
+
+// Prüfsumme je Spieldatei: spiel.html hängt sie an die Adresse. So lädt der Browser neue Fassungen sofort,
+// unveränderte Spiele kommen weiter aus dem Zwischenspeicher.
+new Function('window', readFileSync(join(HIER, 'liste.js'), 'utf8'))(fenster);
+const stand = {};
+for (const { datei } of fenster.STUDIO.spiele) stand[datei] = createHash('sha256').update(readFileSync(join(HIER, '..', datei))).digest('hex').slice(0, 10);
+writeFileSync(join(HIER, 'stand.js'), '// Erzeugt von bauen.mjs, nicht von Hand ändern\nwindow.STAND = ' + JSON.stringify(stand, null, 1) + ';\n');

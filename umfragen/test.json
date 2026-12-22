@@ -1,0 +1,23 @@
+{
+  "id": "test",
+  "titel": "Probelauf: Funktioniert die Umfrage?",
+  "untertitel": "Test für die Lehrkraft · ohne Namen · 1 Minute",
+  "anrede": "ihr",
+  "einleitung": "Mit dieser Umfrage prüft die Lehrkraft, ob Senden und Auswerten klappen. Tippt irgendetwas an.",
+  "kasten": "**Hinweis:** Die Antworten werden nach 7 Tagen automatisch gelöscht.",
+  "fragen": [
+    { "id": "skala", "typ": "skala", "titel": "Wie findet ihr diese Arbeitsformen?",
+      "items": [ { "t": "Einzelarbeit", "d": "Jede und jeder arbeitet für sich." }, "Partnerarbeit", "Gruppenarbeit" ],
+      "stufen": [ "gut", "geht so", "eher nicht" ] },
+    { "id": "wahl", "typ": "einfach", "titel": "Welche Arbeitsform hilft euch am meisten?",
+      "optionen": [ "Einzelarbeit", "Partnerarbeit", "Gruppenarbeit" ], "andere": true },
+    { "id": "mehr", "typ": "mehrfach", "titel": "Welche Hilfen nutzt ihr?", "max": 2, "pflicht": false,
+      "optionen": [ "Tipps", "Lösungsbeispiel", "Nachbarn fragen", "Lehrkraft fragen" ] },
+    { "id": "text", "typ": "text", "titel": "Begründet eure Wahl aus Frage 2.",
+      "schreibhilfe": "„Mir hilft …, weil …“" }
+  ],
+  "schluss": "Frage 3 und 4 sind freiwillig.",
+  "verfall_tage": 7,
+  "max_antworten": 40,
+  "fusszeile": "Probelauf Umfragen · v1.0"
+}

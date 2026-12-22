@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<script>if (top === self) location.replace('spiel.html?s=mondsprung')</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Mondsprung</title>
+<meta name="claude:search" content="Rhythmisches Jump'n'Run auf dem Mond: Ein Android läuft automatisch über Kraterfelder und durch eine Lavaröhre, springt im Takt der Musik und sammelt Gesteinsproben. Ab dem vierten Abschnitt stellt man ein Sprungmodul mit Brüchen ein, um breite Spalten zu überqueren. Dunkler Sternenhimmel, Erde am Horizont, Lernspiel für Mathematik.">
+<style>
+  :root{--bg:#05070d;--ink:#e8edf5;--dim:#8d97a8;--acc:#ff9a3c;--cy:#6fe0ff;--ok:#7ee08a;--bad:#ff6b6b;--panel:rgba(12,16,26,.92)}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+  canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+  .layer{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;pointer-events:none}
+  .layer>*{pointer-events:auto}
+  .hidden{display:none!important}
+  .card{background:var(--panel);border:1px solid #2a3346;border-radius:14px;padding:22px 24px;max-width:560px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.6);max-height:calc(100% - 20px);overflow:auto}
+  h1{font-size:44px;letter-spacing:.14em;margin:0 0 4px;font-weight:800}
+  h1 span{color:var(--acc)}
+  h2{font-size:20px;margin:0 0 10px}
+  .sub{color:var(--dim);margin:0 0 16px;font-size:14px;letter-spacing:.04em}
+  p{line-height:1.45;margin:8px 0}
+  .who{color:var(--cy);font-weight:600}
+  button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid #33405a;background:#18202f;color:var(--ink);padding:10px 14px;font-size:15px}
+  button:hover{border-color:var(--acc)}
+  button.main{background:var(--acc);color:#1a0f02;border-color:var(--acc);font-weight:700}
+  button:disabled{opacity:.4;cursor:default;border-color:#33405a}
+  .sections{display:grid;gap:8px;margin:14px 0}
+  .sec{display:flex;justify-content:space-between;align-items:center;text-align:left;width:100%}
+  .sec small{color:var(--dim)}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .opts{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:12px 0}
+  .opts button{font-size:20px;padding:12px;font-weight:700}
+  .opts button small{display:block;font-size:12px;color:var(--dim);font-weight:400}
+  .facts{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;background:#0c1220;border-radius:10px;padding:10px 12px;margin:10px 0;font-variant-numeric:tabular-nums}
+  .facts b{color:var(--acc)}
+  .happen{background:#10213a;border-left:3px solid var(--cy);padding:8px 12px;border-radius:6px;font-size:14px;margin:8px 0}
+  .feedback{min-height:22px;font-weight:600}
+  .feedback.bad{color:var(--bad)} .feedback.ok{color:var(--ok)}
+  #hud{position:fixed;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:flex-start;padding:10px 12px;pointer-events:none;font-size:14px;padding-top:max(10px,env(safe-area-inset-top))}
+  #hud .l{max-width:55%}
+  #hud .bar{height:4px;background:#1c2432;border-radius:2px;margin-top:6px;width:220px;max-width:100%}
+  #hud .bar i{display:block;height:100%;background:var(--acc);border-radius:2px;width:0}
+  #hud .r{display:flex;gap:8px;align-items:center;pointer-events:auto}
+  #hud .r button{padding:6px 10px;font-size:14px}
+  .pill{background:rgba(12,16,26,.7);border:1px solid #2a3346;border-radius:999px;padding:5px 10px}
+  #radio{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);max-width:min(620px,92vw);background:var(--panel);border:1px solid #2a3346;border-radius:12px;padding:10px 14px;font-size:15px;pointer-events:none;transition:opacity .3s}
+  #helpbar{position:fixed;left:50%;top:70px;transform:translateX(-50%);background:var(--panel);border:1px solid var(--acc);border-radius:12px;padding:10px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center;max-width:92vw}
+  #hint{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);color:var(--dim);font-size:14px;pointer-events:none;text-align:center}
+  .tiny{font-size:12px;color:var(--dim)}
+  .modcard{max-width:640px;padding:14px 18px}.modcard h2{font-size:17px;margin-bottom:4px}.modcard p{font-size:14px;margin:4px 0}
+  .modcard .facts{display:flex;gap:14px;flex-wrap:wrap;margin:6px 0;padding:6px 10px;font-size:14px}
+  .modcard .opts{grid-template-columns:repeat(4,1fr);margin:8px 0}.modcard .opts button{font-size:18px;padding:8px}
+  @media (max-width:520px){.modcard .opts{grid-template-columns:repeat(2,1fr)}}
+  label.tog{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--dim);cursor:pointer}
+  @media (max-width:520px){h1{font-size:32px}.card{padding:16px}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="hud" class="hidden">
+  <div class="l"><div id="hudSec" class="pill">–</div><div class="bar"><i id="hudBar"></i></div></div>
+  <div class="r"><span id="hudProben" class="pill">⬢ 0/0</span><button id="btnMute" title="Ton (M)">🔊</button><button id="btnPause" title="Pause (Esc)">⏸</button></div>
+</div>
+<div id="radio" class="hidden"></div>
+<div id="hint" class="hidden"></div>
+<div id="helpbar" class="hidden"></div>
+
+<!-- Startbildschirm -->
+<div id="scrMenu" class="layer">
+  <div class="card">
+    <h1>MOND<span>SPRUNG</span></h1>
+    <p class="sub">Ein Sechstel Schwerkraft</p>
+    <p>Lauf, spring und sammle Gesteinsproben. Und fall nicht in die Spalten, die sind tiefer, als sie aussehen.</p>
+    <div class="sections" id="secList"></div>
+    <div class="row" style="justify-content:space-between">
+      <label class="tog"><input type="checkbox" id="chkHelp"> Hilfe-Stufe (langsamer, längere Sprünge)</label>
+      <button id="btnReset" class="tiny" style="padding:6px 10px">Fortschritt löschen</button>
+    </div>
+    <p class="tiny" style="margin-top:12px">Springen: Leertaste, Pfeil hoch, Klick oder Tippen. Halten springt höher. Ab Abschnitt 2 gibt es einen Schubstoß in der Luft (nochmal drücken).</p>
+  </div>
+</div>
+
+<!-- Pause -->
+<div id="scrPause" class="layer hidden">
+  <div class="card" style="max-width:380px;text-align:center">
+    <h2>Pause</h2>
+    <div class="row" style="justify-content:center;margin-top:12px">
+      <button class="main" id="btnResume">Weiter</button>
+      <button id="btnRestart">Abschnitt neu</button>
+      <button id="btnToMenu">Übersicht</button>
+    </div>
+  </div>
+</div>
+
+<!-- Abschnitt geschafft -->
+<div id="scrDone" class="layer hidden">
+  <div class="card" style="max-width:460px">
+    <h2 id="doneTitle">Abschnitt geschafft</h2>
+    <div class="facts" id="doneFacts"></div>
+    <p id="doneText"></p>
+    <div class="row" style="margin-top:12px">
+      <button class="main" id="btnNext">Weiter</button>
+      <button id="btnAgain">Nochmal (alle Proben?)</button>
+      <button id="btnDoneMenu">Übersicht</button>
+    </div>
+  </div>
+</div>
+
+<!-- Sprungmodul (Mathe als Werkzeug) -->
+<div id="scrModule" class="layer hidden" style="align-items:flex-start;padding-top:max(56px,env(safe-area-inset-top))">
+  <div class="card modcard">
+    <h2 id="modTitle">Sprungmodul einstellen</h2>
+    <p id="modText"></p>
+    <div class="facts" id="modFacts"></div>
+    <div class="opts" id="modOpts"></div>
+    <div class="feedback" id="modFeedback"></div>
+    <div class="row">
+      <button id="btnHappen">💡 Wissenshappen</button>
+      <button id="btnLoesung" class="hidden">Rechenweg zeigen</button>
+    </div>
+    <div id="modHappen" class="happen hidden"></div>
+  </div>
+</div>
+
+<script>
+'use strict';
+/* =====================================================================
+   MONDSPRUNG – Jump'n'Run auf dem Mond, freiwilliges Nebenspiel zum Schulgelände
+   Eigenes Spiel (keine Kopie): Läufer mit Auto-Lauf im Takt, Mondschwerkraft,
+   Sprung halten = höher, Schubstoß. Abschnitte 1–3 reines Spiel,
+   ab Abschnitt 4 zieht Mathe als Werkzeug ein (Sprungmodul mit Brüchen/Folgen).
+   Einheiten: Meter (Spielwelt), y nach oben, Boden bei y = 0.
+   ===================================================================== */
+
+const STORE = 'mondsprung-proto-v1';
+const PHYS = {
+  VX: 8,            // Laufgeschwindigkeit m/s
+  BPM: 128,
+  G: 10.8,          // Spiel-Mondschwerkraft (geglättet, damit 1 Grundsprung = 8 m)
+  JV: 5.4,          // Absprunggeschwindigkeit
+  HOLD: 0.30,       // so lange wirkt „halten“
+  BOOST: 4.6,       // Schubstoß
+  HW: 0.35, H: 1.6, // halbe Breite, Höhe der Figur
+  DT: 1/120
+};
+const HELP = { speed: 0.8, grav: 0.8 };
+// Gleiche Meter pro Schlag in beiden Stufen: Die Hilfe-Stufe senkt das Tempo, die Musik wird mit langsamer.
+const MPB = PHYS.VX*60/PHYS.BPM; // 3,75 m je Schlag
+
+/* ---------------- Levelbau ---------------- */
+function Builder(){
+  this.x=0; this.solids=[]; this.spikes=[]; this.samples=[]; this.cps=[]; this.radio=[]; this.modules=[]; this.extras=[];
+}
+Builder.prototype = {
+  b(n){ return n*MPB; },
+  ground(beats){ const w=this.b(beats); this.solids.push({x0:this.x,x1:this.x+w,top:0,bottom:-60,k:'g'}); this.x+=w; return this; },
+  gap(beats){ this.x+=this.b(beats); return this; },
+  // Felsblock auf dem Boden (Boden läuft darunter weiter)
+  rock(h,beats,at=0){ const x=this.x+this.b(at); this.solids.push({x0:x,x1:x+this.b(beats),top:h,bottom:-60,k:'r'}); return this; },
+  // schwebende Platte
+  plat(y,beats,at=0){ const x=this.x+this.b(at); this.solids.push({x0:x,x1:x+this.b(beats),top:y,bottom:y-0.45,k:'p'}); return this; },
+  spike(beats,at=0,y=0){ const x=this.x+this.b(at); this.spikes.push({x0:x,x1:x+this.b(beats),y}); return this; },
+  sample(at,y){ this.samples.push({x:this.x+this.b(at),y}); return this; },
+  cp(name){ this.cps.push({x:this.x+0.5,name}); return this; },
+  say(text,at=0){ this.radio.push({x:this.x+this.b(at),text}); return this; },
+  glass(at,y){ this.extras.push({x:this.x+this.b(at),y,k:'glass'}); return this; },
+  // Sprungmodul: Absprung an der aktuellen Kante, Landezone [a,b] Meter ab Absprungpunkt
+  module(spec){
+    const L=this.x-0.2; // Absprungpunkt (Mitte der Figur)
+    this.modules.push(Object.assign({x:L},spec));
+    const a=spec.zone[0], bb=spec.zone[1];
+    this.x = L + a - 0.3;                       // Spalte bis knapp vor die Landezone
+    const landStart=this.x;
+    const roofX = L + bb + PHYS.HW + 0.1;       // Felsdach: wer zu weit springt, prallt dagegen
+    this.solids.push({x0:landStart,x1:roofX+12,top:0,bottom:-60,k:'g'});
+    this.solids.push({x0:roofX,x1:roofX+10,top:9,bottom:2.05,k:'c'});
+    this.x = roofX+12;
+    return this;
+  },
+  end(beats){ this.ground(beats); this.goal=this.x-this.b(beats)+this.b(2); return this; }
+};
+
+const SECTIONS = [
+ { id:'s1', name:'Landeplatz', bg:0, boost:false, math:false,
+   intro:'Lauf los. Springen: tippen. Halten: höher. Der Takt hilft.',
+   build(B){
+    B.cp('Landeplatz').say('Du läufst von allein, du musst nur springen. Halten springt höher.',2)
+     .ground(8).rock(0.8,0.5,0).sample(0.25,2.4).ground(4)
+     .gap(1).ground(4)
+     .rock(0.9,1,0).ground(4)
+     .spike(0.5,1).ground(4).sample(1.25,2.6)
+     .gap(1.5).ground(3)
+     .say('Kristallsplitter. Nicht reintreten.',0)
+     .spike(1,1).ground(4)
+     .cp('Kraterrand').ground(4)
+     .rock(1,2,0).sample(1,2.8).ground(3)
+     .gap(1).ground(2).gap(1).ground(4)
+     .rock(0.9,1,0).rock(1.5,1,1).ground(4).sample(1.5,3.4)
+     .gap(2).ground(4)
+     .spike(0.5,0.5).spike(0.5,2).ground(4)
+     .end(6);
+   }},
+ { id:'s2', name:'Kraterfeld', bg:1, boost:true, math:false,
+   intro:'Neu: Schubstoß. In der Luft nochmal drücken.',
+   build(B){
+    B.cp('Kraterfeld').say('Neu: Schubstoß. In der Luft nochmal drücken, einmal pro Sprung.',1)
+     .ground(8)
+     .gap(1.5).ground(2).gap(1.5).ground(4)
+     .plat(2.2,1.5,0.5).sample(1.25,3.6).spike(3,0).ground(3)
+     .ground(3).rock(0.9,1.5,0).rock(1.8,1.5,1.5).ground(3).sample(2.25,3.6).ground(2).gap(1.5).ground(4)
+     .cp('Nordhang').ground(3)
+     .gap(1).plat(1.6,1,0).gap(1).plat(2.6,1,0).gap(1).plat(1.8,1,0).gap(1).ground(4).sample(-2.5,4)
+     .spike(0.5,0.5).spike(0.5,1.5).spike(0.5,2.5).ground(4)
+     .rock(1.1,3,0).spike(0.5,1,1.1).ground(4)
+     .gap(2).ground(4).sample(-1.6,3.2)
+     .cp('Kraterboden').ground(3)
+     .plat(2,1,1).plat(3.4,1,2.5).sample(3,4.8).spike(4,0.5).ground(5)
+     .gap(1.5).ground(1.5).gap(1.5).ground(4)
+     .end(6);
+   }},
+ { id:'s3', name:'Lavaröhre', bg:2, boost:true, math:false,
+   intro:'Dunkel. Die Lampe reicht für etwa zwei Sprünge.',
+   build(B){
+    B.cp('Eingang Lavaröhre').say('Eine Lavaröhre. Vor drei Milliarden Jahren floss hier flüssiges Gestein.',1)
+     .ground(8)
+     .rock(1,1,0).ground(3).spike(1,0.5).ground(3)
+     .gap(1.5).ground(2).rock(1.8,1,0).ground(4).sample(0.5,3.6)
+     .plat(2.4,1,1).plat(4.2,1,2.4).glass(2.9,5.4).gap(0).spike(3.5,0.5).ground(5)
+     .cp('Kammer').ground(3)
+     .gap(1).ground(1).gap(1.5).ground(1).gap(2).ground(4).sample(-3,3.2)
+     .rock(0.8,0.5,0).rock(1.6,0.5,1).rock(2.4,1,2).ground(4).sample(2.5,4.4)
+     .gap(2.5).ground(4)
+     .cp('Ausgang').ground(3)
+     .spike(0.5,0.5).gap(0).ground(3).gap(2).ground(2).spike(1,0.5).ground(4)
+     .say('Ab hier reicht Springen allein nicht mehr.',0)
+     .end(6);
+   }},
+ { id:'s4', name:'Die große Spalte', bg:1, boost:true, math:true,
+   intro:'Das Sprungmodul. Wer rechnet, kommt rüber.',
+   build(B){
+    B.cp('Spaltenrand').say('Neu: Sprungmodul. Du stellst die Stufe ein, es macht den Rest.',1)
+     .ground(10)
+     .module({ id:'m1', title:'Erste Spalte',
+       text:'Die Landefläche liegt 12 bis 13 m vor dir. Dein Grundsprung schafft 8 m. Der Booster gibt bei voller Stufe 8 m dazu.',
+       grund:8, boostMax:8, zone:[12,13],
+       opts:[['1/4',1,4],['1/2',1,2],['3/4',3,4],['ganz',1,1]],
+       happen:'<b>Bruchteil von einer Zahl:</b> 3/4 von 8 m: erst durch den Nenner teilen (8 : 4 = 2), dann mal den Zähler (2 · 3 = 6). Also 6 m.',
+       loesung:'Du brauchst 12 m. 8 m schafft der Grundsprung, also fehlen 4 m. 4 m von 8 m ist die Hälfte: Stufe 1/2.' })
+     .ground(2).rock(1,1,1).ground(4).sample(1.5,2.8).spike(0.5,1).ground(4)
+     .cp('Zweite Spalte').ground(4)
+     .module({ id:'m2', title:'Zweite Spalte',
+       text:'Neues Booster-Teil: voll gibt es jetzt 12 m dazu. Die Landefläche liegt 15 bis 16 m vor dir. Grundsprung weiter 8 m.',
+       grund:8, boostMax:12, zone:[15,16],
+       opts:[['1/3',1,3],['1/2',1,2],['2/3',2,3],['3/4',3,4]],
+       happen:'<b>Bruchteil:</b> 2/3 von 12 m: 12 : 3 = 4, dann 4 · 2 = 8 m. Nenner teilt, Zähler zählt.',
+       loesung:'15 bis 16 m minus 8 m Grundsprung: Der Booster muss 7 bis 8 m liefern. 1/2 von 12 = 6 (zu kurz), 2/3 von 12 = 8 (passt), 3/4 von 12 = 9 (zu weit).' })
+     .ground(2).gap(1.5).ground(2).plat(2.2,1,1).sample(1.5,3.6).spike(2,0.5).ground(4)
+     .cp('Dritte Spalte').ground(4)
+     .say('Die Spalten hier waren 10 m, 12 m und 14 m breit. Rate, wie es weitergeht.',0)
+     .module({ id:'m3', title:'Dritte Spalte',
+       text:'Die Spalten in dieser Reihe sind 10 m, 12 m, 14 m breit. Die nächste setzt das Muster fort, die Landefläche ist 1 m tief. Grundsprung 8 m, Booster jetzt voll 16 m.',
+       grund:8, boostMax:16, zone:[16,17],
+       opts:[['3/8',3,8],['1/2',1,2],['5/8',5,8],['3/4',3,4]],
+       happen:'<b>Muster in Zahlenfolgen:</b> 10, 12, 14: jedes Mal +2. Das nächste Glied ist also 16.',
+       loesung:'Muster +2: die Spalte ist 16 m. 16 − 8 = 8 m fehlen. 8 m von 16 m ist die Hälfte: Stufe 1/2.' })
+     .ground(3).sample(0.5,2.6)
+     .say('Drüben. Das Sprungmodul gehört jetzt dir.',1)
+     .end(8);
+   }}
+];
+
+function buildSection(i){
+  const S=SECTIONS[i], B=new Builder(); S.build(B);
+  B.solids.sort((a,b)=>a.x0-b.x0);
+  return { i, id:S.id, name:S.name, bg:S.bg, boost:S.boost, math:S.math, solids:B.solids, spikes:B.spikes,
+           samples:B.samples, cps:B.cps, radio:B.radio, modules:B.modules, extras:B.extras, goal:B.goal, len:B.x };
+}
+
+/* ---------------- Physik (rein, deterministisch, testbar) ---------------- */
+function newPlayer(x,y){ return {x,y,vy:0,onGround:true,holdT:0,jumpHeld:false,boostUsed:false,dead:null,airT:0,lastLandVy:0}; }
+function supportAt(L,x,y){ // höchste Oberkante unter den Füßen (innerhalb Toleranz)
+  let best=null;
+  for(const s of L.solids){ if(s.x1 < x-PHYS.HW || s.x0 > x+PHYS.HW) continue;
+    if(s.top<=y+0.02 && s.top>=y-0.12 && (best===null||s.top>best)) best=s.top; }
+  return best;
+}
+function step(L,p,inp,help,vxOverride){
+  if(p.dead) return;
+  const dt=PHYS.DT, vx = vxOverride!=null ? vxOverride : PHYS.VX*(help?HELP.speed:1);
+  const G = PHYS.G*(help?HELP.grav:1);
+  if(inp.press){
+    if(p.onGround){ p.vy=PHYS.JV; p.onGround=false; p.holdT=0; p.jumpHeld=true; p.airT=0; }
+    else if(L.boost && !p.boostUsed){ p.vy=Math.max(p.vy,PHYS.BOOST); p.boostUsed=true; p.jumpHeld=false; p.boosted=0.25; }
+  }
+  if(!inp.held) p.jumpHeld=false;
+  let g=G; if(p.jumpHeld && p.vy>0 && p.holdT<PHYS.HOLD){ g*=0.5; p.holdT+=dt; }
+  if(!p.onGround){ p.vy-=g*dt; p.airT+=dt; }
+  if(p.boosted) p.boosted=Math.max(0,p.boosted-dt);
+  // waagerecht
+  const nx=p.x+vx*dt;
+  for(const s of L.solids){
+    if(s.x0 > nx+PHYS.HW || s.x1 < nx-PHYS.HW) continue;
+    if(s.x0 < p.x-PHYS.HW+0.001) continue; // schon drüber/drin -> nicht von der Seite
+    if(p.y+0.1 < s.top && p.y+PHYS.H > s.bottom){ p.dead='wall'; p.x=s.x0-PHYS.HW; return; }
+  }
+  p.x=nx;
+  // senkrecht
+  const ny=p.y+p.vy*dt;
+  if(p.vy<=0){
+    let land=null;
+    for(const s of L.solids){
+      if(s.x1 < p.x-PHYS.HW || s.x0 > p.x+PHYS.HW) continue;
+      if(s.top<=p.y+0.001 && s.top>=ny-0.001 && (land===null||s.top>land)) land=s.top;
+    }
+    if(land!==null){ if(!p.onGround){p.lastLandVy=p.vy; p.justLanded=true;} p.y=land; p.vy=0; p.onGround=true; p.boostUsed=false; p.jumpHeld=false; }
+    else { p.y=ny; if(p.onGround){ p.onGround=false; p.airT=0; } }
+  } else {
+    let hit=false;
+    for(const s of L.solids){
+      if(s.x1 < p.x-PHYS.HW || s.x0 > p.x+PHYS.HW) continue;
+      if(s.bottom>=p.y+PHYS.H-0.001 && s.bottom<=ny+PHYS.H){ hit=true; p.y=s.bottom-PHYS.H; p.vy=0; break; }
+    }
+    if(!hit) p.y=ny;
+    p.onGround=false;
+  }
+  if(p.onGround && supportAt(L,p.x,p.y)===null) p.onGround=false;
+  // Splitter
+  for(const k of L.spikes){
+    if(k.x1 < p.x-PHYS.HW+0.12 || k.x0 > p.x+PHYS.HW-0.12) continue;
+    if(p.y < k.y+0.55){ p.dead='spike'; return; }
+  }
+  if(p.y < -7) p.dead='fall';
+}
+// Sprungmodul: Startgeschwindigkeit für eine Flugweite d (gleiche Höhe)
+function moduleLaunch(d){ const T=d/PHYS.VX; return PHYS.G*T/2; }
+
+/* ---------------- Spielzustand ---------------- */
+const cv=document.getElementById('c'), cx=cv.getContext('2d');
+let W=0,H=0,DPR=1,SCALE=40;
+function resize(){ DPR=Math.min(2,window.devicePixelRatio||1); W=innerWidth; H=innerHeight; cv.width=W*DPR; cv.height=H*DPR; cx.setTransform(DPR,0,0,DPR,0,0); SCALE=Math.max(12,Math.min(W/22, H/11)); }
+addEventListener('resize',resize); resize();
+
+let save = load();
+function load(){ try{ return Object.assign({unlocked:1,best:{},glass:false,help:false,solved:{}}, JSON.parse(localStorage.getItem(STORE)||'{}')); }catch(e){ return {unlocked:1,best:{},glass:false,help:false,solved:{}}; } }
+function persist(){ try{ localStorage.setItem(STORE,JSON.stringify(save)); }catch(e){} }
+
+const G = { state:'menu', L:null, p:null, cp:0, cam:0, t:0, input:{press:false,held:false}, collected:new Set(), runCollected:new Set(),
+  deathsAt:{}, deathsTotal:0, radioIdx:0, particles:[], moduleActive:null, moduleSolvedRun:new Set(), modFlight:null, startTime:0,
+  help:save.help, glassGot:false, shake:0, deadT:0, beatFlash:0, wrong:{} };
+
+/* ---------------- Ton (Web Audio, alles selbst erzeugt) ---------------- */
+const AU = { ctx:null, on:true, master:null, next:0, startAt:0, nextBeat:0 };
+// Mit ctx: Klang einer umgebenden Seite mitbenutzen (dort ist er schon durch eine Berührung freigegeben)
+function audioInit(ctx){
+  if(AU.ctx) { audioWach(); return; }
+  const AC=window.AudioContext||window.webkitAudioContext; if(!AC) return;
+  AU.ctx=ctx||new AC(); AU.master=AU.ctx.createGain(); AU.master.gain.value=0.5; AU.master.connect(AU.ctx.destination);
+  const len=AU.ctx.sampleRate*0.2, buf=AU.ctx.createBuffer(1,len,AU.ctx.sampleRate), d=buf.getChannelData(0);
+  for(let i=0;i<len;i++) d[i]=Math.random()*2-1; AU.noise=buf;
+}
+// iPhone und iPad geben Ton erst beim Loslassen frei, nicht beim Aufsetzen des Fingers. Deshalb hier nachfassen.
+function audioWach(){ if(AU.ctx&&AU.ctx.state!=='running'&&!document.hidden){ const p=AU.ctx.resume(); if(p) p.then(()=>{ if(G.state==='play') audioSync(); },()=>{}); } }
+for(const n of ['pointerup','touchend','click','keydown']) addEventListener(n,audioWach,{capture:true,passive:true});
+// Der Stummschalter am iPhone dämpft WebAudio. Wer den Ton hier ausdrücklich einschaltet, hört ihn trotzdem.
+let stille=null;
+function trotzStumm(an){
+  try{ if(navigator.audioSession) navigator.audioSession.type=an?'playback':'auto'; }catch(e){}
+  if(!(/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1))) return;
+  if(!stille){ if(!an) return;
+    const n=4000,b=new Uint8Array(44+n),s=(o,t)=>{for(let i=0;i<t.length;i++)b[o+i]=t.charCodeAt(i)},z=(o,v,l)=>{for(let i=0;i<l;i++)b[o+i]=v>>8*i&255};
+    s(0,'RIFF');z(4,36+n,4);s(8,'WAVEfmt ');z(16,16,4);z(20,1,2);z(22,1,2);z(24,8000,4);z(28,8000,4);z(32,1,2);z(34,8,2);s(36,'data');z(40,n,4);b.fill(128,44);
+    let t='';for(const x of b)t+=String.fromCharCode(x);
+    stille=new Audio('data:audio/wav;base64,'+btoa(t)); stille.loop=true; stille.setAttribute('playsinline',''); }
+  if(an){ const p=stille.play(); if(p) p.catch(()=>{}); } else stille.pause();
+}
+function beatLen(){ return 60/(PHYS.BPM*(G.help?HELP.speed:1)); }
+function audioSync(){ if(!AU.ctx) return; const bl=beatLen(); const beat=G.p.x/MPB; AU.startAt=AU.ctx.currentTime-beat*bl; AU.nextBeat=Math.ceil(beat*2)/2; }
+const BASS=[[45,45,48,45,43,43,40,43],[45,52,48,50,41,48,43,47],[38,38,41,38,36,36,40,41],[45,48,52,50,41,45,48,47]];
+function midi(n){ return 440*Math.pow(2,(n-69)/12); }
+function tone(t,f,dur,type,vol,filt){ const c=AU.ctx,o=c.createOscillator(),g=c.createGain(); o.type=type; o.frequency.value=f; g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(0.001,t+dur);
+  if(filt){ const fl=c.createBiquadFilter(); fl.type='lowpass'; fl.frequency.value=filt; o.connect(fl); fl.connect(g);} else o.connect(g); g.connect(AU.master); o.start(t); o.stop(t+dur+0.02); }
+function kick(t){ const c=AU.ctx,o=c.createOscillator(),g=c.createGain(); o.frequency.setValueAtTime(140,t); o.frequency.exponentialRampToValueAtTime(40,t+0.12); g.gain.setValueAtTime(0.9,t); g.gain.exponentialRampToValueAtTime(0.001,t+0.18); o.connect(g); g.connect(AU.master); o.start(t); o.stop(t+0.2); }
+function hat(t,v){ const c=AU.ctx,s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain(); s.buffer=AU.noise; f.type='highpass'; f.frequency.value=7000; g.gain.setValueAtTime(v,t); g.gain.exponentialRampToValueAtTime(0.001,t+0.05); s.connect(f); f.connect(g); g.connect(AU.master); s.start(t); s.stop(t+0.06); }
+function sfx(kind){ if(!AU.ctx||!AU.on) return; const t=AU.ctx.currentTime;
+  if(kind==='jump') tone(t,520,0.12,'triangle',0.15);
+  if(kind==='boost'){ tone(t,300,0.25,'sawtooth',0.08,1200); tone(t+0.05,600,0.2,'sawtooth',0.06,2000); }
+  if(kind==='sample'){ tone(t,880,0.1,'square',0.08,3000); tone(t+0.07,1320,0.15,'square',0.07,3000); }
+  if(kind==='die'){ tone(t,200,0.4,'sawtooth',0.15,800); tone(t+0.05,120,0.5,'sawtooth',0.12,600); }
+  if(kind==='cp') { tone(t,660,0.12,'triangle',0.12); tone(t+0.1,990,0.2,'triangle',0.12); }
+  if(kind==='ok')  { [0,0.08,0.16].forEach((d,i)=>tone(t+d,[660,830,990][i],0.2,'triangle',0.12)); }
+}
+function audioTick(){
+  if(!AU.ctx||!AU.on||G.state!=='play'||G.moduleActive||G.p.dead) return;
+  const bl=beatLen(), now=AU.ctx.currentTime, sec=G.L.i;
+  while(AU.startAt+AU.nextBeat*bl < now+0.12){
+    const t=AU.startAt+AU.nextBeat*bl, half=AU.nextBeat*2, b=Math.floor(AU.nextBeat);
+    if(t>=now-0.01){
+      if(half%2===0){ kick(t); if(b%2===1) hat(t,0.12); }
+      else hat(t,0.06);
+      const pat=BASS[sec%BASS.length], n=pat[((half)>>1)%8];
+      tone(t,midi(n-12),bl*0.45,'sawtooth',0.12,500);
+      if(sec>=1 && half%2===1) tone(t,midi(n+12+[0,7,12,7][(half>>1)%4]),bl*0.3,'square',0.035,2500);
+      if(sec>=3 && half%8===0) tone(t,midi(n+24),bl*2,'triangle',0.04);
+    }
+    AU.nextBeat+=0.5;
+  }
+}
+
+/* ---------------- Ablauf ---------------- */
+const $=id=>document.getElementById(id);
+function show(id,on){ $(id).classList.toggle('hidden',!on); }
+
+function renderMenu(){
+  const list=$('secList'); list.innerHTML='';
+  SECTIONS.forEach((S,i)=>{
+    const L=buildSection(i), b=save.best[S.id], locked=i>=save.unlocked;
+    const btn=document.createElement('button'); btn.className='sec'+(i===Math.min(save.unlocked-1,SECTIONS.length-1)?' main':'');
+    btn.disabled=locked;
+    btn.innerHTML=`<span><b>${i+1}. ${S.name}</b>${S.math?' · <span style="color:var(--cy)">mit Sprungmodul</span>':''}<br><small>${locked?'🔒 erst Abschnitt '+i+' schaffen':S.intro}</small></span><small>${b?'⬢ '+b.samples+'/'+L.samples.length:''}</small>`;
+    btn.onclick=()=>startSection(i);
+    list.appendChild(btn);
+  });
+  const next=document.createElement('button'); next.className='sec'; next.disabled=true;
+  next.innerHTML='<span><b>5. Flugbahnen</b><br><small>Kommt später: Sprünge vorhersagen (Parabeln)</small></span><small>🔒</small>';
+  list.appendChild(next);
+  $('chkHelp').checked=G.help;
+}
+$('chkHelp').onchange=e=>{ G.help=save.help=e.target.checked; persist(); };
+$('btnReset').onclick=()=>{ if(!confirmReset()) return; save={unlocked:1,best:{},glass:false,help:false,solved:{}}; persist(); G.help=false; renderMenu(); };
+function confirmReset(){ const b=$('btnReset'); if(b.dataset.arm){ delete b.dataset.arm; b.textContent='Fortschritt löschen'; return true; } b.dataset.arm=1; b.textContent='Wirklich löschen?'; setTimeout(()=>{delete b.dataset.arm; b.textContent='Fortschritt löschen';},3000); return false; }
+
+function startSection(i){
+  audioInit();
+  G.L=buildSection(i); G.cp=0; G.collected=new Set(); G.runCollected=new Set(); G.deathsAt={}; G.deathsTotal=0;
+  G.radioIdx=0; G.particles=[]; G.moduleActive=null; G.moduleSolvedRun=new Set(); G.modFlight=null; G.wrong={};
+  G.startTime=performance.now(); G.glassGot=false; G.skipped=false;
+  spawn(); G.state='play';
+  show('scrMenu',false); show('scrDone',false); show('scrPause',false); show('hud',true); show('helpbar',false);
+  $('hudSec').textContent=(i+1)+' · '+G.L.name; updHud();
+  hint(i===0?'Tippen / Leertaste = springen · halten = höher':(G.L.boost&&i===1?'In der Luft nochmal drücken = Schubstoß':''));
+}
+function spawn(){
+  const c=G.L.cps[G.cp]; G.p=newPlayer(c.x, supportAt(G.L,c.x,0)??0);
+  G.cam=G.p.x; G.camFollow=true; G.alpha=0; acc=0; G.input.held=false; G.input.press=false; G.deadT=0;
+  // Proben, die nach dem Checkpoint liegen, wieder freigeben
+  for(const k of [...G.runCollected]){ if(G.L.samples[k].x>c.x) G.runCollected.delete(k); }
+  audioSync();
+}
+function hint(t){ const h=$('hint'); h.textContent=t||''; show('hint',!!t); clearTimeout(hint.to); if(t) hint.to=setTimeout(()=>show('hint',false),5000); }
+function radio(t){ const r=$('radio'); r.innerHTML=t; show('radio',true); clearTimeout(radio.to); radio.to=setTimeout(()=>show('radio',false),5200); }
+function updHud(){ const L=G.L; $('hudProben').textContent='⬢ '+G.runCollected.size+'/'+L.samples.length; $('hudBar').style.width=Math.min(100,100*G.p.x/L.goal)+'%'; }
+
+function die(kind){
+  sfx('die'); G.shake=0.35; G.deadT=0.001;
+  const key=G.cp; G.deathsAt[key]=(G.deathsAt[key]||0)+1; G.deathsTotal++;
+  burst(G.p.x,G.p.y+0.6,22,'#cfd6e2');
+}
+function afterDeath(){
+  const n=G.deathsAt[G.cp]||0;
+  if(!G.help && n===3) offerHelp();
+  else if(n>=6) offerSkip();
+  spawn();
+}
+function offerHelp(){
+  const hb=$('helpbar'); hb.innerHTML='<span>Hängst du hier fest? Hilfe-Stufe: etwas langsamer, längere Sprünge.</span>';
+  const a=document.createElement('button'); a.className='main'; a.textContent='Hilfe an'; a.onclick=e=>{e.stopPropagation(); G.help=save.help=true; persist(); show('helpbar',false); audioSync(); hint('Hilfe-Stufe an. Abschalten in der Übersicht.');};
+  const b=document.createElement('button'); b.textContent='Nein danke'; b.onclick=e=>{e.stopPropagation(); show('helpbar',false);};
+  hb.append(a,b); show('helpbar',true);
+}
+function offerSkip(){
+  const hb=$('helpbar'); hb.innerHTML='<span>Dieses Stück überspringen? Es kostet nichts.</span>';
+  const a=document.createElement('button'); a.className='main'; a.textContent='Bis zum nächsten Punkt'; a.onclick=e=>{e.stopPropagation(); skipToNext();};
+  const b=document.createElement('button'); b.textContent='Weiter probieren'; b.onclick=e=>{e.stopPropagation(); show('helpbar',false); G.deathsAt[G.cp]=3;};
+  hb.append(a,b); show('helpbar',true);
+}
+function skipToNext(){
+  show('helpbar',false); G.skipped=true;
+  if(G.cp+1<G.L.cps.length){ G.cp++; spawn(); radio('Stück übersprungen. Hier geht es weiter.'); }
+  else finishSection();
+}
+
+function finishSection(){
+  G.state='done'; show('hud',false); show('helpbar',false); show('radio',false); show('hint',false);
+  const L=G.L, S=SECTIONS[L.i], n=G.runCollected.size, secs=Math.round((performance.now()-G.startTime)/1000);
+  const prev=save.best[S.id]; if(!prev||n>prev.samples) save.best[S.id]={samples:n};
+  save.unlocked=Math.max(save.unlocked, Math.min(SECTIONS.length, L.i+2));
+  if(G.glassGot) save.glass=true;
+  // Ergebnis für die eigene Station (gemeinsamer Stand, Vorschlag aus dem Stations-Thread)
+  exportReward(S.id,n);
+  persist();
+  $('doneTitle').textContent=(L.i+1)+'. '+L.name+' geschafft';
+  $('doneFacts').innerHTML=`<span>Proben</span><b>${n} von ${L.samples.length}</b><span>Zeit</span><b>${Math.floor(secs/60)}:${String(secs%60).padStart(2,'0')}</b><span>Neustarts</span><b>${G.deathsTotal}</b>`+(G.glassGot?'<span>Fundstück</span><b>Ein Glas Nussnugatcreme. Auf dem Mond. Frag nicht.</b>':'');
+  const texts=['Als Nächstes: das Kraterfeld, mit Schubstoß in der Luft.',
+               'Hinter dem Kraterfeld geht es hinunter in eine Lavaröhre.',
+               'Hinter der Lavaröhre liegt die große Spalte. Da kommst du mit Springen allein nicht weiter.',
+               'Drei Spalten, drei Mal richtig eingestellt. Das Sprungmodul gehört jetzt dir.'];
+  $('doneText').textContent=texts[L.i];
+  $('btnNext').disabled = L.i+1>=SECTIONS.length;
+  $('btnNext').textContent = L.i+1>=SECTIONS.length ? 'Fortsetzung folgt' : 'Weiter: '+SECTIONS[L.i+1].name;
+  show('scrDone',true); sfx('ok');
+}
+function exportReward(sid,n){
+  // Nur Vorschlag, schreibt in einen eigenen Schlüssel. Einbau ins Hauptspiel erst nach Okay.
+  try{ const k='mondsprung-belohnungen'; const r=JSON.parse(localStorage.getItem(k)||'{}'); r['mond-sprung-proben-'+sid]=Math.max(r['mond-sprung-proben-'+sid]||0,n); if(sid==='s4') r['mond-sprung-modul']=1; localStorage.setItem(k,JSON.stringify(r)); }catch(e){}
+}
+$('btnNext').onclick=()=>startSection(G.L.i+1);
+$('btnAgain').onclick=()=>startSection(G.L.i);
+$('btnDoneMenu').onclick=toMenu;
+function toMenu(){ G.state='menu'; show('hud',false); show('scrDone',false); show('scrPause',false); show('scrModule',false); show('helpbar',false); show('radio',false); show('hint',false); renderMenu(); show('scrMenu',true); }
+function pause(){ if(G.state!=='play'||G.moduleActive) return; G.state='pause'; show('scrPause',true); }
+function resume(){ if(G.state!=='pause') return; show('scrPause',false); G.state='play'; audioSync(); }
+$('btnPause').onclick=e=>{e.stopPropagation(); pause();};
+$('btnResume').onclick=resume; $('btnRestart').onclick=()=>startSection(G.L.i); $('btnToMenu').onclick=toMenu;
+$('btnMute').onclick=e=>{e.stopPropagation(); AU.on=!AU.on; $('btnMute').textContent=AU.on?'🔊':'🔇'; trotzStumm(AU.on); if(AU.on){ audioInit(); audioSync(); sfx('ok'); } };
+
+/* ---------------- Sprungmodul ---------------- */
+function openModule(m){
+  G.moduleActive=m; G.p.x=m.x; G.p.y=0; G.p.vy=0; G.p.onGround=true;
+  $('modTitle').textContent='Sprungmodul · '+m.title;
+  $('modText').textContent=m.text;
+  $('modFacts').innerHTML=`<span>Landefläche <b>${fmt(m.zone[0])} bis ${fmt(m.zone[1])} m</b></span><span>Grundsprung <b>${fmt(m.grund)} m</b></span><span>Booster voll <b>${fmt(m.boostMax)} m</b></span>`;
+  const o=$('modOpts'); o.innerHTML='';
+  for(const [lab,z,n] of m.opts){ const b=document.createElement('button'); b.innerHTML=lab+'<small>Booster-Stufe</small>'; b.onclick=()=>chooseModule(m,z,n,lab); o.appendChild(b); }
+  $('modFeedback').textContent=''; $('modFeedback').className='feedback';
+  show('modHappen',false); $('modHappen').innerHTML=m.happen;
+  show('btnLoesung',(G.wrong[m.id]||0)>=2);
+  show('scrModule',true); show('radio',false);
+}
+$('btnHappen').onclick=()=>{ const h=$('modHappen'); h.innerHTML=G.moduleActive.happen; show('modHappen',h.classList.contains('hidden')); };
+$('btnLoesung').onclick=()=>{ const h=$('modHappen'); h.innerHTML='<b>Rechenweg:</b> '+G.moduleActive.loesung; show('modHappen',true); };
+function fmt(v){ return String(v).replace('.',','); }
+function chooseModule(m,z,n,lab){
+  const d=m.grund+m.boostMax*z/n;
+  show('scrModule',false);
+  const ok = d>=m.zone[0]-1e-9 && d<=m.zone[1]+1e-9;
+  G.modFlight={m,d,ok,lab,vy:moduleLaunch(d)};
+  G.p.vy=G.modFlight.vy; G.p.onGround=false; G.p.boostUsed=true; G.p.jumpHeld=false;
+  sfx('boost'); burst(G.p.x,0.1,16,'#ffb36b');
+}
+function moduleResult(){
+  const f=G.modFlight; G.modFlight=null;
+  if(f.ok){ G.moduleSolvedRun.add(f.m.id); save.solved[f.m.id]=(save.solved[f.m.id]||0)+1; persist(); sfx('ok'); radio(fmt(f.d)+' m. Sauber gelandet.'); audioSync(); }
+  else {
+    G.wrong[f.m.id]=(G.wrong[f.m.id]||0)+1;
+    const msg = f.d<f.m.zone[0] ? `Stufe ${f.lab}: ${fmt(f.d)} m. Zu kurz, die Landefläche beginnt bei ${fmt(f.m.zone[0])} m.` : `Stufe ${f.lab}: ${fmt(f.d)} m. Zu weit, ab ${fmt(f.m.zone[1])} m ist Fels.`;
+    setTimeout(()=>{ openModule(f.m); const fb=$('modFeedback'); fb.textContent=msg; fb.className='feedback bad'; if(G.wrong[f.m.id]>=2) show('btnLoesung',true); },50);
+  }
+}
+
+/* ---------------- Eingabe ---------------- */
+function down(e){
+  if(G.state!=='play'||G.moduleActive) return;
+  if(e && e.target && e.target.closest && e.target.closest('button,#helpbar')) return;
+  audioInit();
+  if(!G.input.held) G.input.press=true; G.input.held=true;
+}
+function up(){ G.input.held=false; }
+addEventListener('keydown',e=>{
+  if(e.repeat) return;
+  if(e.code==='Space'||e.code==='ArrowUp'||e.code==='KeyW'){ e.preventDefault(); down(); }
+  else if(e.code==='Escape'||e.code==='KeyP'){ G.state==='pause'?resume():pause(); }
+  else if(e.code==='KeyM'){ $('btnMute').click(); }
+});
+addEventListener('keyup',e=>{ if(e.code==='Space'||e.code==='ArrowUp'||e.code==='KeyW') up(); });
+cv.addEventListener('pointerdown',e=>{ e.preventDefault(); down(e); });
+addEventListener('pointerup',up); addEventListener('pointercancel',up);
+document.addEventListener('visibilitychange',()=>{ if(document.hidden) pause(); });
+
+/* ---------------- Partikel ---------------- */
+function burst(x,y,n,col){ for(let i=0;i<n;i++){ const a=Math.random()*Math.PI, s=1+Math.random()*3; G.particles.push({x,y,vx:Math.cos(a)*s*(Math.random()<.5?-1:1),vy:Math.sin(a)*s,life:1.2+Math.random(),col}); } }
+
+/* ---------------- Hauptschleife ---------------- */
+let last=performance.now(), acc=0;
+function frame(now){
+  requestAnimationFrame(frame);
+  let dt=Math.min(0.05,(now-last)/1000); last=now;
+  if(G.state==='play'){ update(dt); camera(dt); }
+  draw(dt);
+}
+function update(dt){
+  const L=G.L, p=G.p;
+  G.t+=dt; G.shake=Math.max(0,G.shake-dt);
+  // Partikel: langsamer Staub bei Mondschwerkraft
+  for(const q of G.particles){ q.vy-=PHYS.G*0.25*dt; q.x+=q.vx*dt; q.y+=q.vy*dt; if(q.y<0&&q.vy<0){q.y=0;q.vy*=-0.2;q.vx*=0.6;} q.life-=dt; }
+  G.particles=G.particles.filter(q=>q.life>0);
+  if(p.dead){ G.deadT+=dt; if(G.deadT>0.7){ if(G.modFlight){ const f=G.modFlight; spawnAtModule(f.m); moduleResult(); } else afterDeath(); } return; }
+  if(G.moduleActive && !G.modFlight){ return; }
+  acc+=dt;
+  while(acc>=PHYS.DT){
+    acc-=PHYS.DT;
+    const inp=G.modFlight?{press:false,held:false}:{press:G.input.press,held:G.input.held};
+    const wasGround=p.onGround, wasBoost=p.boostUsed;
+    p.px=p.x; p.py=p.y;
+    step(L,p,inp,G.help && !G.modFlight, G.modFlight?PHYS.VX:null);
+    if(inp.press){ if(wasGround) sfx('jump'); else if(!wasBoost&&p.boostUsed){ sfx('boost'); burst(p.x,p.y,8,'#ffb36b'); } }
+    G.input.press=false;
+    if(p.justLanded){ p.justLanded=false; if(p.lastLandVy<-3) burst(p.x,p.y,Math.min(14,Math.round(-p.lastLandVy*2)),'#9ca3ad');
+      if(G.modFlight && !p.dead){ G.moduleActive=null; moduleResult(); } }
+    if(p.dead){ die(p.dead); break; }
+    // Sprungmodul auslösen
+    for(const m of L.modules){ if(!G.moduleSolvedRun.has(m.id) && !G.moduleActive && p.x>=m.x-0.05 && p.x<m.x+3){ openModule(m); acc=0; return; } }
+    // Checkpoints
+    while(G.cp+1<L.cps.length && p.x>=L.cps[G.cp+1].x){ G.cp++; sfx('cp'); show('helpbar',false); }
+    // Kurze Hinweise unterwegs
+    while(G.radioIdx<L.radio.length && p.x>=L.radio[G.radioIdx].x){ radio(L.radio[G.radioIdx].text); G.radioIdx++; }
+    // Proben
+    L.samples.forEach((s,k)=>{ if(!G.runCollected.has(k) && Math.abs(s.x-p.x)<0.8 && Math.abs(s.y-(p.y+0.8))<1.1){ G.runCollected.add(k); sfx('sample'); burst(s.x,s.y,10,'#ff9a3c'); } });
+    for(const e of L.extras){ if(e.k==='glass' && !G.glassGot && Math.abs(e.x-p.x)<0.8 && Math.abs(e.y-(p.y+0.8))<1.1){ G.glassGot=true; sfx('ok'); radio('Ist das … ein Glas Nussnugatcreme?'); } }
+    if(p.x>=L.goal){ finishSection(); return; }
+  }
+  G.alpha=acc/PHYS.DT;
+  updHud(); audioTick();
+}
+// Darstellungsposition zwischen zwei Physikschritten (verhindert Ruckeln bei 60/120 Hz)
+function rpos(){ const p=G.p, a=G.moduleActive&&!G.modFlight?1:Math.min(1,G.alpha||0);
+  const px=p.px??p.x, py=p.py??p.y; return {x:px+(p.x-px)*a, y:py+(p.y-py)*a}; }
+function camera(dt){
+  const m=G.moduleActive, vw=W/SCALE;
+  if(m){ const target=m.x + m.zone[1]/2 - vw/2 + 0.3*vw; G.cam += (target-G.cam)*Math.min(1,dt*2.5); G.camFollow=false; }
+  else { const t=rpos().x; if(G.camFollow) G.cam=t; else { G.cam+=(t-G.cam)*Math.min(1,dt*6); if(Math.abs(t-G.cam)<0.05) G.camFollow=true; } }
+}
+function spawnAtModule(m){ G.p=newPlayer(m.x,0); G.moduleActive=m; }
+
+/* ---------------- Zeichnen ---------------- */
+const STARS=[...Array(160)].map(()=>({x:Math.random(),y:Math.random()*0.75,s:Math.random()*1.6+0.3,p:Math.random()*6}));
+function hill(x,seed){ return Math.sin(x*0.013+seed)*30+Math.sin(x*0.037+seed*2)*14+Math.sin(x*0.0051+seed*3)*40; }
+const ERDE=new Image(); ERDE.src='data:image/jpeg;base64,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';
+function draw(dt){
+  const L=G.L;
+  const bgIdx=L?L.bg:0;
+  // Himmel
+  const sky=cx.createLinearGradient(0,0,0,H);
+  if(bgIdx===2){ sky.addColorStop(0,'#030305'); sky.addColorStop(1,'#120c0a'); }
+  else { sky.addColorStop(0,'#02030a'); sky.addColorStop(1,'#0b1222'); }
+  cx.fillStyle=sky; cx.fillRect(0,0,W,H);
+  const camX = L ? G.cam - 0.3*(W/SCALE) : performance.now()/1000*3;
+  const groundY = H*0.7;
+  const sx = x => (x-camX)*SCALE, sy = y => groundY - y*SCALE;
+  // Sterne + Erde
+  if(bgIdx!==2){
+    for(const s of STARS){ const x=((s.x*W - camX*SCALE*0.03)%W+W)%W; cx.globalAlpha=0.5+0.5*Math.sin(G.t*1.5+s.p); cx.fillStyle='#fff'; cx.fillRect(x,s.y*H,s.s,s.s); }
+    cx.globalAlpha=1;
+    const ex=W*0.8, er=Math.max(30,Math.min(W,H)*0.1), ey=Math.max(H*0.18,er+56);
+    // Erdbild: „Blue Marble“ (NASA, gemeinfrei) mit gerechneten Wolken, fertig als Kugel mit Tag-Nacht-Grenze. Ein Bild je Durchgang, sonst nichts zu rechnen.
+    cx.fillStyle='#02040b'; cx.beginPath(); cx.arc(ex,ey,er,0,7); cx.fill();
+    if(ERDE.complete&&ERDE.naturalWidth){ cx.globalCompositeOperation='lighter'; const d=er/0.93; cx.drawImage(ERDE,ex-d,ey-d,2*d,2*d); cx.globalCompositeOperation='source-over'; }
+    // Hügel
+    for(const [par,col,base,seed] of [[0.15,'#141821',0.62,1],[0.35,'#1d222d',0.66,4]]){
+      cx.fillStyle=col; cx.beginPath(); cx.moveTo(0,H);
+      for(let x=0;x<=W+8;x+=8){ cx.lineTo(x,H*base-hill(x+camX*SCALE*par,seed)*Math.min(1,H/600)); }
+      cx.lineTo(W,H); cx.fill();
+    }
+  } else {
+    cx.fillStyle='#0d0a09'; cx.fillRect(0,0,W,H*0.25);
+  }
+  if(!L) return;
+  const beatPhase = (G.p.x/MPB)%1, pulse = Math.max(0,1-beatPhase*4);
+  const xMin=camX-2, xMax=camX+W/SCALE+2;
+  // Festkörper
+  for(const s of L.solids){
+    if(s.x1<xMin||s.x0>xMax) continue;
+    const x=sx(s.x0), w=(s.x1-s.x0)*SCALE, y=sy(s.top), h=Math.min(H+50, (s.top-Math.max(s.bottom,-30))*SCALE);
+    if(s.k==='g'){ cx.fillStyle='#4a4f59'; cx.fillRect(x,y,w,H-y);
+      cx.fillStyle='rgba(0,0,0,.18)'; for(let k=Math.floor(s.x0);k<s.x1;k+=3){ const r=((k*7919)%5)/10+0.2; cx.beginPath(); cx.ellipse(sx(k+1.2),y+12+((k*31)%40),r*SCALE*0.8,r*SCALE*0.25,0,0,7); cx.fill(); }
+      cx.fillStyle=`rgba(${170+60*pulse},${178+50*pulse},${190+40*pulse},1)`; cx.fillRect(x,y,w,3);
+    } else if(s.k==='r'){ cx.fillStyle='#343843'; cx.fillRect(x,y,w,sy(0)-y); cx.fillStyle='#7b8291'; cx.fillRect(x,y,w,3); cx.fillStyle='rgba(255,255,255,.05)'; cx.fillRect(x,y,w*0.3,sy(0)-y); }
+    else if(s.k==='p'){ cx.fillStyle='#3a404c'; cx.fillRect(x,y,w,h); cx.fillStyle=`rgba(111,224,255,${0.5+0.5*pulse})`; cx.fillRect(x,y,w,2); }
+    else if(s.k==='c'){ cx.fillStyle='#2b2e36'; cx.fillRect(x,y,w,h); cx.fillStyle='#565d6b'; cx.fillRect(x,y+h-3,w,3); }
+  }
+  // Splitter
+  for(const k of L.spikes){
+    if(k.x1<xMin||k.x0>xMax) continue;
+    const n=Math.max(1,Math.round((k.x1-k.x0)/0.6)), w=(k.x1-k.x0)/n;
+    cx.fillStyle='#6fe0ff'; cx.shadowColor='#6fe0ff'; cx.shadowBlur=8+8*pulse;
+    for(let i=0;i<n;i++){ const x0=sx(k.x0+i*w); cx.beginPath(); cx.moveTo(x0+2,sy(k.y)); cx.lineTo(x0+w*SCALE/2,sy(k.y+0.75+0.15*((i*13)%3))); cx.lineTo(x0+w*SCALE-2,sy(k.y)); cx.fill(); }
+    cx.shadowBlur=0;
+  }
+  // Sprungmodul: Maßlinien (Werkzeug-Anzeige)
+  for(const m of L.modules){
+    if(m.x>xMax||m.x+m.zone[1]<xMin) continue;
+    if(!(G.moduleActive===m || G.modFlight)) continue;
+    cx.strokeStyle='#ff9a3c'; cx.fillStyle='#ff9a3c'; cx.lineWidth=2; cx.setLineDash([6,5]);
+    const y=sy(-1.2);
+    cx.beginPath(); cx.moveTo(sx(m.x),sy(0)); cx.lineTo(sx(m.x),y+6); cx.stroke();
+    for(const z of m.zone){ cx.beginPath(); cx.moveTo(sx(m.x+z),sy(0)); cx.lineTo(sx(m.x+z),y+6); cx.stroke(); }
+    cx.setLineDash([]);
+    cx.beginPath(); cx.moveTo(sx(m.x),y); cx.lineTo(sx(m.x+m.zone[0]),y); cx.stroke();
+    cx.fillStyle='rgba(126,224,138,.35)'; cx.fillRect(sx(m.x+m.zone[0]),sy(0)-4,(m.zone[1]-m.zone[0])*SCALE,8);
+    cx.fillStyle='#ffd2a6'; cx.font='600 14px system-ui'; cx.textAlign='center';
+    cx.fillText(fmt(m.zone[0])+' m',(sx(m.x)+sx(m.x+m.zone[0]))/2,y-6);
+    cx.fillText(fmt(m.zone[0])+'–'+fmt(m.zone[1])+' m',sx(m.x+(m.zone[0]+m.zone[1])/2),sy(0)+22);
+    cx.textAlign='left';
+  }
+  // Proben
+  L.samples.forEach((s,k)=>{ if(G.runCollected.has(k)||s.x<xMin||s.x>xMax) return; const x=sx(s.x),y=sy(s.y)+Math.sin(G.t*3+k)*4, r=0.28*SCALE*(1+0.15*pulse);
+    cx.fillStyle='#ff9a3c'; cx.shadowColor='#ff9a3c'; cx.shadowBlur=14; cx.beginPath(); for(let i=0;i<6;i++){ const a=G.t+i*Math.PI/3; cx.lineTo(x+Math.cos(a)*r,y+Math.sin(a)*r);} cx.fill(); cx.shadowBlur=0; });
+  for(const e of L.extras){ if(e.k!=='glass'||G.glassGot||e.x<xMin||e.x>xMax) continue; const x=sx(e.x), y=sy(e.y)+Math.sin(G.t*1.3)*6, r=0.22*SCALE;
+    cx.save(); cx.translate(x,y); cx.rotate(Math.sin(G.t*0.7)*0.4); cx.fillStyle='#5a3418'; cx.fillRect(-r,-r*1.1,r*2,r*2.4); cx.fillStyle='#f2f2f2'; cx.fillRect(-r,-r*0.3,r*2,r*0.9); cx.fillStyle='#d23b2b'; cx.fillRect(-r*1.05,-r*1.5,r*2.1,r*0.45); cx.restore(); }
+  // Checkpoints + Ziel
+  L.cps.forEach((c,k)=>{ if(k===0||c.x<xMin||c.x>xMax) return; const x=sx(c.x), y=sy(supportAt(L,c.x,0)??0);
+    cx.fillStyle='#8a93a3'; cx.fillRect(x-1.5,y-1.8*SCALE,3,1.8*SCALE); cx.fillStyle= k<=G.cp ? '#7ee08a' : (Math.sin(G.t*6)>0?'#ff6b6b':'#552222'); cx.beginPath(); cx.arc(x,y-1.85*SCALE,5,0,7); cx.fill(); });
+  if(L.goal>=xMin && L.goal<=xMax){ const x=sx(L.goal), y=sy(0); cx.fillStyle='#c9ced8'; cx.fillRect(x-2,y-3*SCALE,4,3*SCALE); cx.fillStyle='#ff9a3c'; cx.beginPath(); cx.moveTo(x+2,y-3*SCALE); cx.lineTo(x+2+1.1*SCALE,y-2.7*SCALE); cx.lineTo(x+2,y-2.4*SCALE); cx.fill();
+    cx.fillStyle='#c9ced8'; cx.font='12px system-ui'; cx.fillText('Ziel',x+6,y-2.1*SCALE); }
+  // Partikel
+  for(const q of G.particles){ cx.globalAlpha=Math.min(1,q.life); cx.fillStyle=q.col; cx.fillRect(sx(q.x)-1.5,sy(q.y)-1.5,3,3); } cx.globalAlpha=1;
+  // Figur
+  drawPlayer(sx,sy);
+  // Lavaröhre: Dunkelheit mit Kopflampe
+  if(bgIdx===2){ const px=sx(G.p.x)+0.3*SCALE, py=sy(G.p.y+1.3); const r=Math.max(W,H);
+    const g=cx.createRadialGradient(px+2*SCALE,py,1.2*SCALE,px+2*SCALE,py,7.5*SCALE); g.addColorStop(0,'rgba(0,0,0,0)'); g.addColorStop(1,'rgba(0,0,0,.93)');
+    cx.fillStyle=g; cx.fillRect(0,0,W,H); }
+  if(G.shake>0){ cx.fillStyle=`rgba(255,80,80,${G.shake*0.4})`; cx.fillRect(0,0,W,H); }
+}
+function drawPlayer(sx,sy){
+  const p=G.p; if(p.dead && G.deadT>0.05) return;
+  const r=rpos(), s=SCALE;
+  cx.save(); cx.translate(sx(r.x),sy(r.y));
+  // Mond-Laufstil: weite, federnde Sätze, zwei Schritte pro Takt. Der Fuß steht still auf dem Boden,
+  // solange er Kontakt hat (keine rutschenden Füße).
+  const STEP=MPB/2, C=0.35, ph=r.x/STEP, u=ph-Math.floor(ph);
+  let bob=0, lean=0.05, feet;
+  if(p.onGround){
+    bob = u<C ? -0.02*Math.sin(Math.PI*u/C) : 0.09*Math.sin(Math.PI*(u-C)/(1-C));
+    feet=[0,1].map(off=>{
+      const w=((ph+off)/2)%1, c2=C/2;
+      if(w<c2) return {x:0.33-0.66*(w/c2), y:-bob};               // Standbein: steht fest
+      const v=(w-c2)/(1-c2), e=v*v*(3-2*v);
+      return {x:-0.33+0.66*e - 0.06*Math.sin(Math.PI*v), y:0.2*Math.sin(Math.PI*v)-bob*(1-Math.sin(Math.PI*v))};
+    });
+  } else {
+    lean=Math.max(-0.25,Math.min(0.25,-p.vy*0.035));
+    feet=[{x:0.18,y:0.16},{x:-0.14,y:0.1}];
+  }
+  cx.translate(0,-bob*s); cx.rotate(lean);
+  const HIP=0.74, TH=0.36, SH=0.36;
+  const leg=(f,col)=>{ // Hüfte (0,HIP) -> Fuß, Knie nach vorn
+    let dx=f.x, dy=f.y-HIP, d=Math.hypot(dx,dy); const L2=TH+SH;
+    if(d>L2){ dx*=L2/d; dy*=L2/d; d=L2; }
+    const a=Math.atan2(dy,dx), k=Math.acos(Math.min(1,(TH*TH+d*d-SH*SH)/(2*TH*d)));
+    const kx=Math.cos(a+k)*TH, ky=HIP+Math.sin(a+k)*TH;
+    cx.strokeStyle=col; cx.lineWidth=0.22*s; cx.lineCap='round'; cx.lineJoin='round';
+    cx.beginPath(); cx.moveTo(0,-HIP*s); cx.lineTo(kx*s,-ky*s); cx.lineTo(dx*s,-(HIP+dy)*s); cx.stroke();
+    cx.fillStyle='#2a3042'; cx.beginPath(); cx.arc(kx*s,-ky*s,0.075*s,0,7); cx.fill();
+    roundRect(dx*s-0.09*s,-(HIP+dy)*s-0.06*s,0.28*s,0.12*s,0.05*s); cx.fill();
+  };
+  const back = feet[0].x<feet[1].x ? 0 : 1;
+  leg(feet[back],'#a3abba');
+  // Akku auf dem Rücken mit Leuchtbalken, daraus kommt auch der Schubstoß
+  cx.fillStyle='#2a3042'; roundRect(-0.47*s,-1.3*s,0.2*s,0.5*s,0.05*s); cx.fill();
+  cx.fillStyle='#74e9ff'; cx.fillRect(-0.44*s,-1.2*s,0.045*s,0.3*s);
+  if(p.boosted>0){ cx.fillStyle='#ffb36b'; cx.globalAlpha=p.boosted*4; cx.beginPath(); cx.moveTo(-0.46*s,-0.8*s); cx.lineTo(-0.37*s,-0.25*s); cx.lineTo(-0.28*s,-0.8*s); cx.fill(); cx.globalAlpha=1; }
+  // Taille, Becken, Brust
+  cx.fillStyle='#2a3042'; roundRect(-0.14*s,-0.98*s,0.28*s,0.24*s,0.04*s); cx.fill();
+  cx.fillStyle='#e2e6ee'; roundRect(-0.2*s,-0.84*s,0.4*s,0.19*s,0.08*s); cx.fill();
+  cx.fillStyle='#f1f3f8'; roundRect(-0.28*s,-1.34*s,0.55*s,0.42*s,0.16*s); cx.fill();
+  cx.fillStyle='#ff8a2a'; cx.fillRect(-0.28*s,-1.13*s,0.55*s,0.055*s);
+  leg(feet[1-back],'#eceff5');
+  // Kopf: Hals, helle Schale, dunkles Visier mit leuchtendem Auge, Ohrscheibe mit Antenne
+  cx.fillStyle='#2a3042'; cx.fillRect(-0.06*s,-1.45*s,0.14*s,0.14*s);
+  cx.fillStyle='#f6f8fb'; cx.beginPath(); cx.arc(0.02*s,-1.6*s,0.25*s,0,7); cx.fill();
+  cx.fillStyle='#0a0e1a'; roundRect(0.04*s,-1.72*s,0.25*s,0.2*s,0.09*s); cx.fill();
+  cx.fillStyle='#74e9ff'; roundRect(0.17*s,-1.675*s,0.055*s,0.11*s,0.027*s); cx.fill();
+  cx.strokeStyle='#2a3042'; cx.lineWidth=0.03*s; cx.beginPath(); cx.moveTo(-0.07*s,-1.62*s); cx.lineTo(-0.12*s,-1.93*s); cx.stroke();
+  cx.fillStyle='#74e9ff'; cx.beginPath(); cx.arc(-0.12*s,-1.95*s,0.035*s,0,7); cx.fill();
+  cx.fillStyle='#ff8a2a'; cx.beginPath(); cx.arc(-0.05*s,-1.6*s,0.08*s,0,7); cx.fill();
+  cx.restore();
+}
+function roundRect(x,y,w,h,r){ cx.beginPath(); cx.moveTo(x+r,y); cx.arcTo(x+w,y,x+w,y+h,r); cx.arcTo(x+w,y+h,x,y+h,r); cx.arcTo(x,y+h,x,y,r); cx.arcTo(x,y,x+w,y,r); cx.closePath(); }
+
+renderMenu();
+requestAnimationFrame(frame);
+// Für automatische Tests
+window.MS={SECTIONS,buildSection,step,newPlayer,PHYS,HELP,MPB,moduleLaunch,supportAt,G,startSection};
+</script>
+</body>
+</html>

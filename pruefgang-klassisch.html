@@ -1,0 +1,659 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Prüfgang</title>
+<meta name="description" content="Lernspiel Stochastik: Prüfprotokolle beurteilen, acht in Folge">
+<style>
+:root{
+  --blue:#1F4E79; --blueL:#BDD7EE; --yel:#B7860B; --yelL:#FFE08A; --grn:#38761D; --grnL:#A9D18E;
+  --or:#B45309; --orL:#FDF1E3; --bg:#F5F7FA; --card:#FFFFFF; --ink:#1d2430; --mut:#5b6573; --bad:#B3261E; --badL:#FCE4E2;
+  --shade:#6AA84F;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:Arial,"Liberation Sans",Helvetica,sans-serif;font-size:17px;line-height:1.4;
+  -webkit-tap-highlight-color:transparent;padding:0 16px calc(24px + env(safe-area-inset-bottom))}
+.wrap{max-width:720px;margin:0 auto}
+header{display:flex;align-items:center;gap:10px;padding:14px 0 8px}
+header .area{font-weight:700;color:var(--blue)}
+header h1{font-size:clamp(17px,4.6vw,22px);margin:0;flex:1;line-height:1.15}
+.pill{background:var(--blue);color:#fff;border-radius:999px;padding:4px 12px;font-weight:700;font-size:15px;white-space:nowrap}
+.card{background:var(--card);border-radius:14px;box-shadow:0 1px 4px rgba(0,0,0,.08);padding:16px;margin:12px 0}
+h2{font-size:19px;margin:0 0 8px;color:var(--blue)}
+p{margin:6px 0}
+.ov{text-decoration:overline}
+.sym{font-family:"Cambria Math","DejaVu Sans","Segoe UI Symbol",sans-serif}
+button{font:inherit;cursor:pointer;border:none;border-radius:12px;min-height:52px;padding:12px 16px;touch-action:manipulation}
+.btn{background:var(--blue);color:#fff;font-weight:700;width:100%;margin-top:10px}
+.btn.sec{background:#e3e8ef;color:var(--ink)}
+.btn:disabled{opacity:.45;cursor:default}
+.levels{display:grid;gap:12px}
+.lvl{display:flex;align-items:center;gap:14px;text-align:left;background:var(--card);border:2px solid #dde3ea;width:100%}
+.lvl .num{flex:0 0 46px;height:46px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:20px;color:#fff}
+.lvl b{display:block;font-size:18px}
+.lvl small{color:var(--mut);font-size:15px}
+.lvl .stars{margin-left:auto;font-size:20px;color:#E0A300;white-space:nowrap}
+.task{font-size:22px;font-weight:700;text-align:center;margin:4px 0 2px}
+.hint{color:var(--mut);font-size:15px;text-align:center}
+svg.venn{width:100%;height:auto;display:block;touch-action:manipulation;user-select:none}
+svg.venn .rg{cursor:pointer;transition:fill .15s}
+svg.venn .lab{font:700 22px Arial,sans-serif;pointer-events:none}
+svg.venn .el{font:700 20px Arial,sans-serif;pointer-events:none;fill:#1F3864}
+.fb{border-radius:12px;padding:12px 14px;margin-top:10px;font-weight:700;display:none}
+.fb.ok{display:block;background:#EAF4EA;color:var(--grn)}
+.fb.no{display:block;background:var(--badL);color:var(--bad)}
+.fb>span{font-weight:400;color:var(--ink);display:block;margin-top:4px}
+.chips{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:10px 0}
+.chip{min-width:64px;background:#fff;border:2px solid #9aa7b5;font-weight:700;font-size:19px}
+.chip.sel{border-color:var(--or);background:var(--orL);box-shadow:0 0 0 3px rgba(180,83,9,.25)}
+.chip.wrong{border-color:var(--bad);background:var(--badL)}
+.chip.right{border-color:var(--grn);background:#EAF4EA}
+.def{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.def div{border-radius:10px;padding:8px 10px;font-size:15px}
+.def .a{background:#E8F1FA;border-left:5px solid var(--blue)}
+.def .b{background:#FFF6D6;border-left:5px solid var(--yel)}
+.opts{display:grid;gap:10px;margin-top:10px}
+.opt{background:#fff;border:2px solid #c9d2dc;font-size:20px;font-weight:700}
+.opt.right{border-color:var(--grn);background:#EAF4EA}
+.opt.wrong{border-color:var(--bad);background:var(--badL)}
+.bar{height:10px;background:#e3e8ef;border-radius:99px;overflow:hidden;margin:6px 0 0}
+.bar i{display:block;height:100%;background:var(--grn);width:0;transition:width .3s}
+.info{background:var(--orL);border-left:5px solid var(--or)}
+.end{text-align:center}
+.end .big{font-size:44px;color:#E0A300;margin:6px 0}
+footer{color:var(--mut);font-size:13px;text-align:center;margin:18px 0 4px}
+footer b{color:var(--blue)}
+@media (min-width:600px){ body{font-size:18px} .opts{grid-template-columns:1fr 1fr} }
+
+.grid36{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:10px 0;user-select:none}
+.grid36 div{display:grid;place-items:center;height:40px;border-radius:6px;font-weight:700;font-size:15px}
+.grid36 .hb{background:#BDD7EE}.grid36 .hr{background:#F8DCDC}.grid36 .h0{background:#e3e8ef}
+.grid36 button{min-height:40px;height:40px;padding:0;border-radius:6px;background:#fff;border:2px solid #c9d2dc;font-weight:700;font-size:14px}
+.grid36 button.sel{background:var(--orL);border-color:var(--or)}
+.grid36 button.right{background:#EAF4EA;border-color:var(--grn)}
+.grid36 button.wrong{background:var(--badL);border-color:var(--bad)}
+.inrow{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;margin:10px 0}
+.inrow input{font:inherit;font-size:22px;width:140px;padding:10px;border:2px solid #9aa7b5;border-radius:10px;text-align:center}
+.inrow label{font-weight:700}
+.data{font-size:22px;font-weight:700;text-align:center;letter-spacing:.5px;margin:8px 0;word-spacing:6px}
+table.dev{border-collapse:collapse;margin:8px auto;font-size:16px}
+table.dev td,table.dev th{border:1px solid #c9d2dc;padding:4px 8px;text-align:center}
+table.dev th{background:#E8F1FA}
+</style>
+<style>
+.ll{margin:6px 0 0;padding-left:20px}.ll li{margin:4px 0}
+.res{display:flex;gap:10px;align-items:flex-start;border-bottom:1px solid #e3e8ef;padding:8px 0}
+.res .ic{flex:0 0 28px;height:28px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700}
+.res .ic.g{background:var(--grn)}.res .ic.r{background:var(--or)}
+.res small{color:var(--mut);display:block}
+.sh{background:#FFF6D6;border-left:5px solid var(--yel);border-radius:10px;padding:8px 12px;margin:10px 0;font-size:16px}
+.sh b{color:var(--yel)}
+.lead{font-size:18px;font-weight:700;margin:6px 0}
+input[type=range]{width:100%;height:44px;accent-color:#B45309}
+.read{display:flex;justify-content:space-around;gap:8px;flex-wrap:wrap;font-weight:700;font-size:18px;margin:6px 0}
+.read span{padding:4px 10px;border-radius:8px}
+.read .m{background:#E8F1FA;color:var(--blue)}.read .md{background:var(--orL);color:var(--or)}
+svg.pl{width:100%;height:auto;display:block}
+table.kz{border-collapse:collapse;margin:8px auto;font-size:16px}
+table.kz td,table.kz th{border:1px solid #c9d2dc;padding:5px 9px;text-align:center}
+table.kz th{background:#E8F1FA}
+</style>
+<style>
+.code{background:#FFF6D6;border:2px dashed var(--yel);border-radius:12px;padding:10px;margin:10px 0;text-align:center}
+.cbig{font:700 34px "Courier New",monospace;letter-spacing:4px;color:var(--ink);margin:4px 0}
+</style>
+<style>
+.hallwrap{position:sticky;top:0;z-index:20;background:var(--bg,#F4F6F9);padding-top:4px}
+.hallwrap .lamps{margin:4px 0}
+@media (min-width:1000px){body.pgwide .wrap{max-width:1280px} .pg2{display:grid;grid-template-columns:1.3fr 1fr;gap:20px;align-items:start} .pg2 .hallwrap{position:static} .pg2 .pgR .card:first-child{margin-top:10px} .pg2 .dec{margin-top:6px}}
+.hall{position:relative;border-radius:14px;overflow:hidden;background:#2b3440;margin:10px 0}
+.hall svg{display:block;width:100%;height:auto}
+.walk .stripes{animation:walk .7s ease-in-out}
+@keyframes walk{from{transform:translateY(0)}to{transform:translateY(60px)}}
+.lamps{display:flex;gap:6px;justify-content:center;margin:8px 0}
+.lamps i{width:26px;height:26px;border-radius:50%;background:#d5dbe2;border:2px solid #9aa7b5}
+.lamps i.on{background:#6AA84F;border-color:#38761D;box-shadow:0 0 8px #A9D18E}
+.lamps.bad i{background:#F3B7B2;border-color:#B3261E}
+.proto{background:#fff;border:2px solid #1F4E79;border-radius:10px;padding:10px 12px;font-size:16px}
+.proto .ph{display:flex;justify-content:space-between;font-weight:700;color:var(--blue);border-bottom:1px solid #c9d2dc;margin-bottom:6px;padding-bottom:4px}
+.proto table{border-collapse:collapse;margin:6px auto;font-size:15px}
+.proto td,.proto th{border:1px solid #c9d2dc;padding:3px 7px;text-align:center}
+.proto th{background:#E8F1FA}
+.proto .calc{font-family:"Courier New",monospace;font-weight:700;font-size:16px;background:#F5F7FA;border-radius:6px;padding:6px 8px;margin:6px 0}
+.dec{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.dec button{font-weight:700;font-size:18px;min-height:64px}
+.dec .go{background:#38761D;color:#fff}.dec .back{background:#B45309;color:#fff}
+.rules li{margin:4px 0}
+</style><style>
+#calcBtn{position:fixed;right:12px;bottom:12px;z-index:50;border:0;border-radius:24px;padding:10px 16px;background:#1F4E79;color:#fff;font-weight:700;font-size:16px;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+#calcP{position:fixed;right:12px;bottom:64px;z-index:50;width:250px;background:#fff;border:2px solid #1F4E79;border-radius:12px;padding:10px;box-shadow:0 4px 16px rgba(0,0,0,.25);display:none}
+#calcP.open{display:block}
+#calcD{font:700 20px system-ui,sans-serif;text-align:right;background:#F2F5F9;border-radius:8px;padding:8px;min-height:30px;word-break:break-all}
+#calcR{font-size:14px;text-align:right;color:#38761D;min-height:20px;margin:2px 0 6px}
+#calcK{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+#calcK button{font-size:18px;padding:10px 0;border-radius:8px;border:1px solid #C9D3DF;background:#fff}
+#calcK button.op{background:#E8EEF5}#calcK button.eq{background:#38761D;color:#fff;border-color:#38761D}
+body{padding-bottom:70px} details.hilfe summary{cursor:pointer;color:#1F4E79} details.hilfe ul{margin:6px 0 0 18px;padding:0} details.hilfe ul.mw li{margin:3px 0}</style>
+</head>
+<body>
+<div class="wrap">
+  <header><span class="area">Stochastik</span><h1>Prüfgang</h1><span class="pill" id="pts">0 Punkte</span></header>
+  <main id="app"></main>
+  <footer><b>Stochastik</b> · Qualität in Zahlen · UE01 · Lernspiel · v1.4</footer>
+</div>
+<script>
+
+const $ = s => document.querySelector(s);
+const app = $('#app');
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const de = (x, d) => (d === undefined ? String(x) : x.toFixed(d)).replace('.', ',');
+const num = s => parseFloat(String(s).trim().replace(/\s/g, '').replace('%', '').replace(',', '.'));
+let points = 0;
+const store = { get(k, d) { try { const v = localStorage.getItem(PFX + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+                set(k, v) { try { localStorage.setItem(PFX + k, JSON.stringify(v)); } catch (e) {} } };
+function addPts(n) { points += n; $('#pts').textContent = points + ' Punkte'; }
+function home() {
+  const best = store.get('best', {});
+  app.innerHTML = `<div class="card info">${INTRO}</div>
+    <div class="levels">${LEVELS.map(l => `<button class="lvl" data-l="${l.id}"><span class="num" style="background:${l.c}">${l.id}</span>
+      <span><b>${l.t}</b><small>${l.d}</small></span><span class="stars">${'★'.repeat(best[l.id] || 0)}${'☆'.repeat(3 - (best[l.id] || 0))}</span></button>`).join('')}</div>`;
+  app.querySelectorAll('.lvl').forEach(b => b.onclick = () => startLevel(+b.dataset.l));
+}
+let L = null;
+function startLevel(id) { L = { id, tasks: GEN[id](), i: 0, score: 0, max: 0 }; next(); }
+function next() {
+  if (L.i >= L.tasks.length) return finish();
+  const task = L.tasks[L.i]; L.tries = 0;
+  app.innerHTML = `<div class="card"><div class="hint">Stufe ${L.id} · Aufgabe ${L.i + 1} von ${L.tasks.length}</div>
+     <div class="bar"><i style="width:${100 * L.i / L.tasks.length}%"></i></div><div id="t"></div></div>
+     <button class="btn sec" id="home">Zur Übersicht</button>`;
+  $('#home').onclick = home; L.max += 10;
+  ({ choice: showChoice, num: showNum, grid: showGrid, slider: showSlider, band: showBand })[task.type](task, $('#t'));
+}
+function scoreTry(ok) { L.tries++; if (ok) { const p = L.tries === 1 ? 10 : (L.tries === 2 ? 5 : 0); L.score += p; addPts(p); } }
+function fb(el, ok, title, text) { el.className = 'fb ' + (ok ? 'ok' : 'no'); el.innerHTML = title + (text ? '<span>' + text + '</span>' : ''); }
+function nextBtn(c) { const b = document.createElement('button'); b.className = 'btn'; b.textContent = L.i + 1 < L.tasks.length ? 'Weiter' : 'Auswertung';
+  b.onclick = () => { L.i++; next(); }; c.appendChild(b); b.focus(); }
+function finish() {
+  const r = L.score / L.max, stars = r >= .9 ? 3 : r >= .6 ? 2 : r >= .3 ? 1 : 0;
+  const best = store.get('best', {}); if ((best[L.id] || 0) < stars) { best[L.id] = stars; store.set('best', best); }
+  const msg = stars === 3 ? 'Stark! Ihr habt das sicher drauf.' : stars === 2 ? 'Gut! Ein paar Fehler waren dabei. Spielt die Stufe ruhig noch einmal.' : 'Schaut euch noch einmal den Merkkasten im Wochenblatt an und versucht es dann erneut.';
+  app.innerHTML = `<div class="card end"><h2>Stufe ${L.id} geschafft</h2><div class="big">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>
+    <p><b>${L.score} von ${L.max} Punkten</b></p><p>${msg}</p>
+    <button class="btn" id="again">Noch einmal (neue Aufgaben)</button><button class="btn sec" id="home">Zur Übersicht</button></div>`;
+  $('#again').onclick = () => startLevel(L.id); $('#home').onclick = home;
+}
+function showChoice(task, el) {
+  const list = shuffle([task.r].concat(task.f));
+  el.innerHTML = `${task.pre || ''}<p style="margin-top:10px">${task.q}</p><div class="opts" id="op"></div><div class="fb" id="fb"></div>`;
+  list.forEach(v => {
+    const b = document.createElement('button'); b.className = 'opt'; b.innerHTML = v; b.dataset.ok = v === task.r ? '1' : '';
+    b.onclick = () => {
+      if (b.disabled) return;
+      const ok = b.dataset.ok === '1'; scoreTry(ok);
+      if (ok || L.tries >= 2) {
+        $('#op').querySelectorAll('.opt').forEach(x => { x.disabled = true; if (x.dataset.ok) x.classList.add('right'); });
+        if (!ok) b.classList.add('wrong');
+        fb($('#fb'), ok, ok ? 'Richtig!' : 'Leider nicht.', task.w); nextBtn(el);
+      } else { b.classList.add('wrong'); b.disabled = true; fb($('#fb'), false, 'Noch nicht. Ihr habt einen zweiten Versuch.', 'Tipp: ' + task.t); }
+    };
+    $('#op').appendChild(b);
+  });
+}
+/* Zahleneingabe: task.fields = [{lab, val, tol, unit}] */
+function showNum(task, el) {
+  el.innerHTML = `${task.pre || ''}<p style="margin-top:10px">${task.q}</p>` +
+    task.fields.map((f, k) => `<div class="inrow"><label for="in${k}">${f.lab}</label><input id="in${k}" inputmode="decimal" autocomplete="off"><span>${f.unit || ''}</span></div>`).join('') +
+    `<button class="btn" id="chk">Prüfen</button><div class="fb" id="fb"></div>`;
+  $('#in0').focus();
+  $('#chk').onclick = () => {
+    const ok = task.fields.every((f, k) => { const v = num($('#in' + k).value); return !isNaN(v) && Math.abs(v - f.val) <= (f.tol || 1e-9); });
+    scoreTry(ok);
+    if (ok || L.tries >= 2) { fb($('#fb'), ok, ok ? 'Richtig!' : 'So ist es richtig:', task.w); $('#chk').remove(); task.fields.forEach((f, k) => $('#in' + k).disabled = true); nextBtn(el); }
+    else fb($('#fb'), false, 'Noch nicht. Ihr habt einen zweiten Versuch.', 'Tipp: ' + task.t);
+  };
+}
+function showGrid(){}
+
+const OV = 'x̄'.length ? '<span class="ov">x</span>' : '';
+const MD = 'x̃';
+const sum = a => a.reduce((p, q) => p + q, 0);
+const mean = a => sum(a) / a.length;
+const median = a => { const b = a.slice().sort((p, q) => p - q), n = b.length; return n % 2 ? b[(n - 1) / 2] : (b[n / 2 - 1] + b[n / 2]) / 2; };
+const sdev = a => { const m = mean(a); return Math.sqrt(sum(a.map(x => (x - m) * (x - m))) / (a.length - 1)); };
+const r1 = x => Math.round(x * 10) / 10, r2 = x => Math.round(x * 100) / 100;
+/* Schieberegler-Aufgabe: task.base (feste Werte), task.min/max/start, task.ok(X), task.lab */
+function showSlider(task, el) {
+  el.innerHTML = `${task.pre || ''}<p style="margin-top:10px">${task.q}</p><div id="plot"></div>
+    <div class="read"><span>Ausreißer X = <b id="xv"></b> min</span><span class="m">Mittelwert ${OV} = <b id="mv"></b></span><span class="md">Median ${MD} = <b id="dv"></b></span></div>
+    <input type="range" id="sl" min="${task.min}" max="${task.max}" step="1" value="${task.start}" aria-label="Ausreißer X einstellen">
+    <button class="btn" id="chk">Prüfen</button><div class="fb" id="fb"></div>`;
+  const upd = () => { const X = +$('#sl').value, d = task.base.concat([X]);
+    $('#xv').textContent = X; $('#mv').textContent = de(r2(mean(d)), 2) + ' min'; $('#dv').textContent = de(median(d)) + ' min';
+    $('#plot').innerHTML = strip(d, X, 0, 65); };
+  $('#sl').oninput = upd; upd();
+  $('#chk').onclick = () => { const X = +$('#sl').value, ok = task.ok(X); scoreTry(ok);
+    if (ok || L.tries >= 2) { fb($('#fb'), ok, ok ? 'Richtig!' : 'So ist es richtig:', task.w); $('#chk').remove(); $('#sl').disabled = true; nextBtn(el); }
+    else fb($('#fb'), false, 'Noch nicht. Ihr habt einen zweiten Versuch.', 'Tipp: ' + task.t); };
+}
+/* Punktstreifen mit Mittelwert (blau) und Median (orange) */
+function strip(d, X, lo, hi) {
+  const W = 640, x = v => 30 + (v - lo) / (hi - lo) * (W - 60), m = mean(d), md = median(d);
+  const cnt = {}; let dots = '';
+  d.forEach((v, i) => { cnt[v] = (cnt[v] || 0) + 1; const y = 78 - (cnt[v] - 1) * 18;
+    dots += `<circle cx="${x(v)}" cy="${y}" r="8" fill="${v === X && i === d.length - 1 ? '#B3261E' : '#1F4E79'}"/>`; });
+  let ticks = ''; for (let t = lo; t <= hi; t += 10) ticks += `<line x1="${x(t)}" y1="90" x2="${x(t)}" y2="96" stroke="#5b6573"/><text x="${x(t)}" y="114" text-anchor="middle" font-size="15" fill="#5b6573">${t}</text>`;
+  return `<svg class="pl" viewBox="0 0 ${W} 160" role="img" aria-label="Messwerte auf einem Zahlenstrahl">
+    <line x1="20" y1="90" x2="${W - 20}" y2="90" stroke="#5b6573" stroke-width="2"/>${ticks}${dots}
+    <polygon points="${x(m)},126 ${x(m) - 9},144 ${x(m) + 9},144" fill="#1F4E79"/><text x="${x(m)}" y="158" text-anchor="middle" font-size="13" font-weight="700" fill="#1F4E79">${OV ? 'x̄' : ''}</text>
+    <polygon points="${x(md)},126 ${x(md) - 9},144 ${x(md) + 9},144" fill="#B45309" opacity=".85"/>
+    <text x="${W - 22}" y="114" text-anchor="end" font-size="14" fill="#5b6573">min</text></svg>`;
+}
+function showBand() {}
+
+/* ---- Nachweis-Code: aus Name, Spiel und Kalenderwoche ---- */
+const CODE_KEY = 'qz-ue01-7f3a-2026';
+const CODE_ALPH = 'ACDEFHJKLMNPRTUVWXY34679';
+function normName(s) { return String(s || '').toLowerCase().normalize('NFC').replace(/[^a-zäöüß]/g, ''); }
+function isoWeek(d) { d = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); const day = d.getUTCDay() || 7; d.setUTCDate(d.getUTCDate() + 4 - day);
+  const y0 = new Date(Date.UTC(d.getUTCFullYear(), 0, 1)); return { y: d.getUTCFullYear(), w: Math.ceil(((d - y0) / 864e5 + 1) / 7) }; }
+function cyrb53(str, seed) { let h1 = 0xdeadbeef ^ (seed || 0), h2 = 0x41c6ce57 ^ (seed || 0);
+  for (let i = 0, ch; i < str.length; i++) { ch = str.charCodeAt(i); h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677); }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507); h1 ^= Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507); h2 ^= Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return 4294967296 * (2097151 & h2) + (h1 >>> 0); }
+function makeCode(name, game, y, w) { let h = cyrb53(normName(name) + '|' + game + '|' + y + '-' + w + '|' + CODE_KEY), s = '';
+  for (let i = 0; i < 6; i++) { s += CODE_ALPH[h % 24]; h = Math.floor(h / 24); } return s.slice(0, 3) + '-' + s.slice(3); }
+
+const PFX = 'fhr_pruefgang_'; let GAME_ID = 'pruefgang-w1'; const GOAL = 8;
+const GANG = { a: 'Prüfgang Woche 1', w2: 'Prüfgang Woche 2', b: 'Prüfgang Woche 1 und 5' };
+const W1TYPES = ['relH', 'kiste', 'summe', 'wuerfel', 'pasch'];   /* ohne Prognose n · P: erst ab Woche 5 (Hannes 15.12.) */
+/* ---------- Halle (eigene Draufsicht) ---------- */
+/* ---------- 3D-Gang (Canvas 2D mit Perspektive, ohne WebGL) ---------- */
+const H3 = (function () {
+  const SP = 6, W = 3.4, HT = 3, EYE = 1.6, FOG = [43, 52, 64];
+  let cv = null, ctx = null, cam = { z: 0, yaw: 0, bob: 0, dark: 0 }, n0 = 0, raf = 0;
+  const RM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function proj(p, w, h) { /* Weltpunkt -> Bildschirm */
+    let x = p[0], y = p[1] - EYE - cam.bob, z = p[2] - cam.z; const c = Math.cos(cam.yaw), s = Math.sin(cam.yaw);
+    const xr = x * c - z * s, zr = x * s + z * c; return [xr, y, zr]; }
+  function clip(ps) { const N = 0.15, out = []; for (let i = 0; i < ps.length; i++) { const a = ps[i], b = ps[(i + 1) % ps.length];
+      if (a[2] >= N) out.push(a); if ((a[2] >= N) !== (b[2] >= N)) { const t = (N - a[2]) / (b[2] - a[2]); out.push([a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1]), N]); } } return out; }
+  function mix(c, d) { const k = Math.min(1, Math.max(0, (d - 4) / 34)) * .85; return `rgb(${c.map((v, i) => Math.round(v + (FOG[i] - v) * k)).join(',')})`; }
+  function scene() { const P = [], q = (pts, col, extra, bias) => P.push({ pts, col, extra, bias: bias || 0 });
+    const z0 = Math.floor(cam.z) - (cam.yaw > .3 ? 40 : 8), z1 = cam.z + 44, WC = [74, 87, 101], CC = [70, 82, 96];
+    for (let z = z0; z < z1; z += 1) { const t = ((Math.floor(z / 2)) % 2 + 2) % 2;
+      q([[-W, 0, z], [W, 0, z], [W, 0, z + 1], [-W, 0, z + 1]], t ? [138, 150, 163] : [130, 142, 155]);            /* Boden */
+      q([[-W, HT, z], [W, HT, z], [W, HT, z + 1], [-W, HT, z + 1]], CC);                                            /* Decke */
+      q([[-W, 0, z], [-W, HT, z], [-W, HT, z + 1], [-W, 0, z + 1]], WC);                                            /* Wand links */
+      q([[W, 0, z], [W, HT, z], [W, HT, z + 1], [W, 0, z + 1]], WC);                                                /* Wand rechts */
+      q([[-W + .01, 0, z], [-W + .01, .25, z], [-W + .01, .25, z + 1], [-W + .01, 0, z + 1]], [52, 62, 74], 0, .02);   /* Sockel */
+      q([[W - .01, 0, z], [W - .01, .25, z], [W - .01, .25, z + 1], [W - .01, 0, z + 1]], [52, 62, 74], 0, .02);
+      if (((z % 2) + 2) % 2 === 0) { q([[-W, 0.01, z], [-W + .18, 0.01, z], [-W + .18, 0.01, z + 1.1], [-W, 0.01, z + 1.1]], [224, 163, 0], 0, .02);   /* Sicherheitsstreifen */
+        q([[W - .18, 0.01, z], [W, 0.01, z], [W, 0.01, z + 1.1], [W - .18, 0.01, z + 1.1]], [224, 163, 0], 0, .02); }
+      if (((z % 6) + 6) % 6 === 0) q([[-.5, HT - .01, z + .6], [.5, HT - .01, z + .6], [.5, HT - .01, z + 1.4], [-.5, HT - .01, z + 1.4]], [235, 242, 250], 'lamp', .02); }
+    for (let k = 0; k < 9; k++) { const zs = (n0 + k) * SP + 4; if (zs < cam.z - 40 || zs > z1) continue; const nr = n0 + k + 1;
+      if (nr <= GOAL) {
+        if (k <= 1 || zs < cam.z) q([[-.9, 2.25, zs], [.9, 2.25, zs], [.9, 2.75, zs], [-.9, 2.75, zs]], [31, 78, 121], { t: 'Station ' + nr, c: '#FFE08A' }, .05);   /* Schild */
+        const zb = zs + .2, zf = zb - .01; if (k > 2) continue;
+        q([[2.77, 0, zb], [2.83, 0, zb], [2.83, .9, zb], [2.77, .9, zb]], [60, 70, 82], 0, .02);                                                  /* Pult rechts */
+        q([[2.35, .9, zb], [3.25, .9, zb], [3.25, 2.05, zb], [2.35, 2.05, zb]], [31, 78, 121], 0, .03);
+        q([[2.42, .97, zf], [3.18, .97, zf], [3.18, 1.98, zf], [2.42, 1.98, zf]], [250, 250, 250], 0, .04);
+        [[1.78, .62], [1.6, .62], [1.42, .62], [1.24, .38]].forEach(([y, wd]) => q([[2.5, y, zf - .01], [2.5 + wd, y, zf - .01], [2.5 + wd, y + .07, zf - .01], [2.5, y + .07, zf - .01]], [154, 167, 181], 0, .06));
+        q([[-2.83, 0, zb], [-2.77, 0, zb], [-2.77, .9, zb], [-2.83, .9, zb]], [60, 70, 82], 0, .02);                                             /* Weiter-Schild links */
+        q([[-3.2, .9, zb], [-2.4, .9, zb], [-2.4, 1.9, zb], [-3.2, 1.9, zb]], [56, 118, 29], 0, .03);
+        q([[-2.86, 1.05, zf], [-2.74, 1.05, zf], [-2.74, 1.45, zf], [-2.6, 1.45, zf], [-2.8, 1.75, zf], [-3, 1.45, zf], [-2.86, 1.45, zf]], [255, 255, 255], 0, .06); }
+      else { q([[-W, 0, zs], [W, 0, zs], [W, HT, zs], [-W, HT, zs]], [40, 48, 58], 0, .01);                                                         /* Ausgang */
+        q([[-.7, 0, zs - .01], [.7, 0, zs - .01], [.7, 2.2, zs - .01], [-.7, 2.2, zs - .01]], [56, 118, 29], { t: 'AUSGANG', c: '#fff' }, .05); break; } }
+    return P; }
+  function draw() { if (!ctx) return; const w = cv.width, h = cv.height, f = h * 0.95;
+    ctx.fillStyle = mix(FOG, 99); ctx.fillRect(0, 0, w, h);
+    const polys = []; for (const p of scene()) { const r = clip(p.pts.map(proj)); if (r.length < 3) continue;
+      const d = r.reduce((s, v) => s + Math.hypot(v[0], v[2]), 0) / r.length; polys.push({ r, d: d - p.bias, p }); }
+    polys.sort((a, b) => b.d - a.d);
+    for (const { r, d, p } of polys) { const s = r.map(v => [w / 2 + v[0] / v[2] * f, h / 2 - v[1] / v[2] * f]);
+      ctx.beginPath(); s.forEach((v, i) => i ? ctx.lineTo(v[0], v[1]) : ctx.moveTo(v[0], v[1])); ctx.closePath();
+      ctx.fillStyle = mix(p.col, d); ctx.fill(); if (!p.extra) { ctx.strokeStyle = ctx.fillStyle; ctx.lineWidth = 1; ctx.stroke(); }
+      if (p.extra === 'lamp') { ctx.shadowColor = '#fff'; ctx.shadowBlur = 12; ctx.fill(); ctx.shadowBlur = 0; }
+      const xs = s.map(v => v[0]), ys = s.map(v => v[1]), bw = Math.max(...xs) - Math.min(...xs), bh = Math.max(...ys) - Math.min(...ys), cx = (Math.max(...xs) + Math.min(...xs)) / 2, cy = (Math.max(...ys) + Math.min(...ys)) / 2;
+      if (p.extra && p.extra.t && bh > 5) { const fs = Math.min(bh * .62, bw / (p.extra.t.length * .62)); ctx.font = `700 ${fs}px Arial,sans-serif`; ctx.fillStyle = p.extra.c;
+        ctx.globalAlpha = 1 - Math.min(.85, Math.max(0, (d - 4) / 34)); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(p.extra.t, cx, cy); ctx.globalAlpha = 1; } }
+    if (cam.dark > 0) { ctx.fillStyle = `rgba(10,14,20,${cam.dark})`; ctx.fillRect(0, 0, w, h); } }
+  function size() { if (!cv) return; const r = cv.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
+    cv.width = Math.round(r.width * dpr); const wide = window.innerWidth >= 1000; cv.height = Math.round((wide ? Math.min(r.width * .62, window.innerHeight * .62) : Math.min(r.width * 9 / 21, window.innerHeight * .34)) * dpr); if (!(cv.height > 0)) cv.height = Math.round(r.width * 9 / 21 * dpr); draw(); }
+  function anim(dur, step, end) { cancelAnimationFrame(raf); if (RM) { step(1, 1); draw(); end && end(); return; } const t0 = performance.now();
+    const tick = now => { const t = Math.min(1, (now - t0) / dur), e = t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; step(e, t); draw();
+      if (t < 1) raf = requestAnimationFrame(tick); else end && end(); }; raf = requestAnimationFrame(tick); }
+  window.addEventListener('resize', size);
+  return {
+    ok: () => { const c = document.createElement('canvas'); return !!(c.getContext && c.getContext('2d')); },
+    mount(el, n, how) { cv = document.createElement('canvas'); cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', 'Gang im Messraum, Station ' + (n + 1));
+      cv.style.cssText = 'display:block;width:100%'; el.appendChild(cv); ctx = cv.getContext('2d'); n0 = n; const zT = n * SP;
+      if (how === 'walk') { cam = { z: zT - SP, yaw: 0, bob: 0, dark: 0 }; size(); anim(1100, (e, t) => { cam.z = zT - SP * (1 - e); cam.bob = Math.sin(t * Math.PI * 4) * .04; }); }
+      else if (how === 'turn') { cam = { z: zT - SP, yaw: Math.PI, bob: 0, dark: 0 }; size(); anim(700, e => { cam.yaw = Math.PI * (1 - e); }, () => anim(1000, (e, t) => { cam.z = zT - SP * (1 - e); cam.bob = Math.sin(t * Math.PI * 4) * .04; })); }
+      else if (how === 'reset') { cam = { z: zT, yaw: 0, bob: 0, dark: 1 }; size(); anim(900, e => { cam.dark = 1 - e; }); }
+      else { cam = { z: zT, yaw: 0, bob: 0, dark: 0 }; size(); } },
+    exitWalk(cb) { const z0 = cam.z, zE = GOAL * SP + 1; anim(1800, (e, t) => { cam.z = z0 + (zE - z0) * e; cam.bob = Math.sin(t * Math.PI * 6) * .04; cam.dark = Math.max(0, (t - .7) / .3); }, cb); },
+    turnAway() { anim(800, e => { cam.yaw = Math.PI * e; }); },
+    fail() { anim(900, e => { cam.yaw = Math.PI * 0.08 * Math.sin(e * Math.PI * 3); cam.dark = e * .75; }); }
+  };
+})();
+
+function hallSvg(n) {
+  let st = ''; for (let k = -1; k < 6; k++) st += `<rect x="176" y="${k * 60 + 10}" width="8" height="34" fill="#FFE08A"/>`;
+  return `<svg viewBox="0 0 360 230" role="img" aria-label="Gang im Messraum, Station ${n + 1}">
+    <rect x="0" y="0" width="360" height="230" fill="#3a4552"/>
+    <polygon points="70,0 290,0 340,230 20,230" fill="#8a96a3"/>
+    <polygon points="70,0 20,230 0,230 0,0" fill="#4d5a68"/><polygon points="290,0 340,230 360,230 360,0" fill="#4d5a68"/>
+    <line x1="80" y1="0" x2="40" y2="230" stroke="#E0A300" stroke-width="5" stroke-dasharray="14 10"/>
+    <line x1="280" y1="0" x2="320" y2="230" stroke="#E0A300" stroke-width="5" stroke-dasharray="14 10"/>
+    <g class="stripes">${st}</g>
+    <rect x="128" y="6" width="104" height="44" rx="4" fill="#1F4E79"/><text x="180" y="25" text-anchor="middle" font-size="12" fill="#fff" font-family="Arial">MESSRAUM · GANG</text>
+    <text x="180" y="44" text-anchor="middle" font-size="16" font-weight="700" fill="#FFE08A" font-family="Arial">Station ${n + 1}</text>
+    <rect x="292" y="70" width="46" height="62" rx="3" fill="#fff" stroke="#1F4E79" stroke-width="3"/>
+    <line x1="300" y1="84" x2="330" y2="84" stroke="#9aa7b5" stroke-width="3"/><line x1="300" y1="96" x2="330" y2="96" stroke="#9aa7b5" stroke-width="3"/><line x1="300" y1="108" x2="322" y2="108" stroke="#9aa7b5" stroke-width="3"/>
+    <rect x="10" y="150" width="34" height="56" rx="3" fill="#6AA84F"/><text x="27" y="184" text-anchor="middle" font-size="22" fill="#fff" font-family="Arial">↑</text>
+    <circle cx="180" cy="200" r="14" fill="#B45309"/><circle cx="180" cy="200" r="6" fill="#FDF1E3"/></svg>`;
+}
+/* ---------- Hilfen ---------- */
+const P = (t, b) => `<div class="ph"><span>Prüfprotokoll</span><span>${t}</span></div>${b}`;
+const pct = (x, d) => de(x, d === undefined ? 1 : d) + '&nbsp;%';
+const tab = (h, rows) => `<table><tr>${h.map(x => `<th>${x}</th>`).join('')}</tr>${rows.map(r => `<tr>${r.map(x => `<td>${x}</td>`).join('')}</tr>`).join('')}</table>`;
+const PAARE = [0, 0, 1, 2, 3, 4, 5, 6, 5, 4, 3, 2, 1];
+/* jeder Typ: (anom) -> { b: html, why, raw } ; anom = Name der Anomalie oder '' */
+const TYPES = {
+ relH: { an: ['komma', 'vertauscht', 'basis'], f(a) {
+   let n, H; do { n = pick([200, 250, 400, 500, 800]); H = rnd(6, 30); } while (H * 1000 % n !== 0);
+   const h = 100 * H / n; let c = `h = ${H} : ${n} = ${pct(h, 2)}`;
+   if (a === 'komma') c = `h = ${H} : ${n} = ${pct(h / 10, 3)}`;
+   if (a === 'vertauscht') c = `h = ${n} : ${H} ≈ ${pct(r2(100 * n / H), 2)}`;
+   if (a === 'basis') c = `h = ${H} : ${n - H} ≈ ${pct(r2(100 * H / (n - H)), 2)}`;
+   return { raw: { n, H }, b: P('Ausschussquote', `<p>Geprüft: ${n} Teile, davon ${H} Ausschuss.</p><div class="calc">${c}</div>`),
+     why: a === '' ? `Stimmt: ${H} : ${n} = ${de(H / n, 4)} = ${pct(h, 2)}.` : a === 'komma' ? `Kommafehler: ${H} : ${n} = ${de(H / n, 4)} = ${pct(h, 2)}, nicht ${pct(h / 10, 3)}.`
+       : a === 'vertauscht' ? `Zähler und Nenner vertauscht: h = Ausschuss : alle Teile.` : `Falsche Basis: geteilt wird durch alle ${n} Teile, nicht durch die guten.` }; } },
+ kiste: { an: ['summe', 'nenner'], f(a) {
+   const N = pick([20, 25, 40, 50]), g = rnd(2, 8); let pf = `${g}/${N}`, po = `${N - g}/${N}`;
+   if (a === 'summe') po = `${N - g - pick([1, 2])}/${N}`;
+   if (a === 'nenner') pf = `${g}/${N - g}`;
+   return { raw: { N, g }, b: P('Teilekiste', `<p>In der Kiste liegen ${N} Klammern, ${g} davon fehlerhaft. Timo greift blind hinein.</p><div class="calc">P(fehlerhaft) = ${pf}<br>P(in Ordnung) = ${po}</div>`),
+     why: a === '' ? `Stimmt: ${g}/${N} + ${N - g}/${N} = 1.` : a === 'summe' ? `Die beiden Wahrscheinlichkeiten müssen zusammen 1 ergeben. In Ordnung sind ${N - g} von ${N}.` : `Laplace: geteilt wird durch alle ${N} Klammern, nicht nur durch die guten.` }; } },
+ summe: { an: ['elf', 'gezaehlt', 'nenner21'], f(a) {
+   const k = rnd(3, 11), m = PAARE[k]; let c = `P(Augensumme ${k}) = ${m}/36`;
+   if (a === 'elf') c = `P(Augensumme ${k}) = 1/11, denn es gibt 11 Summen`;
+   if (a === 'gezaehlt') c = `P(Augensumme ${k}) = ${m + pick([-1, 1].filter(x => m + x >= 1 && m + x !== m))}/36`;
+   if (a === 'nenner21') c = `P(Augensumme ${k}) = ${m}/21, denn es gibt 21 Paare`;
+   return { raw: { k, m }, b: P('Palettenwahl mit zwei Würfeln', `<div class="calc">${c}</div>`),
+     why: a === '' ? `Stimmt: Zur Summe ${k} gehören ${m} der 36 Paare.` : a === 'elf' ? 'Die 11 Summen sind nicht gleich wahrscheinlich. Laplace gilt für die 36 Paare.'
+       : a === 'gezaehlt' ? `Falsch gezählt: Zur Summe ${k} gehören ${m} Paare.` : 'Roter und blauer Würfel sind verschieden: (1|2) und (2|1) zählen getrennt, also 36 Paare.' }; } },
+ prognose: { an: ['faktor', 'genau'], f(a) {
+   const n = pick([2000, 4000, 5000, 8000]), p = pick([2, 2.5, 3.5, 4]), e = n * p / 100;
+   let c = `Erwartet: ${n.toLocaleString('de-DE')} · ${de(p / 100, 3)} = ${e} Ausschussteile (Mittelwert)`;
+   if (a === 'faktor') c = `Erwartet: ${n.toLocaleString('de-DE')} · ${de(p / 10, 2)} = ${de(e * 10)} Ausschussteile`;
+   if (a === 'genau') c = `Es werden genau ${e} Ausschussteile sein, nicht mehr und nicht weniger.`;
+   return { raw: { n, p }, b: P('Monatsprognose', `<p>Nächsten Monat: ${n.toLocaleString('de-DE')} Teile, P(Ausschuss) = ${pct(p)}.</p><div class="calc">${c}</div>`),
+     why: a === '' ? `Stimmt: n · P = ${e}, ein Mittelwert.` : a === 'faktor' ? `${pct(p)} = ${de(p / 100, 3)}, nicht ${de(p / 10, 2)}. Richtig: ${e} Teile.` : `n · P = ${e} ist ein Mittelwert. Die echte Anzahl schwankt.` }; } },
+ wuerfel: { an: ['klein', 'ignoriert', 'genau100'], f(a) {
+   let n = 600, H, verdict;
+   if (a === '') { if (Math.random() < .5) { H = rnd(92, 108); verdict = 'unauffällig, der Würfel ist vermutlich fair.'; } else { H = rnd(126, 135); verdict = 'auffällig viele Sechsen, Würfel nachprüfen.'; } }
+   if (a === 'klein') { n = 12; H = pick([4, 5]); verdict = 'der Würfel ist defekt.'; }
+   if (a === 'ignoriert') { H = rnd(126, 135); verdict = 'passt, der Würfel ist fair.'; }
+   if (a === 'genau100') { H = pick([96, 97, 98, 102, 103, 104]); verdict = 'unfair, denn ein fairer Würfel zeigt genau 100 Sechsen.'; }
+   return { raw: { n, H, a }, b: P('Werbewürfel-Test', `<p>${n} Würfe, davon ${H}-mal die Sechs. Bei einem fairen Würfel wäre etwa jeder sechste Wurf eine Sechs, also rund ${n / 6}.</p><div class="calc">Urteil: ${verdict}</div>`),
+     why: a === '' ? (H < 110 ? `Stimmt: ${H} liegt nahe bei 100.` : `Stimmt: ${H} statt etwa 100 ist bei 600 Würfen eine starke Abweichung.`)
+       : a === 'klein' ? 'Bei nur 12 Würfen schwankt h stark. Daraus folgt kein Urteil (Gesetz der großen Zahlen).'
+       : a === 'ignoriert' ? `${H} statt etwa 100 Sechsen bei 600 Würfen ist auffällig. „Fair“ passt nicht.` : 'Auch ein fairer Würfel schwankt. „Genau 100“ ist falsch.' }; } },
+ pasch: { an: ['36', '21'], f(a) {
+   let c = 'P(Pasch) = 6/36 = 1/6'; if (a === '36') c = 'P(Pasch) = 1/36'; if (a === '21') c = 'P(Pasch) = 6/21 = 2/7';
+   return { raw: {}, b: P('Kaffeeregel', '<p>Wer mit zwei Würfeln einen Pasch wirft, holt Kaffee.</p><div class="calc">' + c + '</div>'),
+     why: a === '' ? 'Stimmt: (1|1) bis (6|6), also 6 von 36 Paaren.' : a === '36' ? 'Es gibt 6 Pasche, nicht nur einen: 6/36.' : 'Es gibt 36 gleich wahrscheinliche Paare, nicht 21.' }; } },
+ mittel: { an: ['nminus1', 'summe'], f(a) {
+   let d; do { d = []; for (let i = 0; i < 5; i++) d.push(rnd(10, 20)); } while (sum(d) % 5 !== 0);
+   const S = sum(d), m = S / 5; let c = `${OV} = ${S} : 5 = ${m} min`;
+   if (a === 'nminus1') c = `${OV} = ${S} : 4 = ${de(S / 4, 2)} min`;
+   if (a === 'summe') { const S2 = S + pick([-10, 10]); c = `${OV} = ${S2} : 5 = ${S2 / 5} min`; }
+   return { raw: { d }, b: P('Rüstzeiten', `<p>Rüstzeiten in min: ${d.join('; ')}</p><div class="calc">${c}</div>`),
+     why: a === '' ? `Stimmt: Summe ${S}, geteilt durch 5.` : a === 'nminus1' ? 'Beim Mittelwert teilt man durch n = 5, nicht durch n − 1.' : `Falsch addiert: Die Summe ist ${S}, also ${OV} = ${m} min.` }; } },
+ median: { an: ['ungeordnet', 'gerade'], f(a) {
+   let d, n = a === 'gerade' ? 6 : a === 'ungeordnet' ? 5 : pick([5, 6]);
+   for (;;) { d = []; for (let i = 0; i < n; i++) d.push(rnd(5, 30)); const md = median(d);
+     if (new Set(d).size < n) continue;
+     if (a === 'ungeordnet' && (d[2] === md || d.slice(1).every((v, i) => v > d[i]))) continue;
+     if (a === 'gerade') { const s = d.slice().sort((p, q) => p - q); if (s[2] === s[3]) continue; }
+     break; }
+   const s = d.slice().sort((p, q) => p - q), md = median(d); let c = `geordnet: ${s.join('; ')} → ${MD} = ${de(md)}`;
+   if (a === 'ungeordnet') c = `geordnet: ${d.join('; ')} → ${MD} = ${d[2]}`;
+   if (a === 'gerade') c = `geordnet: ${s.join('; ')} → ${MD} = ${s[2]}`;
+   return { raw: { d }, b: P('Wartezeiten', `<p>Wartezeiten am Prüfplatz in min: ${d.join('; ')}</p><div class="calc">${c}</div>`),
+     why: a === '' ? `Stimmt: ${MD} = ${de(md)}.` : a === 'ungeordnet' ? `Vor dem Median wird geordnet. Richtig: ${MD} = ${de(md)}.` : `Bei 6 Werten ist der Median der Mittelwert der beiden mittleren: (${s[2]} + ${s[3]}) : 2 = ${de(md)}.` }; } },
+ spann: { an: ['liste'], f(a) {
+   let d; do { d = []; for (let i = 0; i < 6; i++) d.push(rnd(40, 70)); } while (Math.max(...d) - Math.min(...d) === Math.abs(d[d.length - 1] - d[0]) || new Set(d).size < 6);
+   const R = Math.max(...d) - Math.min(...d); let c = `R = ${Math.max(...d)} − ${Math.min(...d)} = ${R} s`;
+   if (a === 'liste') c = `R = ${Math.max(d[0], d[5])} − ${Math.min(d[0], d[5])} = ${Math.abs(d[5] - d[0])} s (letzter und erster Wert)`;
+   return { raw: { d }, b: P('Taktzeiten', `<p>Taktzeiten in s: ${d.join('; ')}</p><div class="calc">${c}</div>`),
+     why: a === '' ? `Stimmt: größter minus kleinster Wert.` : `Spannweite = größter − kleinster Wert = ${R} s, nicht erster und letzter.` }; } },
+ sabw: { an: ['durchn', 'wurzel'], f(a) {
+   const Q = pick([18, 27, 36, 45, 72, 81, 90, 162]), s2 = Q / 9; let c = `s² = ${Q} : 9 = ${de(s2)} &nbsp; s = √${de(s2)} ≈ ${de(r2(Math.sqrt(s2)), 2)} Hundertstel`;
+   if (a === 'durchn') c = `s² = ${Q} : 10 = ${de(Q / 10)} &nbsp; s = √${de(Q / 10)} ≈ ${de(r2(Math.sqrt(Q / 10)), 2)} Hundertstel`;
+   if (a === 'wurzel') c = `s² = ${Q} : 9 = ${de(s2)} &nbsp; s = ${de(s2)} Hundertstel`;
+   return { raw: { Q }, b: P('Bohrungen, 10 Messwerte', `<p>Summe der Abweichungsquadrate: ${Q} Hundertstel², n = 10.</p><div class="calc">${c}</div>`),
+     why: a === '' ? 'Stimmt: geteilt durch n − 1 = 9, dann die Wurzel.' : a === 'durchn' ? 'Bei s wird durch n − 1 = 9 geteilt, nicht durch 10.' : 'Die Wurzel fehlt: s = √s².' }; } },
+ abw: { an: ['vorzeichen'], f(a) {
+   let dv; do { dv = [rnd(-4, 4), rnd(-4, 4), rnd(-4, 4), rnd(-4, 4)]; dv.push(-sum(dv)); } while (Math.abs(dv[4]) > 5 || dv.some(v => v === 0));
+   const show = dv.slice(); if (a === 'vorzeichen') { const i = rnd(0, 4); show[i] = -show[i]; }
+   const sg = v => (v > 0 ? '+' : '') + v;
+   return { raw: { dv, show }, b: P('Abweichungstabelle', `<p>Abweichungen vom Mittelwert in Hundertstel:</p>${tab(['Wert', '1', '2', '3', '4', '5'], [['xᵢ − ' + OV].concat(show.map(sg))])}<div class="calc">Kontrolle: Summe = 0 ✓</div>`),
+     why: a === '' ? 'Stimmt: Die Abweichungen ergeben zusammen 0.' : `Die Summe ist ${sum(show)}, nicht 0. Ein Vorzeichen ist falsch.` }; } },
+ diagramm: { an: ['achse', 'aussage'], f(a) {
+   const v = werteD(); const ax = a === 'achse' ? v.s : 0;
+   const claim = a === 'aussage' ? `${v.lab[0]} haben sich verdoppelt.` : `${v.lab[0]}: plus ${v.p}&nbsp;%.`;
+   return { raw: { a: v.a, b: v.b, p: v.p, ax }, b: P('Folie für die Versammlung', chartD(v.a, v.b, ax, v.lab) + `<div class="calc">${claim}</div>`),
+     why: a === '' ? `Stimmt: Achse ab 0, Zunahme (${v.b} − ${v.a}) : ${v.a} = ${v.p}&nbsp;%.` : a === 'achse' ? `Die y-Achse beginnt bei ${v.s}, nicht bei 0. Die Säulen täuschen.` : `Von ${v.a} auf ${v.b} sind nur ${v.p}&nbsp;% mehr, keine Verdopplung.` }; } },
+ histo: { an: ['hoehe', 'luecke'], f(a) {
+   const c = [rnd(1, 4), rnd(5, 9), rnd(10, 15), rnd(5, 9), rnd(1, 4)], h = c.slice(); let gap = 0;
+   if (a === 'hoehe') { const i = rnd(0, 4); h[i] = h[i] + pick([2, 3, -2]); if (h[i] < 1) h[i] = c[i] + 3; }
+   if (a === 'luecke') gap = 10;
+   const W = 300, x0 = 40, bw = 48, mx = 18, y = v => 160 - v * 8;
+   let bars = ''; h.forEach((v, i) => bars += `<rect x="${x0 + i * (bw + gap)}" y="${y(v)}" width="${bw}" height="${v * 8}" fill="#1F4E79" stroke="#fff"/>`);
+   let ticks = ''; for (let t = 0; t <= mx; t += 3) ticks += `<text x="${x0 - 6}" y="${y(t) + 4}" text-anchor="end" font-size="11" fill="#5b6573">${t}</text><line x1="${x0}" y1="${y(t)}" x2="${x0 + 5 * (bw + gap)}" y2="${y(t)}" stroke="#e3e8ef"/>`;
+   const svg = `<svg class="pl" viewBox="0 0 ${W + 30} 175" style="max-width:340px;margin:auto">${ticks}${bars}<line x1="${x0}" y1="160" x2="${x0 + 5 * (bw + gap)}" y2="160" stroke="#5b6573" stroke-width="2"/><line x1="${x0}" y1="160" x2="${x0}" y2="${y(mx)}" stroke="#5b6573" stroke-width="2"/></svg>`;
+   return { raw: { c, h, gap }, b: P('Histogramm Kolben-Ø', tab(['Klasse', 'A', 'B', 'C', 'D', 'E'], [['Anzahl'].concat(c)]) + svg),
+     why: a === '' ? 'Stimmt: Säulen ohne Lücke, Höhen wie in der Tabelle.' : a === 'hoehe' ? 'Eine Säule passt nicht zur Tabelle.' : 'Im Histogramm stoßen die Säulen ohne Lücke aneinander.' }; } },
+ wahl: { an: ['getauscht'], f(a) {
+   const S = pick([['typische Lieferzeit für die Kundenauskunft (eine Lieferung hatte Streik)', 'Median'], ['Gesamtverbrauch Kühlschmierstoff für 250 Schichten', 'Mittelwert'],
+     ['typische Rüstzeit für den Schichtplan (einmal Stempelbruch)', 'Median'], ['Rüstkosten für 50 Werkzeugwechsel im Jahr', 'Mittelwert']]);
+   const w = a === '' ? S[1] : (S[1] === 'Median' ? 'Mittelwert' : 'Median');
+   return { raw: { S, w }, b: P('Kennzahl-Auswahl', `<p>Gesucht: ${S[0]}.</p><div class="calc">Gewählt: ${w}</div>`),
+     why: a === '' ? (S[1] === 'Median' ? 'Stimmt: typischer Wert mit Ausreißer → Median.' : 'Stimmt: Gesamtmenge = n · Mittelwert.') : (S[1] === 'Median' ? 'Typischer Wert mit Ausreißer → Median.' : 'Für Summen und Gesamtkosten braucht man den Mittelwert.') }; } },
+ band: { an: ['zaehlen', 'zweis'], f(a) {
+   const m = pick([40, 50, 60]), s = pick([2, 3, 4]); let d, k;
+   do { d = []; for (let i = 0; i < 10; i++) d.push(m + rnd(-2 * s, 2 * s)); k = d.filter(x => Math.abs(x - m) <= s).length; } while (Math.abs(mean(d) - m) > 0.5 || k < 4 || k > 8);
+   const w = a === 'zweis' ? 2 * s : s, k2 = d.filter(x => Math.abs(x - m) <= w).length;
+   const kk = a === '' ? k : a === 'zweis' ? k2 : k + pick([-2, -1, 1, 2]);
+   return { raw: { d, m, s, kk, lo: m - w, hi: m + w }, b: P('Bereich x̄ ± s', `<p>Werte in mm: ${d.join('; ')}</p><p>${OV} ≈ ${m}, s ≈ ${s}</p><div class="calc">Bereich ${m - w} bis ${m + w}: ${kk} Werte liegen darin.</div>`),
+     why: a === '' ? `Stimmt: ${k} Werte liegen von ${m - s} bis ${m + s}.` : a === 'zweis' ? `Der Bereich ${OV} ± s geht von ${m - s} bis ${m + s}, nicht bis ${m + w}. Darin liegen ${k} Werte.` : `Nachzählen: ${k} Werte liegen von ${m - s} bis ${m + s}, nicht ${kk}.` }; } }
+};
+/* ---------- Woche 2: Ereignisse verknüpfen ---------- */
+const ROT = [1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36];
+const OMEGA20 = Array.from({ length: 20 }, (_, i) => i + 1);
+const COND = [['größer als 15', 'gt', 15], ['größer als 12', 'gt', 12], ['kleiner als 6', 'lt', 6], ['kleiner als 5', 'lt', 5], ['durch 4 teilbar', 'mod', 4], ['durch 3 teilbar', 'mod', 3],
+  ['durch 5 teilbar', 'mod', 5], ['gerade', 'mod', 2], ['ungerade', 'odd', 0]];
+const holds = (c, x) => c[1] === 'gt' ? x > c[2] : c[1] === 'lt' ? x < c[2] : c[1] === 'mod' ? x % c[2] === 0 : x % 2 === 1;
+const setOf = c => OMEGA20.filter(x => holds(c, x));
+const M = a => a.length ? '{' + a.join('; ') + '}' : '{ }';
+const fr = (z, n) => `${z}/${n}`;
+function twoCond() { for (;;) { const a = pick(COND), b = pick(COND); if (a === b || a[1] === b[1] && a[1] !== 'mod') continue;
+  const A = setOf(a), B = setOf(b), S = A.filter(x => B.includes(x)); if (S.length >= 1 && S.length < Math.min(A.length, B.length)) return { a, b, A, B, S, U: OMEGA20.filter(x => A.includes(x) || B.includes(x)) }; } }
+Object.assign(TYPES, {
+ w2gegen: { an: ['zaehler', 'kehrwert'], f(a) {
+   const N = pick([20, 25, 40, 50]), g = rnd(2, 9); let c = `P(nicht fehlerhaft) = 1 − ${fr(g, N)} = ${fr(N - g, N)}`;
+   if (a === 'zaehler') c = `P(nicht fehlerhaft) = 1 − ${fr(g, N)} = ${fr(N - g - pick([1, 2]), N)}`;
+   if (a === 'kehrwert') c = `P(nicht fehlerhaft) = ${fr(N - g, g)}`;
+   return { raw: { N, g }, b: P('Gegenereignis', `<p>Teilekiste: ${N} Bremsklammern, ${g} davon fehlerhaft.</p><div class="calc">P(fehlerhaft) = ${fr(g, N)}<br>${c}</div>`),
+     why: a === '' ? `Stimmt: P(Ē) = 1 − P(E) = ${fr(N - g, N)}.` : a === 'zaehler' ? `1 − ${fr(g, N)} = ${fr(N - g, N)}. Kontrolle: Beide zusammen ergeben 1.` : `Eine Wahrscheinlichkeit ist nie größer als 1. Richtig: 1 − ${fr(g, N)} = ${fr(N - g, N)}.` }; } },
+ w2null: { an: ['nullvergessen'], f(a) {
+   const farbe = pick(['rot', 'schwarz']), ander = farbe === 'rot' ? 'schwarz' : 'rot';
+   const c = a === '' ? `P(nicht ${farbe}) = 1 − 18/37 = 19/37 (${ander} und die 0)` : `P(nicht ${farbe}) = P(${ander}) = 18/37`;
+   return { raw: { farbe }, b: P('Roulette', `<p>37 Zahlen von 0 bis 36: 18 rot, 18 schwarz, die 0 ist grün.</p><div class="calc">${c}</div>`),
+     why: a === '' ? 'Stimmt: Zu „nicht ' + farbe + '“ gehören 18 ' + ander + 'e Zahlen und die grüne 0.' : `Die 0 ist weder rot noch schwarz. „Nicht ${farbe}“ hat 19 Zahlen: 19/37.` }; } },
+ w2menge: { an: ['fehlt', 'grenze'], f(a) {
+   let c, S, shown;
+   for (;;) { c = pick(COND); S = setOf(c); shown = S.slice();
+     if (a === 'fehlt') { if (S.length < 3) continue; shown.splice(rnd(1, S.length - 2), 1); }
+     if (a === 'grenze') { if (c[1] !== 'gt' && c[1] !== 'lt') continue; shown = c[1] === 'gt' ? [c[2]].concat(S) : S.concat([c[2]]); }
+     break; }
+   return { raw: { c, shown }, b: P('Glücksrad 1 bis 20', `<p>E: „Zahl ${c[0]}“</p><div class="calc">E = ${M(shown)}, P(E) = ${fr(shown.length, 20)}</div>`),
+     why: a === '' ? `Stimmt: E hat ${S.length} Zahlen.` : a === 'fehlt' ? `Eine Zahl fehlt. Richtig: E = ${M(S)}.` : `${c[2]} selbst ist nicht ${c[0]}. Richtig: E = ${M(S)}.` }; } },
+ w2add: { an: ['ueberlapp', 'falschab'], f(a) {
+   let t, A, B, S, Nn, nameA, nameB;
+   if (Math.random() < .35) { const k = pick([0, 1, 2]);
+     const ev = [['rot', 'gerade', 18, 18, 8], ['rot', 'Zahl von 1 bis 12', 18, 12, 6], ['schwarz', 'gerade', 18, 18, 10]][k];
+     nameA = ev[0]; nameB = ev[1]; A = ev[2]; B = ev[3]; S = ev[4]; Nn = 37; t = 'Roulette';
+   } else { const q = twoCond(); nameA = 'Zahl ' + q.a[0]; nameB = 'Zahl ' + q.b[0]; A = q.A.length; B = q.B.length; S = q.S.length; Nn = 20; t = 'Glücksrad 1 bis 20'; }
+   let c = `P(A ∪ B) = ${fr(A, Nn)} + ${fr(B, Nn)} − ${fr(S, Nn)} = ${fr(A + B - S, Nn)}`;
+   if (a === 'ueberlapp') c = `P(A ∪ B) = ${fr(A, Nn)} + ${fr(B, Nn)} = ${fr(A + B, Nn)}`;
+   if (a === 'falschab') { const S2 = S + pick([-1, 1, 2].filter(x => S + x >= 0 && S + x !== S)); c = `P(A ∪ B) = ${fr(A, Nn)} + ${fr(B, Nn)} − ${fr(S2, Nn)} = ${fr(A + B - S2, Nn)}`; }
+   return { raw: { A, B, S, Nn, t, nameA, nameB }, b: P(t, `<p>A: „${nameA}“ (${A} Ergebnisse), B: „${nameB}“ (${B} Ergebnisse). Beides zugleich: ${S}.</p><div class="calc">${c}</div>`),
+     why: a === '' ? 'Stimmt: Additionssatz, die Überlappung einmal abgezogen.' : a === 'ueberlapp' ? `Die ${S} Ergebnisse in A ∩ B sind doppelt gezählt. Richtig: ${fr(A + B - S, Nn)}.` : `Abgezogen wird genau P(A ∩ B) = ${fr(S, Nn)}.` }; } },
+ w2schnitt: { an: ['vereinigt'], f(a) {
+   const q = twoCond(), shown = a === '' ? q.S : q.U;
+   return { raw: { a: q.a, b: q.b, shown }, b: P('Glücksrad 1 bis 20', `<p>A: „Zahl ${q.a[0]}“, B: „Zahl ${q.b[0]}“</p><div class="calc">A ∩ B = ${M(shown)}, P(A ∩ B) = ${fr(shown.length, 20)}</div>`),
+     why: a === '' ? 'Stimmt: Nur Zahlen, die beide Bedingungen erfüllen.' : `Das ist A ∪ B („oder“). A ∩ B („und“) = ${M(q.S)}.` }; } },
+ w2vft: { an: ['zeile'], f(a) {
+   const N = pick([200, 400, 500]), g = rnd(15, 60), r = rnd(10, 40), c = rnd(2, Math.min(g, r) - 4);
+   const T = [[c, g - c, g], [r - c, N - g - r + c, N - g], [r, N - r, N]]; if (a === 'zeile') { const d = pick([5, 10, -5]); T[1][1] += d; }
+   const z = ['Grat (G)', 'kein Grat'], h = ['', 'Riss (R)', 'kein Riss', 'Summe'];
+   return { raw: { N, g, r, c, T }, b: P('Vierfeldertafel Endkontrolle', tab(h, [[z[0]].concat(T[0]), [z[1]].concat(T[1]), ['Summe'].concat(T[2])])),
+     why: a === '' ? 'Stimmt: Alle Zeilen und Spalten ergeben ihre Summen.' : `„kein Grat“: ${T[1][0]} + ${T[1][1]} ≠ ${T[1][2]}. Richtig wäre ${N - g - r + c} im Feld rechts unten innen.` }; } },
+ w2vftP: { an: ['oderohne', 'wederfalsch'], f(a) {
+   const N = pick([200, 400, 500]), g = rnd(15, 60), r = rnd(10, 40), c = rnd(2, Math.min(g, r) - 4), U = g + r - c;
+   const tbl = tab(['', 'Riss (R)', 'kein Riss', 'Summe'], [['Grat (G)', c, g - c, g], ['kein Grat', r - c, N - U, N - g], ['Summe', r, N - r, N]]);
+   const welche = a === 'oderohne' ? 'oder' : a === 'wederfalsch' ? 'weder' : pick(['oder', 'weder', 'und']); let cl;
+   if (welche === 'und') cl = `P(G ∩ R) = ${fr(c, N)}`;
+   if (welche === 'oder') cl = a === 'oderohne' ? `P(G ∪ R) = ${fr(g, N)} + ${fr(r, N)} = ${fr(g + r, N)}` : `P(G ∪ R) = ${fr(g, N)} + ${fr(r, N)} − ${fr(c, N)} = ${fr(U, N)}`;
+   if (welche === 'weder') cl = a === 'wederfalsch' ? `P(fehlerfrei) = 1 − ${fr(g, N)} − ${fr(r, N)} = ${fr(N - g - r, N)}` : `P(fehlerfrei) = 1 − P(G ∪ R) = 1 − ${fr(U, N)} = ${fr(N - U, N)}`;
+   return { raw: { N, g, r, c, welche }, b: P('Auswertung Vierfeldertafel', tbl + `<div class="calc">${cl}</div>`),
+     why: a === '' ? 'Stimmt: passt zur Tafel.' : a === 'oderohne' ? `Die ${c} Klammern mit Grat und Riss sind doppelt gezählt: ${fr(U, N)}.` : `Fehlerfrei = 1 − P(G ∪ R) = ${fr(N - U, N)}. Wer G und R einzeln abzieht, zieht die ${c} doppelt ab.` }; } },
+ w2unver: { an: ['nichtunv'], f(a) {
+   const T = a === '' ? pick([['Augensumme 2', 'Augensumme 12', 'zwei Würfel'], ['rot', 'die grüne 0', 'Roulette'], ['Zahl größer als 15', 'Zahl kleiner als 5', 'Glücksrad 1 bis 20'], ['Pasch', 'Augensumme 7', 'zwei Würfel']])
+     : pick([['Pasch', 'Augensumme 8', 'zwei Würfel', '(4|4)'], ['rot', 'gerade', 'Roulette', 'zum Beispiel 12'], ['Zahl durch 4 teilbar', 'Zahl größer als 15', 'Glücksrad 1 bis 20', '16 und 20'], ['Pasch', 'Augensumme 2', 'zwei Würfel', '(1|1)']]);
+   return { raw: { T }, b: P(T[2], `<div class="calc">„${T[0]}“ und „${T[1]}“ sind unvereinbar, also P(beides) = 0.</div>`),
+     why: a === '' ? 'Stimmt: Beide Ereignisse haben kein gemeinsames Ergebnis.' : `Nicht unvereinbar: ${T[3]} gehört zu beiden.` }; } },
+ w2mind: { an: ['eins', 'grenze'], f(a) {
+   const k = rnd(3, 6), lo = PAARE.slice(2, k).reduce((p, q) => p + q, 0); /* Summen 2 .. k−1 */
+   let c = `P(Summe mindestens ${k}) = 1 − P(Summe höchstens ${k - 1}) = 1 − ${fr(lo, 36)} = ${fr(36 - lo, 36)}`;
+   if (a === 'eins') c = `P(Summe mindestens ${k}) = 1 − ${fr(lo, 36)} = ${fr(36 - lo + pick([1, -1]), 36)}`;
+   if (a === 'grenze') { const lo2 = lo + PAARE[k]; c = `P(Summe mindestens ${k}) = 1 − P(Summe höchstens ${k}) = 1 − ${fr(lo2, 36)} = ${fr(36 - lo2, 36)}`; }
+   return { raw: { k, lo }, b: P('Paletten mit zwei Würfeln', `<div class="calc">${c}</div>`),
+     why: a === '' ? `Stimmt: Gegenereignis „höchstens ${k - 1}“ hat ${lo} Paare.` : a === 'eins' ? `1 − ${fr(lo, 36)} = ${fr(36 - lo, 36)}.` : `Das Gegenteil von „mindestens ${k}“ ist „höchstens ${k - 1}“, nicht „höchstens ${k}“.` }; } }
+});
+const W2TYPES = ['w2gegen', 'w2null', 'w2menge', 'w2add', 'w2schnitt', 'w2vft', 'w2vftP', 'w2unver', 'w2mind'];
+
+/* Diagramm-Helfer (wie Diagramm-Detektiv) */
+const THEMES = [['Reklamationen', '2025', '2026'], ['Ausschussteile', 'März', 'April'], ['Nacharbeiten', 'Schicht A', 'Schicht B']];
+function werteD() { for (;;) { const a = pick([120, 140, 150, 160, 200, 240, 250, 300, 400]), p = pick([5, 10, 15, 20, 25]), b = a * (100 + p) / 100;
+  if (b !== Math.round(b)) continue; const kz = pick([3, 4, 5]), s = Math.floor((a - (b - a) / (kz - 1)) / 10) * 10, k = (b - s) / (a - s);
+  if (s > 0 && k >= 2.5) return { a, b, p, s, k, lab: pick(THEMES) }; } }
+function chartD(a, b, s, lab) { const w = 300, H = 150, x0 = 50, st = [10, 20, 25, 50, 100].find(q => (Math.ceil(b / q) * q - s) / q <= 6);
+  const top = s + Math.ceil((b - s) / st + 0.3) * st, y = v => 14 + (top - v) / (top - s) * H; let t = '';
+  for (let v = s; v <= top + 1e-9; v += st) t += `<text x="${x0 - 6}" y="${y(v) + 4}" text-anchor="end" font-size="12" fill="#5b6573">${v}</text><line x1="${x0 - 4}" y1="${y(v)}" x2="${x0}" y2="${y(v)}" stroke="#5b6573"/>`;
+  const bw = 70; return `<svg class="pl" viewBox="0 0 ${w} 195" style="max-width:300px;margin:auto"><line x1="${x0}" y1="14" x2="${x0}" y2="${14 + H}" stroke="#5b6573" stroke-width="2"/><line x1="${x0}" y1="${14 + H}" x2="${w - 10}" y2="${14 + H}" stroke="#5b6573" stroke-width="2"/>${t}
+  <rect x="${x0 + 30}" y="${y(a)}" width="${bw}" height="${14 + H - y(a)}" fill="#1F4E79"/><rect x="${x0 + 130}" y="${y(b)}" width="${bw}" height="${14 + H - y(b)}" fill="#B45309"/>
+  <text x="${x0 + 65}" y="${y(a) - 4}" text-anchor="middle" font-size="13" font-weight="700">${a}</text><text x="${x0 + 165}" y="${y(b) - 4}" text-anchor="middle" font-size="13" font-weight="700">${b}</text>
+  <text x="${x0 + 65}" y="${30 + H}" text-anchor="middle" font-size="12">${lab[1]}</text><text x="${x0 + 165}" y="${30 + H}" text-anchor="middle" font-size="12">${lab[2]}</text></svg>`; }
+/* Station ziehen: etwa die Hälfte mit Anomalie, Typ nicht doppelt hintereinander */
+let recent = [];
+const RULES = '<ul class="rules"><li><b>Alles korrekt?</b> Weitergehen.</li><li><b>Fehler entdeckt?</b> Umkehren.</li><li>Eine falsche Entscheidung schickt euch an den Anfang. Nach 8 richtigen in Folge gibt es den Code.</li></ul>';
+const MW1 = '<li>Relative Häufigkeit: h = Anzahl : Anzahl Versuche</li><li>Laplace: P(E) = günstige Ergebnisse : alle möglichen Ergebnisse</li><li>Zwei Würfel: 36 gleich wahrscheinliche Paare</li><li>Auch ein fairer Würfel schwankt: Bei wenigen Würfen ist h kein sicheres Urteil.</li>';
+const HILFE = {
+  a: RULES + '<ul class="mw">' + MW1 + '</ul>',
+  w2: RULES + '<ul class="mw"><li>Laplace: P(E) = günstige : alle möglichen Ergebnisse</li><li>Gegenereignis: P(nicht A) = 1 − P(A)</li><li>Roulette: 37 Zahlen, 18 rot, 18 schwarz, die 0 ist grün</li><li>A ∩ B: beides zugleich. A ∪ B: mindestens eines von beiden</li><li>P(A ∪ B) = P(A) + P(B) − P(A ∩ B)</li><li>Unvereinbar: A und B können nicht zugleich eintreten, P(A ∩ B) = 0</li><li>Vierfeldertafel: Jede Zeile und jede Spalte ergibt ihre Summe</li></ul>',
+  b: RULES + '<ul class="mw">' + MW1 + '<li>Erwartete Anzahl = n · P (etwa, nicht genau)</li><li>Mittelwert x̄ = Summe : n</li><li>Median: Werte ordnen, der mittlere Wert (bei gerader Anzahl Mittel der beiden mittleren)</li><li>Spannweite = größter − kleinster Wert</li><li>s = √( Summe (x − x̄)² : (n − 1) )</li></ul>'
+};
+function station() {
+  const keys = Object.keys(TYPES).filter(k => !recent.includes(k) && (G.mode === 'a' ? W1TYPES.includes(k) : G.mode === 'w2' ? W2TYPES.includes(k) : !W2TYPES.includes(k))), typ = pick(keys); recent.push(typ); if (recent.length > 3) recent.shift();
+  const T = TYPES[typ], an = Math.random() < .5 ? pick(T.an) : '';
+  return Object.assign({ typ, an }, T.f(an));
+}
+/* ---------- Ablauf ---------- */
+let G = { n: 0, best: 0, st: null, name: '' };
+function lamps(cls) { return `<div class="lamps ${cls || ''}">${Array.from({ length: GOAL }, (_, i) => `<i class="${i < G.n ? 'on' : ''}"></i>`).join('')}</div>`; }
+function home() {
+  document.body.classList.remove('pgwide');
+  const last = store.get('code', null);
+  app.innerHTML = `<div class="card info"><h2>Prüfgang</h2>
+    <p>Ihr seid QS-Azubis bei Brandt Fahrzeugtechnik. Der Gang durch den Messraum hört nicht auf, bis ihr acht Prüfprotokolle hintereinander richtig beurteilt.</p>
+    <ul class="rules"><li><b>Alles korrekt?</b> Dann geht weiter.</li><li><b>Steckt ein Fehler drin?</b> Dann kehrt um.</li>
+    <li>Eine falsche Entscheidung schickt euch zurück an den Anfang.</li><li>Nach 8 richtigen Stationen in Folge seid ihr draußen und bekommt euren Code.</li></ul>
+    <p>Wählt euren Gang. Unten rechts gibt es einen Rechner.</p></div>
+    <div class="card"><h2>Name für den Code</h2><p>Vorname und erster Buchstabe des Nachnamens. Der Code gilt nur für diesen Namen.</p>
+      <div class="inrow"><label for="nm">Name</label><input id="nm" style="width:220px" autocomplete="off" placeholder="z. B. Lena K." value="${(store.get('name', '') || '').replace(/"/g, '')}"></div>
+      <button class="btn" id="go">Prüfgang Woche 1</button><div class="hint">Häufigkeit, Laplace, zwei Würfel</div>
+      <button class="btn" id="go3">Prüfgang Woche 2</button><div class="hint">Gegenereignis, Mengen, UND und ODER, Additionssatz, Vierfeldertafel</div>
+      <button class="btn sec" id="go2">Prüfgang Woche 1 und 5 (erst ab Woche 5)</button><div class="hint">Woche 1 und dazu Mittelwert, Median, Streuung, Diagramme</div><div class="fb" id="fb"></div>
+      ${last ? codeBox(last) : ''}</div>`;
+  $('#nm').oninput = e => store.set('name', e.target.value);
+  const start = mode => { const nm = $('#nm').value; if (normName(nm).length < 2) { fb($('#fb'), false, 'Bitte zuerst den Namen eintragen.'); return; }
+    recent = []; GAME_ID = mode === 'a' ? 'pruefgang-w1' : mode === 'w2' ? 'pruefgang-w2' : 'pruefgang'; G = { n: 0, best: 0, name: nm.trim(), st: null, mode }; show(); };
+  $('#go').onclick = () => start('a'); $('#go3').onclick = () => start('w2'); $('#go2').onclick = () => start('b');
+}
+function codeBox(c) { return `<div class="code"><div class="hint">Code für ${c.name}${c.gang ? ' · ' + c.gang : ''} · KW ${c.w}/${c.y}</div><div class="cbig">${c.code}</div>
+  <div class="hint">Tragt den Code in die Teams-Aufgabe ein. Er gilt nur für euren Namen.</div></div>`; }
+function show(walk) {
+  G.st = station();
+  const h3 = H3.ok(); document.body.classList.add('pgwide'); app.innerHTML = `<div class="pg2"><div class="pgL"><div class="hallwrap"><div class="hall ${walk && !h3 ? 'walk' : ''}" id="hall">${h3 ? '' : hallSvg(G.n)}</div>${lamps()}</div>
+    <div class="hint">${GANG[G.mode]} · ${G.n} von ${GOAL} Stationen in Folge · ${G.name}</div></div>
+    <div class="pgR"><div class="card proto">${G.st.b}</div>
+    <details class="card hilfe"><summary><b>Spielregeln und Merkwissen</b> (antippen)</summary>${HILFE[G.mode]}</details>
+    <div class="dec"><button class="back" id="bk">↩ Umkehren<br><small>Fehler entdeckt</small></button><button class="go" id="gw">↑ Weitergehen<br><small>alles korrekt</small></button></div>
+    <div class="fb" id="fb"></div><div id="nx"></div><button class="btn sec" id="hm">Gang verlassen</button></div></div>`;
+  if (h3) H3.mount($('#hall'), G.n, walk);
+  $('#hm').onclick = home;
+  $('#gw').onclick = () => decide(true); $('#bk').onclick = () => decide(false);
+}
+function decide(sayOk) {
+  const ok = G.st.an === '', right = sayOk === ok;
+  $('#gw').disabled = $('#bk').disabled = true;
+  if (right) { G.n++; addPts(10); if (!sayOk && H3.ok()) H3.turnAway();
+    fb($('#fb'), true, ok ? 'Richtig, das Protokoll ist korrekt.' : 'Richtig umgekehrt!', G.st.why);
+    const b = document.createElement('button'); b.className = 'btn';
+    if (G.n >= GOAL) { b.textContent = 'Zum Ausgang'; b.onclick = () => { b.disabled = true; if (H3.ok()) H3.exitWalk(exitHall); else exitHall(); }; } else { b.textContent = 'Weiter zur nächsten Station'; b.onclick = () => show('walk'); }
+    $('#nx').appendChild(b); b.focus();
+  } else {
+    fb($('#fb'), false, ok ? 'Das Protokoll war korrekt. Zurück an den Anfang.' : 'Hier steckte ein Fehler. Zurück an den Anfang.', G.st.why);
+    G.n = 0; if (H3.ok()) H3.fail(); document.querySelector('.lamps').outerHTML = lamps('bad');
+    const b = document.createElement('button'); b.className = 'btn'; b.textContent = 'Neu starten bei Station 1'; b.onclick = () => show('reset'); $('#nx').appendChild(b); b.focus();
+  }
+}
+function exitHall() {
+  document.body.classList.remove('pgwide');
+  const k = isoWeek(new Date()), c = { name: G.name, gang: GANG[G.mode], code: makeCode(G.name, GAME_ID, k.y, k.w), y: k.y, w: k.w }; store.set('code', c);
+  app.innerHTML = `<div class="card end"><h2>Ihr habt den Gang verlassen!</h2><div class="big">8 von 8</div>
+    <p>Acht Prüfprotokolle in Folge richtig beurteilt.</p>${codeBox(c)}
+    <button class="btn" id="again">Noch einmal gehen</button><button class="btn sec" id="hm">Zur Startseite</button></div>`;
+  $('#again').onclick = () => { G.n = 0; show(); }; $('#hm').onclick = home;
+}
+home();
+
+(function () {
+  const keys = ['C', '(', ')', '⌫', '7', '8', '9', ':', '4', '5', '6', '·', '1', '2', '3', '−', '0', ',', '=', '+'];
+  document.body.insertAdjacentHTML('beforeend', '<button id="calcBtn" aria-expanded="false">Rechner</button><div id="calcP" role="dialog" aria-label="Rechner"><div id="calcD"></div><div id="calcR"></div><div id="calcK"></div></div>');
+  const P = document.getElementById('calcP'), D = document.getElementById('calcD'), R = document.getElementById('calcR'), K = document.getElementById('calcK'), B = document.getElementById('calcBtn');
+  let ex = '';
+  const fmt = v => { if (!isFinite(v)) return 'nicht definiert'; const r = Math.round(v * 1e6) / 1e6; return r.toLocaleString('de-DE', { maximumFractionDigits: 6 }); };
+  const ev = s => { const js = s.replace(/·/g, '*').replace(/:/g, '/').replace(/−/g, '-').replace(/,/g, '.');
+    if (!/^[0-9.+\-*/() ]*$/.test(js) || !js.trim()) return null; try { return Function('"use strict";return (' + js + ')')(); } catch (e) { return null; } };
+  const show = () => { D.textContent = ex; const v = ev(ex); R.textContent = (v === null || v === undefined) ? '' : '= ' + fmt(v); };
+  keys.forEach(k => { const b = document.createElement('button'); b.textContent = k; if (':·−+()'.includes(k)) b.className = 'op'; if (k === '=') b.className = 'eq';
+    b.onclick = () => { if (k === 'C') ex = ''; else if (k === '⌫') ex = ex.slice(0, -1); else if (k === '=') { const v = ev(ex); if (v !== null && v !== undefined && isFinite(v)) ex = fmt(v).replace(/\./g, ''); }
+      else ex += k; show(); }; K.appendChild(b); });
+  B.onclick = () => { const o = P.classList.toggle('open'); B.setAttribute('aria-expanded', o); B.textContent = o ? 'Rechner zu' : 'Rechner'; };
+})();
+
+</script>
+<script src="hbk-live.js?v=1"></script>
+</body>
+</html>

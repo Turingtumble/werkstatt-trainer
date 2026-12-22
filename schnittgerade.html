@@ -1,0 +1,649 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Die Kante finden</title>
+<style>
+:root{--bg:#eef0f2;--card:#ffffff;--ink:#15191e;--mut:#56606b;--line:#c9d0d7;--acc:#1f4e79;--e1:#1f6fb2;--e2:#d9822b;--kante:#c62828;--ok:#1f7a3f;--bad:#b3261e;--okbg:#e6f4ea;--badbg:#fbe9e7;--hint:#fff6db;--grid:#9aa5b1}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#14181d;--card:#1e242b;--ink:#e9edf1;--mut:#a3adb8;--line:#38424d;--acc:#7fb2e5;--e1:#5aa6e8;--e2:#f0a252;--kante:#ff6b6b;--ok:#6fd08f;--bad:#ff8a80;--okbg:#1c3324;--badbg:#3a2220;--hint:#3a3420;--grid:#5b6672}}
+:root[data-theme=dark]{--bg:#14181d;--card:#1e242b;--ink:#e9edf1;--mut:#a3adb8;--line:#38424d;--acc:#7fb2e5;--e1:#5aa6e8;--e2:#f0a252;--kante:#ff6b6b;--ok:#6fd08f;--bad:#ff8a80;--okbg:#1c3324;--badbg:#3a2220;--hint:#3a3420;--grid:#5b6672}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:hidden}
+main{max-width:1100px;margin:0 auto;padding:20px 16px 48px}
+header .gebiet{font-weight:700;color:var(--acc);letter-spacing:.02em}
+h1{font-size:clamp(28px,5vw,40px);line-height:1.1;margin:4px 0 6px}
+h2{font-size:22px;margin:0 0 8px}
+h3{font-size:17px;margin:14px 0 6px}
+.lead{color:var(--mut);max-width:70ch;margin:0 0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
+nav.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 16px}
+nav.tabs button{flex:1 1 auto}
+button{font:600 15px system-ui,sans-serif;min-height:44px;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--acc)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button.pri{background:var(--acc);color:var(--card);border-color:var(--acc)}
+button.on{border-color:var(--acc);box-shadow:inset 0 -3px 0 var(--acc)}
+button.done::after{content:" ✓";color:var(--ok)}
+button.sel{background:var(--acc);color:var(--card)}
+.grid2{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;align-items:start}
+@media (min-width:821px){.vcol{position:sticky;top:8px}}
+@media (max-width:820px){.grid2{grid-template-columns:1fr}.vcol{order:-1;position:sticky;top:0;z-index:2}.vcol canvas{height:260px}}
+.view{position:relative;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.view canvas{display:block;width:100%;height:360px;touch-action:none;cursor:grab}
+.view .tip{position:absolute;left:8px;bottom:6px;font-size:13px;color:var(--mut);pointer-events:none}
+.view .leg{position:absolute;right:8px;top:6px;font-size:13px;text-align:right;pointer-events:none}
+.m{font-family:"Cambria Math","STIX Two Math","Times New Roman",serif;font-size:1.08em;white-space:nowrap}
+.e1{color:var(--e1)}.e2{color:var(--e2)}.k{color:var(--kante)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+label.sl{display:grid;grid-template-columns:2.2em 1fr 2.6em;gap:8px;align-items:center;font-weight:600}
+input[type=range]{width:100%;height:32px;accent-color:var(--e2)}
+input.num{width:4.6em;min-height:40px;font:600 17px system-ui,sans-serif;text-align:center;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);padding:4px}
+input.num.ok{border-color:var(--ok);background:var(--okbg)}
+input.num.bad{border-color:var(--bad);background:var(--badbg)}
+textarea{width:100%;min-height:70px;font:16px system-ui,sans-serif;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);padding:8px}
+.vec{display:inline-flex;align-items:center;gap:4px}
+.vec .br{font-size:2.6em;font-weight:200;line-height:1}
+.vec .col{display:flex;flex-direction:column;gap:3px}
+.fb{border-radius:8px;padding:8px 12px;margin:8px 0;display:none}
+.fb.ok{display:block;background:var(--okbg);color:var(--ink);border-left:4px solid var(--ok)}
+.fb.bad{display:block;background:var(--badbg);color:var(--ink);border-left:4px solid var(--bad)}
+.box{background:var(--hint);border-radius:8px;padding:10px 12px;margin:10px 0}
+.box b{display:block;margin-bottom:2px}
+details{margin:8px 0}
+summary{cursor:pointer;font-weight:600;min-height:32px}
+.score{font-weight:700;color:var(--acc)}
+.status{font-size:18px;font-weight:700}
+ol.steps{padding-left:1.3em;margin:6px 0}
+ol.steps li{margin:4px 0}
+.pair{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
+.zettel{display:none}
+footer{margin-top:28px;font-size:13px;color:var(--mut);display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px}
+@media print{body{background:#fff;color:#000}nav,.noprint,.view,footer .noprint{display:none!important}.panel{display:none!important}.zettel{display:block!important}.card{border:1px solid #999}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="gebiet">Lineare Algebra · UE03 Rohre, Dach und Kanten</div>
+<h1>Die Kante finden</h1>
+<p class="lead">Kessler Anlagenbau GmbH, Blechfertigung. Du legst für die große Absaughaube fest, wo zwei Bleche aneinanderstoßen, bevor die Abkantbank programmiert wird. Die Grundfläche der Haube ist 5 m × 5 m, die Spitze S(0 | 0 | 2) liegt 2 m über dem Boden.</p>
+</header>
+
+<nav class="tabs noprint" aria-label="Stufen">
+<button data-tab="1">1 Entdecken</button>
+<button data-tab="2">2 Lage entscheiden</button>
+<button data-tab="3">3 Kante bestimmen</button>
+<button data-tab="4">4 Kantenzettel</button>
+<button data-tab="5">Profi</button>
+</nav>
+
+<!-- ============ STUFE 1 ============ -->
+<section class="panel" id="p1">
+<div class="grid2">
+<div>
+<div class="view"><canvas id="c1" aria-label="3D-Ansicht der Haube mit zwei Ebenen"></canvas><div class="tip">Ziehen zum Drehen</div><div class="leg" id="leg1"></div></div>
+<div class="row noprint"><label><input type="checkbox" id="showCross1"> <span class="k">n₁ × n₂</span> an der Kante zeigen</label><label><input type="checkbox" id="showHaube1" checked> Haube zeigen</label></div>
+</div>
+<div>
+<div class="card">
+<h2>Zwei Bleche, eine Kante?</h2>
+<p><span class="e1">E₁: <span class="m">4x + 5z = 10</span></span> ist die Seitenfläche ABS der Haube. Stelle mit den Reglern die zweite Ebene <span class="e2">E₂</span> ein.</p>
+<label class="sl"><span>a</span><input type="range" id="sa" min="-8" max="8" step="1" value="0"><output id="oa">0</output></label>
+<label class="sl"><span>b</span><input type="range" id="sb" min="-8" max="8" step="1" value="4"><output id="ob">4</output></label>
+<label class="sl"><span>c</span><input type="range" id="sc" min="-10" max="10" step="1" value="5"><output id="oc">5</output></label>
+<label class="sl"><span>d</span><input type="range" id="sd" min="-30" max="30" step="1" value="10"><output id="od">10</output></label>
+<p class="e2" style="margin:6px 0 0">E₂: <span class="m" id="eq2">4y + 5z = 10</span></p>
+<div class="row">
+<button data-pre="0,4,5,10">Nachbarfläche BCS</button>
+<button data-pre="8,0,10,30">Dämmblech</button>
+<button data-pre="0,0,1,0">Boden</button>
+</div>
+</div>
+<div class="card">
+<div>n₁ = <span class="m e1">(4 | 0 | 5)</span> &nbsp; n₂ = <span class="m e2" id="n2txt">(0 | 4 | 5)</span></div>
+<div id="vielf1" style="margin-top:4px"></div>
+<div class="status" id="lage1"></div>
+</div>
+</div>
+</div>
+<div class="card">
+<h2>Aufträge</h2>
+<ol class="steps">
+<li>Untersuche: Stelle nacheinander eine Ebene E₂ ein, die zu E₁ <b>parallel</b>, <b>identisch</b> und <b>schneidend</b> liegt. <span id="mis" class="score"></span></li>
+<li>Untersuche: Was gilt für die Normalenvektoren, wenn sich die Ebenen <b>nicht</b> schneiden?</li>
+</ol>
+<div class="row" id="mc1">
+<button data-a="0">Sie sind Vielfache voneinander.</button>
+<button data-a="1">Sie stehen senkrecht aufeinander.</button>
+<button data-a="2">Sie haben gleiche Länge.</button>
+</div>
+<div class="fb" id="fb1"></div>
+</div>
+</section>
+
+<!-- ============ STUFE 2 ============ -->
+<section class="panel" id="p2" hidden>
+<div class="grid2">
+<div>
+<div class="card">
+<h2>Lage entscheiden <span class="score" id="sc2"></span></h2>
+<div class="box"><b>So geht’s</b>
+<ol class="steps" style="margin:0">
+<li>Lies die Normalenvektoren ab. Sind sie <b>keine</b> Vielfachen: Die Ebenen schneiden sich.</li>
+<li>Sind sie Vielfache: Setze einen Punkt von E in F ein. Stimmt die Gleichung, sind sie identisch, sonst parallel.</li>
+</ol></div>
+<p style="margin-bottom:2px">Aufgabe <span id="nr2"></span> von 10</p>
+<p class="m e1" id="q2E"></p>
+<p class="m e2" id="q2F"></p>
+<p id="q2P" style="color:var(--mut)"></p>
+<p><b>Schritt 1:</b> Sind n<sub>E</sub> und n<sub>F</sub> Vielfache voneinander?</p>
+<div class="row" id="s2a"><button data-v="1">Ja</button><button data-v="0">Nein</button></div>
+<div class="fb" id="fb2a"></div>
+<div id="s2bwrap" hidden>
+<p><b>Schritt 2:</b> Wie liegen E und F zueinander?</p>
+<div class="row" id="s2b"><button data-v="parallel">parallel</button><button data-v="identisch">identisch</button><button data-v="schneidend">schneidend</button></div>
+<div class="fb" id="fb2b"></div>
+</div>
+<div class="row"><button class="pri" id="next2" hidden>Nächste Aufgabe</button></div>
+</div>
+</div>
+<div class="vcol">
+<div class="view"><canvas id="c2" aria-label="3D-Ansicht der beiden Ebenen"></canvas><div class="tip">Bild erscheint nach deiner Antwort · Ziehen zum Drehen</div></div>
+</div>
+</div>
+</section>
+
+<!-- ============ STUFE 3 ============ -->
+<section class="panel" id="p3" hidden>
+<div class="grid2">
+<div>
+<div class="card">
+<h2>Die Kante SB der Haube</h2>
+<p><span class="e1">E₁: <span class="m">4x + 5z = 10</span></span> (Fläche ABS) &nbsp; <span class="e2">E₂: <span class="m">4y + 5z = 10</span></span> (Fläche BCS)</p>
+<div class="box"><b>Idee</b>Die Kante liegt in beiden Blechen. Deshalb steht sie auf beiden Normalenvektoren senkrecht. Das Kreuzprodukt n₁ × n₂ steht auch auf beiden senkrecht: Es zeigt in Richtung der Kante.</div>
+<h3>a) Richtung: Berechne n₁ × n₂.</h3>
+<div class="row"><span class="m">(4 | 0 | 5) × (0 | 4 | 5) =</span>
+<span class="vec"><span class="br">(</span><span class="col"><input class="num" id="h1x" inputmode="decimal" aria-label="x"><input class="num" id="h1y" inputmode="decimal" aria-label="y"><input class="num" id="h1z" inputmode="decimal" aria-label="z"></span><span class="br">)</span></span>
+<button id="chkH1">Prüfen</button></div>
+<details><summary>Tipp: Kreuzprodukt</summary><p class="m">a × b = ( a₂b₃ − a₃b₂ | a₃b₁ − a₁b₃ | a₁b₂ − a₂b₁ )</p><p>Erste Komponente: 0 · 5 − 5 · 4.</p></details>
+<div class="fb" id="fbH1"></div>
+<div id="h2wrap" hidden>
+<h3>b) Kürze den Richtungsvektor auf kleine ganze Zahlen.</h3>
+<div class="row"><span class="m">r =</span>
+<span class="vec"><span class="br">(</span><span class="col"><input class="num" id="h2x" inputmode="decimal" aria-label="x"><input class="num" id="h2y" inputmode="decimal" aria-label="y"><input class="num" id="h2z" inputmode="decimal" aria-label="z"></span><span class="br">)</span></span>
+<button id="chkH2">Prüfen</button></div>
+<div class="fb" id="fbH2"></div>
+</div>
+<div id="h3wrap" hidden>
+<h3>c) Punkt: Prüfe, ob die Spitze S(0 | 0 | 2) in beiden Ebenen liegt.</h3>
+<div class="row">E₁: <span class="m">4 · 0 + 5 · 2 =</span> <input class="num" id="h3a" inputmode="decimal"></div>
+<div class="row">E₂: <span class="m">4 · 0 + 5 · 2 =</span> <input class="num" id="h3b" inputmode="decimal"></div>
+<div class="row">Liegt S auf der Kante? <button data-v="1" class="h3s">Ja</button><button data-v="0" class="h3s">Nein</button></div>
+<div class="fb" id="fbH3"></div>
+</div>
+<div id="h4wrap" hidden>
+<h3>d) Wo trifft die Kante den Boden (z = 0)?</h3>
+<p>Setze z = 0 in beide Gleichungen ein: <span class="m">4x = 10</span> und <span class="m">4y = 10</span>.</p>
+<div class="row"><span class="m">x =</span><input class="num" id="h4x" inputmode="decimal"><span class="m">y =</span><input class="num" id="h4y" inputmode="decimal"><button id="chkH4">Prüfen</button></div>
+<div class="fb" id="fbH4"></div>
+</div>
+</div>
+<div class="card" id="train">
+<h2>Training <span class="score" id="sc3"></span></h2>
+<p style="color:var(--mut);margin-top:0">Gruppe A: mindestens 2 Kanten. Gruppe B: mindestens 4.</p>
+<p class="m e1" id="t3E"></p>
+<p class="m e2" id="t3F"></p>
+<h3>1. Richtung: n<sub>E</sub> × n<sub>F</sub></h3>
+<div class="row"><span class="vec"><span class="br">(</span><span class="col"><input class="num" id="t1x" inputmode="decimal" aria-label="x"><input class="num" id="t1y" inputmode="decimal" aria-label="y"><input class="num" id="t1z" inputmode="decimal" aria-label="z"></span><span class="br">)</span></span><button id="chkT1">Prüfen</button></div>
+<div class="fb" id="fbT1"></div>
+<h3>2. Punkt auf dem Boden (z = 0)</h3>
+<details><summary>Tipp: LGS mit zwei Unbekannten</summary><p id="t3tip"></p></details>
+<div class="row"><span class="m">P (</span><input class="num" id="t2x" inputmode="decimal" aria-label="x"><span>|</span><input class="num" id="t2y" inputmode="decimal" aria-label="y"><span>|</span><input class="num" id="t2z" inputmode="decimal" value="0" aria-label="z"><span class="m">)</span><button id="chkT2">Prüfen</button></div>
+<div class="fb" id="fbT2"></div>
+<div class="row"><button class="pri" id="next3">Neue Aufgabe</button></div>
+</div>
+</div>
+<div class="vcol">
+<div class="view"><canvas id="c3" aria-label="3D-Ansicht der Kante"></canvas><div class="tip">Ziehen zum Drehen</div><div class="leg" id="leg3"></div></div>
+</div>
+</div>
+</section>
+
+<!-- ============ STUFE 4 ============ -->
+<section class="panel" id="p4" hidden>
+<div class="card">
+<h2>Kantenzettel für die Abkantbank</h2>
+<p>Entscheide für jedes Blechpaar die Lage und begründe in einem Satz. Gib bei einer Kante ihre Richtung und den Punkt auf dem Boden (z = 0) an.</p>
+<details class="box"><summary>Schreibhilfe</summary>
+<p>Die Normalenvektoren … und … sind (keine) Vielfache voneinander, denn …<br>
+Der Punkt … von E liegt (nicht) in F, denn beim Einsetzen ergibt sich … = … .<br>
+Also liegen die Bleche parallel / identisch / schneidend.<br>
+Die Kante hat die Richtung n₁ × n₂ = …, weil sie auf beiden Normalenvektoren senkrecht steht.</p></details>
+<div id="pairs"></div>
+<div class="row noprint"><button class="pri" id="chk4">Zettel prüfen</button><button id="print4">Zettel drucken</button></div>
+<div class="fb" id="fb4"></div>
+</div>
+<div class="zettel card" id="zettel"></div>
+</section>
+
+<!-- ============ PROFI ============ -->
+<section class="panel" id="p5" hidden>
+<div class="card">
+<h2>Profi: Warum funktioniert das?</h2>
+<h3>a) Begründe, warum n₁ × n₂ die Richtung der Kante ist.</h3>
+<textarea id="pro1" placeholder="Die Kante liegt in …"></textarea>
+<div class="row"><button id="showPro1">Meine Begründung ist fertig – Muster zeigen</button></div>
+<div class="fb" id="fbP1"></div>
+<h3>b) Berechne den Winkel zwischen den Flächen ABS (E₁: 4x + 5z = 10) und BCS (E₂: 4y + 5z = 10).</h3>
+<details><summary>Tipp</summary><p class="m">cos φ = |n₁ · n₂| / (|n₁| · |n₂|)</p></details>
+<div class="row"><span class="m">φ ≈</span><input class="num" id="pro2" inputmode="decimal"><span>°</span><button id="chkP2">Prüfen</button></div>
+<div class="fb" id="fbP2"></div>
+<h3>c) Entscheide: Ist die Kante steiler oder flacher als die Seitenfläche (Neigung 38,66°)?</h3>
+<details><summary>Tipp</summary><p>Neigung einer Geraden gegen den Boden: <span class="m">sin α = |r₃| / |r|</span>, mit r = (5 | 5 | −4).</p></details>
+<div class="row"><span class="m">α ≈</span><input class="num" id="pro3" inputmode="decimal"><span>°</span><button id="chkP3">Prüfen</button></div>
+<div class="fb" id="fbP3"></div>
+</div>
+</section>
+
+<footer><span>Lineare Algebra · Die Kante finden · v1.0 · Hönne-Berufskolleg Menden</span><span>Es werden keine Eingaben gesendet. Dein Fortschritt bleibt nur in diesem Browser.</span></footer>
+</main>
+
+<script>
+"use strict";
+/* ---------- Vektor-Helfer ---------- */
+const V={
+ add:(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],
+ sub:(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],
+ mul:(a,k)=>[a[0]*k,a[1]*k,a[2]*k],
+ dot:(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],
+ cross:(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],
+ len:a=>Math.hypot(a[0],a[1],a[2]),
+ isZero:a=>a[0]===0&&a[1]===0&&a[2]===0,
+ eq:(a,b)=>a[0]===b[0]&&a[1]===b[1]&&a[2]===b[2]
+};
+function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b];}return a;}
+function reduce(v){const g=gcd(gcd(v[0],v[1]),v[2])||1;return v.map(x=>x/g);}
+function parallelVec(a,b){return V.isZero(V.cross(a,b))&&!V.isZero(a)&&!V.isZero(b);}
+const fmt=x=>{const r=Math.round(x*100)/100;return (Object.is(r,-0)?0:r).toString().replace('.',',').replace('-','−');};
+const vtxt=v=>'('+v.map(fmt).join(' | ')+')';
+function eqTxt(n,d){
+ const names=['x','y','z'];let s='';
+ n.forEach((c,i)=>{if(c===0)return;const abs=Math.abs(c);const t=(abs===1?'':fmt(abs))+names[i];
+  if(s==='')s=(c<0?'−':'')+t;else s+=(c<0?' − ':' + ')+t;});
+ if(s==='')s='0';
+ return s+' = '+fmt(d);
+}
+function num(el){
+ let s=(el.value||'').trim().replace(/\s/g,'').replace(/−/g,'-').replace(',','.');
+ if(s==='')return NaN;
+ if(/^-?\d+(\.\d+)?\/-?\d+(\.\d+)?$/.test(s)){const [p,q]=s.split('/').map(Number);return q===0?NaN:p/q;}
+ if(!/^-?\d*\.?\d+$/.test(s))return NaN;
+ return Number(s);
+}
+const near=(a,b,tol=1e-6)=>Math.abs(a-b)<=tol;
+const $=id=>document.getElementById(id);
+function fb(id,ok,html){const e=$(id);e.className='fb '+(ok?'ok':'bad');e.innerHTML=html;}
+function clearFb(id){const e=$(id);e.className='fb';e.innerHTML='';}
+function mark(el,ok){el.classList.remove('ok','bad');el.classList.add(ok?'ok':'bad');}
+function rnd(a,b){return a+Math.floor(Math.random()*(b-a+1));}
+
+/* Lage zweier Ebenen n1·x=d1, n2·x=d2 */
+function lage(n1,d1,n2,d2){
+ if(!parallelVec(n1,n2))return 'schneidend';
+ const p=V.mul(n1,d1/V.dot(n1,n1));
+ return near(V.dot(n2,p),d2,1e-9)?'identisch':'parallel';
+}
+/* Punkt auf der Schnittgeraden (nur zum Zeichnen) */
+function linePoint(n1,d1,n2,d2){
+ const r=V.cross(n1,n2),rr=V.dot(r,r);
+ return V.mul(V.add(V.mul(V.cross(n2,r),d1),V.mul(V.cross(r,n1),d2)),1/rr);
+}
+
+/* ---------- Speicher (nur Komfort) ---------- */
+const store={get(k,d){try{const v=localStorage.getItem('kante.'+k);return v===null?d:JSON.parse(v);}catch(e){return d;}},
+ set(k,v){try{localStorage.setItem('kante.'+k,JSON.stringify(v));}catch(e){}}};
+
+/* ---------- 3D-Ansicht (eigene Darstellung, keine Bibliothek) ---------- */
+function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim();}
+function Viewer(canvas,box){
+ const ctx=canvas.getContext('2d');
+ let yaw=-0.75,pitch=0.42,scene={planes:[],lines:[],arrows:[],points:[],segs:[]};
+ let W=0,H=0,dpr=1;
+ const c=[(box[0][0]+box[1][0])/2,(box[0][1]+box[1][1])/2,(box[0][2]+box[1][2])/2];
+ const span=Math.max(box[1][0]-box[0][0],box[1][1]-box[0][1],box[1][2]-box[0][2]);
+ function resize(){dpr=window.devicePixelRatio||1;const r=canvas.getBoundingClientRect();W=r.width;H=r.height;canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);draw();}
+ function proj(p){
+  const x=p[0]-c[0],y=p[1]-c[1],z=p[2]-c[2];
+  const cy=Math.cos(yaw),sy=Math.sin(yaw);
+  const x1=x*cy-y*sy,y1=x*sy+y*cy;
+  const cp=Math.cos(pitch),sp=Math.sin(pitch);
+  const y2=y1*cp-z*sp,z2=y1*sp+z*cp;
+  const s=Math.min(W,H)/(span*1.55);
+  return [W/2+x1*s,H/2-z2*s,y2];
+ }
+ function polyPlane(n,d){
+  const [mn,mx]=box,pts=[];
+  const corners=[];for(let i=0;i<8;i++)corners.push([i&1?mx[0]:mn[0],i&2?mx[1]:mn[1],i&4?mx[2]:mn[2]]);
+  const edges=[[0,1],[2,3],[4,5],[6,7],[0,2],[1,3],[4,6],[5,7],[0,4],[1,5],[2,6],[3,7]];
+  for(const [i,j] of edges){const a=corners[i],b=corners[j];const fa=V.dot(n,a)-d,fb2=V.dot(n,b)-d;
+   if(fa===0)pts.push(a);
+   if(fa*fb2<0){const t=fa/(fa-fb2);pts.push(V.add(a,V.mul(V.sub(b,a),t)));}}
+  const uniq=[];for(const p of pts)if(!uniq.some(q=>V.len(V.sub(p,q))<1e-9))uniq.push(p);
+  if(uniq.length<3)return null;
+  const cen=V.mul(uniq.reduce((s,p)=>V.add(s,p),[0,0,0]),1/uniq.length);
+  let u=Math.abs(n[0])<0.9*V.len(n)?V.cross(n,[1,0,0]):V.cross(n,[0,1,0]);const w=V.cross(n,u);
+  uniq.sort((p,q)=>Math.atan2(V.dot(V.sub(p,cen),w),V.dot(V.sub(p,cen),u))-Math.atan2(V.dot(V.sub(q,cen),w),V.dot(V.sub(q,cen),u)));
+  return {pts:uniq,cen};
+ }
+ function clipLine(p,r){
+  let t0=-1e9,t1=1e9;
+  for(let i=0;i<3;i++){
+   if(Math.abs(r[i])<1e-12){if(p[i]<box[0][i]-1e-9||p[i]>box[1][i]+1e-9)return null;continue;}
+   let a=(box[0][i]-p[i])/r[i],b=(box[1][i]-p[i])/r[i];if(a>b)[a,b]=[b,a];t0=Math.max(t0,a);t1=Math.min(t1,b);}
+  if(t0>t1)return null;return [V.add(p,V.mul(r,t0)),V.add(p,V.mul(r,t1))];
+ }
+ function arrow(a,b,col,lw,label){
+  const A=proj(a),B=proj(b);ctx.strokeStyle=col;ctx.fillStyle=col;ctx.lineWidth=lw;
+  ctx.beginPath();ctx.moveTo(A[0],A[1]);ctx.lineTo(B[0],B[1]);ctx.stroke();
+  const ang=Math.atan2(B[1]-A[1],B[0]-A[0]),h=11;
+  ctx.beginPath();ctx.moveTo(B[0],B[1]);ctx.lineTo(B[0]-h*Math.cos(ang-0.4),B[1]-h*Math.sin(ang-0.4));ctx.lineTo(B[0]-h*Math.cos(ang+0.4),B[1]-h*Math.sin(ang+0.4));ctx.closePath();ctx.fill();
+  if(label){ctx.font='600 14px system-ui,sans-serif';ctx.fillText(label,B[0]+6,B[1]-6);}
+ }
+ function draw(){
+  if(!W)return;
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
+  const ink=css('--ink'),grid=css('--grid'),mut=css('--mut');
+  // Boden-Raster z=0, falls im Bereich
+  if(box[0][2]<=0&&box[1][2]>=0){ctx.strokeStyle=grid;ctx.globalAlpha=0.35;ctx.lineWidth=1;
+   for(let x=Math.ceil(box[0][0]);x<=box[1][0];x++){const a=proj([x,box[0][1],0]),b=proj([x,box[1][1],0]);ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();}
+   for(let y=Math.ceil(box[0][1]);y<=box[1][1];y++){const a=proj([box[0][0],y,0]),b=proj([box[1][0],y,0]);ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();}
+   ctx.globalAlpha=1;}
+  // Achsen
+  const o=[0,0,0];const ax=[[box[1][0],0,0,'x'],[0,box[1][1],0,'y'],[0,0,box[1][2],'z']];
+  for(const a of ax){const L=[a[0],a[1],a[2]];arrow([Math.min(0,box[0][0])*(a[3]==='x'?1:0),Math.min(0,box[0][1])*(a[3]==='y'?1:0),Math.max(0,box[0][2])*(a[3]==='z'?1:0)],L,mut,1.2,a[3]);}
+  // Flächen nach Tiefe
+  const polys=[];
+  for(const p of scene.planes){const pp=polyPlane(p.n,p.d);if(pp)polys.push({...p,...pp,depth:proj(pp.cen)[2]});}
+  polys.sort((a,b)=>b.depth-a.depth);
+  for(const p of polys){const col=css(p.col);ctx.fillStyle=col;ctx.strokeStyle=col;ctx.globalAlpha=0.22;ctx.beginPath();
+   p.pts.forEach((q,i)=>{const s=proj(q);i?ctx.lineTo(s[0],s[1]):ctx.moveTo(s[0],s[1]);});ctx.closePath();ctx.fill();ctx.globalAlpha=0.8;ctx.lineWidth=1.3;ctx.stroke();ctx.globalAlpha=1;
+   if(p.label){const s=proj(p.pts[0]);ctx.fillStyle=col;ctx.font='700 15px system-ui,sans-serif';ctx.fillText(p.label,s[0]+4,s[1]+16);} }
+  // Strecken (Haube)
+  for(const s of scene.segs){const a=proj(s[0]),b=proj(s[1]);ctx.strokeStyle=ink;ctx.globalAlpha=0.75;ctx.lineWidth=1.6;ctx.setLineDash(s[2]?[5,4]:[]);ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;}
+  // Geraden
+  for(const l of scene.lines){const cl=clipLine(l.p,l.r);if(!cl)continue;const a=proj(cl[0]),b=proj(cl[1]);ctx.strokeStyle=css(l.col);ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();
+   if(l.label){ctx.fillStyle=css(l.col);ctx.font='700 15px system-ui,sans-serif';ctx.fillText(l.label,b[0]+6,b[1]);}}
+  for(const a of scene.arrows)arrow(a.from,V.add(a.from,a.vec),css(a.col),2.6,a.label);
+  for(const p of scene.points){const s=proj(p.p);ctx.fillStyle=css(p.col||'--ink');ctx.beginPath();ctx.arc(s[0],s[1],4.5,0,7);ctx.fill();if(p.label){ctx.font='600 14px system-ui,sans-serif';ctx.fillText(p.label,s[0]+7,s[1]-6);}}
+ }
+ let drag=null;
+ canvas.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY];canvas.setPointerCapture(e.pointerId);canvas.style.cursor='grabbing';});
+ canvas.addEventListener('pointermove',e=>{if(!drag)return;yaw+=(e.clientX-drag[0])*0.01;pitch=Math.max(-1.2,Math.min(1.35,pitch+(e.clientY-drag[1])*0.01));drag=[e.clientX,e.clientY];draw();});
+ const up=()=>{drag=null;canvas.style.cursor='grab';};
+ canvas.addEventListener('pointerup',up);canvas.addEventListener('pointercancel',up);
+ new ResizeObserver(resize).observe(canvas);
+ window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',draw);
+ return {set(s){scene={planes:[],lines:[],arrows:[],points:[],segs:[],...s};draw();},draw,resize};
+}
+
+/* Haube: Grundfläche (±2,5 | ±2,5 | 0), Spitze S(0 | 0 | 2) */
+const S=[0,0,2],A=[2.5,-2.5,0],B=[2.5,2.5,0],C=[-2.5,2.5,0],D=[-2.5,-2.5,0];
+const haube=[[A,B],[B,C],[C,D,1],[D,A,1],[S,A],[S,B],[S,C],[S,D,1]];
+const N1=[4,0,5],D1=10,N2=[0,4,5],D2=10;
+
+/* ---------- Tabs ---------- */
+const tabs=[...document.querySelectorAll('nav.tabs button')];
+const views={};
+function showTab(t){
+ tabs.forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
+ document.querySelectorAll('.panel').forEach(p=>p.hidden=p.id!=='p'+t);
+ store.set('tab',t);
+ Object.values(views).forEach(v=>v.resize());
+}
+tabs.forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
+const done=store.get('done',{});
+function setDone(t){done[t]=true;store.set('done',done);tabs.forEach(b=>{if(done[b.dataset.tab])b.classList.add('done');});}
+tabs.forEach(b=>{if(done[b.dataset.tab])b.classList.add('done');});
+
+/* ---------- STUFE 1 ---------- */
+views.v1=Viewer($('c1'),[[-3,-3,0],[3,3,3]]);
+const mis=store.get('mis',{parallel:false,identisch:false,schneidend:false});
+function upd1(){
+ const n2=[+$('sa').value,+$('sb').value,+$('sc').value],d2=+$('sd').value;
+ ['a','b','c','d'].forEach(k=>$('o'+k).textContent=fmt(+$('s'+k).value));
+ $('eq2').textContent=V.isZero(n2)?'keine Ebene (n₂ = 0)':eqTxt(n2,d2);
+ $('n2txt').textContent=vtxt(n2);
+ const sc={planes:[{n:N1,d:D1,col:'--e1',label:'E₁'}],segs:$('showHaube1').checked?haube:[],points:[{p:S,label:'S'},{p:B,label:'B'}]};
+ if(V.isZero(n2)){$('vielf1').textContent='';$('lage1').textContent='Stelle einen Normalenvektor ≠ 0 ein.';views.v1.set(sc);return;}
+ sc.planes.push({n:n2,d:d2,col:'--e2',label:'E₂'});
+ const L=lage(N1,D1,n2,d2),r=V.cross(N1,n2);
+ $('vielf1').innerHTML=parallelVec(N1,n2)?'n₁ und n₂ sind Vielfache voneinander.':'n₁ und n₂ sind <b>keine</b> Vielfachen voneinander.';
+ $('lage1').innerHTML=L==='schneidend'?'<span class="k">schneidend</span> – Kante mit Richtung n₁ × n₂ = '+vtxt(r):L==='parallel'?'parallel – keine Kante':'identisch – beide Bleche in einer Ebene';
+ if(L==='schneidend'){const p=linePoint(N1,D1,n2,d2);sc.lines=[{p,r,col:'--kante',label:'Kante'}];
+  if($('showCross1').checked){const cl=r.map(x=>x/V.len(r)*1.6);sc.arrows=[{from:S,vec:cl,col:'--kante',label:'n₁×n₂'}];}}
+ sc.arrows=(sc.arrows||[]).concat([{from:[1.25,0,1],vec:V.mul(N1,0.18),col:'--e1',label:'n₁'}]);
+ const n2s=V.mul(n2,0.9/V.len(n2));
+ const p2=V.mul(n2,d2/V.dot(n2,n2));
+ sc.arrows.push({from:[Math.max(-2.5,Math.min(2.5,p2[0])),Math.max(-2.5,Math.min(2.5,p2[1])),Math.max(0,Math.min(3,p2[2]))],vec:n2s,col:'--e2',label:'n₂'});
+ views.v1.set(sc);
+ if(!mis[L]){mis[L]=true;store.set('mis',mis);}
+ showMis();
+}
+function showMis(){const n=Object.values(mis).filter(Boolean).length;
+ $('mis').textContent='geschafft: '+['parallel','identisch','schneidend'].map(k=>(mis[k]?'✓ ':'○ ')+k).join('  ');
+ if(n===3&&done1mc)setDone('1');}
+['sa','sb','sc','sd'].forEach(id=>$(id).addEventListener('input',upd1));
+['showCross1','showHaube1'].forEach(id=>$(id).addEventListener('change',upd1));
+document.querySelectorAll('[data-pre]').forEach(b=>b.addEventListener('click',()=>{const [a,bb,c,d]=b.dataset.pre.split(',');$('sa').value=a;$('sb').value=bb;$('sc').value=c;$('sd').value=d;upd1();}));
+let done1mc=store.get('mc1',false);
+document.querySelectorAll('#mc1 button').forEach(b=>b.addEventListener('click',()=>{
+ if(b.dataset.a==='0'){fb('fb1',true,'Richtig. Bei parallelen und identischen Ebenen sind die Normalenvektoren Vielfache voneinander. Sind sie <b>keine</b> Vielfachen, schneiden sich die Ebenen immer. Dafür brauchst du kein Gleichungssystem.');done1mc=true;store.set('mc1',true);showMis();}
+ else fb('fb1',false,'Noch nicht. Stelle „Dämmblech“ ein und vergleiche n₁ = (4 | 0 | 5) mit n₂ = (8 | 0 | 10).');}));
+
+/* ---------- STUFE 2 ---------- */
+views.v2=Viewer($('c2'),[[-4,-4,-4],[4,4,4]]);
+const randVec=()=>{let v;do{v=[rnd(-3,3),rnd(-3,3),rnd(-3,3)];}while(V.isZero(v)||v.filter(x=>x!==0).length<2&&Math.random()<0.6);return v;};
+function makeT2(){
+ const typ=['parallel','identisch','schneidend','schneidend'][rnd(0,3)];
+ const n1=randVec(),P=[rnd(-2,2),rnd(-2,2),rnd(-2,2)],d1=V.dot(n1,P);
+ let n2,d2;
+ if(typ==='schneidend'){do{n2=randVec();}while(parallelVec(n1,n2));d2=V.dot(n2,[rnd(-2,2),rnd(-2,2),rnd(-2,2)]);
+  // muss wirklich schneiden: n2 kein Vielfaches – erfüllt
+ }else{const k=[-2,-1,2,3,-3][rnd(0,4)];n2=V.mul(n1,k);
+  if(typ==='identisch')d2=k*d1;else{let delta;do{delta=rnd(-3,3);}while(delta===0);d2=k*(d1+delta);}}
+ return {n1,d1,n2,d2,P,typ:lage(n1,d1,n2,d2)};
+}
+let t2=store.get('t2',null),nr2=store.get('nr2',1),ok2=store.get('ok2',0),st2=0;
+function newT2(){t2=makeT2();store.set('t2',t2);st2=0;render2();}
+function render2(){
+ $('nr2').textContent=Math.min(nr2,10);$('sc2').textContent=ok2+' / 10 richtig';
+ $('q2E').textContent='E: '+eqTxt(t2.n1,t2.d1);$('q2F').textContent='F: '+eqTxt(t2.n2,t2.d2);
+ $('q2P').textContent='Punkt von E für die Punktprobe: P'+vtxt(t2.P).replace('(','(');
+ clearFb('fb2a');clearFb('fb2b');$('s2bwrap').hidden=true;$('next2').hidden=true;
+ document.querySelectorAll('#s2a button,#s2b button').forEach(b=>{b.disabled=false;b.classList.remove('sel');});
+ views.v2.set({});
+}
+let firstTry2=true;
+document.querySelectorAll('#s2a button').forEach(b=>b.addEventListener('click',()=>{
+ const ist=parallelVec(t2.n1,t2.n2),ans=b.dataset.v==='1';
+ if(ans===ist){
+  fb('fb2a',true,ist?'Richtig: n<sub>F</sub> = '+fmt(t2.n2[0]!==0?t2.n2[0]/t2.n1[0]:t2.n2[1]!==0?t2.n2[1]/t2.n1[1]:t2.n2[2]/t2.n1[2])+' · n<sub>E</sub>. Jetzt entscheidet die Punktprobe.':'Richtig: Es gibt keine Zahl k mit n<sub>F</sub> = k · n<sub>E</sub>.');
+  document.querySelectorAll('#s2a button').forEach(x=>x.disabled=true);b.classList.add('sel');$('s2bwrap').hidden=false;
+ }else{firstTry2=false;fb('fb2a',false,'Prüfe komponentenweise: Gibt es <b>eine</b> Zahl k, mit der jede Komponente von n<sub>E</sub> = '+vtxt(t2.n1)+' zu n<sub>F</sub> = '+vtxt(t2.n2)+' wird? Achtung bei Nullen.');}
+}));
+document.querySelectorAll('#s2b button').forEach(b=>b.addEventListener('click',()=>{
+ const v=b.dataset.v,ist=t2.typ;
+ const probe=V.dot(t2.n2,t2.P);
+ if(v===ist){
+  let txt=ist==='schneidend'?'Richtig: keine Vielfachen, also schneiden sich E und F. Die Kante hat die Richtung n<sub>E</sub> × n<sub>F</sub> = '+vtxt(V.cross(t2.n1,t2.n2))+'.'
+   :'Richtig. Punktprobe: P in F eingesetzt ergibt '+fmt(probe)+(ist==='identisch'?' = ':' ≠ ')+fmt(t2.d2)+(ist==='identisch'?', also identisch.':', also parallel.');
+  fb('fb2b',true,txt);if(firstTry2)ok2++;store.set('ok2',ok2);
+  document.querySelectorAll('#s2b button').forEach(x=>x.disabled=true);b.classList.add('sel');$('next2').hidden=false;
+  const sc={planes:[{n:t2.n1,d:t2.d1,col:'--e1',label:'E'},{n:t2.n2,d:t2.d2,col:'--e2',label:'F'}],points:[{p:t2.P,label:'P'}]};
+  if(ist==='schneidend')sc.lines=[{p:linePoint(t2.n1,t2.d1,t2.n2,t2.d2),r:V.cross(t2.n1,t2.n2),col:'--kante',label:'Kante'}];
+  views.v2.set(sc);
+  $('sc2').textContent=ok2+' / 10 richtig';
+  if(nr2>=10){$('next2').textContent='Neue Runde';setDone('2');}
+ }else{firstTry2=false;
+  fb('fb2b',false,ist==='schneidend'?'Die Normalenvektoren sind keine Vielfachen. Was folgt daraus?':'Mach die Punktprobe: Setze P'+vtxt(t2.P)+' in F ein. Du erhältst '+fmt(probe)+'. Vergleiche mit der rechten Seite '+fmt(t2.d2)+'.');}
+}));
+$('next2').addEventListener('click',()=>{if(nr2>=10){nr2=1;ok2=0;$('next2').textContent='Nächste Aufgabe';}else nr2++;store.set('nr2',nr2);store.set('ok2',ok2);firstTry2=true;newT2();});
+if(!t2)newT2();else render2();
+
+/* ---------- STUFE 3 ---------- */
+views.v3=Viewer($('c3'),[[-4,-4,-1],[4,4,4]]);
+let mode3='haube';
+function haubeScene(extra){
+ const sc={planes:[{n:N1,d:D1,col:'--e1',label:'E₁'},{n:N2,d:D2,col:'--e2',label:'E₂'}],segs:haube,points:[{p:S,label:'S'},{p:B,label:'B'}],arrows:[]};
+ return Object.assign(sc,extra||{});
+}
+function show3(extra){mode3='haube';$('leg3').innerHTML='<span class="e1">E₁</span> · <span class="e2">E₂</span>';views.v3.set(haubeScene(extra));}
+show3();
+const vin=p=>[num($(p+'x')),num($(p+'y')),num($(p+'z'))];
+const CROSS=V.cross(N1,N2);// (-20,-20,16)
+$('chkH1').addEventListener('click',()=>{
+ const v=vin('h1');
+ ['x','y','z'].forEach((k,i)=>mark($('h1'+k),near(v[i],CROSS[i])||near(v[i],-CROSS[i])&&near(v[0],-CROSS[0])&&near(v[1],-CROSS[1])&&near(v[2],-CROSS[2])));
+ if(v.every((x,i)=>near(x,CROSS[i]))){fb('fbH1',true,'Richtig: n₁ × n₂ = (−20 | −20 | 16). Kontrolle: (−20 | −20 | 16) · (4 | 0 | 5) = −80 + 0 + 80 = 0, also senkrecht zu n₁.');$('h2wrap').hidden=false;
+  show3({arrows:[{from:S,vec:V.mul(CROSS,1/12),col:'--kante',label:'n₁×n₂'}]});}
+ else if(v.every((x,i)=>near(x,-CROSS[i]))){fb('fbH1',true,'Das ist n₂ × n₁ = (20 | 20 | −16). Als Richtung der Kante geht das auch, es zeigt nur andersherum.');$('h2wrap').hidden=false;show3({arrows:[{from:S,vec:V.mul(CROSS,-1/12),col:'--kante',label:'n₂×n₁'}]});}
+ else{const wrong=['x','y','z'].filter((k,i)=>!near(v[i],CROSS[i]));fb('fbH1',false,'Prüfe die Komponente(n) '+wrong.join(', ')+'. Muster: erste Komponente 0 · 5 − 5 · 4 = −20.');}
+});
+$('chkH2').addEventListener('click',()=>{
+ const v=vin('h2');const ok=v.every(Number.isFinite)&&!V.isZero(v)&&V.len(V.cross(v,CROSS))<1e-9;
+ ['x','y','z'].forEach(k=>mark($('h2'+k),ok));
+ const small=ok&&v.every(x=>Number.isInteger(x))&&gcd(gcd(v[0],v[1]),v[2])===1;
+ if(ok){fb('fbH2',true,(small?'Richtig: ':'Das ist ein Vielfaches von n₁ × n₂, also richtig. Noch kleiner: ')+'r = (5 | 5 | −4) bzw. (−5 | −5 | 4). Du hast durch −4 bzw. 4 geteilt.');$('h3wrap').hidden=false;}
+ else fb('fbH2',false,'r muss ein Vielfaches von (−20 | −20 | 16) sein. Teile alle drei Komponenten durch dieselbe Zahl, zum Beispiel −4.');
+});
+document.querySelectorAll('.h3s').forEach(b=>b.addEventListener('click',()=>{
+ const a=num($('h3a')),c=num($('h3b'));mark($('h3a'),near(a,10));mark($('h3b'),near(c,10));
+ if(near(a,10)&&near(c,10)&&b.dataset.v==='1'){fb('fbH3',true,'Richtig: 10 = 10 in beiden Gleichungen. S liegt in beiden Ebenen, also auf der Kante.<br>Kante: <span class="m">s: x = (0 | 0 | 2) + t · (5 | 5 | −4)</span>');$('h4wrap').hidden=false;
+  show3({lines:[{p:S,r:[5,5,-4],col:'--kante',label:'s'}]});}
+ else if(!(near(a,10)&&near(c,10)))fb('fbH3',false,'Rechne noch einmal: 4 · 0 + 5 · 2 = ?');
+ else fb('fbH3',false,'Beide Gleichungen sind erfüllt (10 = 10). Was heißt das für S?');
+}));
+$('chkH4').addEventListener('click',()=>{
+ const x=num($('h4x')),y=num($('h4y'));mark($('h4x'),near(x,2.5));mark($('h4y'),near(y,2.5));
+ if(near(x,2.5)&&near(y,2.5)){fb('fbH4',true,'Richtig: (2,5 | 2,5 | 0) ist die Ecke B. Die Kante läuft von S nach B. Kontrolle mit der Geraden: t = 0,5 ergibt (2,5 | 2,5 | 0).');setDone('3h');
+  show3({lines:[{p:S,r:[5,5,-4],col:'--kante',label:'s'}],points:[{p:S,label:'S'},{p:B,label:'B (z = 0)',col:'--kante'}]});}
+ else fb('fbH4',false,'Aus 4x = 10 folgt x = 10 : 4.');
+});
+/* Training */
+function makeT3(){
+ let n1,n2,r;
+ do{n1=[rnd(-3,3),rnd(-3,3),rnd(-3,3)];n2=[rnd(-3,3),rnd(-3,3),rnd(-3,3)];r=V.cross(n1,n2);}
+ while(V.isZero(n1)||V.isZero(n2)||V.isZero(r)||r[2]===0||n1[2]===0&&n2[2]===0||Math.abs(r[0])>15||Math.abs(r[1])>15);
+ const P=[rnd(-3,3),rnd(-3,3),0];
+ return {n1,d1:V.dot(n1,P),n2,d2:V.dot(n2,P),P};
+}
+let t3=store.get('t3',null),ok3=store.get('ok3',0),t3dir=false;
+function render3(){
+ $('t3E').textContent='E: '+eqTxt(t3.n1,t3.d1);$('t3F').textContent='F: '+eqTxt(t3.n2,t3.d2);
+ $('sc3').textContent=ok3+' Kanten bestimmt';
+ const e1=[t3.n1[0],t3.n1[1]],e2=[t3.n2[0],t3.n2[1]];
+ $('t3tip').innerHTML='Mit z = 0 bleibt: <span class="m">'+eqTxt([e1[0],e1[1],0],t3.d1)+'</span> und <span class="m">'+eqTxt([e2[0],e2[1],0],t3.d2)+'</span>. Löse nach x und y (Einsetzen oder Additionsverfahren).';
+ ['t1x','t1y','t1z','t2x','t2y'].forEach(id=>{$(id).value='';$(id).classList.remove('ok','bad');});$('t2z').value='0';
+ clearFb('fbT1');clearFb('fbT2');t3dir=false;
+ mode3='train';$('leg3').innerHTML='<span class="e1">E</span> · <span class="e2">F</span>';
+ views.v3.set({planes:[{n:t3.n1,d:t3.d1,col:'--e1',label:'E'},{n:t3.n2,d:t3.d2,col:'--e2',label:'F'}]});
+}
+function newT3(){t3=makeT3();store.set('t3',t3);render3();}
+$('chkT1').addEventListener('click',()=>{
+ const v=vin('t1'),c=V.cross(t3.n1,t3.n2);
+ ['x','y','z'].forEach((k,i)=>mark($('t1'+k),near(v[i],c[i])));
+ if(v.every((x,i)=>near(x,c[i]))){t3dir=true;fb('fbT1',true,'Richtig: n<sub>E</sub> × n<sub>F</sub> = '+vtxt(c)+(gcd(gcd(c[0],c[1]),c[2])>1?'. Gekürzt: '+vtxt(reduce(c))+'.':'.'));}
+ else if(v.every((x,i)=>near(x,-c[i]))){t3dir=true;['x','y','z'].forEach(k=>mark($('t1'+k),true));fb('fbT1',true,'Du hast n<sub>F</sub> × n<sub>E</sub> berechnet. Als Richtung geht das auch.');}
+ else{const w=['x','y','z'].filter((k,i)=>!near(v[i],c[i]));fb('fbT1',false,'Prüfe '+w.join(', ')+'. Erste Komponente: '+fmt(t3.n1[1])+' · '+fmt(t3.n2[2])+' − '+fmt(t3.n1[2])+' · '+fmt(t3.n2[1])+'.');}
+});
+$('chkT2').addEventListener('click',()=>{
+ const p=vin('t2');const okE=near(V.dot(t3.n1,p),t3.d1,1e-6),okF=near(V.dot(t3.n2,p),t3.d2,1e-6);
+ const ok=p.every(Number.isFinite)&&okE&&okF;['x','y','z'].forEach(k=>mark($('t2'+k),ok));
+ if(ok){const r=reduce(V.cross(t3.n1,t3.n2));
+  fb('fbT2',true,'Richtig: Der Punkt liegt in E und in F.'+(t3dir?' Kante: <span class="m">s: x = '+vtxt(p)+' + t · '+vtxt(r)+'</span>':' Bestimme noch die Richtung in Schritt 1.'));
+  views.v3.set({planes:[{n:t3.n1,d:t3.d1,col:'--e1',label:'E'},{n:t3.n2,d:t3.d2,col:'--e2',label:'F'}],lines:[{p,r,col:'--kante',label:'s'}],points:[{p,label:'P',col:'--kante'}]});
+  if(t3dir&&!t3.counted){t3.counted=true;ok3++;store.set('ok3',ok3);store.set('t3',t3);$('sc3').textContent=ok3+' Kanten bestimmt';if(ok3>=2)setDone('3');}}
+ else if(!p.every(Number.isFinite))fb('fbT2',false,'Gib x, y und z als Zahlen ein (z. B. 2,5 oder 5/2).');
+ else fb('fbT2',false,'Der Punkt liegt '+(okE?'in E, aber nicht in F':okF?'in F, aber nicht in E':'weder in E noch in F')+'. Einsetzen in E ergibt '+fmt(V.dot(t3.n1,p))+' (soll '+fmt(t3.d1)+'), in F '+fmt(V.dot(t3.n2,p))+' (soll '+fmt(t3.d2)+').');
+});
+$('next3').addEventListener('click',newT3);
+if(!t3)t3=makeT3();
+/* Training sichtbar machen, wenn man dorthin scrollt: Szene beim Fokus umschalten */
+$('train').addEventListener('focusin',()=>{if(mode3!=='train')render3();});
+$('train').addEventListener('pointerdown',()=>{if(mode3!=='train')render3();});
+document.querySelector('#p3 .card').addEventListener('focusin',()=>{if(mode3!=='haube')show3();});
+render3();show3();
+
+/* ---------- STUFE 4 ---------- */
+const PAIRS=[
+ {t:'Paar 1: Seitenfläche ABS und Dämmblech',e:[4,0,5,10],f:[8,0,10,30],P:[0,0,2],typ:'parallel',
+  muster:'Die Normalenvektoren (4 | 0 | 5) und (8 | 0 | 10) sind Vielfache voneinander (Faktor 2). Die Spitze S(0 | 0 | 2) von E liegt nicht in F, denn 8 · 0 + 10 · 2 = 20 ≠ 30. Also liegen die Bleche parallel: keine Kante.'},
+ {t:'Paar 2: Seitenfläche ABS und Seitenfläche DAS',e:[4,0,5,10],f:[0,-4,5,10],P:[0,0,2],typ:'schneidend',r:[20,-20,-16],boden:[2.5,-2.5,0],
+  muster:'Die Normalenvektoren (4 | 0 | 5) und (0 | −4 | 5) sind keine Vielfachen voneinander. Also schneiden sich die Bleche. Die Kante hat die Richtung n₁ × n₂ = (20 | −20 | −16), gekürzt (5 | −5 | −4), und trifft den Boden in (2,5 | −2,5 | 0) = A.'},
+ {t:'Paar 3: Seitenfläche BCS und Zuschnitt aus der Bestellung',e:[0,4,5,10],f:[0,-8,-10,-20],P:[0,0,2],typ:'identisch',
+  muster:'Die Normalenvektoren (0 | 4 | 5) und (0 | −8 | −10) sind Vielfache voneinander (Faktor −2). Die Spitze S(0 | 0 | 2) liegt auch in F, denn −8 · 0 − 10 · 2 = −20. Also sind die Ebenen identisch: Das Blech ist doppelt bestellt.'}
+];
+const pw=$('pairs');
+PAIRS.forEach((p,i)=>{
+ const d=document.createElement('div');d.className='pair';
+ d.innerHTML='<h3>'+p.t+'</h3><p><span class="m e1">E: '+eqTxt(p.e.slice(0,3),p.e[3])+'</span> &nbsp; <span class="m e2">F: '+eqTxt(p.f.slice(0,3),p.f[3])+'</span></p>'+
+ '<div class="row">Lage: <select id="l4_'+i+'" style="min-height:40px;font-size:16px"><option value="">bitte wählen</option><option>parallel</option><option>identisch</option><option>schneidend</option></select></div>'+
+ '<label>Begründung (ein Satz):<textarea id="b4_'+i+'"></textarea></label>'+
+ '<div class="row" id="k4_'+i+'" hidden>Richtung <span class="vec"><span class="br">(</span><span class="col"><input class="num" id="r4_'+i+'x" inputmode="decimal"><input class="num" id="r4_'+i+'y" inputmode="decimal"><input class="num" id="r4_'+i+'z" inputmode="decimal"></span><span class="br">)</span></span> &nbsp; Bodenpunkt (<input class="num" id="p4_'+i+'x" inputmode="decimal"> | <input class="num" id="p4_'+i+'y" inputmode="decimal"> | 0)</div>'+
+ '<div class="fb" id="fb4_'+i+'"></div>';
+ pw.appendChild(d);
+ const sel=d.querySelector('select');
+ sel.addEventListener('change',()=>{$('k4_'+i).hidden=sel.value!=='schneidend';save4();});
+ d.querySelectorAll('textarea,input').forEach(x=>x.addEventListener('input',save4));
+});
+function save4(){const s=PAIRS.map((p,i)=>({l:$('l4_'+i).value,b:$('b4_'+i).value}));store.set('z4',s);}
+(store.get('z4',[])||[]).forEach((s,i)=>{if(!PAIRS[i])return;$('l4_'+i).value=s.l||'';$('b4_'+i).value=s.b||'';$('k4_'+i).hidden=s.l!=='schneidend';});
+$('chk4').addEventListener('click',()=>{
+ let all=true;
+ PAIRS.forEach((p,i)=>{
+  const l=$('l4_'+i).value;let ok=l===p.typ,extra='';
+  if(ok&&p.typ==='schneidend'){
+   const r=vin('r4_'+i),q=[num($('p4_'+i+'x')),num($('p4_'+i+'y')),0];
+   const okR=r.every(Number.isFinite)&&!V.isZero(r)&&V.len(V.cross(r,p.r))<1e-9;
+   const okP=q.every(Number.isFinite)&&near(V.dot(p.e.slice(0,3),q),p.e[3])&&near(V.dot(p.f.slice(0,3),q),p.f[3]);
+   ['x','y','z'].forEach(k=>mark($('r4_'+i+k),okR));mark($('p4_'+i+'x'),okP);mark($('p4_'+i+'y'),okP);
+   if(!okR)extra+=' Die Richtung stimmt noch nicht: Berechne n<sub>E</sub> × n<sub>F</sub>.';
+   if(!okP)extra+=' Der Bodenpunkt liegt nicht in beiden Ebenen: Setze z = 0 ein.';
+   ok=okR&&okP;}
+  if(!$('b4_'+i).value.trim()){ok=false;extra+=' Schreib noch deine Begründung.';}
+  all=all&&ok;
+  if(ok)fb('fb4_'+i,true,'Richtig. Vergleiche deine Begründung mit dem Muster:<br><i>'+p.muster+'</i>');
+  else fb('fb4_'+i,false,(l===p.typ?'Lage richtig.':'Lage noch nicht richtig. Prüfe zuerst die Normalenvektoren, dann mit dem Punkt S die Punktprobe.')+extra);
+ });
+ if(all){fb('fb4',true,'Dein Kantenzettel ist fertig. Du kannst ihn drucken oder einen Screenshot abgeben.');setDone('4');}
+ else fb('fb4',false,'Noch nicht alles richtig. Schau dir die Hinweise bei den Paaren an.');
+ buildZettel();
+});
+function buildZettel(){
+ let h='<h2>Kantenzettel große Haube</h2><p>Name: ______________________ &nbsp; Datum: ____________</p>';
+ PAIRS.forEach((p,i)=>{h+='<h3>'+p.t+'</h3><p>E: '+eqTxt(p.e.slice(0,3),p.e[3])+' &nbsp; F: '+eqTxt(p.f.slice(0,3),p.f[3])+'</p><p><b>Lage:</b> '+($('l4_'+i).value||'–')+'</p><p><b>Begründung:</b> '+($('b4_'+i).value||'').replace(/[<>&]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;'}[c]))+'</p>';
+  if($('l4_'+i).value==='schneidend')h+='<p><b>Kante:</b> Richtung ('+['x','y','z'].map(k=>$('r4_'+i+k).value||'_').join(' | ')+'), Bodenpunkt ('+($('p4_'+i+'x').value||'_')+' | '+($('p4_'+i+'y').value||'_')+' | 0)</p>';});
+ h+='<p style="font-size:12px">Lineare Algebra · Die Kante finden · v1.0</p>';$('zettel').innerHTML=h;
+}
+$('print4').addEventListener('click',()=>{buildZettel();window.print();});
+
+/* ---------- PROFI ---------- */
+$('showPro1').addEventListener('click',()=>{
+ if(!$('pro1').value.trim()){fb('fbP1',false,'Schreib zuerst deine eigene Begründung.');return;}
+ fb('fbP1',true,'<b>Muster:</b> Die Kante liegt in E₁. Jeder Vektor in E₁ steht senkrecht auf n₁. Die Kante liegt auch in E₂, also steht ihr Richtungsvektor auch senkrecht auf n₂. Das Kreuzprodukt n₁ × n₂ steht nach seiner Definition auf n₁ und n₂ senkrecht. Weil n₁ und n₂ keine Vielfachen sind, gibt es nur eine solche Richtung (bis auf ein Vielfaches). Deshalb ist n₁ × n₂ ein Richtungsvektor der Kante.<br><b>Vergleiche:</b> Hast du „liegt in beiden Ebenen“ und „senkrecht auf beiden Normalenvektoren“ verbunden?');
+});
+$('chkP2').addEventListener('click',()=>{const v=num($('pro2'));const ok=Math.abs(v-52.43)<=0.06;mark($('pro2'),ok);
+ if(ok)fb('fbP2',true,'Richtig: cos φ = 25 / (√41 · √41) = 25/41 ≈ 0,610, also φ ≈ 52,43°. Der Innenwinkel an der Kante ist 180° − 52,43° = 127,57°: Das Blech wird um etwa 52,4° abgekantet.');
+ else if(Math.abs(v-127.57)<=0.06)fb('fbP2',false,'Das ist der Innenwinkel an der Kante. Der Winkel zwischen den Ebenen ist der kleinere Winkel: 180° − 127,57°.');
+ else fb('fbP2',false,'n₁ · n₂ = 4 · 0 + 0 · 4 + 5 · 5 = 25, |n₁| = |n₂| = √41.');setDone('5');});
+$('chkP3').addEventListener('click',()=>{const v=num($('pro3'));const ok=Math.abs(v-29.50)<=0.06||Math.abs(v-29.47)<=0.01;mark($('pro3'),ok);
+ if(ok)fb('fbP3',true,'Richtig: sin α = 4 / √66 ≈ 0,492, α ≈ 29,50°. Die Kante ist flacher als die Seitenfläche (38,66°), wie schon in UE02 auf anderen Wegen.');
+ else fb('fbP3',false,'|r| = √(25 + 25 + 16) = √66, |r₃| = 4.');});
+
+/* Start */
+upd1();
+showTab(store.get('tab','1'));
+</script>
+</body>
+</html>

@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Messreihen-Profi</title>
+<meta name="description" content="Lernspiel Stochastik: Mittelwert, Median, Spannweite, Ausreißer, Standardabweichung">
+<style>
+:root{
+  --blue:#1F4E79; --blueL:#BDD7EE; --yel:#B7860B; --yelL:#FFE08A; --grn:#38761D; --grnL:#A9D18E;
+  --or:#B45309; --orL:#FDF1E3; --bg:#F5F7FA; --card:#FFFFFF; --ink:#1d2430; --mut:#5b6573; --bad:#B3261E; --badL:#FCE4E2;
+  --shade:#6AA84F;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:Arial,"Liberation Sans",Helvetica,sans-serif;font-size:17px;line-height:1.4;
+  -webkit-tap-highlight-color:transparent;padding:0 16px calc(24px + env(safe-area-inset-bottom))}
+.wrap{max-width:720px;margin:0 auto}
+header{display:flex;align-items:center;gap:10px;padding:14px 0 8px}
+header .area{font-weight:700;color:var(--blue)}
+header h1{font-size:clamp(17px,4.6vw,22px);margin:0;flex:1;line-height:1.15}
+.pill{background:var(--blue);color:#fff;border-radius:999px;padding:4px 12px;font-weight:700;font-size:15px;white-space:nowrap}
+.card{background:var(--card);border-radius:14px;box-shadow:0 1px 4px rgba(0,0,0,.08);padding:16px;margin:12px 0}
+h2{font-size:19px;margin:0 0 8px;color:var(--blue)}
+p{margin:6px 0}
+.ov{text-decoration:overline}
+.sym{font-family:"Cambria Math","DejaVu Sans","Segoe UI Symbol",sans-serif}
+button{font:inherit;cursor:pointer;border:none;border-radius:12px;min-height:52px;padding:12px 16px;touch-action:manipulation}
+.btn{background:var(--blue);color:#fff;font-weight:700;width:100%;margin-top:10px}
+.btn.sec{background:#e3e8ef;color:var(--ink)}
+.btn:disabled{opacity:.45;cursor:default}
+.levels{display:grid;gap:12px}
+.lvl{display:flex;align-items:center;gap:14px;text-align:left;background:var(--card);border:2px solid #dde3ea;width:100%}
+.lvl .num{flex:0 0 46px;height:46px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:20px;color:#fff}
+.lvl b{display:block;font-size:18px}
+.lvl small{color:var(--mut);font-size:15px}
+.lvl .stars{margin-left:auto;font-size:20px;color:#E0A300;white-space:nowrap}
+.task{font-size:22px;font-weight:700;text-align:center;margin:4px 0 2px}
+.hint{color:var(--mut);font-size:15px;text-align:center}
+svg.venn{width:100%;height:auto;display:block;touch-action:manipulation;user-select:none}
+svg.venn .rg{cursor:pointer;transition:fill .15s}
+svg.venn .lab{font:700 22px Arial,sans-serif;pointer-events:none}
+svg.venn .el{font:700 20px Arial,sans-serif;pointer-events:none;fill:#1F3864}
+.fb{border-radius:12px;padding:12px 14px;margin-top:10px;font-weight:700;display:none}
+.fb.ok{display:block;background:#EAF4EA;color:var(--grn)}
+.fb.no{display:block;background:var(--badL);color:var(--bad)}
+.fb>span{font-weight:400;color:var(--ink);display:block;margin-top:4px}
+.chips{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:10px 0}
+.chip{min-width:64px;background:#fff;border:2px solid #9aa7b5;font-weight:700;font-size:19px}
+.chip.sel{border-color:var(--or);background:var(--orL);box-shadow:0 0 0 3px rgba(180,83,9,.25)}
+.chip.wrong{border-color:var(--bad);background:var(--badL)}
+.chip.right{border-color:var(--grn);background:#EAF4EA}
+.def{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.def div{border-radius:10px;padding:8px 10px;font-size:15px}
+.def .a{background:#E8F1FA;border-left:5px solid var(--blue)}
+.def .b{background:#FFF6D6;border-left:5px solid var(--yel)}
+.opts{display:grid;gap:10px;margin-top:10px}
+.opt{background:#fff;border:2px solid #c9d2dc;font-size:20px;font-weight:700}
+.opt.right{border-color:var(--grn);background:#EAF4EA}
+.opt.wrong{border-color:var(--bad);background:var(--badL)}
+.bar{height:10px;background:#e3e8ef;border-radius:99px;overflow:hidden;margin:6px 0 0}
+.bar i{display:block;height:100%;background:var(--grn);width:0;transition:width .3s}
+.info{background:var(--orL);border-left:5px solid var(--or)}
+.end{text-align:center}
+.end .big{font-size:44px;color:#E0A300;margin:6px 0}
+footer{color:var(--mut);font-size:13px;text-align:center;margin:18px 0 4px}
+footer b{color:var(--blue)}
+@media (min-width:600px){ body{font-size:18px} .opts{grid-template-columns:1fr 1fr} }
+
+.grid36{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:10px 0;user-select:none}
+.grid36 div{display:grid;place-items:center;height:40px;border-radius:6px;font-weight:700;font-size:15px}
+.grid36 .hb{background:#BDD7EE}.grid36 .hr{background:#F8DCDC}.grid36 .h0{background:#e3e8ef}
+.grid36 button{min-height:40px;height:40px;padding:0;border-radius:6px;background:#fff;border:2px solid #c9d2dc;font-weight:700;font-size:14px}
+.grid36 button.sel{background:var(--orL);border-color:var(--or)}
+.grid36 button.right{background:#EAF4EA;border-color:var(--grn)}
+.grid36 button.wrong{background:var(--badL);border-color:var(--bad)}
+.inrow{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;margin:10px 0}
+.inrow input{font:inherit;font-size:22px;width:140px;padding:10px;border:2px solid #9aa7b5;border-radius:10px;text-align:center}
+.inrow label{font-weight:700}
+.data{font-size:22px;font-weight:700;text-align:center;letter-spacing:.5px;margin:8px 0;word-spacing:6px}
+table.dev{border-collapse:collapse;margin:8px auto;font-size:16px}
+table.dev td,table.dev th{border:1px solid #c9d2dc;padding:4px 8px;text-align:center}
+table.dev th{background:#E8F1FA}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><span class="area">Stochastik</span><h1>Messreihen-Profi</h1><span class="pill" id="pts">0 Punkte</span></header>
+  <main id="app"></main>
+  <footer><b>Stochastik</b> · Qualität in Zahlen · UE01 Woche 2 · Lernspiel Messreihen · v1.0</footer>
+</div>
+<script>
+
+const $ = s => document.querySelector(s);
+const app = $('#app');
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const de = (x, d) => (d === undefined ? String(x) : x.toFixed(d)).replace('.', ',');
+const num = s => parseFloat(String(s).trim().replace(/\s/g, '').replace('%', '').replace(',', '.'));
+let points = 0;
+const store = { get(k, d) { try { const v = localStorage.getItem(PFX + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+                set(k, v) { try { localStorage.setItem(PFX + k, JSON.stringify(v)); } catch (e) {} } };
+function addPts(n) { points += n; $('#pts').textContent = points + ' Punkte'; }
+function home() {
+  const best = store.get('best', {});
+  app.innerHTML = `<div class="card info">${INTRO}</div>
+    <div class="levels">${LEVELS.map(l => `<button class="lvl" data-l="${l.id}"><span class="num" style="background:${l.c}">${l.id}</span>
+      <span><b>${l.t}</b><small>${l.d}</small></span><span class="stars">${'★'.repeat(best[l.id] || 0)}${'☆'.repeat(3 - (best[l.id] || 0))}</span></button>`).join('')}</div>`;
+  app.querySelectorAll('.lvl').forEach(b => b.onclick = () => startLevel(+b.dataset.l));
+}
+let L = null;
+function startLevel(id) { L = { id, tasks: GEN[id](), i: 0, score: 0, max: 0 }; next(); }
+function next() {
+  if (L.i >= L.tasks.length) return finish();
+  const task = L.tasks[L.i]; L.tries = 0;
+  app.innerHTML = `<div class="card"><div class="hint">Stufe ${L.id} · Aufgabe ${L.i + 1} von ${L.tasks.length}</div>
+     <div class="bar"><i style="width:${100 * L.i / L.tasks.length}%"></i></div><div id="t"></div></div>
+     <button class="btn sec" id="home">Zur Übersicht</button>`;
+  $('#home').onclick = home; L.max += 10;
+  ({ choice: showChoice, num: showNum, grid: showGrid })[task.type](task, $('#t'));
+}
+function scoreTry(ok) { L.tries++; if (ok) { const p = L.tries === 1 ? 10 : (L.tries === 2 ? 5 : 0); L.score += p; addPts(p); } }
+function fb(el, ok, title, text) { el.className = 'fb ' + (ok ? 'ok' : 'no'); el.innerHTML = title + (text ? '<span>' + text + '</span>' : ''); }
+function nextBtn(c) { const b = document.createElement('button'); b.className = 'btn'; b.textContent = L.i + 1 < L.tasks.length ? 'Weiter' : 'Auswertung';
+  b.onclick = () => { L.i++; next(); }; c.appendChild(b); b.focus(); }
+function finish() {
+  const r = L.score / L.max, stars = r >= .9 ? 3 : r >= .6 ? 2 : r >= .3 ? 1 : 0;
+  const best = store.get('best', {}); if ((best[L.id] || 0) < stars) { best[L.id] = stars; store.set('best', best); }
+  const msg = stars === 3 ? 'Stark! Ihr habt das sicher drauf.' : stars === 2 ? 'Gut! Ein paar Fehler waren dabei. Spielt die Stufe ruhig noch einmal.' : 'Schaut euch noch einmal den Merkkasten im Wochenblatt an und versucht es dann erneut.';
+  app.innerHTML = `<div class="card end"><h2>Stufe ${L.id} geschafft</h2><div class="big">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>
+    <p><b>${L.score} von ${L.max} Punkten</b></p><p>${msg}</p>
+    <button class="btn" id="again">Noch einmal (neue Aufgaben)</button><button class="btn sec" id="home">Zur Übersicht</button></div>`;
+  $('#again').onclick = () => startLevel(L.id); $('#home').onclick = home;
+}
+function showChoice(task, el) {
+  const list = shuffle([task.r].concat(task.f));
+  el.innerHTML = `${task.pre || ''}<p style="margin-top:10px">${task.q}</p><div class="opts" id="op"></div><div class="fb" id="fb"></div>`;
+  list.forEach(v => {
+    const b = document.createElement('button'); b.className = 'opt'; b.innerHTML = v; b.dataset.ok = v === task.r ? '1' : '';
+    b.onclick = () => {
+      if (b.disabled) return;
+      const ok = b.dataset.ok === '1'; scoreTry(ok);
+      if (ok || L.tries >= 2) {
+        $('#op').querySelectorAll('.opt').forEach(x => { x.disabled = true; if (x.dataset.ok) x.classList.add('right'); });
+        if (!ok) b.classList.add('wrong');
+        fb($('#fb'), ok, ok ? 'Richtig!' : 'Leider nicht.', task.w); nextBtn(el);
+      } else { b.classList.add('wrong'); b.disabled = true; fb($('#fb'), false, 'Noch nicht. Ihr habt einen zweiten Versuch.', 'Tipp: ' + task.t); }
+    };
+    $('#op').appendChild(b);
+  });
+}
+/* Zahleneingabe: task.fields = [{lab, val, tol, unit}] */
+function showNum(task, el) {
+  el.innerHTML = `${task.pre || ''}<p style="margin-top:10px">${task.q}</p>` +
+    task.fields.map((f, k) => `<div class="inrow"><label for="in${k}">${f.lab}</label><input id="in${k}" inputmode="decimal" autocomplete="off"><span>${f.unit || ''}</span></div>`).join('') +
+    `<button class="btn" id="chk">Prüfen</button><div class="fb" id="fb"></div>`;
+  $('#in0').focus();
+  $('#chk').onclick = () => {
+    const ok = task.fields.every((f, k) => { const v = num($('#in' + k).value); return !isNaN(v) && Math.abs(v - f.val) <= (f.tol || 1e-9); });
+    scoreTry(ok);
+    if (ok || L.tries >= 2) { fb($('#fb'), ok, ok ? 'Richtig!' : 'So ist es richtig:', task.w); $('#chk').remove(); task.fields.forEach((f, k) => $('#in' + k).disabled = true); nextBtn(el); }
+    else fb($('#fb'), false, 'Noch nicht. Ihr habt einen zweiten Versuch.', 'Tipp: ' + task.t);
+  };
+}
+function showGrid(){}
+
+const PFX = 'fhr_messreihe_';
+const INTRO = `<h2>Messreihen-Profi</h2><p>Hier übt ihr, was ihr in Woche 2 für den Prüfbericht braucht: Mittelwert, Median, Spannweite, Ausreißer und die Standardabweichung.</p>
+<p>Ihr habt bei jeder Aufgabe zwei Versuche. Kommazahlen dürft ihr mit Komma eingeben. Rundet auf zwei Nachkommastellen.</p>`;
+const LEVELS = [
+  { id: 1, c: '#1F4E79', t: 'Mittelwert, Median, Spannweite', d: 'Lagemaße einer Messreihe' },
+  { id: 2, c: '#B7860B', t: 'Ausreißer', d: 'Ausreißer erkennen und ihre Wirkung einschätzen' },
+  { id: 3, c: '#38761D', t: 'Standardabweichung', d: 'Quadratsumme und s mit n − 1' }];
+const sum = a => a.reduce((x, y) => x + y, 0);
+const r2 = x => Math.round(100 * x) / 100;
+const med = a => { const s = a.slice().sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+const CTX = [['Rüstzeiten', 'min', 8, 30], ['Bohrzeiten', 's', 20, 60], ['Ausschuss je Schicht', 'Teile', 2, 20], ['Prüfdauer', 'min', 5, 25]];
+const show = a => `<div class="data">${a.map(x => de(x)).join(' &nbsp; ')}</div>`;
+function lageTask() {
+  const c = pick(CTX), n = pick([5, 6, 7, 8]), a = []; for (let i = 0; i < n; i++) a.push(rnd(c[2], c[3]));
+  const s = a.slice().sort((x, y) => x - y);
+  return { type: 'num', pre: `<p><b>${c[0]}</b> (in ${c[1]}):</p>` + show(a),
+    q: 'Berechnet Mittelwert, Median und Spannweite.',
+    fields: [{ lab: 'x̄ =', val: r2(sum(a) / n), tol: 0.011, unit: c[1] }, { lab: 'Median =', val: med(a), tol: 0.001, unit: c[1] },
+             { lab: 'R =', val: s[n - 1] - s[0], tol: 0.001, unit: c[1] }],
+    w: `Sortiert: ${s.map(x => de(x)).join('; ')}. x̄ = ${sum(a)} : ${n} ≈ ${de(r2(sum(a) / n))}; Median = ${de(med(a))}; R = ${s[n - 1]} − ${s[0]} = ${s[n - 1] - s[0]}.`,
+    t: 'Für den Median zuerst sortieren. Bei gerader Anzahl: Mittelwert der beiden mittleren Werte.' };
+}
+function ausTask() {
+  const n = pick([5, 6, 7]), a = []; for (let i = 0; i < n - 1; i++) a.push(rnd(10, 20)); const o = rnd(45, 70); a.splice(rnd(0, n - 1), 0, o);
+  const ohne = a.filter(x => x !== o), f = shuffle(ohne).slice(0, 3);
+  if (new Set(f).size < 3) return ausTask();
+  return [{ type: 'choice', pre: '<p><b>Rüstzeiten</b> (in min):</p>' + show(a), q: 'Welcher Wert ist ein Ausreißer?', r: de(o), f: f.map(x => de(x)),
+      w: `${o} min liegt weit weg von allen anderen Werten (${Math.min(...ohne)} bis ${Math.max(...ohne)} min).`, t: 'Sucht den Wert, der weit weg von allen anderen liegt.' },
+    { type: 'num', pre: '<p><b>Dieselbe Reihe:</b></p>' + show(a), q: `Berechnet den Mittelwert mit und ohne den Ausreißer ${o}.`,
+      fields: [{ lab: 'mit:', val: r2(sum(a) / n), tol: 0.011, unit: 'min' }, { lab: 'ohne:', val: r2(sum(ohne) / (n - 1)), tol: 0.011, unit: 'min' }],
+      w: `mit: ${sum(a)} : ${n} ≈ ${de(r2(sum(a) / n))} min; ohne: ${sum(ohne)} : ${n - 1} ≈ ${de(r2(sum(ohne) / (n - 1)))} min. Der Median ändert sich kaum: ${de(med(a))} bzw. ${de(med(ohne))}.`,
+      t: 'Ohne den Ausreißer: eine Zahl weniger in der Summe und im Nenner.' }];
+}
+const ROB = { type: 'choice', q: 'Ein einzelner Ausreißer kommt in die Messreihe. Welche Kennzahl ändert sich am wenigsten?', r: 'Der Median',
+  f: ['Der Mittelwert', 'Die Spannweite', 'Alle ändern sich gleich stark'], w: 'Der Median hängt nur von der Mitte der sortierten Reihe ab. Mittelwert und Spannweite reagieren stark.',
+  t: 'Welche Kennzahl schaut nur auf die Mitte?' };
+function sTask() {
+  // ganzzahliger Mittelwert: Abweichungen mit Summe 0
+  const n = pick([4, 5, 6]); let d;
+  do { d = []; for (let i = 0; i < n - 1; i++) d.push(rnd(-4, 4)); d.push(-sum(d)); } while (Math.abs(d[n - 1]) > 5 || d.every(x => x === 0));
+  const c = pick([['Durchmesser-Abweichung vom Nennmaß', 'µm', 0], ['Füllmenge Kühlmittel', 'ml', 500], ['Rüstzeit', 'min', 20], ['Bohrtiefe', 'mm', 30]]);
+  const m = c[2] || rnd(-2, 2), a = d.map(x => x + m), q = sum(d.map(x => x * x)), s = Math.sqrt(q / (n - 1));
+  const tab = `<table class="dev"><tr><th>xᵢ</th>${a.map(x => `<td>${de(x)}</td>`).join('')}</tr></table>`;
+  return { type: 'num', pre: `<p><b>${c[0]}</b> (in ${c[1]}), Mittelwert x̄ = ${de(m)}:</p>` + tab,
+    q: 'Berechnet die Quadratsumme Σ(xᵢ − x̄)² und die Standardabweichung s (mit n − 1).',
+    fields: [{ lab: 'Σ(xᵢ − x̄)² =', val: q, tol: 0.001, unit: '' }, { lab: 's =', val: r2(s), tol: 0.011, unit: c[1] }],
+    w: `Abweichungen: ${d.map(x => de(x).replace('-', '−')).join('; ')}. Quadrate: ${d.map(x => x * x).join(' + ')} = ${q}. s = √(${q} : ${n - 1}) ≈ ${de(r2(s))} ${c[1]}.`,
+    t: 'Jede Abweichung xᵢ − x̄ quadrieren, addieren, durch n − 1 teilen, Wurzel ziehen.' };
+}
+const SN = { type: 'choice', q: 'Zwei Maschinen fertigen Bolzen mit gleichem Mittelwert. Maschine A hat s = 0,02 mm, Maschine B hat s = 0,05 mm. Welche Aussage stimmt?',
+  r: 'Maschine A fertigt gleichmäßiger', f: ['Maschine B fertigt gleichmäßiger', 'Beide fertigen gleich gut, der Mittelwert ist gleich', 'Maschine A fertigt größere Bolzen'],
+  w: 'Kleinere Standardabweichung heißt: Die Werte streuen weniger um den Mittelwert.', t: 's misst die Streuung, nicht die Lage.' };
+const GEN = {
+  1: () => [lageTask(), lageTask(), lageTask(), lageTask()],
+  2: () => [...ausTask(), ROB, ...ausTask()],
+  3: () => [sTask(), sTask(), SN, sTask()]
+};
+home();
+
+</script>
+</body>
+</html>

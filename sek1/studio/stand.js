@@ -1,0 +1,22 @@
+// Erzeugt von bauen.mjs, nicht von Hand ändern
+window.STAND = {
+ "studio/formel.html": "995562781c",
+ "studio/block.html": "d072c24541",
+ "mondsprung.html": "9196b0d138",
+ "querpass.html": "91ca0d6e36",
+ "mondstation.html": "5fee37fd16",
+ "studio/galton.html": "6583946154",
+ "studio/gang.html": "ca131dc269",
+ "studio/backrooms.html": "30194bb608",
+ "studio/escape.html": "07c62c857a",
+ "studio/parabel.html": "2cdc20adb5",
+ "mond.html": "fa44bd1467",
+ "london-zug.html": "abcf1441ec",
+ "studio/offroad.html": "7fd47d03c4",
+ "studio/london.html": "1348c410b0",
+ "studio/menden.html": "36f438c782",
+ "studio/berlin.html": "192e7c0d8f",
+ "studio/nrw.html": "5f662f2875",
+ "studio/sorpesee.html": "4ecd5abc49",
+ "schulgelaende.html": "a8653550f8"
+};

@@ -1,0 +1,56 @@
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,"Segoe UI",Roboto,Arial,sans-serif;background:#F3F6FA;color:#1b2430;font-size:18px;line-height:1.45}
+header{background:#1F4E79;color:#fff;padding:14px 16px}
+header h1{margin:0;font-size:22px}header p{margin:4px 0 0;font-size:15px;opacity:.9}
+main{max-width:760px;margin:0 auto;padding:12px}
+.card{background:#fff;border-radius:14px;padding:16px;margin:0 0 14px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+h2{font-size:19px;margin:0 0 6px;color:#1F4E79}
+.nr{display:inline-block;background:#1F4E79;color:#fff;border-radius:8px;padding:0 8px;margin-right:6px;font-size:16px}
+.pflicht{font-size:14px;color:#8a3b00;font-weight:600}
+.frei{font-size:14px;color:#566}
+.ftext{margin:2px 0 8px;color:#3d4a57;font-size:16px}
+.opt{border-top:1px solid #e3e9f0;padding:12px 0}
+.opt:first-of-type{border-top:0}
+.opt b{display:block;font-size:18px}.opt .d{font-size:16px;color:#3d4a57;margin:2px 0 8px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg label{flex:1;min-width:92px;cursor:pointer}
+.seg input,.wahl input{position:absolute;opacity:0;pointer-events:none}
+.seg span{display:block;text-align:center;padding:10px 6px;border:2px solid #b9c6d3;border-radius:10px;font-weight:600;font-size:16px;background:#fff}
+.seg input:checked+span{border-color:#1F4E79;background:#1F4E79;color:#fff}
+.seg input:focus-visible+span,.wahl input:focus-visible+span{outline:3px solid #F9A825;outline-offset:2px}
+.wahl label{display:block;margin:6px 0;cursor:pointer}
+.wahl span{display:block;padding:12px;border:2px solid #b9c6d3;border-radius:10px;font-weight:600}
+.wahl span small{display:block;font-weight:400;color:#3d4a57;font-size:15px}
+.wahl input:checked+span{border-color:#1F4E79;background:#E3EEF8}
+.wahl input:checked+span::before{content:"✓ ";color:#1F4E79}
+textarea,input[type=text],input[type=password]{width:100%;font:inherit;font-size:17px;padding:10px;border:2px solid #b9c6d3;border-radius:10px}
+textarea{min-height:96px;resize:vertical}
+.sh{background:#FFF8E1;border-left:5px solid #F9A825;border-radius:8px;padding:8px 10px;margin:6px 0 8px;font-size:16px}
+.sh b{color:#8a6000}
+.info{font-size:16px;color:#3d4a57}
+.fest{background:#E8F5E9;border-radius:10px;padding:10px 12px;font-size:16px;margin-top:10px}
+button{font:inherit;font-weight:700;font-size:19px;padding:14px 18px;border:0;border-radius:12px;background:#2E7D32;color:#fff;width:100%;cursor:pointer}
+button:disabled{opacity:.6;cursor:wait}
+button.klein{width:auto;font-size:15px;padding:8px 12px;background:#1F4E79;margin:4px 4px 4px 0}
+button.warn{background:#C62828}
+.fehler{color:#C62828;font-weight:700;margin:10px 0 0}
+.fehlt{outline:3px solid #C62828;outline-offset:4px;border-radius:6px}
+.danke{text-align:center;padding:30px 16px}
+.danke .haken{font-size:64px;color:#2E7D32;line-height:1}
+footer{font-size:13px;color:#677;text-align:center;padding:10px 0 30px}
+/* Auswertung */
+.balken{display:flex;align-items:center;gap:8px;margin:4px 0;font-size:16px}
+.balken .l{flex:0 0 38%;overflow-wrap:anywhere}
+.balken .b{flex:1;background:#e3e9f0;border-radius:6px;height:24px;position:relative;overflow:hidden}
+.balken .b i{position:absolute;left:0;top:0;bottom:0;background:#1F4E79}
+.balken .z{flex:0 0 96px;white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
+.stapel{display:flex;height:26px;border-radius:6px;overflow:hidden;background:#e3e9f0;margin:2px 0 10px}
+.stapel i{display:block;color:#fff;font-size:13px;font-style:normal;text-align:center;line-height:26px;white-space:nowrap;overflow:hidden}
+.legende{font-size:14px;margin:4px 0 8px}.legende i{display:inline-block;width:12px;height:12px;border-radius:3px;margin:0 4px 0 10px;vertical-align:-1px}
+.texte{margin:6px 0 0;padding-left:20px}.texte li{margin:4px 0;white-space:pre-wrap}
+.beamer .texte,.beamer .nurlehrkraft{display:none}
+.kopf{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.gross{font-size:28px;font-weight:700;color:#1F4E79}
+table.liste{width:100%;border-collapse:collapse;font-size:16px}
+table.liste td,table.liste th{border-bottom:1px solid #e3e9f0;padding:6px 4px;text-align:left}
+code{background:#eef2f6;padding:1px 4px;border-radius:4px;overflow-wrap:anywhere}

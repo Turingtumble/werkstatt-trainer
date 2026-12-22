@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Beta-Test-Studio</title>
+<style>
+:root{--bar:#12202b;--text:#eef3f6;--muted:#a9bac6;--accent:#ffb84d}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0;background:#0b141b;overflow:hidden}
+body{display:flex;flex-direction:column;color:var(--text);font:15px/1.3 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{flex:0 0 auto;display:flex;align-items:center;gap:8px;background:var(--bar);padding:4px max(8px,env(safe-area-inset-right)) 4px max(8px,env(safe-area-inset-left));min-height:40px}
+header a,header button{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 10px;border:1px solid #35495a;border-radius:8px;background:#1b2e3c;color:var(--text);font:inherit;text-decoration:none;cursor:pointer;white-space:nowrap}
+header a:hover,header button:hover{border-color:var(--accent)}
+header a:focus-visible,header button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+#titel{flex:1 1 auto;min-width:0;text-align:center;font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#titel.esc{color:var(--accent)}
+main{flex:1 1 auto;position:relative;min-height:0}
+iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#0b141b}
+#hinweis{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:24px;color:var(--muted)}
+#hinweis a{color:var(--accent)}
+dialog{max-width:min(420px,calc(100vw - 32px));border:1px solid #35495a;border-radius:14px;background:var(--bar);color:var(--text);padding:20px}
+dialog::backdrop{background:#0b141bcc}
+dialog h2{margin:0 0 8px;font-size:20px}
+dialog p{margin:0 0 16px;color:var(--muted)}
+dialog div{display:flex;flex-wrap:wrap;gap:10px}
+dialog button{min-height:44px;padding:0 16px;border:1px solid #35495a;border-radius:10px;background:#1b2e3c;color:var(--text);font:inherit;font-weight:650;cursor:pointer}
+dialog button.haupt{background:var(--accent);border-color:var(--accent);color:#1d1503}
+dialog button:focus-visible{outline:2px solid var(--text);outline-offset:2px}
+@media (max-width:520px){.lang{display:none}}
+</style>
+</head>
+<body>
+<header>
+<a href="./" id="zurueck">← Zum Studio</a>
+<button type="button" id="menue" hidden>☰ Menü</button>
+<div id="titel"></div>
+<button type="button" id="neu" title="Spiel neu laden" aria-label="Spiel neu laden">↻<span class="lang">Neu laden</span></button>
+<button type="button" id="voll" title="Vollbild" aria-label="Vollbild" hidden>⛶<span class="lang">Vollbild</span></button>
+</header>
+<main id="buehne"><div id="hinweis">Lädt …</div></main>
+<dialog id="frage"><h2 id="fTitel"></h2><p id="fText"></p><div><button type="button" class="haupt" id="fBleib">Weiterspielen</button><button type="button" id="fJa"></button></div></dialog>
+<script>
+// Immer frisch laden: Mit einer alten Liste aus dem Zwischenspeicher fehlen neue Spiele
+document.write('<script src="studio/liste.js?' + Date.now() + '"><\/script>');
+document.write('<script src="studio/stand.js?' + Date.now() + '"><\/script>');
+</script>
+<script>
+const id = new URLSearchParams(location.search).get('s');
+const spiel = STUDIO.spiele.find(s => s.id === id);
+const buehne = document.getElementById('buehne');
+const $ = i => document.getElementById(i);
+let rahmen = null, gespielt = false; // gespielt: Im Spiel wurde schon getippt oder eine Taste gedrückt
+function lade() {
+  gespielt = false;
+  buehne.querySelectorAll('iframe').forEach(f => f.remove());
+  const f = document.createElement('iframe');
+  f.title = spiel.name; f.allow = 'accelerometer; gyroscope; gamepad; fullscreen; autoplay';
+  f.onload = () => { document.getElementById('hinweis').textContent = ''; f.contentWindow.focus(); belausche(f); if (spiel.start === 'mond') mondStart(f.contentWindow) };
+  f.src = spiel.datei + (window.STAND && STAND[spiel.datei] ? '?v=' + STAND[spiel.datei] : ''); buehne.appendChild(f); rahmen = f;
+}
+function belausche(f) {
+  const w = f.contentWindow, d = f.contentDocument;
+  for (const art of ['pointerdown', 'keydown']) w.addEventListener(art, () => { gespielt = true }, true);
+  // Die Blockwelt fängt die Maus ein. Dann ist kein Knopf erreichbar, also sagt die Leiste, wie man sie befreit.
+  d.addEventListener('pointerlockchange', () => { $('titel').textContent = d.pointerLockElement ? 'Raus? Esc-Taste drücken' : spiel.name; $('titel').classList.toggle('esc', !!d.pointerLockElement) });
+}
+
+// ---------- Rückwege: Ein versehentlicher Tipp darf nichts kosten, darum hält das Spiel an und die Leiste fragt nach
+const sichtbar = auswahl => [...rahmen.contentDocument.querySelectorAll(auswahl)].find(e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 });
+// Läuft gerade eine Runde? (Felder pause und menue: siehe studio/liste.js)
+function rundeLaeuft() {
+  try {
+    if (spiel.pause) return !!sichtbar(spiel.pause.knopf) && !(spiel.pause.ausser && sichtbar(spiel.pause.ausser));
+    return !!(spiel.menue && rahmen.contentWindow[spiel.menue.ruf]) && !sichtbar(spiel.menue.ausser);
+  } catch (e) { return false }
+}
+// Hält das Spiel an und liefert die Funktion zum Weiterspielen
+function anhalten() {
+  const w = rahmen.contentWindow;
+  if (spiel.pause) {
+    if (!rundeLaeuft()) return () => { };
+    sichtbar(spiel.pause.knopf).click();
+    return () => { const k = sichtbar(spiel.pause.weiter); if (k) k.click() };
+  }
+  const echt = w.requestAnimationFrame, wartend = [];
+  w.requestAnimationFrame = fn => wartend.push(fn);
+  return () => { w.requestAnimationFrame = echt; wartend.forEach(fn => echt.call(w, fn)) };
+}
+function frage(titel, text, ja, tun) {
+  if (!$('frage').showModal || $('frage').open) return tun();
+  const weiter = anhalten(); let gehen = false;
+  $('fTitel').textContent = titel; $('fText').textContent = text; $('fJa').textContent = ja;
+  $('fBleib').onclick = () => $('frage').close();
+  $('fJa').onclick = () => { gehen = true; $('frage').close() };
+  $('frage').onclose = () => { if (gehen) return tun(weiter); weiter(); rahmen.contentWindow.focus() }; // auch bei Esc
+  $('frage').showModal();
+}
+const GESPEICHERT = 'Eine laufende Runde endet. Was schon gespeichert ist, bleibt auf diesem Gerät.';
+// Mondexpedition: steckt im Hauptspiel und beginnt dort mit dem Raketenstart vom Schuldach
+function mondStart(w, rest = 60) {
+  try {
+    if (w.SCHULE && w.SCHULE.mondflug) {
+      w.document.querySelectorAll('.ov').forEach(o => o.classList.add('hide'));
+      return w.SCHULE.mondflug();
+    }
+  } catch (e) { return }
+  if (rest) setTimeout(() => mondStart(w, rest - 1), 250);
+}
+if (spiel) {
+  document.title = spiel.name + ' · Beta-Test-Studio';
+  document.getElementById('titel').textContent = spiel.name;
+  try { localStorage.removeItem('sek1-studio') } catch (e) { } // frühere Marke „angespielt“
+  if (spiel.versteckt) document.getElementById('zurueck').href = './?alle';
+  $('zurueck').onclick = e => {
+    // Nicht noch einmal fragen, wenn das Spiel selbst den Verweis auslöst (z. B. „Zurück zur Schule“ auf dem Mond)
+    if (!gespielt || !e.isTrusted || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    e.preventDefault(); frage('Spiel verlassen?', GESPEICHERT, 'Zum Studio', () => location.assign($('zurueck').href));
+  };
+  $('neu').onclick = () => gespielt ? frage('Spiel neu laden?', GESPEICHERT, 'Neu laden', lade) : lade();
+  if (spiel.menue) {
+    setInterval(() => { $('menue').hidden = !rundeLaeuft() }, 400);
+    $('menue').onclick = () => {
+      if (spiel.pause) { anhalten(); return rahmen.contentWindow.focus() } // Pausenfenster des Spiels, dort geht es weiter oder ins Menü
+      frage('Zurück ins Menü?', 'Die laufende Runde endet dann.', 'Zum Menü', weiter => { if (weiter) weiter(); rahmen.contentWindow[spiel.menue.ruf].menu(); rahmen.contentWindow.focus() });
+    };
+  }
+  const voll = document.getElementById('voll');
+  if (document.fullscreenEnabled) { voll.hidden = false; voll.onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen() }
+  lade();
+} else {
+  document.getElementById('neu').hidden = true;
+  document.getElementById('hinweis').innerHTML = '<p>Dieses Spiel gibt es im Studio nicht.</p><p><a href="./">Zur Übersicht</a></p>';
+}
+</script>
+</body>
+</html>

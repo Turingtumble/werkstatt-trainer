@@ -1,0 +1,1085 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<script>if (top === self) location.replace('spiel.html?s=mondstation')</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mondstation</title>
+<meta name="claude:search" content="Aufbauspiel für den Matheunterricht: Auf einem isometrischen Mondraster baut man eine eigene Station aus Solarfeldern, Akkus, Tanks, Funkmast, Landeplatz, Lager und Labor. Die Werte jedes Moduls rechnet man selbst aus, gebaut wird genau nach dieser Rechnung, und ein simulierter Mondmonat zeigt die Folgen. Dazu Spezialteile und eine Beamer-Ansicht, die Modul-Codes einer Klasse zu einer gemeinsamen Station zusammenfügt.">
+<style>
+:root{
+  --bg:#0d1117;--panel:#161b22;--panel2:#1f2630;--line:#2d3642;--text:#e6edf3;--mut:#9aa7b4;
+  --acc:#f2b84b;--ok:#7cc7a0;--warn:#f0a35e;--blue:#6fb3ff;--pur:#b89cff;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px 12px;cursor:pointer;touch-action:manipulation}
+button:hover{border-color:#4a5666}
+button.pri{background:var(--acc);color:#1a1300;border-color:var(--acc);font-weight:600}
+button:disabled{opacity:.45;cursor:default}
+#app{display:grid;grid-template-columns:230px 1fr 290px;grid-template-rows:auto 1fr;height:100vh;height:100dvh}
+header{grid-column:1/4;display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid var(--line);background:var(--panel);flex-wrap:wrap}
+header h1{font-size:16px;margin:0 8px 0 0;font-weight:650}
+header .sp{flex:1}
+.pill{background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:14px;white-space:nowrap}
+#left,#right{background:var(--panel);overflow:auto;padding:10px}
+#left{border-right:1px solid var(--line)}
+#right{border-left:1px solid var(--line)}
+#mid{position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 30%,#1b2330,#07090d 75%)}
+canvas#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin:14px 0 6px}
+h2:first-child{margin-top:2px}
+.mod{display:flex;align-items:center;gap:8px;width:100%;text-align:left;margin:3px 0;padding:7px 8px}
+.mod .ic{font-size:20px;width:26px;text-align:center}
+.mod small{display:block;color:var(--mut);font-size:12px}
+.mod.sel{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset}
+.mod.lock{opacity:.6}
+.kz{display:grid;grid-template-columns:1fr auto;gap:2px 8px;font-size:14px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);margin-bottom:6px}
+.kz b{font-weight:600}
+.kz .note{grid-column:1/3;color:var(--warn);font-size:13px}
+.kz .ok{color:var(--ok)}
+.bar{grid-column:1/3;height:6px;background:#0b0f14;border-radius:3px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--blue)}
+#tip{position:absolute;left:10px;bottom:10px;right:10px;pointer-events:none;color:var(--mut);font-size:13px;text-shadow:0 1px 2px #000}
+#funk{position:absolute;left:10px;top:10px;max-width:min(520px,90%);background:#0d1117e6;border:1px solid var(--line);border-left:3px solid var(--acc);border-radius:8px;padding:8px 10px;font-size:14px}
+#funk b{color:var(--acc)}
+#funk button{margin-top:6px;padding:4px 10px;font-size:13px}
+#simbar{position:absolute;left:50%;top:10px;transform:translateX(-50%);background:#0d1117e6;border:1px solid var(--line);border-radius:8px;padding:6px 12px;display:none;font-size:14px;min-width:260px;text-align:center}
+.city{border:1px solid var(--line);border-radius:8px;padding:8px;margin:5px 0;background:var(--panel2);font-size:14px}
+.city b{display:block}
+.city small{color:var(--mut)}
+.city button{margin-top:6px;padding:4px 10px;font-size:13px}
+.city.done{border-color:#3d6b55}
+/* Dialog */
+#dlgWrap{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;z-index:10;padding:12px}
+#dlg{background:var(--panel);border:1px solid var(--line);border-radius:12px;max-width:640px;width:100%;max-height:92vh;overflow:auto;padding:16px 18px}
+#dlg h3{margin:0 0 4px;font-size:18px}
+#dlg .sub{color:var(--mut);font-size:14px;margin-bottom:10px}
+#dlg .row{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}
+#dlg .sk{flex:0 0 200px;background:#0b0f14;border:1px solid var(--line);border-radius:8px}
+#dlg .ctl{flex:1;min-width:220px}
+#dlg label{display:block;font-size:14px;margin:6px 0 2px}
+#dlg input[type=range]{width:100%}
+#dlg input[type=number],#dlg input[type=text],#dlg textarea{width:100%;font:inherit;background:#0b0f14;color:var(--text);border:1px solid var(--line);border-radius:6px;padding:7px 8px}
+#dlg textarea{min-height:110px;font-family:ui-monospace,Menlo,Consolas,monospace}
+#dlg .task{background:#0b0f14;border:1px solid var(--line);border-left:3px solid var(--blue);border-radius:6px;padding:8px 10px;margin:10px 0}
+#dlg .hint{display:none;background:#1b1f12;border:1px solid #3c4428;border-radius:6px;padding:8px 10px;margin:6px 0;font-size:14px}
+#dlg .btns{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
+#dlg .opt{display:block;width:100%;text-align:left;margin:5px 0}
+#dlg .fb{margin-top:8px;font-size:14px}
+#dlg table{border-collapse:collapse;width:100%;font-size:14px}
+#dlg td{padding:4px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+.code{font:600 22px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.12em;background:#0b0f14;border:1px dashed var(--acc);border-radius:8px;padding:10px;text-align:center;margin:10px 0}
+.small{font-size:13px;color:var(--mut)}
+.rep li{margin:4px 0}
+.mehr{background:#1b1f12;border:1px solid #4d5a2a;border-left:3px solid var(--acc);border-radius:6px;padding:8px 10px;margin:8px 0}
+.rep .w{color:var(--warn)}
+.rep .g{color:var(--ok)}
+/* Klassenstation */
+#klasse{position:fixed;inset:0;background:#07090d;z-index:20;display:none;flex-direction:column}
+#klasse header{grid-column:auto}
+#klasse .body{flex:1;display:grid;grid-template-columns:320px 1fr;min-height:0}
+#klasse .side{padding:12px;overflow:auto;border-right:1px solid var(--line);background:var(--panel)}
+#klasse textarea{width:100%;min-height:180px;font:15px ui-monospace,Menlo,Consolas,monospace;background:#0b0f14;color:var(--text);border:1px solid var(--line);border-radius:6px;padding:8px}
+#kcv{width:100%;height:100%}
+#kstats{font-size:20px}
+@media (max-width:900px){
+  #app{grid-template-columns:1fr;grid-template-rows:auto 46vh auto auto;height:auto;min-height:100vh}
+  header{grid-column:1}
+  #mid{order:1;height:46vh}
+  #left{order:2;border-right:0}
+  #right{order:3;border-left:0}
+  #klasse .body{grid-template-columns:1fr;grid-template-rows:auto 1fr}
+}
+@media (max-width:900px) and (orientation:landscape){
+  #mid{height:78vh;height:78svh}
+}
+@media (max-width:900px) and (orientation:portrait){
+  #mid{height:46svh}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>🌑 Mondstation</h1>
+    <span class="pill" id="pMat">Material 0</span>
+    <span class="pill" id="pMonat">Mondmonat 0</span>
+    <span class="sp"></span>
+    <button id="bSim" class="pri">▶ Mondmonat abspielen</button>
+    <button id="bCode">🔗 Modul-Code</button>
+    <button id="bKlasse">🖥 Klassenstation</button>
+    <button id="bProto">⚙ Zum Testen</button>
+  </header>
+  <aside id="left">
+    <h2>Module</h2>
+    <div id="pal"></div>
+    <h2>Werkzeug</h2>
+    <button class="mod" id="tAbriss"><span class="ic">🧹</span><span>Abreißen<small>Material kommt zurück</small></span></button>
+    <button class="mod" id="tInfo"><span class="ic">🔍</span><span>Ansehen / umplanen<small>Modul antippen</small></span></button>
+    <h2>Spezialteile</h2>
+    <div id="cities"></div>
+  </aside>
+  <main id="mid">
+    <canvas id="cv"></canvas>
+    <div id="funk"></div>
+    <div id="simbar"></div>
+    <div id="tip"></div>
+  </main>
+  <aside id="right">
+    <h2>Stationsanzeige</h2>
+    <div id="kz"></div>
+    <h2>Ausrüstung aus den Spielen</h2>
+    <div id="ausr" class="small"></div>
+  </aside>
+</div>
+
+<div id="dlgWrap"><div id="dlg"></div></div>
+
+<div id="klasse">
+  <header style="display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid var(--line);background:var(--panel)">
+    <h1 style="font-size:18px;margin:0">🖥 Klassenstation · Ansicht für den Beamer</h1><span class="sp" style="flex:1"></span>
+    <button id="kZu">Schließen</button>
+  </header>
+  <div class="body">
+    <div class="side">
+      <div class="small">Lernende tippen ihren Modul-Code hier ein, oder die Lehrkraft fügt eine Liste ein (ein Code pro Zeile). Es gibt keine Namen, nur Platznummern. Nichts verlässt dieses Gerät.</div>
+      <textarea id="kIn" placeholder="z. B.&#10;S4KM 712X&#10;AB2C 05Q7"></textarea>
+      <div style="display:flex;gap:8px;margin:8px 0;flex-wrap:wrap"><button class="pri" id="kGo">Zusammenfügen</button><button id="kBsp">Beispielklasse</button><button id="kLeer">Leeren</button></div>
+      <div id="kMsg" class="small"></div>
+      <div id="kstats"></div>
+    </div>
+    <div style="position:relative;min-height:300px"><canvas id="kcv"></canvas></div>
+  </div>
+</div>
+
+<script>
+'use strict';
+/* =====================================================================
+   Mondstation · Baumodus: freiwilliges Nebenspiel zum Schulgelände
+   - Grundsatz: Gebaut wird genau nach deiner Rechnung.
+     Man wählt das Design frei (Schieber), rechnet den Bauwert selbst aus,
+     und gebaut wird mit DEM Wert. Fehler zeigen sich als Folge in der Station,
+     nie als rotes Kreuz.
+   - Speichert in localStorage 'sek1-mondstation' (eigener Schlüssel).
+   - Liest Belohnungen aus 'sek1-stand'.belohnungen (Präfix 'mond-') und aus 'mondsprung-belohnungen', schreibt dort nichts.
+   - IDs der Modultypen (solar, akku, tank, mast, pad, kabel, lager, labor, basis,
+     last, relais, kuppel, schild, sprungfeld) sind feste Kennungen: nie umbenennen.
+   ===================================================================== */
+
+const FELD_M = 5;                 // ein Rasterfeld = 5 m
+const NACHT_H = 336;              // Mondnacht ≈ 14 Erdtage = 336 h
+const CREW = 4, AUFENTHALT = 28;  // Crew und Aufenthalt in Tagen
+const WASSER_PP = 4;              // Liter je Person und Tag (Rest kommt aus Recycling)
+const ESSEN_PP = 1.8;             // kg je Person und Tag
+const KW_PRO_M2 = 0.3;            // Solarleistung am Mondtag je m²
+const PAD_MIN_R = 6;              // Lander braucht mindestens 6 m Radius
+const STAUB_FELDER = 3;           // Abstand Landeplatz–Solarfeld in Feldern
+const SKEY = 'sek1-mondstation';
+
+/* ---------- Belohnungen aus den Spielen (nur lesen) ---------- */
+const AUSR = {
+  'mond-rover-fahrtenschreiber': {spiel:'Formel m', name:'Fahrtenschreiber', wirk:'Kabel kosten nur die Hälfte (der Rover kennt die Wege).'},
+  'mond-rover-getriebe':         {spiel:'Formel m', name:'Kraterrand-Getriebe', wirk:'Der Rover bringt je Mondmonat 10 Material mehr.'},
+  'mond-rover-reichweite':       {spiel:'Formel m', name:'Akku-Reichweite', wirk:'Der Rover findet Eis: 150 L Wasser je Mondmonat.'},
+  'mond-modulbau-bauplan':       {spiel:'Blockwelt', name:'Bauplan', wirk:'Der Bauplatz wird größer (äußerer Ring frei).'},
+  'mond-modulbau-drehen':        {spiel:'Blockwelt', name:'Alle Bauaufträge', wirk:'Abreißen gibt das ganze Material zurück.'},
+  'mond-modulbau-zisterne':      {spiel:'Blockwelt', name:'Wassertank', wirk:'Wassertank kostet 2 Material weniger.'},
+  'mond-modulbau-wachturm':      {spiel:'Blockwelt', name:'Funkmast', wirk:'Funkmast kostet 2 Material weniger.'},
+  'mond-modulbau-mosaikplatz':   {spiel:'Blockwelt', name:'Landeplatz', wirk:'Landeplatz kostet 2 Material weniger.'},
+  'mond-modulbau-fackelweg':     {spiel:'Blockwelt', name:'Kabel und Licht', wirk:'Die ersten 5 Kabel sind gratis.'},
+  'mond-modulbau-schmiede':      {spiel:'Blockwelt', name:'Ziegelofen', wirk:'Ersatzplatten kosten 1 Material weniger.'},
+  'mond-modulbau-bewaesserung':  {spiel:'Blockwelt', name:'Pumpstation', wirk:'Wasser-Recycling: Die Crew braucht 10 % weniger Wasser.'},
+  'mond-modulbau-schatzkarte':   {spiel:'Blockwelt', name:'Vermessung', wirk:'Der Rover kennt die Fundstellen: 5 Material mehr je Mondmonat.'},
+  'mond-modulbau-glashaendler':  {spiel:'Blockwelt', name:'Gewächshaus', wirk:'Frisches Gemüse: Vorräte reichen 2 Tage länger.'},
+  'mond-modulbau-spiegeltor':    {spiel:'Blockwelt', name:'Luftschleuse', wirk:'Schutzkuppel kostet 2 Material weniger.'},
+  'mond-modulbau-bergtreppe':    {spiel:'Blockwelt', name:'Pflanzbeete', wirk:'Noch mehr Frisches: Vorräte reichen 2 Tage länger.'},
+  'mond-modulbau-schluchtbruecke':{spiel:'Blockwelt', name:'Verbindungsgang', wirk:'Das Basismodul funkt 1 Feld weiter.'},
+  'mond-modulbau-pyramidendach': {spiel:'Blockwelt', name:'Schutzdach', wirk:'Das Dach fängt je Mondmonat einen Mikrometeoriten ab.'},
+  'mond-sprung-proben':          {spiel:'Mondsprung', name:'Kraterproben', wirk:'Das Labor wertet 50 % mehr Daten aus.'},
+  'mond-sprung-modul':           {spiel:'Mondsprung', name:'Sprungmodul', wirk:'Du kannst Sprungfelder bauen. Und der Rover springt über Kraterränder: 5 Material mehr je Mondmonat.'},
+  'mond-sprung-lampe':           {spiel:'Mondsprung', name:'Flutlicht', wirk:'Der Rover sucht auch in der Mondnacht: 5 Material mehr je Mondmonat.'},
+  'mond-ball-feinsteuerung':     {spiel:'Querpass', name:'Feinsteuerung', wirk:'Der Rover putzt Staub präzise: Staubverlust an Solarfeldern halbiert.'},
+  'mond-ball-bandenvisier':      {spiel:'Querpass', name:'Bandenvisier', wirk:'Funk über Reflexion: Funkmast reicht 1 Feld weiter.'}
+};
+let MONDSPRUNG = {};               // kommt von der Mond-Mission mit, falls der Browser hier nichts speichert
+function leseBelohnungen(){
+  const b = {};
+  // Mondsprung führt seine Ergebnisse je Abschnitt: Zahl der Proben unter 'mond-sprung-proben-s1' bis '-s4' und 'mond-sprung-modul'
+  let r = {}; try{ r = JSON.parse(localStorage.getItem('mondsprung-belohnungen')||'{}')||{}; }catch(e){}
+  r = Object.assign({}, MONDSPRUNG, r);
+  if([1,2,3,4].some(i=>r['mond-sprung-proben-s'+i]>0)) b['mond-sprung-proben']=true;
+  if('mond-sprung-proben-s3' in r) b['mond-sprung-lampe']=true;
+  if(r['mond-sprung-modul']) b['mond-sprung-modul']=true;
+  try{ const s = JSON.parse(localStorage.getItem('sek1-stand')||'{}'); if(s && s.belohnungen) for(const k in s.belohnungen) if(s.belohnungen[k] && k.indexOf('mond-')===0) b[k]=true; }catch(e){}
+  for(const k in (ST.testAusr||{})) if(ST.testAusr[k]) b[k]=true;   // Schalter zum Testen
+  return b;
+}
+let HAT = {};
+
+/* ---------- Spezialteile. Die Kennungen (chester, doetinchem …) stehen in gespeicherten Ständen: nie umbenennen ---------- */
+const STAEDTE = [
+  {id:'chester', teil:'last', text:'Der Lastmanager lässt nachts nur so viel Strom durch, wie der Akku hergibt.'},
+  {id:'doetinchem', teil:'relais', text:'Das Funkrelais verlängert den Funk. Seine Reichweite hängt linear von der Höhe ab.'},
+  {id:'nimes', teil:'kuppel', text:'Die Kuppel aus Mondstein-Platten schützt die Crew vor Strahlung. Ab dann gehört sie zu einer landebereiten Station dazu.'},
+  {id:'montevideo', teil:'schild', text:'Kleine Meteoriten treffen ab und zu ein Modul. Mit Ersatzplatten flickst du die Löcher. Ab dann musst du mit Treffern rechnen.'}
+];
+
+/* ---------- Hilfen ---------- */
+const $ = s => document.querySelector(s);
+const r1 = x => Math.round(x*10)/10;
+const fmt = (x,d=1) => (Math.round(x*Math.pow(10,d))/Math.pow(10,d)).toLocaleString('de-DE');
+const num = s => { if(s===null||s===undefined) return NaN; s=String(s).trim().replace(/\s/g,'').replace(',','.'); return s===''?NaN:Number(s); };
+const genau = (E,T) => T<=0 ? 0 : Math.max(0, Math.min(100, Math.round(100 - 100*Math.abs(E-T)/T)));
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+
+/* ---------- Modultypen ---------- */
+/* Jeder Typ: name, ic, w,h, last (kW Verbrauch, braucht Strom), frei ('grund'|'werkstatt'|Stadt-ID),
+   warum (Warum-Frage zur Freischaltung, M2), par (freie Design-Schieber), aufgabe(p,ctx), T(p,ctx) richtiger Wert,
+   einheit, happen (Wissenshappen ohne Lösung), bau(p,E,ctx) → {kosten, ...Wirkung}, info(m) → Zeilen */
+const TYP = {
+  basis:{name:'Basismodul', ic:'🏠', w:2,h:2, last:3, frei:'fest', kosten:0},
+  solar:{name:'Solarfeld', ic:'🔆', w:2,h:2, last:0, frei:'grund',
+    kurz:'Strom am Mondtag',
+    par:[{k:'a',l:'Länge der Paneelfläche',min:2,max:8,step:0.5,def:5,u:'m'},{k:'b',l:'Breite',min:2,max:6,step:0.5,def:4,u:'m'}],
+    aufgabe:p=>`Der Zuschnitt der Paneele richtet sich nach deiner Rechnung. Wie groß ist die Fläche in m²?`,
+    T:p=>p.a*p.b, einheit:'m²',
+    happen:'Ein Rechteck hat die Fläche Länge mal Breite. Kommazahlen: erst ohne Komma rechnen, dann Stellen zählen.',
+    bau(p,E){ const T=p.a*p.b, flaeche=Math.min(E,T); return {kosten:2+Math.ceil(E/4), flaeche, verschnitt:Math.max(0,E-T), luecke:Math.max(0,T-E)}; },
+    info(m){ const L=[`Rahmen ${fmt(m.p.a)} m × ${fmt(m.p.b)} m, zugeschnitten: ${fmt(m.E)} m²`];
+      if(m.b.luecke>0) L.push(`⚠ Im Rahmen bleibt Platz frei: ${fmt(m.b.luecke)} m² ohne Paneel.`);
+      if(m.b.verschnitt>0) L.push(`⚠ Es wurden ${fmt(m.b.verschnitt)} m² mehr zugeschnitten, als in den Rahmen passen. Das Material ist weg.`);
+      return L; },
+    warum:{q:'Warum liefert ein Solarfeld auf dem Mond nur die Hälfte der Zeit Strom?', o:['Weil Mondtag und Mondnacht je etwa 14 Erdtage dauern.','Weil der Mond kein Wetter hat.','Weil Mondstaub Strom schluckt.'], ok:0, erk:'Der Mond dreht sich in etwa 28 Tagen einmal um sich selbst: 14 Tage Licht, 14 Tage Dunkel.'}},
+  akku:{name:'Akku', ic:'🔋', w:1,h:1, last:0, frei:'grund',
+    kurz:'Strom durch die Mondnacht',
+    par:[],
+    aufgabe:(p,c)=>`Nachts braucht deine Station gerade <b>${fmt(c.nacht)} kW</b> (ohne Solarstrom). Die Mondnacht dauert etwa 14 Erdtage. Wie viele kWh soll dieser Akku speichern? (Mehrere Akkus addieren sich.)`,
+    T:(p,c)=>Math.max(0,c.nacht*NACHT_H - c.akkuSchon), einheit:'kWh',
+    happen:'Energie = Leistung mal Zeit. kW mal Stunden ergibt kWh. Ein Tag hat 24 Stunden.',
+    bau(p,E){ return {kosten:2+Math.ceil(E/250), kap:E}; },
+    info(m){ return [`Gebaut für ${fmt(m.E,0)} kWh.`]; },
+    warum:{q:'Warum braucht die Station einen Akku, obwohl das Solarfeld genug Strom liefert?', o:['Weil nachts 14 Erdtage lang kein Solarstrom kommt.','Weil Solarstrom zu stark ist.','Weil der Rover sonst nicht fährt.'], ok:0, erk:'Was tagsüber übrig bleibt, muss für die lange Nacht gespeichert werden.'}},
+  kabel:{name:'Kabel', ic:'〰️', w:1,h:1, last:0, frei:'grund', kurz:'verbindet Module', ohneRechnung:true},
+  tank:{name:'Wassertank', ic:'🛢', w:1,h:1, last:0, frei:'werkstatt',
+    kurz:'Wasser für die Crew',
+    par:[{k:'form',l:'Form',typ:'wahl',o:['Zylinder','Quader'],def:0},
+         {k:'r',l:'Radius',min:0.3,max:1.2,step:0.05,def:0.6,u:'m',nur:0},
+         {k:'a',l:'Länge',min:0.4,max:2,step:0.1,def:0.8,u:'m',nur:1},{k:'b',l:'Breite',min:0.4,max:2,step:0.1,def:0.6,u:'m',nur:1},
+         {k:'h',l:'Höhe',min:0.4,max:2,step:0.1,def:1,u:'m'}],
+    aufgabe:()=>`Die Versorgungsrakete füllt genau so viel Wasser ein, wie du ausrechnest. Wie viele Liter fasst der Tank? (1 m³ = 1000 L) Die Crew braucht ${Math.round(CREW*AUFENTHALT*WASSER_PP*(HAT['mond-modulbau-bewaesserung']?0.9:1))} L für ${AUFENTHALT} Tage.`,
+    T:p=>(p.form===0?Math.PI*p.r*p.r*p.h:p.a*p.b*p.h)*1000, einheit:'L',
+    happen:'Zylinder: Grundfläche π·r² mal Höhe. Quader: Länge mal Breite mal Höhe. Danach m³ in Liter umrechnen.',
+    bau(p,E){ const T=this.T(p); return {kosten:3+Math.ceil(T/300), wasser:Math.min(E,T), ueberlauf:Math.max(0,E-T)}; },
+    info(m){ const L=[`Fassungsvermögen nach Bauzeichnung, befüllt nach deiner Rechnung: ${fmt(m.E,0)} L`];
+      if(m.b.ueberlauf>0) L.push(`⚠ Beim Befüllen liefen ${fmt(m.b.ueberlauf,0)} L über.`); return L; },
+    warum:{q:'Warum kann man Wasser nicht einfach bei jeder Landung frisch mitbringen?', o:['Jedes Kilogramm mehr macht Start und Landung schwerer und teurer.','Wasser gefriert im Raumschiff immer.','Wasser darf nicht in Raketen.'], ok:0, erk:'Masse ist in der Raumfahrt das Teuerste. Ein guter Tank spart Fracht.'}},
+  mast:{name:'Funkmast', ic:'📡', w:1,h:1, last:0.5, frei:'werkstatt',
+    kurz:'Funk für Labor und Rover',
+    par:[{k:'h',l:'Masthöhe',min:4,max:20,step:1,def:12,u:'m'},{k:'a',l:'Abstand der Seilanker vom Fuß',min:3,max:12,step:1,def:5,u:'m'}],
+    aufgabe:p=>`Die Abspannseile werden nach deiner Rechnung abgelängt. Wie lang muss ein Seil von der Mastspitze bis zum Anker sein? (auf 0,1 m)`,
+    T:p=>Math.sqrt(p.h*p.h+p.a*p.a), einheit:'m',
+    happen:'Mast, Boden und Seil bilden ein rechtwinkliges Dreieck. Das Seil ist die längste Seite: a² + b² = c².',
+    bau(p,E){ const T=this.T(p); let hEff=p.h, wackel=false;
+      if(E < T-0.15){ hEff = E>p.a ? Math.sqrt(E*E-p.a*p.a) : 0; }
+      else if(E > T+0.15){ wackel=true; }
+      return {kosten:2+Math.ceil(p.h/3)+Math.ceil(E/6), hEff, wackel}; },
+    info(m){ const L=[`Mast ${m.p.h} m, Seile ${fmt(m.E)} m, Anker ${m.p.a} m vom Fuß`, `Funkradius ${fmt(funkRadius(m),0)} Felder`];
+      if(m.b.hEff<m.p.h-0.05) L.push(m.b.hEff<=0?'⚠ Die Seile reichen nicht bis zum Boden. Der Mast liegt.':`⚠ Die Seile ziehen den Mast schief. Er steht nur noch ${fmt(m.b.hEff)} m hoch.`);
+      if(m.b.wackel) L.push('⚠ Die Seile hängen durch. Der Mast wackelt, ein Drittel der Funksprüche geht verloren.');
+      return L; },
+    warum:{q:'Warum reicht Funk auf dem Mond von einem hohen Mast weiter?', o:['Der Mond ist gekrümmt; von oben sieht man weiter über den Horizont.','Oben ist die Luft dünner.','Hohe Masten bekommen mehr Strom.'], ok:0, erk:'Funk braucht Sichtverbindung. Der Mond ist klein und stark gekrümmt, der Horizont ist nah.'}},
+  pad:{name:'Landeplatz', ic:'🛬', w:3,h:3, last:0, frei:'werkstatt',
+    kurz:'Hier landet die Crew',
+    par:[{k:'r',l:'Radius des runden Landeplatzes',min:4,max:7.5,step:0.5,def:7,u:'m'}],
+    aufgabe:p=>`Bestellt werden genau so viele m² Bodenplatten, wie du ausrechnest. Wie groß ist die Fläche? Der Lander braucht mindestens ${PAD_MIN_R} m Radius. Halte ${STAUB_FELDER} Felder (${STAUB_FELDER*FELD_M} m) Abstand zu Solarfeldern, sonst schmirgelt der Staub.`,
+    T:p=>Math.PI*p.r*p.r, einheit:'m²',
+    happen:'Kreisfläche: π mal Radius mal Radius. π ist etwa 3,14.',
+    bau(p,E){ const T=this.T(p), fl=Math.min(E,T); return {kosten:Math.ceil(E/15), rEff:Math.sqrt(fl/Math.PI), rest:Math.max(0,E-T)}; },
+    info(m){ const L=[`Geplant: Radius ${fmt(m.p.r)} m. Platten verlegt für ${fmt(Math.PI*m.b.rEff*m.b.rEff,0)} m²`];
+      if(m.b.rEff < m.p.r-0.05) L.push(`⚠ Die Platten reichen nur bis ${fmt(m.b.rEff)} m Radius.`);
+      if(m.b.rest>0) L.push(`⚠ ${fmt(m.b.rest,0)} m² Platten blieben übrig.`); return L; },
+    warum:{q:'Warum braucht man auf dem Mond einen befestigten Landeplatz?', o:['Der Triebwerksstrahl schleudert Staub und Steine mit hoher Geschwindigkeit weg.','Damit die Crew den Weg findet.','Weil der Boden sonst nachgibt wie Schnee.'], ok:0, erk:'Ohne Luft bremst nichts den Staub. Er fliegt weit und schmirgelt alles, was in der Nähe steht.'}},
+  lager:{name:'Vorratslager', ic:'📦', w:1,h:1, last:0.5, frei:'werkstatt',
+    kurz:'Nahrung für die Crew',
+    par:[{k:'res',l:'Sicherheitsreserve',min:0,max:30,step:5,def:10,u:'%'}],
+    aufgabe:p=>`Die Crew (${CREW} Personen) isst ${fmt(ESSEN_PP)} kg je Person und Tag, sie bleibt ${AUFENTHALT} Tage. Dazu kommt deine Reserve von ${p.res} %. Wie viele kg Nahrung werden eingelagert?`,
+    T:p=>CREW*ESSEN_PP*AUFENTHALT*(1+p.res/100), einheit:'kg',
+    happen:'Erst ausrechnen, was alle zusammen an einem Tag brauchen, dann mal die Tage. Eine Reserve von 10 % heißt: mal 1,1.',
+    bau(p,E){ return {kosten:2+Math.ceil(E/150), kg:E}; },
+    info(m){ return [`Eingelagert: ${fmt(m.E,0)} kg (reicht ${fmt(m.E/(CREW*ESSEN_PP),1)} Tage)`]; },
+    warum:{q:'Warum plant man eine Reserve ein, statt genau so viel zu liefern, wie gebraucht wird?', o:['Die nächste Lieferung kann sich verspäten.','Reserven sind billiger.','Damit das Lager voll aussieht.'], ok:0, erk:'Auf dem Mond kann man nicht nachkaufen. Eine Reserve deckt Verspätungen ab, kostet aber Masse.'}},
+  labor:{name:'Labor', ic:'🔬', w:1,h:1, last:2, frei:'werkstatt',
+    kurz:'Forschung, braucht Funk',
+    par:[],
+    probe:true,
+    aufgabe:p=>`Der Rover hat Proben gebracht. Eisengehalt in %: <b>${p.proben.map(x=>fmt(x)).join(' · ')}</b>. Das Messgerät wird auf den Mittelwert geeicht, den du ausrechnest. (auf 0,1)`,
+    T:p=>p.proben.reduce((s,x)=>s+x,0)/p.proben.length, einheit:'%',
+    happen:'Mittelwert: alle Werte addieren und durch die Anzahl der Werte teilen.',
+    bau(p,E){ const T=this.T(p); return {kosten:6, qual:Math.max(0,100-Math.round(25*Math.abs(E-T)))}; },
+    info(m){ const L=[`Geeicht auf ${fmt(m.E)} %. Datenqualität ${m.b.qual} %`]; if(m.b.qual<100) L.push('⚠ Die Eichung weicht ab. Die Messwerte sind verschoben.'); return L; },
+    warum:{q:'Warum eicht man ein Messgerät auf den Mittelwert vieler Proben statt auf eine einzelne?', o:['Einzelne Proben streuen; der Mittelwert gleicht Zufälle aus.','Der Mittelwert ist immer die größte Zahl.','Weil eine Probe zu klein ist zum Messen.'], ok:0, erk:'Gestein ist unterschiedlich. Erst viele Proben zusammen zeigen, was typisch ist.'}},
+  /* ---- Spezialteile ---- */
+  last:{name:'Lastmanager', ic:'🎛', w:1,h:1, last:0, frei:'chester',
+    kurz:'Nachts nur so viel Strom, wie der Akku hergibt',
+    par:[],
+    aufgabe:(p,c)=>`Der Lastmanager begrenzt nachts die Leistung auf L kW und schaltet zuerst das Labor ab. Dein Akku speichert <b>${fmt(c.akku,0)} kWh</b>, die Nacht dauert ${NACHT_H} h. Stelle die Gleichung ${fmt(c.akku,0)} = L · ${NACHT_H} auf und löse nach L. Auf welche Grenze L (kW, auf 0,1) stellst du ein?`,
+    T:(p,c)=>c.akku/NACHT_H, einheit:'kW',
+    happen:'Wenn Energie = Leistung · Zeit, dann Leistung = Energie : Zeit.',
+    bau(p,E){ return {kosten:5, grenze:E}; },
+    info(m){ return [`Nachtgrenze ${fmt(m.E)} kW. Was darüber liegt, wird nachts abgeschaltet (Labor zuerst).`]; }},
+  relais:{name:'Funkrelais', ic:'📶', w:1,h:1, last:0.3, frei:'doetinchem',
+    kurz:'verlängert den Funk',
+    par:[{k:'h',l:'Höhe des Relais',min:1,max:8,step:1,def:4,u:'m'}],
+    aufgabe:p=>`Für das Relais gilt: Reichweite r(h) = 0,5 · h + 2 (in Feldern). Die Antenne wird auf die Reichweite ausgerichtet, die du ausrechnest. Wie groß ist r bei h = ${p.h} m?`,
+    T:p=>0.5*p.h+2, einheit:'Felder',
+    happen:'Setze die Höhe für h ein: erst mal 0,5, dann plus 2.',
+    bau(p,E){ const T=this.T(p); return {kosten:4, radius:Math.min(E,T), flackert:E>T+0.05}; },
+    info(m){ const L=[`Ausgerichtet auf ${fmt(m.E)} Felder. Wirkt nur, wenn das Relais selbst Funk hat.`]; if(m.b.flackert) L.push('⚠ Die Antenne zielt über die Reichweite hinaus. Am Rand flackert die Verbindung.'); if(m.E<this.T(m.p)-0.05) L.push('⚠ Die Antenne ist zu kurz ausgerichtet.'); return L; }},
+  kuppel:{name:'Schutzkuppel', ic:'⛺', w:2,h:2, last:0.5, frei:'nimes',
+    kurz:'Strahlenschutz für die Crew',
+    par:[{k:'r',l:'Radius der Halbkugel',min:3,max:7,step:0.5,def:4,u:'m'}],
+    aufgabe:p=>`Die Kuppel ist eine Halbkugel aus Regolith-Platten. Platten werden nach deiner Rechnung gepresst. Wie viele m² Oberfläche hat die Halbkugel? (Die Kugel hat 4·π·r²)`,
+    T:p=>2*Math.PI*p.r*p.r, einheit:'m²',
+    happen:'Eine Halbkugel hat die halbe Kugeloberfläche. Den Boden braucht man nicht.',
+    bau(p,E){ const T=this.T(p); return {kosten:4+Math.ceil(E/20), dicht:Math.min(100,Math.round(100*E/T))}; },
+    info(m){ const L=[`Halbkugel r = ${fmt(m.p.r)} m, Platten für ${fmt(m.E,0)} m², Schutz ${m.b.dicht} %`]; if(m.b.dicht<100) L.push('⚠ Die Platten reichen nicht ganz um die Kuppel. Es bleibt eine Lücke.'); return L; }},
+  schild:{name:'Ersatzplatten', ic:'🛡', w:1,h:1, last:0, frei:'montevideo',
+    kurz:'gegen Mikrometeoriten',
+    par:[],
+    aufgabe:(p,c)=>`Jedes Modul wird pro Mondmonat mit 5 % Wahrscheinlichkeit von einem Mikrometeoriten getroffen. Deine Station hat gerade <b>${c.anzahl} Module</b> (ohne Kabel). Wie viele Treffer erwartest du pro Mondmonat? Für jeden erwarteten Treffer wird eine Ersatzplatte gepresst (aufgerundet).`,
+    T:(p,c)=>c.anzahl*0.05, einheit:'Treffer',
+    happen:'Erwartungswert = Anzahl mal Wahrscheinlichkeit. 5 % ist 0,05.',
+    bau(p,E){ return {kosten:3+Math.ceil(Math.max(0,E)), platten:Math.ceil(Math.max(0,E))}; },
+    info(m){ return [`${m.b.platten} Ersatzplatten auf Lager. Pro Treffer wird eine verbraucht.`]; }},
+  sprungfeld:{name:'Sprungfeld', ic:'⏫', w:1,h:1, last:0, frei:'mondsprung',
+    kurz:'wirft deinen Androiden hoch',
+    par:[{k:'h',l:'Sprunghöhe auf der Erde',min:0.5,max:1.5,step:0.25,def:1.25,u:'m'}],
+    aufgabe:p=>`Auf der Erde würde das Feld den Androiden <b>${fmt(p.h,2)} m</b> hoch werfen. Der Mond zieht nur ein Sechstel so stark an, deshalb fliegt er hier 6-mal so hoch. Auf wie viele Meter stellst du das Feld ein?`,
+    T:p=>6*p.h, einheit:'m',
+    happen:'Rechne erst die ganzen Meter mal 6, dann den Rest hinter dem Komma mal 6, und zähle beides zusammen.',
+    bau(p,E){ const T=this.T(p), hart=E>T+0.05; return {kosten:6, hoehe:hart?T/2:E, hart}; },
+    info(m){ const L=[`Eingestellt auf ${fmt(m.E,2)} m. Der Android fliegt ${fmt(m.b.hoehe,2)} m hoch.`]; if(m.b.hart) L.push('⚠ Die Feder ist zu hart eingestellt und gibt kaum nach. Er fliegt nur halb so hoch wie möglich.'); return L; }}
+};
+/* ---------- „Hier geht mehr“: Folge sehen + Hinweis auf bessere Lösung (Hannes, 21.12.2026) ----------
+   Der Fehler wirkt weiter als Folge. Zusätzlich nennt die Station, WAS besser ginge (Vorteil in Zahlen)
+   und WO man das Werkzeug dafür bekommt. Die Lösung selbst wird nie genannt.
+   Die Themen sind beim Einbau auf echte Fachräume/Stufen abzubilden. */
+const WERKZEUG = {
+  solar:'Werkstatt in der Schule, Thema „Flächen“',
+  akku:'Werkstatt in der Schule, Thema „Energie = Leistung · Zeit“',
+  tank:'Werkstatt in der Schule, Thema „Körper und Volumen“',
+  mast:'Werkstatt in der Schule, Thema „Satz des Pythagoras“',
+  pad:'Werkstatt in der Schule, Thema „Kreis“',
+  lager:'Werkstatt in der Schule, Thema „Prozent und Dreisatz“',
+  labor:'Werkstatt in der Schule, Thema „Mittelwert“',
+  last:'Werkstatt in der Schule, Thema „Gleichungen“',
+  relais:'Werkstatt in der Schule, Thema „Lineare Funktionen“',
+  kuppel:'Werkstatt in der Schule, Thema „Kugel“',
+  schild:'Werkstatt in der Schule, Thema „Wahrscheinlichkeit“',
+  sprungfeld:'Werkstatt in der Schule, Thema „Dezimalzahlen“'
+};
+function potenzial(m,K){
+  const t=TYP[m.typ]; if(!t.bau||m.typ==='kabel') return null;
+  const T=t.T? t.T(m.p,{nacht:K.lastNacht,akku:K.akku,akkuSchon:0,anzahl:K.anzahl}) : 0;
+  const matSpar=(E1,E2)=>Math.max(0, kosten(m.typ,t.bau(m.p,E1,{}))-kosten(m.typ,t.bau(m.p,E2,{})));
+  let v=null;
+  if(['solar','tank','pad','lager','kuppel'].includes(m.typ) && T>0 && Math.abs(m.E-T)/T<0.015) return null;   // Rundung ist kein Fehler
+  switch(m.typ){
+    case 'solar': if(m.b.luecke>0.05) v=`Mit passendem Zuschnitt liefert das Feld ${fmt(m.b.luecke*KW_PRO_M2)} kW mehr, ohne neuen Rahmen.`;
+      else if(m.b.verschnitt>0.05){ const k=matSpar(m.E,T); v=`Richtig gerechnet fällt kein Verschnitt an${k?`, das spart ${fmt(k)} Material`:''}.`; } break;
+    case 'akku': {
+      if(K.nachtTage<14-0.001 && K.ladung>=K.akku-0.5 && K.akku>0) v=`Richtig für die Nacht ausgelegt hält die Station alle 14 Nachttage durch, also ${fmt(14-K.nachtTage)} Tage länger als jetzt.`;
+      else if(K.ladung<K.akku-0.5 && K.akku>0){ const moegl=Math.min(14,K.akku/Math.max(0.01,K.lastNacht)/24); if(moegl>K.nachtTage+0.05) v=`Der Akku wird tagsüber nur zu ${fmt(100*K.ladung/K.akku,0)} % voll. Mit mehr Solarstrom käme er ${fmt(moegl-K.nachtTage)} Tage weiter durch die Nacht.`; }
+      else if(m.T>0 && m.E>m.T*1.3){ const k=matSpar(m.E,m.T); if(k>0) v=`Der Akku ist deutlich größer, als die Station beim Bau brauchte. Genau gerechnet hättest du ${fmt(k)} Material für andere Module.`; }
+      break; }
+    case 'tank': if(m.b.ueberlauf>0.5) v=`${fmt(m.b.ueberlauf,0)} L laufen über. Wer das Volumen genau kennt, weiß, ob der Tank für die Crew reicht, und bestellt nur, was hineinpasst.`;
+      else if(T-m.E>0.5) v=`Der Tank fasst mehr, als befüllt wurde: ${fmt(T-m.E,0)} L mehr Wasser ohne neuen Tank.`; break;
+    case 'mast': { if(m.b.hEff<m.p.h-0.05){ const mehr=m.p.h/2-m.b.hEff/2; v=`Mit passenden Seilen steht der Mast gerade und funkt ${fmt(mehr)} Felder weiter.`; }
+      else if(m.b.wackel) v='Mit straff gespannten Seilen kommen alle Funksprüche an statt nur zwei Drittel.'; break; }
+    case 'pad': if(m.b.rEff<m.p.r-0.05) v=`Mit genug Platten wird der Landeplatz ${fmt(m.p.r-m.b.rEff)} m größer im Radius.`;
+      else if(m.b.rest>0.5){ const k=matSpar(m.E,T); v=`${fmt(m.b.rest,0)} m² Platten liegen übrig${k?`, genau gerechnet sparst du ${fmt(k)} Material`:''}.`; } break;
+    case 'lager': if(m.E<T-0.5) v=`Mit der geplanten Reserve reichen die Vorräte ${fmt((T-m.E)/(CREW*ESSEN_PP))} Tage länger.`;
+      else if(m.E>T+0.5) v=`Es liegen ${fmt(m.E-T,0)} kg mehr im Lager als geplant. Das macht die Versorgungslandung schwerer.`; break;
+    case 'labor': if(m.b.qual<95) v=`Genau geeicht steigt die Datenqualität um ${100-m.b.qual} Prozentpunkte.`; break;
+    case 'last': if(m.E>T+0.05 && K.nachtTage<14-0.001) v=`Die Nachtgrenze ist höher, als der Akku hergibt. Richtig eingestellt hält die Station ${fmt(14-K.nachtTage)} Tage länger durch.`;
+      else if(m.E<T-0.05) v='Die Nachtgrenze ist niedriger als nötig. Richtig eingestellt läuft das Labor nachts länger.'; break;
+    case 'relais': if(m.E<T-0.05) v=`Richtig ausgerichtet reicht das Relais ${fmt(T-m.E)} Felder weiter.`; else if(m.b.flackert) v='Richtig ausgerichtet flackert die Verbindung am Rand nicht mehr.'; break;
+    case 'kuppel': if(m.b.dicht<100) v=`Mit genug Platten schließt sich die Kuppel: ${100-m.b.dicht} Prozentpunkte mehr Strahlenschutz.`; break;
+    case 'schild': if(Math.ceil(Math.max(0,T))>Math.ceil(Math.max(0,m.E))) v='Bei dieser Stationsgröße sind mehr Treffer zu erwarten, als Ersatzplatten bereitliegen.'; break;
+    case 'sprungfeld': if(m.b.hoehe<T-0.05) v=`Richtig eingestellt wirft das Feld ${fmt(T-m.b.hoehe,2)} m höher.`; break;
+  }
+  return v ? {modul:m, vorteil:v, wo:WERKZEUG[m.typ]} : null;
+}
+function allePotenziale(K){ return ST.module.map(m=>potenzial(m,K)).filter(Boolean); }
+
+const PALETTE = ['solar','akku','kabel','tank','mast','pad','lager','labor','last','relais','kuppel','schild','sprungfeld'];
+
+/* ---------- Zustand ---------- */
+const N = 14;   // Rastergröße
+let ST;
+function neuerStand(){
+  return {v:1, material:90, monat:0, module:[{id:1,typ:'basis',x:6,y:6,w:2,h:2,p:{},E:0,b:{}}], nid:2,
+    frei:{solar:1,akku:1,kabel:1}, reisen:{}, testAusr:{}, platz:'', funkGelesen:0, bereit:false, log:[]};
+}
+function laden(){
+  try{ const s=JSON.parse(localStorage.getItem(SKEY)||'null'); if(s && s.v===1 && Array.isArray(s.module)){ ST=Object.assign(neuerStand(),s); return; } }catch(e){}
+  ST=neuerStand();
+}
+function speichern(){ try{ localStorage.setItem(SKEY, JSON.stringify(ST)); }catch(e){} }
+
+/* Gelände: Krater (unbebaubar) und Rover-Gebiet, fest per Startwert */
+const KRATER = new Set(['2,3','3,3','2,4','10,2','11,2','11,3','3,10','3,11','4,11','11,11']);
+const ROVER = {x:1,y:12};
+function bauplatzFrei(x,y){
+  if(x<0||y<0||x>=N||y>=N) return false;
+  if(!HAT['mond-modulbau-bauplan'] && (x<1||y<1||x>=N-1||y>=N-1)) return false;
+  return !KRATER.has(x+','+y) && !(x===ROVER.x&&y===ROVER.y);
+}
+function modulAuf(x,y){ return ST.module.find(m=>x>=m.x&&x<m.x+m.w&&y>=m.y&&y<m.y+m.h); }
+function passt(x,y,w,h){ for(let i=0;i<w;i++)for(let j=0;j<h;j++){ if(!bauplatzFrei(x+i,y+j)||modulAuf(x+i,y+j)) return false; } return true; }
+
+/* ---------- Berechnung der Station ---------- */
+function mitte(m){ return {x:m.x+m.w/2, y:m.y+m.h/2}; }
+function funkRadius(m){
+  if(m.typ==='basis') return 2.5 + (HAT['mond-modulbau-schluchtbruecke']?1:0);
+  if(m.typ==='mast') return m.b.hEff<=0 ? 0 : 1.5 + m.b.hEff/2 + (HAT['mond-ball-bandenvisier']?1:0);
+  if(m.typ==='relais') return m.b.radius;
+  return 0;
+}
+function berechne(){
+  const M = ST.module;
+  // Stromnetz: Breitensuche über belegte Felder ab dem Basismodul (4er-Nachbarschaft)
+  const netz = new Set(); const basis = M.find(m=>m.typ==='basis');
+  const q=[basis]; netz.add(basis.id);
+  while(q.length){ const m=q.shift();
+    for(let i=-1;i<=m.w;i++)for(let j=-1;j<=m.h;j++){
+      const rand=(i===-1||i===m.w)!==(j===-1||j===m.h); if(!rand) continue;
+      const n=modulAuf(m.x+i,m.y+j); if(n && !netz.has(n.id) && n.typ!=='pad' && n.typ!=='tank'){ netz.add(n.id); q.push(n); } } }
+  // Funk: Basis sendet, Mast/Relais leiten weiter, wenn sie selbst in Reichweite sind
+  const sender=[basis]; const funkIds=new Set([basis.id]);
+  let neu=true;
+  while(neu){ neu=false;
+    for(const m of M){ if(funkIds.has(m.id)) continue;
+      const c=mitte(m);
+      const drin = sender.some(s=>{ const r=funkRadius(s); const d=Math.hypot(c.x-mitte(s).x,c.y-mitte(s).y); return r>0 && d<=r+0.01; });
+      if(drin && (m.typ==='mast'||m.typ==='relais') && (netz.has(m.id))){ funkIds.add(m.id); sender.push(m); neu=true; }
+    } }
+  const inFunk = (x,y)=>sender.some(s=>{ const r=funkRadius(s); return r>0 && Math.hypot(x-mitte(s).x,y-mitte(s).y)<=r+0.01; });
+  const roverKontakt = inFunk(ROVER.x+0.5, ROVER.y+0.5);
+  const wackelt = sender.some(s=>s.typ==='mast'&&s.b.wackel) ? 0.67 : 1;
+
+  // Staub vom Landeplatz
+  const pads = M.filter(m=>m.typ==='pad');
+  let strom=0, staubVerlust=0, solarNetz=0, solarAus=0;
+  for(const m of M) if(m.typ==='solar'){
+    let kw = m.b.flaeche*KW_PRO_M2;
+    const c=mitte(m); let nah=false;
+    for(const p of pads){ const d=Math.hypot(c.x-mitte(p).x,c.y-mitte(p).y); if(d < STAUB_FELDER + 2.5) nah=true; } // Abstand Rand zu Rand ca.
+    m.staub = nah;
+    if(nah){ const f = HAT['mond-ball-feinsteuerung']?0.125:0.25; staubVerlust+=kw*f; kw*=1-f; }
+    if(netz.has(m.id)){ strom+=kw; solarNetz++; } else solarAus++;
+  }
+  let lastTag=0; const verb=[];
+  for(const m of M){ const t=TYP[m.typ]; if(t.last>0 && netz.has(m.id)){ lastTag+=t.last; verb.push(m); } }
+  let akku=0; for(const m of M) if(m.typ==='akku' && netz.has(m.id)) akku+=m.b.kap;
+  const lastM = M.find(m=>m.typ==='last' && netz.has(m.id));
+  const laborLast = verb.filter(m=>m.typ==='labor').length*TYP.labor.last;
+  let lastNacht = lastTag;
+  let laborNachtAus=false;
+  if(lastM){ lastNacht = Math.max(lastTag-laborLast, Math.min(lastTag, lastM.b.grenze)); if(lastNacht<lastTag) laborNachtAus=true; }
+  const ueberschuss = strom - lastTag;
+  const ladung = Math.max(0, Math.min(akku, ueberschuss*NACHT_H));   // was tagsüber in den Akku passt
+  const nachtStunden = lastNacht>0 ? ladung/lastNacht : NACHT_H;
+  const nachtTage = Math.min(14, nachtStunden/24);
+  // Wasser, Vorräte, Landeplatz
+  let wasser=0, ueberlauf=0; for(const m of M) if(m.typ==='tank'){ wasser+=m.b.wasser; ueberlauf+=m.b.ueberlauf; }
+  if(HAT['mond-rover-reichweite'] && roverKontakt) wasser+=0; // Eis kommt erst im Mondmonat dazu
+  let essen=0; for(const m of M) if(m.typ==='lager') essen+=m.b.kg;
+  essen += ((HAT['mond-modulbau-glashaendler']?2:0)+(HAT['mond-modulbau-bergtreppe']?2:0))*CREW*ESSEN_PP;
+  const bedarfW = Math.round(CREW*AUFENTHALT*WASSER_PP*(HAT['mond-modulbau-bewaesserung']?0.9:1)), bedarfE = CREW*AUFENTHALT*ESSEN_PP;
+  let padR=0, padStaub=false; for(const p of pads){ if(p.b.rEff>padR) padR=p.b.rEff; }
+  const padNah = M.some(m=>m.typ==='solar'&&m.staub);
+  // Labor
+  let forschung=0, laborOhneFunk=0;
+  for(const m of M) if(m.typ==='labor'){
+    if(!netz.has(m.id)) continue;
+    const c=mitte(m);
+    if(!inFunk(c.x,c.y)){ laborOhneFunk++; continue; }
+    forschung += m.b.qual * wackelt * (HAT['mond-sprung-proben']?1.5:1) * (ueberschuss<0?0.5:1) * (laborNachtAus?0.5:1);
+  }
+  const kuppel = M.filter(m=>m.typ==='kuppel').reduce((a,m)=>Math.max(a,m.b.dicht),0);
+  const platten = M.filter(m=>m.typ==='schild').reduce((a,m)=>a+m.b.platten,0);
+  const unverbunden = M.filter(m=>(TYP[m.typ].last>0||m.typ==='solar'||m.typ==='akku'||m.typ==='last') && !netz.has(m.id)).length;
+  const anzahl = M.filter(m=>m.typ!=='kabel').length;
+  return {netz, sender, inFunk, roverKontakt, strom, lastTag, lastNacht, ueberschuss, akku, ladung, nachtTage, laborNachtAus,
+    wasser, ueberlauf, bedarfW, essen, bedarfE, padR, padNah, staubVerlust, forschung, laborOhneFunk, kuppel, platten, unverbunden, anzahl,
+    wackelt:wackelt<1, solarNetz, solarAus};
+}
+function kontext(ohne){
+  const K=berechne();
+  const akkuSchon = ST.module.filter(m=>m.typ==='akku'&&m!==ohne&&K.netz.has(m.id)).reduce((a,m)=>a+m.b.kap,0);
+  return {nacht:K.lastNacht, akku:K.akku, akkuSchon, anzahl:K.anzahl};
+}
+
+/* ---------- Bauen ---------- */
+let wahl='solar', werkzeug='bau', hover=null;
+function kosten(typ, b){
+  let k=b.kosten;
+  if(typ==='kabel'){ k=1; if(HAT['mond-rover-fahrtenschreiber']) k=0.5;
+    if(HAT['mond-modulbau-fackelweg'] && ST.module.filter(m=>m.typ==='kabel').length<5) k=0; }
+  if(typ==='tank'&&HAT['mond-modulbau-zisterne']) k-=2;
+  if(typ==='mast'&&HAT['mond-modulbau-wachturm']) k-=2;
+  if(typ==='pad'&&HAT['mond-modulbau-mosaikplatz']) k-=2;
+  if(typ==='schild'&&HAT['mond-modulbau-schmiede']) k-=1;
+  if(typ==='kuppel'&&HAT['mond-modulbau-spiegeltor']) k-=2;
+  return Math.max(0,k);
+}
+function istFrei(typ){
+  const t=TYP[typ];
+  if(t.frei==='grund'||t.frei==='werkstatt') return !!ST.frei[typ];
+  if(t.frei==='mondsprung') return !!HAT['mond-sprung-modul'];
+  return !!ST.reisen[t.frei];
+}
+function setzeAn(x,y){
+  const t=TYP[wahl]; if(!istFrei(wahl)){ zeigeFreischalten(wahl); return; }
+  if(!passt(x,y,t.w,t.h)){ tip('Hier ist kein Platz (Krater, Rand oder schon bebaut).'); return; }
+  if(t.ohneRechnung){
+    const k=kosten('kabel',{});
+    if(ST.material<k){ tip('Zu wenig Material. Der Rover bringt mit jedem Mondmonat Nachschub.'); return; }
+    ST.material-=k; ST.module.push({id:ST.nid++,typ:'kabel',x,y,w:1,h:1,p:{},E:0,b:{kosten:k}}); speichern(); alles(); return;
+  }
+  bauauftrag({typ:wahl,x,y});
+}
+function abreissen(m){
+  if(!m||m.typ==='basis') return;
+  const zur = HAT['mond-modulbau-drehen'] ? 1 : 0.75;
+  ST.material += Math.floor((m.b.kosten||0)*zur*2)/2;
+  ST.module = ST.module.filter(n=>n!==m); speichern(); alles();
+  tip(`${TYP[m.typ].name} abgerissen. ${zur<1?'Drei Viertel':'Das ganze'} Material kommt zurück.`);
+}
+
+/* ---------- Dialoge ---------- */
+function dlg(html){ $('#dlg').innerHTML=html; $('#dlgWrap').style.display='flex'; }
+function zu(){ $('#dlgWrap').style.display='none'; }
+$('#dlgWrap').addEventListener('click',e=>{ if(e.target.id==='dlgWrap') zu(); });
+
+function zeigeFreischalten(typ){
+  const t=TYP[typ];
+  if(t.frei==='mondsprung'){
+    dlg(`<h3>${t.ic} ${esc(t.name)}</h3><p>Wer in der Station darauf tritt, fliegt meterhoch. Das Bauteil gibt es nur in <b>Mondsprung</b>, für die große Spalte ganz unten im Krater.</p><div class="btns"><button onclick="zu()">OK</button></div>`);
+    return;
+  }
+  if(t.frei!=='grund'&&t.frei!=='werkstatt'){
+    spezial(t.frei);
+    return;
+  }
+  const w=t.warum;
+  dlg(`<h3>${t.ic} ${esc(t.name)} freischalten</h3>
+   <div class="sub">Beantworte die Frage, dann kannst du das Modul bauen.</div>
+   <div class="task"><b>Warum-Frage:</b> ${esc(w.q)}</div>
+   ${w.o.map((o,i)=>`<button class="opt" data-i="${i}">${esc(o)}</button>`).join('')}
+   <div class="fb" id="fb"></div>
+   <div class="btns"><button onclick="zu()">Später</button></div>`);
+  document.querySelectorAll('#dlg .opt').forEach(b=>b.onclick=()=>{
+    const i=+b.dataset.i;
+    if(i===w.ok){ ST.frei[typ]=1; speichern(); $('#fb').innerHTML=`<span style="color:var(--ok)">Stimmt.</span> ${esc(w.erk)}`;
+      setTimeout(()=>{ zu(); wahl=typ; alles(); tip(`${t.name} ist freigeschaltet. Tippe auf einen freien Platz.`); }, 1600); }
+    else { $('#fb').innerHTML=`Nicht ganz. Lies die Frage noch einmal und überleg, was auf dem Mond anders ist als auf der Erde.`; b.disabled=true; }
+  });
+}
+
+function skizze(typ,p){
+  const W=200,H=170; let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" style="display:block">`;
+  const L='stroke="#9aa7b4" fill="none" stroke-width="1.5"', T='fill="#e6edf3" font-size="12" font-family="system-ui"';
+  if(typ==='solar'){ const k=Math.min(150/p.a,110/p.b), w=p.a*k, h=p.b*k, x=(W-w)/2, y=(H-h)/2;
+    s+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#1d3b66" stroke="#6fb3ff"/>`;
+    for(let i=1;i<p.a;i++) s+=`<line x1="${x+i*k}" y1="${y}" x2="${x+i*k}" y2="${y+h}" stroke="#2f5a92"/>`;
+    s+=`<text x="${W/2}" y="${y-6}" text-anchor="middle" ${T}>${fmt(p.a)} m</text><text x="${x+w+5}" y="${H/2}" ${T}>${fmt(p.b)} m</text>`; }
+  else if(typ==='tank'){ if(p.form===0){ const k=60/Math.max(p.r,p.h/2), rx=p.r*k, h=p.h*k, x=W/2, y=(H-h)/2;
+      s+=`<ellipse cx="${x}" cy="${y+h}" rx="${rx}" ry="${rx*0.3}" ${L}/><line x1="${x-rx}" y1="${y}" x2="${x-rx}" y2="${y+h}" stroke="#9aa7b4"/><line x1="${x+rx}" y1="${y}" x2="${x+rx}" y2="${y+h}" stroke="#9aa7b4"/><ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${rx*0.3}" fill="#1d3b66" stroke="#6fb3ff"/><line x1="${x}" y1="${y}" x2="${x+rx}" y2="${y}" stroke="#f2b84b"/><text x="${x+4}" y="${y-6}" ${T}>r = ${fmt(p.r,2)} m</text><text x="${x+rx+5}" y="${y+h/2}" ${T}>h = ${fmt(p.h)} m</text>`; }
+    else { const k=80/Math.max(p.a,p.b,p.h), a=p.a*k, b=p.b*k*0.5, h=p.h*k, x=(W-a-b)/2, y=(H-h-b)/2+b;
+      s+=`<polygon points="${x},${y} ${x+a},${y} ${x+a+b},${y-b} ${x+b},${y-b}" fill="#1d3b66" stroke="#6fb3ff"/><rect x="${x}" y="${y}" width="${a}" height="${h}" ${L}/><polyline points="${x+a},${y+h} ${x+a+b},${y+h-b} ${x+a+b},${y-b}" ${L}/><text x="${x+a/2}" y="${y+h+14}" text-anchor="middle" ${T}>${fmt(p.a)} m</text><text x="${x+a+b+4}" y="${y+h/2-b/2}" ${T}>${fmt(p.h)} m</text><text x="${x+a+b/2+6}" y="${y-b/2-4}" ${T}>${fmt(p.b)} m</text>`; } }
+  else if(typ==='mast'){ const k=130/Math.max(p.h,p.a*1.4), bx=60, by=150, top=by-p.h*k, ax=bx+p.a*k;
+    s+=`<line x1="10" y1="${by}" x2="${W-10}" y2="${by}" stroke="#555"/><line x1="${bx}" y1="${by}" x2="${bx}" y2="${top}" stroke="#e6edf3" stroke-width="3"/><line x1="${bx}" y1="${top}" x2="${ax}" y2="${by}" stroke="#f2b84b" stroke-dasharray="4 3"/><rect x="${bx}" y="${by-10}" width="10" height="10" ${L}/><text x="${bx-6}" y="${(by+top)/2}" text-anchor="end" ${T}>${p.h} m</text><text x="${(bx+ax)/2}" y="${by+14}" text-anchor="middle" ${T}>${p.a} m</text><text x="${(bx+ax)/2+8}" y="${(by+top)/2-4}" fill="#f2b84b" font-size="13">?</text>`; }
+  else if(typ==='pad'){ const k=70/p.r; s+=`<circle cx="${W/2}" cy="${H/2}" r="${p.r*k}" fill="#3a3f46" stroke="#f2b84b"/><circle cx="${W/2}" cy="${H/2}" r="${PAD_MIN_R*k}" fill="none" stroke="#6fb3ff" stroke-dasharray="3 3"/><line x1="${W/2}" y1="${H/2}" x2="${W/2+p.r*k}" y2="${H/2}" stroke="#e6edf3"/><text x="${W/2+6}" y="${H/2-5}" ${T}>r = ${fmt(p.r)} m</text><text x="${W/2}" y="${H-4}" text-anchor="middle" fill="#6fb3ff" font-size="11">gestrichelt: Mindestgröße</text>`; }
+  else if(typ==='kuppel'){ const k=70/p.r; s+=`<path d="M ${W/2-p.r*k} 140 A ${p.r*k} ${p.r*k} 0 0 1 ${W/2+p.r*k} 140" fill="#3b3348" stroke="#b89cff"/><line x1="10" y1="140" x2="${W-10}" y2="140" stroke="#555"/><line x1="${W/2}" y1="140" x2="${W/2+p.r*k}" y2="140" stroke="#e6edf3"/><text x="${W/2+4}" y="155" ${T}>r = ${fmt(p.r)} m</text>`; }
+  else if(typ==='relais'){ const xs=[0,2,4,6,8], X=v=>20+v*20, Y=v=>150-v*20;
+    s+=`<line x1="20" y1="150" x2="190" y2="150" stroke="#555"/><line x1="20" y1="150" x2="20" y2="10" stroke="#555"/><line x1="${X(0)}" y1="${Y(2)}" x2="${X(8)}" y2="${Y(6)}" stroke="#6fb3ff" stroke-width="2"/><circle cx="${X(p.h)}" cy="${Y(0.5*p.h+2)}" r="4" fill="#f2b84b"/>`;
+    xs.forEach(v=>s+=`<text x="${X(v)}" y="164" text-anchor="middle" font-size="10" fill="#9aa7b4">${v}</text>`); s+=`<text x="26" y="20" font-size="11" fill="#9aa7b4">r (Felder)</text><text x="186" y="144" text-anchor="end" font-size="11" fill="#9aa7b4">h (m)</text>`; }
+  else if(typ==='sprungfeld'){ const k=20, y=150, a=p.h*k;
+    s+=`<line x1="10" y1="${y}" x2="${W-10}" y2="${y}" stroke="#555"/><rect x="45" y="${y-a}" width="26" height="${a}" fill="#1d3b66" stroke="#6fb3ff"/><text x="58" y="${y-a-6}" text-anchor="middle" ${T}>${fmt(p.h,2)} m</text><text x="58" y="165" text-anchor="middle" ${T}>Erde</text><line x1="128" y1="${y}" x2="128" y2="22" stroke="#f2b84b" stroke-width="2" stroke-dasharray="4 4"/><path d="M122 30 L128 20 L134 30" fill="none" stroke="#f2b84b" stroke-width="2"/><text x="140" y="80" ${T}>? m</text><text x="128" y="165" text-anchor="middle" ${T}>Mond</text>`; }
+  else { const t=TYP[typ]; s+=`<text x="${W/2}" y="${H/2+18}" text-anchor="middle" font-size="56">${t.ic}</text>`; }
+  return s+'</svg>';
+}
+
+function bauauftrag(o){   // o: {typ,x,y} neu oder {m} umplanen
+  const typ=o.m?o.m.typ:o.typ, t=TYP[typ];
+  const p = o.m ? JSON.parse(JSON.stringify(o.m.p)) : {};
+  (t.par||[]).forEach(q=>{ if(p[q.k]===undefined) p[q.k]=q.def; });
+  if(t.probe && !p.proben){ p.proben=[]; for(let i=0;i<5;i++) p.proben.push(Math.round((8+Math.random()*10)*10)/10); }
+  const ctx = kontext(o.m);
+  const render=()=>{
+    const ctl=(t.par||[]).filter(q=>q.nur===undefined||q.nur===p.form).map(q=>{
+      if(q.typ==='wahl') return `<label>${q.l}</label><div>${q.o.map((n,i)=>`<button class="pw" data-k="${q.k}" data-v="${i}" style="${p[q.k]===i?'border-color:var(--acc)':''}">${n}</button>`).join(' ')}</div>`;
+      return `<label>${q.l}: <b id="v_${q.k}">${fmt(p[q.k],2)} ${q.u}</b></label><input type="range" data-k="${q.k}" min="${q.min}" max="${q.max}" step="${q.step}" value="${p[q.k]}">`;
+    }).join('');
+    dlg(`<h3>${t.ic} Bauauftrag: ${esc(t.name)}</h3>
+      <div class="sub">${o.m?'Umplanen: ':''}Gebaut wird genau nach deiner Rechnung. Das Design wählst du frei.</div>
+      <div class="row"><div class="sk" id="sk">${skizze(typ,p)}</div><div class="ctl">${ctl||'<div class="small">Hier gibt es nichts einzustellen. Es zählt die Rechnung.</div>'}</div></div>
+      <div class="task" id="aufg">${t.aufgabe(p,ctx)}</div>
+      <label>Deine Rechnung ergibt (${t.einheit}):</label>
+      <input type="text" inputmode="decimal" id="ein" autocomplete="off" placeholder="Zahl eingeben" value="${o.m?String(o.m.E).replace('.',','):''}">
+      <button id="bHap" style="margin-top:8px">💡 Wissenshappen</button>
+      <div class="hint" id="hap">${esc(t.happen)}</div>
+      <div class="small" id="kost" style="margin-top:8px"></div>
+      <div class="btns"><button onclick="zu()">Abbrechen</button><button class="pri" id="bBau">${o.m?'Neu bauen':'Bauen'}</button></div>`);
+    $('#bHap').onclick=()=>{ $('#hap').style.display='block'; };
+    document.querySelectorAll('#dlg input[type=range]').forEach(r=>r.oninput=()=>{ p[r.dataset.k]=+r.value; $('#v_'+r.dataset.k).textContent=fmt(p[r.dataset.k],2)+' '+t.par.find(q=>q.k===r.dataset.k).u; $('#sk').innerHTML=skizze(typ,p); $('#aufg').innerHTML=t.aufgabe(p,ctx); zeigKosten(); });
+    document.querySelectorAll('#dlg .pw').forEach(b=>b.onclick=()=>{ p[b.dataset.k]=+b.dataset.v; const v=$('#ein').value; render(); $('#ein').value=v; zeigKosten(); });
+    const zeigKosten=()=>{ const E=num($('#ein').value); if(!isFinite(E)||E<0){ $('#kost').textContent='Material: wird nach deiner Rechnung berechnet.'; return; }
+      const k=kosten(typ,t.bau(p,E,ctx)); const alt=o.m?(o.m.b.kosten||0):0;
+      $('#kost').textContent=`Material für diesen Bau: ${fmt(k)}${o.m?` (das alte Modul gibt ${fmt(alt)} zurück)`:''}. Vorhanden: ${fmt(ST.material)}.`; };
+    $('#ein').oninput=zeigKosten; zeigKosten();
+    $('#ein').onkeydown=e=>{ if(e.key==='Enter') $('#bBau').click(); };
+    $('#bBau').onclick=()=>{
+      const E=num($('#ein').value);
+      if(!isFinite(E)||E<0){ $('#kost').innerHTML='<span style="color:var(--warn)">Bitte eine Zahl eintragen. Komma oder Punkt sind beide in Ordnung.</span>'; return; }
+      if(E>1e6){ $('#kost').innerHTML='<span style="color:var(--warn)">Das ist mehr, als eine Rakete tragen kann. Prüf die Einheit.</span>'; return; }
+      const b=t.bau(p,E,ctx); b.kosten=kosten(typ,b);
+      const alt=o.m?(o.m.b.kosten||0):0;
+      if(ST.material+alt<b.kosten){ $('#kost').innerHTML=`<span style="color:var(--warn)">Zu wenig Material (${fmt(b.kosten)} nötig). Der Rover bringt mit jedem Mondmonat Nachschub, oder du planst kleiner.</span>`; return; }
+      ST.material+=alt-b.kosten;
+      const T=t.T(p,ctx);
+      if(o.m){ Object.assign(o.m,{p,E,b,T,g:genau(E,T)}); }
+      else ST.module.push({id:ST.nid++,typ,x:o.x,y:o.y,w:t.w,h:t.h,p,E,b,T,g:genau(E,T)});
+      meldeModul(typ); speichern(); zu(); alles();
+      tip(`${t.name} gebaut. Was die Rechnung bewirkt, zeigt die Stationsanzeige und spätestens der nächste Mondmonat.`);
+    };
+    setTimeout(()=>{ const e=$('#ein'); if(e && window.matchMedia('(pointer:fine)').matches) e.focus(); },50);
+  };
+  render();
+}
+
+function zeigeModul(m){
+  const t=TYP[m.typ];
+  if(m.typ==='basis'){ dlg(`<h3>🏠 Basismodul</h3><div class="sub">Herz der Station: Wohnen, Steuerung, kleiner Funk (2,5 Felder). Braucht ${t.last} kW. Alles mit Strombedarf muss über Kabel oder direkt daran hängen.</div><div class="btns"><button onclick="zu()">OK</button></div>`); return; }
+  const K=berechne(); const L=(t.info?t.info.call(t,m):[]);
+  if((t.last>0||m.typ==='solar'||m.typ==='akku'||m.typ==='last') && !K.netz.has(m.id)) L.push('⚠ Nicht am Stromnetz. Verbinde es über Kabel mit dem Basismodul.');
+  if(m.typ==='solar'&&m.staub) L.push(`⚠ Zu nah am Landeplatz: Staub kostet ${HAT['mond-ball-feinsteuerung']?'12':'25'} % Leistung.`);
+  if(m.typ==='labor'){ const c=mitte(m); if(!K.inFunk(c.x,c.y)) L.push('⚠ Kein Funk: Die Daten kommen nicht zur Erde.'); }
+  if(m.typ==='kabel'){ dlg(`<h3>〰️ Kabel</h3><div class="btns"><button onclick="zu()">OK</button><button id="bAb">Abreißen</button></div>`); $('#bAb').onclick=()=>{zu();abreissen(m);}; return; }
+  const pot=potenzial(m,K);
+  dlg(`<h3>${t.ic} ${esc(t.name)}</h3><div class="sub">${esc(t.kurz||'')}</div>
+    <ul class="rep">${L.map(x=>`<li class="${x[0]==='⚠'?'w':''}">${esc(x)}</li>`).join('')}</ul>
+    ${pot?`<div class="mehr"><b>💡 Hier geht mehr.</b> ${esc(pot.vorteil)}<br><span class="small">Werkzeug dafür: ${esc(pot.wo)}. Oder 💡 Wissenshappen im Bauauftrag.</span></div>`:''}
+    <div class="small">Die Anzeige nennt die betroffene Größe, nicht die Lösung. Rechne nach und plane neu, wenn du willst.</div>
+    <div class="btns"><button id="bAb">Abreißen</button><button id="bCodeM">🔗 Als Modul-Code teilen</button><button class="pri" id="bUm">Umplanen</button><button onclick="zu()">Schließen</button></div>`);
+  $('#bAb').onclick=()=>{zu();abreissen(m);};
+  $('#bUm').onclick=()=>{zu();bauauftrag({m});};
+  $('#bCodeM').onclick=()=>codeDialog(m);
+}
+
+/* ---------- Mondmonat ---------- */
+let sim=null;
+function mondmonat(){
+  if(sim) return;
+  const K=berechne();
+  sim={t0:performance.now(), dauer:7000, K};
+  $('#simbar').style.display='block';
+  $('#bSim').disabled=true;
+}
+function simSchritt(now){
+  if(!sim) return;
+  const f=Math.min(1,(now-sim.t0)/sim.dauer), tag=Math.floor(f*28)+1, K=sim.K;
+  let txt;
+  if(tag<=14) txt=`☀️ Mondtag ${tag} von 14 · Akku lädt ${fmt(Math.min(100,100*(K.ladung/Math.max(1,K.akku))*(tag/14)),0)} %`;
+  else { const n=tag-14; const leer = n>K.nachtTage+0.001; txt = leer?`🌑 Nacht ${n} von 14 · Station schläft`:`🌑 Nacht ${n} von 14 · Akku ${fmt(Math.max(0,100*(1-(n/Math.max(0.01,K.nachtTage))))*(K.ladung/Math.max(1,K.akku)),0)} %`; }
+  $('#simbar').innerHTML=txt+`<div class="bar" style="margin-top:4px"><i style="width:${f*100}%"></i></div>`;
+  sim.tag=tag; sim.f=f;
+  if(f>=1){ const K2=sim.K; sim=null; $('#simbar').style.display='none'; $('#bSim').disabled=false; bericht(K2); }
+}
+function bericht(K){
+  ST.monat++;
+  const zeilen=[]; let bereit=true;
+  // Strom
+  if(K.ueberschuss<0){ zeilen.push(['w',`Strom am Tag: Die Module brauchen ${fmt(K.lastTag)} kW, das Solarfeld liefert ${fmt(K.strom)} kW. Das Labor lief nur halb.`]); bereit=false; }
+  else zeilen.push(['g',`Strom am Tag: ${fmt(K.strom)} kW für ${fmt(K.lastTag)} kW Bedarf.`]);
+  if(K.nachtTage>=14-0.001) zeilen.push(['g',`Mondnacht: Der Akku hat alle 14 Tage gereicht${K.laborNachtAus?' (Labor nachts abgeschaltet)':''}.`]);
+  else { zeilen.push(['w',`Mondnacht: Der Akku reichte für ${fmt(K.nachtTage)} von 14 Tagen, danach schlief die Station ein und musste neu starten.${K.ladung<K.akku-0.5?' Tagsüber kam nicht genug Überschuss an, um ihn zu füllen.':''}`]); bereit=false; }
+  // Wasser
+  let eis = (HAT['mond-rover-reichweite'] && K.roverKontakt) ? 150 : 0;
+  const w = K.wasser+eis;
+  if(w>=K.bedarfW) zeilen.push(['g',`Wasser: ${fmt(w,0)} L bereit für ${K.bedarfW} L Bedarf${eis?' (150 L Eis vom Rover)':''}.`]);
+  else { zeilen.push(['w',`Wasser: ${fmt(w,0)} L bereit. Die Crew muss ${fmt(K.bedarfW-w,0)} kg Wasser mitbringen, die Landung wird schwerer.`]); bereit=false; }
+  if(K.ueberlauf>0) zeilen.push(['w',`Beim Befüllen liefen ${fmt(K.ueberlauf,0)} L über (Tankgröße und Rechnung passen nicht zusammen).`]);
+  // Vorräte
+  const tage=K.essen/(CREW*ESSEN_PP);
+  if(tage>=AUFENTHALT) zeilen.push(['g',`Vorräte: reichen ${fmt(tage)} Tage.`]);
+  else { zeilen.push(['w',`Vorräte: reichen ${fmt(tage)} von ${AUFENTHALT} Tagen. Ab Tag ${Math.floor(tage)+1} wird es knapp.`]); bereit=false; }
+  // Landeplatz
+  if(K.padR>=PAD_MIN_R-0.001) zeilen.push(['g',`Landeplatz: befestigt bis ${fmt(K.padR)} m Radius.`]);
+  else { zeilen.push(['w',K.padR>0?`Landeplatz: befestigt nur bis ${fmt(K.padR)} m Radius, der Lander braucht ${PAD_MIN_R} m. Die Crew müsste daneben landen.`:'Landeplatz: noch keiner gebaut.']); bereit=false; }
+  if(K.padNah) zeilen.push(['w',`Staub: Ein Solarfeld steht zu nah am Landeplatz und verliert ${fmt(K.staubVerlust)} kW.`]);
+  // Funk und Forschung
+  if(K.laborOhneFunk) zeilen.push(['w',`Forschung: ${K.laborOhneFunk} Labor ohne Funk, die Daten kommen nicht zur Erde.`]);
+  if(K.forschung>0) zeilen.push(['g',`Forschung: ${fmt(K.forschung,0)} Datenpunkte gesendet${K.wackelt?' (Mast wackelt, ein Teil ging verloren)':''}.`]);
+  // Rover
+  let mat = K.roverKontakt ? 15 + (HAT['mond-rover-getriebe']?10:0) + (HAT['mond-sprung-modul']?5:0) + (HAT['mond-sprung-lampe']?5:0) + (HAT['mond-modulbau-schatzkarte']?5:0) : 5;
+  zeilen.push([K.roverKontakt?'g':'w', K.roverKontakt?`Rover: Funkkontakt zum Einsatzgebiet, er brachte ${mat} Material.`:`Rover: kein Funkkontakt zum Einsatzgebiet unten links. Er fand nur ${mat} Material in Basisnähe.`]);
+  ST.material+=mat;
+  // Meteoriten (erst mit den Ersatzplatten)
+  if(ST.reisen.montevideo){
+    let treffer=0; for(let i=0;i<K.anzahl;i++) if(Math.random()<0.05) treffer++;
+    if(HAT['mond-modulbau-pyramidendach'] && treffer>0){ treffer--; zeilen.push(['g','Schutzdach: ein Mikrometeorit abgefangen.']); }
+    const schutz = ST.module.filter(m=>m.typ==='schild');
+    let verbraucht=Math.min(treffer,K.platten), rest=treffer-verbraucht;
+    for(const s of schutz){ const n=Math.min(s.b.platten,verbraucht); s.b.platten-=n; verbraucht-=n; }
+    if(treffer===0) zeilen.push(['g','Mikrometeoriten: diesmal kein Treffer.']);
+    else if(rest===0) zeilen.push(['g',`Mikrometeoriten: ${treffer} Treffer, alle mit Ersatzplatten geflickt.`]);
+    else { zeilen.push(['w',`Mikrometeoriten: ${treffer} Treffer, ${rest} davon ohne Ersatzplatte. Reparatur kostete ${rest*3} Material.`]); ST.material=Math.max(0,ST.material-rest*3); }
+  }
+  if(K.unverbunden) zeilen.push(['w',`${K.unverbunden} Modul(e) ohne Stromanschluss.`]);
+  const pots=allePotenziale(K);
+  if(ST.reisen.nimes){ if(K.kuppel>=100) zeilen.push(['g','Kuppel: dicht, Strahlenschutz vollständig.']); else { zeilen.push(['w',K.kuppel>0?`Kuppel: nur ${K.kuppel} % geschlossen.`:'Kuppel: noch keine gebaut.']); bereit=false; } }
+  const warBereit=ST.bereit; ST.bereit=bereit; speichern(); alles();
+  dlg(`<h3>📋 Bericht Mondmonat ${ST.monat}</h3><div class="sub">Das ist in deiner Station passiert.</div>
+    <ul class="rep">${zeilen.map(z=>`<li class="${z[0]}">${z[0]==='g'?'✓':'⚠'} ${esc(z[1])}</li>`).join('')}</ul>
+    ${pots.length?`<div class="mehr"><b>💡 Hier geht mehr</b><ul class="rep" style="margin:6px 0 0;padding-left:18px">${pots.map(q=>`<li>${TYP[q.modul.typ].ic} <b>${esc(TYP[q.modul.typ].name)}:</b> ${esc(q.vorteil)}<br><span class="small">Werkzeug: ${esc(q.wo)}</span></li>`).join('')}</ul><div class="small" style="margin-top:4px">Modul antippen, nachrechnen, umplanen.</div></div>`:''}
+    ${bereit?`<div class="task" style="border-left-color:var(--ok)"><b>Station landebereit.</b> Hier kann eine Crew landen. Ausbauen kannst du trotzdem weiter.</div>`:`<div class="small">Landebereit ist die Station, wenn Strom, Nacht, Wasser, Vorräte und Landeplatz reichen. Es gibt keine Frist.</div>`}
+    <div class="btns"><button class="pri" onclick="zu()">Weiter bauen</button></div>`);
+}
+
+/* ---------- Modul-Code für die Klassenstation ---------- */
+/* Format (8 Zeichen): Typ(1) + Kennwert1(2) + Kennwert2(2) + Platz(2) + Prüfzeichen(1), Alphabet ohne 0/O/1/I.
+   Kennwert1 = Hauptleistung des Moduls (skaliert, 0–1023), Kennwert2 = Genauigkeit der eigenen Rechnung (0–100). Kein Name. */
+const ALPH='23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+const CT = {solar:'S',akku:'A',tank:'W',mast:'F',pad:'P',lager:'V',labor:'L',last:'C',relais:'D',kuppel:'K',schild:'M',sprungfeld:'H'};
+const CT_R = Object.fromEntries(Object.entries(CT).map(([k,v])=>[v,k]));
+const KW1 = { // Hauptkennwert → Zahl 0–1023, und zurück
+  solar:{f:m=>m.b.flaeche*KW_PRO_M2*10, u:'kW', d:10},
+  akku:{f:m=>m.b.kap/10, u:'kWh', d:0.1},
+  tank:{f:m=>m.b.wasser/2, u:'L', d:0.5},
+  mast:{f:m=>funkRadius(m)*10, u:'Felder Funk', d:10},
+  pad:{f:m=>m.b.rEff*10, u:'m Radius', d:10},
+  lager:{f:m=>m.b.kg/2, u:'kg', d:0.5},
+  labor:{f:m=>m.b.qual, u:'% Datenqualität', d:1},
+  last:{f:m=>m.b.grenze*10, u:'kW Nachtgrenze', d:10},
+  relais:{f:m=>m.b.radius*10, u:'Felder', d:10},
+  kuppel:{f:m=>m.b.dicht, u:'% dicht', d:1},
+  schild:{f:m=>m.b.platten, u:'Platten', d:1},
+  sprungfeld:{f:m=>m.b.hoehe*10, u:'m Sprunghöhe', d:10}
+};
+function pruef(s){ let x=7; for(let i=0;i<s.length;i++) x=(x*31+ALPH.indexOf(s[i])*(i+3))%32; return ALPH[x]; }
+function zwei(n){ n=Math.max(0,Math.min(1023,Math.round(n))); return ALPH[n>>5]+ALPH[n&31]; }
+function machCode(m, platz){
+  const roh = CT[m.typ] + zwei(KW1[m.typ].f(m)) + zwei(m.g===undefined?0:m.g) + ALPH[Math.floor(platz/32)%32] + ALPH[platz%32];
+  const c = roh + pruef(roh);
+  return c.slice(0,4)+' '+c.slice(4);
+}
+function liesCode(s){
+  s=String(s).toUpperCase().replace(/[^0-9A-Z]/g,'').replace(/O/g,'0');
+  if(s.length!==8) return {fehler:'hat nicht 8 Zeichen'};
+  for(const ch of s) if(ALPH.indexOf(ch)<0) return {fehler:'enthält ein Zeichen, das es nicht gibt (0, 1, O, I)'};
+  if(pruef(s.slice(0,7))!==s[7]) return {fehler:'Prüfzeichen passt nicht, vermutlich vertippt'};
+  const typ=CT_R[s[0]]; if(!typ) return {fehler:'unbekannter Modultyp'};
+  const v=(a,b)=>ALPH.indexOf(a)*32+ALPH.indexOf(b);
+  return {typ, wert:v(s[1],s[2])/KW1[typ].d, genau:v(s[3],s[4]), platz:v(s[5],s[6])};
+}
+function codeDialog(vorwahl){
+  const mods=ST.module.filter(m=>CT[m.typ]);
+  if(!mods.length){ dlg(`<h3>🔗 Modul-Code</h3><div class="sub">Bau zuerst ein Modul (außer Kabel).</div><div class="btns"><button onclick="zu()">OK</button></div>`); return; }
+  let sel = vorwahl && CT[vorwahl.typ] ? vorwahl : mods[0];
+  const render=()=>{
+    const platz = parseInt(ST.platz,10);
+    const ok = platz>=1 && platz<=99;
+    dlg(`<h3>🔗 Modul für die Klassenstation</h3><div class="sub">Gib einen Code für ein eigenes Modul weiter. Die Lehrkraft fügt alle Module am Beamer zu einer gemeinsamen Station zusammen. Der Code enthält keinen Namen, nur deine Platznummer.</div>
+      <label>Modul</label><select id="cSel" style="width:100%;font:inherit;background:#0b0f14;color:var(--text);border:1px solid var(--line);border-radius:6px;padding:7px">${mods.map(m=>`<option value="${m.id}" ${m===sel?'selected':''}>${TYP[m.typ].ic} ${esc(TYP[m.typ].name)} (${fmt(KW1[m.typ].f(m)/KW1[m.typ].d)} ${KW1[m.typ].u})</option>`).join('')}</select>
+      <label>Platznummer (1–99)</label><input type="text" inputmode="numeric" id="cPl" value="${esc(ST.platz)}" placeholder="z. B. 12">
+      <div class="code" id="cOut">${ok?machCode(sel,platz):'Platznummer eintragen'}</div>
+      <div class="small">Teil des Codes: Modultyp, Leistung, wie genau deine Rechnung zur eigenen Bauzeichnung passt, Platz, Prüfzeichen.</div>
+      <div class="btns"><button onclick="zu()">Fertig</button></div>`);
+    $('#cSel').onchange=e=>{ sel=mods.find(m=>m.id==e.target.value); render(); };
+    $('#cPl').oninput=e=>{ ST.platz=e.target.value.replace(/\D/g,'').slice(0,2); speichern(); const p=parseInt(ST.platz,10); $('#cOut').textContent=(p>=1&&p<=99)?machCode(sel,p):'Platznummer eintragen'; };
+  };
+  render();
+}
+
+/* ---------- Klassenstation (Lehrkraft, Beamer) ---------- */
+let KL=[];
+function klasseAuf(){ $('#klasse').style.display='flex'; zeichneKlasse(); }
+$('#kZu').onclick=()=>{ $('#klasse').style.display='none'; };
+$('#kLeer').onclick=()=>{ $('#kIn').value=''; KL=[]; $('#kMsg').textContent=''; $('#kstats').innerHTML=''; zeichneKlasse(); };
+$('#kBsp').onclick=()=>{
+  const typen=['solar','akku','tank','mast','pad','lager','labor','solar','akku','lager','labor','solar','tank','mast','akku','solar','lager','labor','pad','solar','akku','tank'];
+  const L=[]; typen.forEach((t,i)=>{ const fake={typ:t,b:{flaeche:12+((i*7)%10),kap:600+((i*137)%900),wasser:300+((i*53)%250),hEff:8+(i%9),rEff:5+(i%4),kg:180+((i*31)%90),qual:60+((i*13)%41),grenze:3},g:55+((i*29)%46)}; L.push(machCode(fake,i+1)); });
+  $('#kIn').value=L.join('\n'); $('#kGo').click();
+};
+$('#kGo').onclick=()=>{
+  const zeilen=$('#kIn').value.split(/[\n;]+/).map(s=>s.trim()).filter(Boolean);
+  KL=[]; const fehler=[]; const plaetze=new Set();
+  zeilen.forEach((z,i)=>{ const r=liesCode(z); if(r.fehler) fehler.push(`Zeile ${i+1} („${esc(z)}“): ${r.fehler}`); else { if(plaetze.has(r.platz+r.typ)) fehler.push(`Zeile ${i+1}: Platz ${r.platz} hat dieses Modul schon eingereicht, doppelt ignoriert.`); else { plaetze.add(r.platz+r.typ); KL.push(r); } } });
+  $('#kMsg').innerHTML=`${KL.length} Modul(e) übernommen.`+(fehler.length?`<br><span style="color:var(--warn)">${fehler.join('<br>')}</span>`:'');
+  const s=t=>KL.filter(k=>k.typ===t).reduce((a,k)=>a+k.wert,0);
+  const strom=s('solar'), akku=s('akku'), wasser=s('tank'), essen=s('lager');
+  const g=KL.length?Math.round(KL.reduce((a,k)=>a+k.genau,0)/KL.length):0;
+  $('#kstats').innerHTML=KL.length?`<div style="margin-top:12px;line-height:1.7">
+    🔆 ${fmt(strom)} kW Solarstrom<br>🔋 ${fmt(akku,0)} kWh Akku<br>🛢 ${fmt(wasser,0)} L Wasser<br>📦 ${fmt(essen,0)} kg Vorräte<br>
+    <span class="small" style="font-size:16px">Rechnungen im Schnitt ${g} % genau · ${new Set(KL.map(k=>k.platz)).size} Plätze beteiligt</span></div>`:'';
+  zeichneKlasse();
+};
+function zeichneKlasse(){
+  const cv=$('#kcv'), box=cv.parentElement.getBoundingClientRect(), dpr=window.devicePixelRatio||1;
+  cv.width=Math.round(box.width*dpr); cv.height=Math.round(box.height*dpr); const g=cv.getContext('2d'); g.setTransform(dpr,0,0,dpr,0,0);
+  g.fillStyle='#07090d'; g.fillRect(0,0,box.width,box.height);
+  if(!KL.length){ g.fillStyle='#9aa7b4'; g.font='18px system-ui'; g.textAlign='center'; g.fillText('Noch keine Module. Codes links eintragen.',box.width/2,box.height/2); return; }
+  // Module ringförmig um eine gemeinsame Basis, sortiert nach Bereich
+  const ord=['solar','akku','last','mast','relais','labor','schild','lager','tank','kuppel','sprungfeld','pad'];
+  const L=KL.slice().sort((a,b)=>ord.indexOf(a.typ)-ord.indexOf(b.typ)||a.platz-b.platz);
+  const n=L.length, cols=Math.ceil(Math.sqrt(n*1.6)), rows=Math.ceil(n/cols);
+  const tw=Math.min(110,(box.width-40)/(cols+rows)*2), th=tw/2;
+  const ox=box.width/2 - (cols-rows)*tw/4, oy=(box.height-(cols+rows)*th/2)/2 + 20;
+  const iso=(x,y)=>[ox+(x-y)*tw/2, oy+(x+y)*th/2];
+  for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){ const [a,b]=iso(x,y); g.beginPath(); g.moveTo(a,b); g.lineTo(a+tw/2,b+th/2); g.lineTo(a,b+th); g.lineTo(a-tw/2,b+th/2); g.closePath(); g.fillStyle=((x+y)%2)?'#2a2f36':'#30363e'; g.fill(); }
+  L.forEach((k,i)=>{ const x=i%cols, y=Math.floor(i/cols); const [a,b]=iso(x,y); const t=TYP[k.typ];
+    const z=th*(0.5+k.genau/100);
+    g.fillStyle=farbe(k.typ); g.globalAlpha=0.35+0.65*k.genau/100;
+    g.beginPath(); g.moveTo(a,b+th/2-z+th/2-th/2); g.ellipse(a,b+th/2,tw*0.32,th*0.32,0,0,Math.PI*2); g.fill(); g.globalAlpha=1;
+    g.font=`${Math.round(tw*0.32)}px system-ui`; g.textAlign='center'; g.fillText(t.ic,a,b+th/2+tw*0.1);
+    g.font=`${Math.max(11,Math.round(tw*0.13))}px system-ui`; g.fillStyle='#e6edf3'; g.fillText('Platz '+k.platz,a,b+th+4);
+  });
+}
+
+/* ---------- Zeichnen (isometrisch) ---------- */
+const cv=$('#cv'), g=cv.getContext('2d');
+let TW=56, TH=28, OX=0, OY=0, CW=0, CH=0;
+function groesse(){
+  const r=cv.getBoundingClientRect(), dpr=window.devicePixelRatio||1;
+  CW=r.width; CH=r.height; cv.width=Math.round(CW*dpr); cv.height=Math.round(CH*dpr); g.setTransform(dpr,0,0,dpr,0,0);
+  TW=Math.max(24,Math.min((CW-20)/N, (CH-60)/N*2)); TH=TW/2;
+  OX=CW/2; OY=(CH-N*TH)/2+18;
+}
+const iso=(x,y)=>[OX+(x-y)*TW/2, OY+(x+y)*TH/2];
+function feldVon(sx,sy){ const a=(sx-OX)/(TW/2), b=(sy-OY)/(TH/2); return [Math.floor((a+b)/2), Math.floor((b-a)/2)]; }
+function farbe(t){ return {basis:'#d8dde3',solar:'#2f6fb8',akku:'#4f8f6a',tank:'#6fa7c8',mast:'#c9ccd1',pad:'#555b63',lager:'#9a7b55',labor:'#8b73d6',kabel:'#e09b3d',last:'#3fa39a',relais:'#e0873d',kuppel:'#a990d8',schild:'#8a95a3',sprungfeld:'#d9a441'}[t]||'#888'; }
+function shade(hex,f){ const n=parseInt(hex.slice(1),16); let r=n>>16,gg=(n>>8)&255,b=n&255; r=Math.min(255,r*f|0); gg=Math.min(255,gg*f|0); b=Math.min(255,b*f|0); return `rgb(${r},${gg},${b})`; }
+function raute(x,y,w,h,z){ const p1=iso(x,y),p2=iso(x+w,y),p3=iso(x+w,y+h),p4=iso(x,y+h); g.beginPath(); g.moveTo(p1[0],p1[1]-z); g.lineTo(p2[0],p2[1]-z); g.lineTo(p3[0],p3[1]-z); g.lineTo(p4[0],p4[1]-z); g.closePath(); }
+function kiste(x,y,w,h,z,col,inset=0.12){
+  x+=inset;y+=inset;w-=2*inset;h-=2*inset;
+  const p2=iso(x+w,y),p3=iso(x+w,y+h),p4=iso(x,y+h);
+  g.fillStyle=shade(col,0.62); g.beginPath(); g.moveTo(p4[0],p4[1]); g.lineTo(p3[0],p3[1]); g.lineTo(p3[0],p3[1]-z); g.lineTo(p4[0],p4[1]-z); g.closePath(); g.fill();
+  g.fillStyle=shade(col,0.8); g.beginPath(); g.moveTo(p3[0],p3[1]); g.lineTo(p2[0],p2[1]); g.lineTo(p2[0],p2[1]-z); g.lineTo(p3[0],p3[1]-z); g.closePath(); g.fill();
+  g.fillStyle=col; raute(x,y,w,h,z); g.fill();
+}
+let K=null;
+function zeichne(now){
+  { const r=cv.getBoundingClientRect(); if(Math.abs(r.width-CW)>0.5||Math.abs(r.height-CH)>0.5||cv.width!==Math.round(r.width*(window.devicePixelRatio||1))) groesse(); }
+  simSchritt(now);
+  const nacht = sim && sim.tag>14;
+  g.clearRect(0,0,CW,CH);
+  // Sterne
+  g.fillStyle='#ffffff'; for(let i=0;i<60;i++){ const x=(i*977)%CW, y=(i*389)%(CH*0.35); g.globalAlpha=0.25+((i*7)%10)/20; g.fillRect(x,y,1.2,1.2); } g.globalAlpha=1;
+  // Erde am Himmel
+  if(ERDE.complete&&ERDE.naturalWidth){ g.globalCompositeOperation='lighter'; g.drawImage(ERDE,CW-72,18,44,44); g.globalCompositeOperation='source-over'; }
+  // Boden
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){
+    const frei=bauplatzFrei(x,y), kr=KRATER.has(x+','+y);
+    const v=((x*13+y*7)%5)/40;
+    let c = kr? '#1d2025' : (frei? `rgb(${(72+v*120)|0},${(75+v*120)|0},${(80+v*120)|0})` : '#30333a');
+    if(nacht) c = kr?'#0c0d10':(frei?'#22252b':'#181a1e');
+    raute(x,y,1,1,0); g.fillStyle=c; g.fill(); g.strokeStyle='#00000030'; g.lineWidth=1; g.stroke();
+    if(kr){ const [a,b]=iso(x+0.5,y+0.5); g.fillStyle='#0008'; g.beginPath(); g.ellipse(a,b,TW*0.3,TH*0.3,0,0,Math.PI*2); g.fill(); }
+  }
+  // Rover-Gebiet
+  { const [a,b]=iso(ROVER.x+0.5,ROVER.y+0.5); g.strokeStyle=K.roverKontakt?'#7cc7a0':'#f0a35e'; g.lineWidth=2; g.setLineDash([4,3]); g.beginPath(); g.ellipse(a,b,TW*0.45,TH*0.45,0,0,Math.PI*2); g.stroke(); g.setLineDash([]);
+    g.font=`${TW*0.42}px system-ui`; g.textAlign='center'; g.fillText('🚙',a,b+TW*0.12); g.font='11px system-ui'; g.fillStyle='#cfd6dd'; g.fillText('Rover-Einsatz',a,b+TH*0.9); }
+  // Funkreichweiten
+  if(zeigeFunk || werkzeug==='info'){
+    for(const s of K.sender){ const r=funkRadius(s); if(r<=0) continue; const c=mitte(s); const [a,b]=iso(c.x,c.y);
+      g.strokeStyle='#6fb3ff88'; g.fillStyle='#6fb3ff12'; g.lineWidth=1.5; g.beginPath(); g.ellipse(a,b,r*TW/Math.SQRT2, r*TH/Math.SQRT2,0,0,Math.PI*2); g.fill(); g.stroke(); }
+  }
+  // Module, von hinten nach vorn
+  const M=ST.module.slice().sort((p,q)=>(p.x+p.y+p.w+p.h)-(q.x+q.y+q.w+q.h));
+  // Kabel zuerst (flach)
+  for(const m of M) if(m.typ==='kabel'){ const [a,b]=iso(m.x+0.5,m.y+0.5); g.strokeStyle=K.netz.has(m.id)?'#e09b3d':'#7a5a30'; g.lineWidth=Math.max(2,TW*0.07);
+    [[1,0],[-1,0],[0,1],[0,-1]].forEach(([dx,dy])=>{ const n=modulAuf(m.x+dx,m.y+dy); if(n){ const [c,d]=iso(m.x+0.5+dx*0.5,m.y+0.5+dy*0.5); g.beginPath(); g.moveTo(a,b); g.lineTo(c,d); g.stroke(); } });
+    g.fillStyle='#e09b3d'; g.beginPath(); g.arc(a,b,TW*0.06,0,Math.PI*2); g.fill(); }
+  for(const m of M){ if(m.typ==='kabel') continue; zeichneModul(m, nacht); }
+  // Vorschau
+  if(hover && werkzeug==='bau' && !sim){ const t=TYP[wahl]; const ok=istFrei(wahl)&&passt(hover[0],hover[1],t.w,t.h);
+    raute(hover[0],hover[1],t.w,t.h,0); g.fillStyle=ok?'#f2b84b44':'#f0505044'; g.fill(); g.strokeStyle=ok?'#f2b84b':'#f05050'; g.lineWidth=2; g.stroke();
+    if(wahl==='pad' && ok){ // Staubabstand anzeigen
+      const c={x:hover[0]+1.5,y:hover[1]+1.5}, r=STAUB_FELDER+2.5; const [a,b]=iso(c.x,c.y); g.setLineDash([5,4]); g.strokeStyle='#f0a35e99'; g.beginPath(); g.ellipse(a,b,r*TW/Math.SQRT2,r*TH/Math.SQRT2,0,0,Math.PI*2); g.stroke(); g.setLineDash([]); }
+  }
+  if(hover && werkzeug==='abriss'){ const m=modulAuf(hover[0],hover[1]); if(m&&m.typ!=='basis'){ raute(m.x,m.y,m.w,m.h,0); g.strokeStyle='#f05050'; g.lineWidth=2; g.stroke(); } }
+  // Nachtfilter
+  if(nacht){ g.fillStyle='#000a2a55'; g.fillRect(0,0,CW,CH); }
+  requestAnimationFrame(zeichne);
+}
+const ERDE=new Image(); ERDE.src='data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUDBAQEAwUEBAQFBQUGBwwIBwcHBw8LCwkMEQ8SEhEPERETFhwXExQaFRERGCEYGh0dHx8fExciJCIeJBweHx7/2wBDAQUFBQcGBw4ICA4eFBEUHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh7/wAARCABIAEgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwD4ypQCTgdaACTgV71+zp8MdMvb+21/xhp8l7bshksNNB2i5fPymTofLzk4HUA9uulOm5vQyq1Y01eRxvww+C/jbx7A9/p1gLTSolZ5dQuyY4Qo67e7n2UGvojwL+yT4Qe2EuveI9Y1KVMealnbi3jGRnAZwxY/TpXp+m6rq8t5NM2iJZeFdOtZbi9uEbZJsRT8kQAKurBSAEUAL0OWyfIPE/7Qfi7x79o8P+DYrXwzbszeQQSbprdUJbc5+RTgdF55AGetelTwTekV6vt6nNKrKW7Ow1n9m74L6darJcLqltGflEk2qiMMTwPvKBmvEfiT8IvhzZzTR+FfF88lxE217aQrPsPuygcVd0nQo9T8HNJruq63cXLssjBp2kEhBIVlWT+FQTk+uecVpaX8PtDu7YXWm+KLlpSvlJDPboroATnOD8y5PUfrinV+r004uza8iUp30b+8+dvEXh2/0W4KThZE/hkjOVasavZ/Fnh++Se70q9jVZoCSrFyqyL2ZM9RXkV/A0NxJE4xIhwfevMkovWJ105SatIq0UUVmanR+AtKi1DV/Pu03WdovnTD+8B0X8TgfnXoum+MiviePUNZvLtbaIO8aWoH7uQIRHtQkKADjHoBXMeGITZeBnuNhDXtwcP6rGMY/Nqxblmd2wCccnHYV9rluGhQwcXbWWr9Oh5VX99VbfTRH0d4A+N9zqVzJomrabFeQ3QcQo0rGOD5R8oXjJbHYjBxiuk0Xwt8Obm0eGLR7JbuVN1uXvXWeAlQWVSOcD1IJBJyTXyNFNLFIssbMrRkMpHUHNfRfhb4f/ELWPB1rGPsWmXrkv8Abp7hnmiDHdwqr8pIIHDcYxXl5rUhh4Jxdubzt8/+GOmhQlUbS1Kuv+H9b0rS7aOfWESykkZrOGe5R7mccBchR90ehwAR0rsbPWPDHhsJ4eSS2S9nYPMiN8qsRwGJPUnPFcD8RH8W+DtS0aw1LQYtV1KLbaf2lbW8hW9WTnbvJ+abdn8+nFYWn2v9t+I3j1bQLlNQubr9/NPayo8SAE7ypXaMYA+9yfrXhSpy1quXMraWt+Wn9aGkaTi7Lc774gmx1HRpopxE9xDyNmCUPX6gEV8weIQBqUmPXp6V7l4rsbTQEeVpSPtCmNXZ8b8DOD2z1rwnW5Vm1GR1OQT1rOE+bVHQ48ujM5hg0U5x0opsD12CzNx8E9JvIVj/ANDuZlmx98+Y/H4DA/OsO08LXGoaDb6taXln891JbTQyTqkilQpXCnlgwbsOorrfgxImqfDjV9NK+Y1rLiRM/wDLKUcH14dF/OqejeCpH8N6zfTRiW40yZHu4o2ImtrcFT9oQdHVgSpHUYz2Ir6jB4tOiqbeq/L/AIc8ummpyT7no/7InhLw6Nb1jXNcW2urmwkW1s3lYGFXOd7KD1YDaAe24455r6R1IbISPOiVmfehjOV2gcD2/WvjPSPEMHg6CXTZb5THJOZLaW1kDlWPJaQEZZNpUZ65H1r0Pw547+1aNc6hFr0c1vDMkUwIycuMj7wGOmK+VzrD4irinOzcdLdtv8z1MLiFSjys9hv5nhhW4zJdKxDBlxg/Ueg/oK4bx8zapoktubt7d2O6KZGIMZBypHryOnQiuE174q6rJHstZ8IQRlSCrfT/AOtxXJ6t4zur61it3ui2/PnKBgqPr/hXlU001boaPEQk9Sl4q8TLd+H57TU0AvID5dzHION453D1B6ivH5nEkrOBjcc10Pi69ieQQJ87Jxvbqa5uvXgkloZN33Gv92ihz0ooYI6/4R+KF8MeKkluTmwukNvdr22N/F9VOG/Cu28danrGieLn1HSdQaMPCIVZACrR4yUYfxDJzg9QQRXjAJByK9B8E+JrG8sDoPiB4wCqpa3U+SiYzhHI5VeeGH3e4x09TLK1JT5avyZy14ST54/Mg8QDw9cyR6hFLNa3E7k3Nlbwfu4iOpR2wCG647ZrJS7WzubhbGeY2kg2lZgAZF9GAyM/TpXT6/4f1fQUWcBDbzp6rINpJwM9CD2YcGuSaDypRvDwkHBLLnB/GvVqpw0ZMJqWx11iuk3Wj2y22pbZUCpJHJEyiHPUhujDv0zVTXb3S9HWWGwuTf3EiGN5yuEUd9o6nPrWRFrXk6fLZ3GyR1clZOpOeoz36DFc/dTtPKWPQ18xUpRjWk0jpilYZNI0shdjk0yimM2eBQWIxyaKSioGFA4oooA2NK8Sarp1ubaG6c25/wCWTfMo+gPSq93qEl1I0juAWOTxRRWqrVLWvoRyRvexUZhnJOaaX9BRRWbkyrDSSaSiikMKKKKAP//Z';   // „Blue Marble“ (NASA, gemeinfrei)
+let zeigeFunk=false;
+function zeichneModul(m, nacht){
+  const col=farbe(m.typ), an=K.netz.has(m.id);
+  const z = {basis:TH*1.2,akku:TH*0.8,lager:TH*0.7,labor:TH*0.9,last:TH*0.6,schild:TH*0.35,sprungfeld:TH*0.2}[m.typ];
+  if(m.typ==='solar'){
+    kiste(m.x,m.y,m.w,m.h,TH*0.15,'#2b2f36',0.1);
+    const T=m.p.a*m.p.b, anteil=Math.min(1,m.b.flaeche/T);
+    // Paneele: Anteil der Fläche gefüllt (Lücke sichtbar)
+    const cols=4, rows=4, n=Math.round(anteil*cols*rows); let k=0;
+    for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){ const px=m.x+0.15+i*(1.7/cols), py=m.y+0.15+j*(1.7/rows);
+      raute(px,py,1.7/cols-0.05,1.7/rows-0.05,TH*0.2); g.fillStyle = k<n ? (nacht?'#102340':(m.staub?'#5a6a80':'#2f6fb8')) : '#1a1c20'; g.fill(); k++; }
+    if(m.b.verschnitt>0){ const [a,b]=iso(m.x+2,m.y+2); g.font='12px system-ui'; g.fillText('✂',a,b); }
+  } else if(m.typ==='tank'){
+    const c=iso(m.x+0.5,m.y+0.5), rx=TW*0.28, h=TH*1.3;
+    g.fillStyle=shade(col,0.7); g.fillRect(c[0]-rx,c[1]-h,rx*2,h); g.beginPath(); g.ellipse(c[0],c[1],rx,rx*0.5,0,0,Math.PI); g.fill();
+    g.fillStyle=col; g.beginPath(); g.ellipse(c[0],c[1]-h,rx,rx*0.5,0,0,Math.PI*2); g.fill();
+    if(m.b.ueberlauf>0){ g.fillStyle='#6fb3ff'; g.beginPath(); g.ellipse(c[0]+rx*0.8,c[1]+2,rx*0.5,rx*0.2,0,0,Math.PI*2); g.fill(); }
+  } else if(m.typ==='mast'){
+    const c=iso(m.x+0.5,m.y+0.5); const hp = TH*0.25*m.p.h; const he=TH*0.25*m.b.hEff;
+    const neig = m.b.hEff<m.p.h-0.05 ? Math.acos(Math.min(1,m.b.hEff/m.p.h)) : 0;
+    const wack = m.b.wackel ? Math.sin(performance.now()/180)*0.06 : 0;
+    const ang = neig + wack;
+    const tx=c[0]+Math.sin(ang)*hp, ty=c[1]-Math.cos(ang)*hp;
+    g.strokeStyle='#f2b84b88'; g.lineWidth=1; const aa=m.p.a/FELD_M; [[aa,0],[-aa,0],[0,aa]].forEach(([dx,dy])=>{ const [p,q]=iso(m.x+0.5+dx,m.y+0.5+dy); g.beginPath(); g.moveTo(tx,ty); g.lineTo(p,q); g.stroke(); });
+    g.strokeStyle=an?'#e6edf3':'#888'; g.lineWidth=Math.max(2,TW*0.06); g.beginPath(); g.moveTo(c[0],c[1]); g.lineTo(tx,ty); g.stroke();
+    g.fillStyle='#e6edf3'; g.beginPath(); g.ellipse(tx,ty,TW*0.12,TW*0.07,-0.5,0,Math.PI*2); g.fill();
+  } else if(m.typ==='pad'){
+    const c=iso(m.x+1.5,m.y+1.5), R=m.p.r/FELD_M/Math.SQRT2, Re=m.b.rEff/FELD_M/Math.SQRT2;
+    g.fillStyle='#2a2d33'; g.beginPath(); g.ellipse(c[0],c[1],R*TW,R*TH,0,0,Math.PI*2); g.fill();
+    g.fillStyle='#5b616a'; g.beginPath(); g.ellipse(c[0],c[1],Re*TW,Re*TH,0,0,Math.PI*2); g.fill();
+    g.strokeStyle='#6fb3ff77'; g.setLineDash([3,3]); g.beginPath(); g.ellipse(c[0],c[1],PAD_MIN_R/FELD_M*Math.SQRT2*TW/2,PAD_MIN_R/FELD_M*Math.SQRT2*TH/2,0,0,Math.PI*2); g.stroke(); g.setLineDash([]);
+    g.fillStyle='#f2b84b'; g.font=`bold ${TW*0.5}px system-ui`; g.textAlign='center'; g.save(); g.translate(c[0],c[1]); g.scale(1,0.5); g.fillText('H',0,TW*0.18); g.restore();
+  } else if(m.typ==='kuppel'){
+    kiste(m.x,m.y,m.w,m.h,TH*0.1,'#555b63',0.1);
+    const c=iso(m.x+1,m.y+1), r=TW*0.85;
+    g.fillStyle='#a990d855'; g.strokeStyle='#c9b6ff'; g.lineWidth=1.5; g.beginPath(); g.ellipse(c[0],c[1],r,r*0.5,0,Math.PI,0); g.lineTo(c[0]+r,c[1]); g.ellipse(c[0],c[1]-0,r,r*0.9,0,0,Math.PI,true); g.closePath(); g.fill(); g.stroke();
+    if(m.b.dicht<100){ g.fillStyle='#07090d'; g.beginPath(); g.ellipse(c[0]+r*0.4,c[1]-r*0.5,r*0.18*(1-m.b.dicht/100)*3,r*0.12,0,0,Math.PI*2); g.fill(); }
+  } else if(m.typ==='relais'){
+    const c=iso(m.x+0.5,m.y+0.5), h=TH*0.3*m.p.h; g.strokeStyle='#e0873d'; g.lineWidth=Math.max(2,TW*0.05); g.beginPath(); g.moveTo(c[0],c[1]); g.lineTo(c[0],c[1]-h); g.stroke(); g.fillStyle='#e0873d'; g.beginPath(); g.arc(c[0],c[1]-h,TW*0.07,0,Math.PI*2); g.fill();
+  } else {
+    kiste(m.x,m.y,m.w,m.h,z,col);
+    if(m.typ==='basis'){ const [a,b]=iso(m.x+1,m.y+1); g.fillStyle=nacht&&!(sim&&sim.tag-14>sim.K.nachtTage)?'#ffd77a':(nacht?'#333':'#7fb7ff'); for(let i=0;i<3;i++){ g.fillRect(a-TW*0.5+i*TW*0.18, b+TH*0.05-z*0.55+i*TH*0.09, TW*0.1, TH*0.22); } }
+    if(m.typ==='akku' && K){ const [a,b]=iso(m.x+0.5,m.y+0.5); let f=K.akku>0?K.ladung/K.akku:0; if(sim){ f = sim.tag<=14 ? f*sim.tag/14 : Math.max(0,f*(1-(sim.tag-14)/Math.max(0.01,K.nachtTage))); }
+      g.fillStyle='#0b0f14'; g.fillRect(a-TW*0.18,b-z-TH*0.55,TW*0.36,TH*0.2); g.fillStyle=f>0.25?'#7cc7a0':'#f0a35e'; g.fillRect(a-TW*0.18,b-z-TH*0.55,TW*0.36*Math.min(1,f),TH*0.2); }
+  }
+  // Symbol und Hinweise
+  if(!sim && potenzial(m,K)){ const [pa,pb]=iso(m.x+m.w/2,m.y+m.h/2); const pul=0.75+0.25*Math.sin(performance.now()/300); g.globalAlpha=pul; g.font=`${Math.round(TW*0.3)}px system-ui`; g.textAlign='center'; g.fillText('💡',pa-TW*0.3,pb-TH*1.1); g.globalAlpha=1; }
+  const [a,b]=iso(m.x+m.w/2,m.y+m.h/2);
+  if(m.typ!=='pad'){ g.font=`${Math.round(TW*0.34)}px system-ui`; g.textAlign='center'; g.fillText(TYP[m.typ].ic, a, b-(z||TH*0.5)-TH*0.1); }
+  const braucht = TYP[m.typ].last>0||m.typ==='solar'||m.typ==='akku'||m.typ==='last';
+  if(braucht && !an){ g.font=`${Math.round(TW*0.3)}px system-ui`; g.fillText('🔌',a+TW*0.25,b-TH*0.6); }
+  if(m.typ==='labor' && an && !K.inFunk(m.x+0.5,m.y+0.5)){ g.font=`${Math.round(TW*0.26)}px system-ui`; g.fillText('📵',a-TW*0.28,b-TH*0.6); }
+}
+
+/* ---------- Eingabe ---------- */
+function ereignisFeld(e){ const r=cv.getBoundingClientRect(); return feldVon(e.clientX-r.left,e.clientY-r.top); }
+cv.addEventListener('pointermove',e=>{ hover=ereignisFeld(e); });
+cv.addEventListener('pointerleave',()=>{ hover=null; });
+let zuletzt=null;
+cv.addEventListener('pointerdown',e=>{
+  if(sim) return;
+  const [x,y]=ereignisFeld(e); hover=[x,y];
+  const m=modulAuf(x,y);
+  if(werkzeug==='abriss'){ if(m) abreissen(m); return; }
+  if(werkzeug==='info'){ if(m) zeigeModul(m); return; }
+  if(m){ if(m.typ==='kabel'&&wahl==='kabel') return; zeigeModul(m); return; }
+  if(x<0||y<0||x>=N||y>=N) return;
+  setzeAn(x,y);
+  zuletzt=e.pointerType==='mouse'&&wahl==='kabel'?[x,y]:null;
+});
+cv.addEventListener('pointermove',e=>{ if(zuletzt && e.buttons===1 && werkzeug==='bau' && wahl==='kabel'){ const [x,y]=ereignisFeld(e); if((x!==zuletzt[0]||y!==zuletzt[1]) && !modulAuf(x,y) && bauplatzFrei(x,y)){ setzeAn(x,y); zuletzt=[x,y]; } } });
+window.addEventListener('pointerup',()=>{ zuletzt=null; });
+
+/* ---------- Seitenleisten ---------- */
+let tipT=0;
+function tip(s){ $('#tip').textContent=s; clearTimeout(tipT); tipT=setTimeout(()=>{ $('#tip').textContent=grundTip(); },6000); }
+function grundTip(){ return werkzeug==='bau' ? `${TYP[wahl].name}: Feld antippen zum Bauen. Module antippen zum Ansehen.${wahl==='kabel'?' Mit der Maus kannst du Kabel ziehen.':''}` : werkzeug==='abriss'?'Modul antippen zum Abreißen.':'Modul antippen zum Ansehen oder Umplanen.'; }
+function palette(){
+  $('#pal').innerHTML=PALETTE.map(t=>{ const T=TYP[t]; const frei=istFrei(t); const stadt=STAEDTE.find(s=>s.id===T.frei);
+    if(!frei && stadt && !ST.reisen[stadt.id] && !ST.zeigeAlle) return '';
+    return `<button class="mod ${wahl===t&&werkzeug==='bau'?'sel':''} ${frei?'':'lock'}" data-t="${t}"><span class="ic">${T.ic}</span><span>${esc(T.name)}<small>${frei?esc(T.kurz||''):(stadt?'🔒 unter „Spezialteile“ freischalten':t==='sprungfeld'?'🔒 Belohnung aus Mondsprung':'🔒 antippen zum Freischalten')}</small></span></button>`; }).join('')
+    + (Object.keys(ST.reisen).length<4?`<div class="small" style="margin-top:4px">Mehr gibt es unter „Spezialteile“.</div>`:'');
+  document.querySelectorAll('#pal .mod').forEach(b=>b.onclick=()=>{ const t=b.dataset.t; werkzeug='bau'; if(!istFrei(t)){ zeigeFreischalten(t); return; } wahl=t; alles(); tip(grundTip()); });
+  $('#tAbriss').classList.toggle('sel',werkzeug==='abriss'); $('#tInfo').classList.toggle('sel',werkzeug==='info');
+}
+$('#tAbriss').onclick=()=>{ werkzeug=werkzeug==='abriss'?'bau':'abriss'; alles(); tip(grundTip()); };
+$('#tInfo').onclick=()=>{ werkzeug=werkzeug==='info'?'bau':'info'; alles(); tip(grundTip()); };
+function staedte(){
+  $('#cities').innerHTML=STAEDTE.map(s=>{ const da=!!ST.reisen[s.id], t=TYP[s.teil]; return `<div class="city ${da?'done':''}"><b>${da?'✓ ':''}${t.ic} ${esc(t.name)}</b><small>${esc(t.kurz)}</small>${da?'':`<div><button data-s="${s.id}">Ansehen</button></div>`}</div>`; }).join('');
+  document.querySelectorAll('#cities button').forEach(b=>b.onclick=()=>spezial(b.dataset.s));
+}
+function spezial(id){
+  const s=STAEDTE.find(x=>x.id===id), t=TYP[s.teil];
+  dlg(`<h3>${t.ic} ${esc(t.name)}</h3><p>${esc(s.text)}</p>
+    <div class="btns"><button onclick="zu()">Später</button><button class="pri" id="bSpez">Freischalten</button></div>`);
+  $('#bSpez').onclick=()=>{ ST.reisen[id]=1; speichern(); zu(); wahl=s.teil; werkzeug='bau'; alles(); tip(`${t.name} ist freigeschaltet. Tippe auf einen freien Platz.`); };
+}
+function funk(html){ $('#funk').innerHTML=html+`<div><button onclick="this.parentElement.parentElement.style.display='none'">OK</button></div>`; $('#funk').style.display='block'; }
+function anzeige(){
+  const k=K; const ok=(b)=>b?'ok':'';
+  const pct=(a,b)=>Math.max(0,Math.min(100,b>0?100*a/b:0));
+  const w=k.wasser, e=k.essen;
+  $('#kz').innerHTML=`
+   <div class="kz"><span>☀️ Strom am Tag</span><b class="${ok(k.ueberschuss>=0)}">${fmt(k.strom)} / ${fmt(k.lastTag)} kW</b>
+     <span>Überschuss für den Akku</span><b>${fmt(k.ueberschuss)} kW</b>
+     ${k.solarAus?`<span class="note">${k.solarAus} Solarfeld(er) nicht am Netz</span>`:''}${k.staubVerlust>0?`<span class="note">Staub vom Landeplatz: −${fmt(k.staubVerlust)} kW</span>`:''}</div>
+   <div class="kz"><span>🌑 Nacht (14 Tage)</span><b class="${ok(k.nachtTage>=14-0.001)}">${fmt(k.nachtTage)} Tage</b>
+     <span>Akku / Nachtbedarf</span><b>${fmt(k.akku,0)} kWh · ${fmt(k.lastNacht)} kW</b>
+     <div class="bar"><i style="width:${pct(k.nachtTage,14)}%"></i></div>
+     ${k.ladung<k.akku-0.5 && k.akku>0?`<span class="note">Akku wird tagsüber nur zu ${fmt(pct(k.ladung,k.akku),0)} % voll</span>`:''}</div>
+   <div class="kz"><span>🛢 Wasser</span><b class="${ok(w>=k.bedarfW)}">${fmt(w,0)} / ${k.bedarfW} L</b><div class="bar"><i style="width:${pct(w,k.bedarfW)}%"></i></div></div>
+   <div class="kz"><span>📦 Vorräte</span><b class="${ok(e>=k.bedarfE)}">${fmt(e/(CREW*ESSEN_PP))} / ${AUFENTHALT} Tage</b><div class="bar"><i style="width:${pct(e,k.bedarfE)}%"></i></div></div>
+   <div class="kz"><span>🛬 Landeplatz</span><b class="${ok(k.padR>=PAD_MIN_R-0.001)}">${k.padR?fmt(k.padR)+' m':'fehlt'}</b><span class="small">Lander braucht ${PAD_MIN_R} m Radius</span></div>
+   <div class="kz"><span>📡 Rover-Kontakt</span><b class="${ok(k.roverKontakt)}">${k.roverKontakt?'ja':'nein'}</b><span>🔬 Forschung</span><b>${fmt(k.forschung,0)}</b>${k.laborOhneFunk?`<span class="note">${k.laborOhneFunk} Labor ohne Funk</span>`:''}${k.wackelt?`<span class="note">Ein Mast wackelt</span>`:''}</div>
+   ${ST.reisen.nimes?`<div class="kz"><span>⛺ Kuppel</span><b class="${ok(k.kuppel>=100)}">${k.kuppel} %</b></div>`:''}
+   ${ST.reisen.montevideo?`<div class="kz"><span>🛡 Ersatzplatten</span><b>${k.platten}</b><span class="small">Treffer je Monat: zufällig</span></div>`:''}
+   ${(()=>{const P=allePotenziale(k); return P.length?`<div class="mehr" style="font-size:14px"><b>💡 Hier geht mehr (${P.length})</b>${P.map(q=>`<div style="margin-top:4px">${TYP[q.modul.typ].ic} ${esc(q.vorteil)}</div>`).join('')}<div class="small" style="margin-top:4px">Module mit 💡 antippen.</div></div>`:''})()}
+   <div class="small">${ST.bereit?'✓ Beim letzten Mondmonat war die Station landebereit.':'Landebereit: Strom, Nacht, Wasser, Vorräte und Landeplatz reichen. Keine Frist.'}</div>
+   <div style="margin-top:6px"><label class="small"><input type="checkbox" id="cFunk" ${zeigeFunk?'checked':''}> Funkreichweite zeigen</label></div>`;
+  $('#cFunk').onchange=e=>{ zeigeFunk=e.target.checked; };
+  const a=Object.keys(AUSR).filter(k=>HAT[k]); const ms=Object.keys(HAT).filter(k=>/-meisterstueck$/.test(k)).length;
+  $('#ausr').innerHTML = (a.length ? a.map(k=>`<div style="margin:4px 0">✓ <b>${esc(AUSR[k].name)}</b> (${esc(AUSR[k].spiel)}): ${esc(AUSR[k].wirk)}</div>`).join('') : 'Noch nichts. Was du in den Spielen (Formel m, Blockwelt, Mondsprung, Querpass) in der Werkstatt erarbeitest, hilft hier.') + (ms?`<div style="margin:4px 0">🏅 ${ms} Meisterstück(e) aus der Blockwelt, je 3 Material Bonus.</div>`:'');
+  $('#pMat').textContent='Material '+fmt(ST.material);
+  $('#pMonat').textContent='Mondmonat '+ST.monat;
+}
+function meisterBonus(){
+  ST.meister=ST.meister||{}; let n=0;
+  for(const k in HAT) if(/^mond-modulbau-[a-z]+-meisterstueck$/.test(k) && !ST.meister[k]){ ST.meister[k]=1; ST.material+=3; n++; }
+  if(n){ speichern(); tip(`${n} Meisterstück(e) aus der Blockwelt: je 3 Material als Bonus.`); }
+}
+/* Rückrichtung: im Hauptspiel meldet die Station gebaute Module an den gemeinsamen Stand (Präfix 'mond-station-', liest die Blockwelt). */
+function meldeModul(typ){ try{ if(window.Sek1 && typeof Sek1.belohnung==='function') Sek1.belohnung('mond-station-'+typ); }catch(e){} }
+function alles(){ HAT=leseBelohnungen(); meisterBonus(); K=berechne(); palette(); staedte(); anzeige(); }
+
+/* ---------- Schalter zum Testen (für die Lehrkraft) ---------- */
+$('#bProto').onclick=()=>{
+  dlg(`<h3>⚙ Zum Testen</h3><div class="sub">Schaltet alles sofort frei, was man sonst erspielt.</div>
+   <label style="margin-top:8px"><b>Ausrüstung aus den Spielen</b> (sonst gelesen aus dem gemeinsamen Spielstand)</label>
+   ${Object.keys(AUSR).map(k=>`<label class="small"><input type="checkbox" data-a="${k}" ${HAT[k]?'checked':''}> ${esc(AUSR[k].spiel)} · ${esc(AUSR[k].name)}: ${esc(AUSR[k].wirk)}</label>`).join('')}
+   <div class="btns" style="justify-content:flex-start">
+     <button id="pFrei">Alle Module freischalten</button><button id="pReise">Alle Spezialteile freischalten</button><button id="pMat">+50 Material</button><button id="pNeu">Station zurücksetzen</button></div>
+   <div class="btns"><button class="pri" onclick="zu()">Fertig</button></div>`);
+  document.querySelectorAll('#dlg [data-a]').forEach(c=>c.onchange=()=>{ ST.testAusr[c.dataset.a]=c.checked?1:0; speichern(); alles(); });
+  $('#pFrei').onclick=()=>{ ['tank','mast','pad','lager','labor'].forEach(t=>ST.frei[t]=1); speichern(); alles(); };
+  $('#pReise').onclick=()=>{ STAEDTE.forEach(s=>ST.reisen[s.id]=1); speichern(); alles(); };
+  $('#pMat').onclick=()=>{ ST.material+=50; speichern(); alles(); };
+  $('#pNeu').onclick=()=>{ const b=$('#pNeu'); if(b.dataset.sicher){ ST=neuerStand(); speichern(); zu(); alles(); start(); } else { b.dataset.sicher=1; b.textContent='Wirklich zurücksetzen? Nochmal tippen'; } };
+};
+$('#bSim').onclick=mondmonat;
+$('#bCode').onclick=()=>codeDialog(null);
+$('#bKlasse').onclick=klasseAuf;
+window.addEventListener('resize',()=>{ groesse(); if($('#klasse').style.display==='flex') zeichneKlasse(); });
+if(window.ResizeObserver){ const roMid=new ResizeObserver(()=>groesse()); roMid.observe($('#mid')); const roK=new ResizeObserver(()=>{ if($('#klasse').style.display==='flex') zeichneKlasse(); }); roK.observe($('#kcv').parentElement); }
+
+function start(){
+  if(!ST.funkGelesen){
+    funk(`<b>Bau eine Mondstation.</b> Dein Android baut sie, später sollen hier vier Menschen wohnen. Hält sie einen ganzen Mondmonat durch? Keine Frist. Gebaut wird genau das, was du ausrechnest.`);
+    ST.funkGelesen=1; speichern();
+  } else $('#funk').style.display='none';
+  tip(grundTip());
+}
+laden(); groesse(); alles(); start(); requestAnimationFrame(zeichne);
+window.__mond={ST:()=>ST,berechne,machCode,liesCode,TYP};
+</script>
+</body>
+</html>

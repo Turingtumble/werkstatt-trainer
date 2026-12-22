@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Baum-Werkstatt</title>
+<meta name="description" content="Stochastik: Lose ziehen mit und ohne Zurücklegen, simulieren, eigenes Baumdiagramm eintragen und prüfen">
+<style>
+:root{--blue:#1F4E79;--blueL:#E8F1FA;--grn:#38761D;--grnL:#EAF4EA;--or:#B45309;--orL:#FDF1E3;--bg:#F5F7FA;--ink:#1d2430;--mut:#5b6573;--bad:#B3261E;--badL:#FCE4E2}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:Arial,"Liberation Sans",Helvetica,sans-serif;font-size:17px;line-height:1.4;padding:0 14px 30px}
+.wrap{max-width:760px;margin:0 auto}
+header{padding:14px 0 6px}header .area{font-weight:700;color:var(--blue);font-size:15px}
+h1{font-size:clamp(20px,5vw,26px);margin:2px 0;color:var(--blue)}
+.card{background:#fff;border-radius:14px;box-shadow:0 1px 4px rgba(0,0,0,.08);padding:16px;margin:12px 0}
+h2{font-size:19px;margin:0 0 8px;color:var(--blue)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.tabs button{flex:1;min-width:150px}
+button{font:inherit;cursor:pointer;border:none;border-radius:12px;min-height:48px;padding:10px 14px}
+.btn{background:var(--blue);color:#fff;font-weight:700}
+.btn.sec{background:#e3e8ef;color:var(--ink)}
+.tabs button.on{background:var(--blue);color:#fff;font-weight:700}
+.tabs button:not(.on){background:#e3e8ef}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.row label{font-weight:700}
+input{font:inherit;padding:8px 10px;border:2px solid #9aa7b5;border-radius:10px;min-height:44px}
+input.n{width:76px;text-align:center}
+details{background:var(--blueL);border-radius:12px;padding:8px 12px;margin:10px 0}
+details summary{cursor:pointer;font-weight:700;color:var(--blue);min-height:32px}
+details.calc{background:var(--orL)}details.calc summary{color:var(--or)}
+.small{font-size:15px;color:var(--mut)}
+.calcout{font-size:22px;font-weight:700;margin:8px 0;min-height:30px}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.05;margin:0 2px}
+.fr span:first-child{border-bottom:2px solid currentColor;padding:0 3px}
+.box{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.los{width:42px;height:54px;border-radius:8px;border:2px solid #5b6573;display:grid;place-items:center;font-weight:700;background:#fff}
+.los.g{background:#EAF4EA;border-color:var(--grn);color:var(--grn)}
+.los.out{opacity:.25}
+.los.pick{box-shadow:0 0 0 4px var(--or)}
+table{border-collapse:collapse;width:100%;margin:8px 0}
+th,td{border:1px solid #c9d2dc;padding:6px 8px;text-align:center}
+th{background:var(--blue);color:#fff}
+.treebox{position:relative;width:100%;max-width:640px;margin:8px auto}
+.treebox svg{width:100%;height:auto;display:block}
+.treebox input{position:absolute;width:15%;min-width:58px;transform:translate(-50%,-50%);text-align:center;padding:4px;min-height:38px;font-size:16px}
+.treebox input.ok{border-color:var(--grn);background:var(--grnL)}
+.treebox input.no{border-color:var(--bad);background:var(--badL)}
+.treebox label.mk{position:absolute;transform:translate(-50%,-50%);font-size:14px;white-space:nowrap}
+.fb{border-radius:12px;padding:10px 14px;margin-top:10px}
+.fb.ok{background:var(--grnL);color:var(--grn)}.fb.no{background:var(--badL);color:var(--bad)}
+.fb li{margin:3px 0}
+.hidden{display:none}
+.bar{height:16px;background:var(--grn);border-radius:4px}
+</style>
+</head>
+<body><div class="wrap">
+<header><div class="area">Stochastik · Woche 3</div><h1>Baum-Werkstatt</h1>
+<div class="small">Werkzeug zum Lernblatt „Baumdiagramm, Teil 1“: ausprobieren, simulieren, eigenen Baum prüfen.</div></header>
+
+<div class="tabs"><button id="t1" class="on" onclick="tab(1)">🎟️ Losbox</button><button id="t2" onclick="tab(2)">🌳 Baum prüfen</button></div>
+
+<!-- ============ LOSBOX ============ -->
+<section id="s1">
+<div class="card">
+<h2>Losbox: zwei Lose ziehen</h2>
+<details><summary>Kurz erinnert</summary>
+<p><b>Mit Zurücklegen:</b> Das Los kommt zurück in die Box. Beim 2. Zug ist alles wie vorher.</p>
+<p><b>Ohne Zurücklegen:</b> Das Kind behält das Los. Beim 2. Zug ist ein Los weniger in der Box, und je nach 1. Zug ein Gewinn oder eine Niete weniger.</p>
+<p>G = Gewinn, Ḡ = kein Gewinn (Niete).</p></details>
+<div class="row"><label for="nN">Lose:</label><input id="nN" class="n" type="number" min="3" max="20" value="8">
+<label for="nG">davon Gewinne:</label><input id="nG" class="n" type="number" min="1" max="10" value="2"></div>
+<div class="row"><label><input type="radio" name="mode" value="ohne" checked onchange="resetBox()"> Los behalten (ohne Zurücklegen)</label>
+<label><input type="radio" name="mode" value="mit" onchange="resetBox()"> Los zurücklegen</label></div>
+<div id="boxView" class="box"></div>
+<div id="boxInfo" class="small"></div>
+<div class="row"><button class="btn" onclick="drawOne()">1 Los ziehen</button><button class="btn sec" onclick="resetBox()">Box neu füllen</button></div>
+</div>
+<div class="card">
+<h2>Viele Kinder ziehen: Simulation</h2>
+<p class="small">Jedes Kind zieht zwei Lose. Wie oft kommt jeder Pfad vor? Vergleicht die Anteile mit eurem Baum.</p>
+<div class="row"><button class="btn" onclick="sim(100)">100 Kinder</button><button class="btn" onclick="sim(1000)">1000 Kinder</button><button class="btn sec" onclick="simReset()">zurücksetzen</button></div>
+<div id="simOut"></div>
+</div>
+</section>
+
+<!-- ============ BAUM PRÜFEN ============ -->
+<section id="s2" class="hidden">
+<div class="card">
+<h2>Eigenen Baum eintragen und prüfen</h2>
+<details><summary>Kurz erinnert</summary>
+<p><b>Pfadregel:</b> Entlang eines Pfades multiplizieren. Beispiel: <span class="fr"><span>1</span><span>3</span></span> · <span class="fr"><span>1</span><span>3</span></span> = <span class="fr"><span>1</span><span>9</span></span></p>
+<p><b>Summenregel:</b> Gehören mehrere Pfade zum Ereignis, addiert man sie.</p>
+<p><b>Kontrolle:</b> Die Äste an jeder Verzweigung ergeben zusammen 1. Alle Pfade ergeben zusammen 1.</p>
+<p>Eingabe: Brüche wie <b>2/7</b>, Dezimalzahlen wie <b>0,3</b> oder Prozent wie <b>30 %</b>.</p></details>
+<div class="row"><label for="nmA">Name oben:</label><input id="nmA" value="G" style="width:70px" oninput="drawTree()">
+<label for="nmB">Name unten:</label><input id="nmB" value="Ḡ" style="width:70px" oninput="drawTree()">
+<button class="btn sec" onclick="setNames('G','Ḡ')">G / Ḡ</button><button class="btn sec" onclick="setNames('R','T')">R / T</button><button class="btn sec" onclick="setNames('R','R̄')">R / R̄</button></div>
+<div class="treebox" id="treebox"></div>
+<p class="small">Häkchen rechts: Pfade für ein Ereignis markieren (z. B. „genau einmal“). Die Werkstatt addiert sie.</p>
+<div class="row"><button class="btn" onclick="check()">Baum prüfen</button><button class="btn sec" onclick="clearTree()">leeren</button></div>
+<div id="fb"></div>
+</div>
+</section>
+
+<div class="card"><details class="calc"><summary>🧮 Rechner</summary>
+<p class="small">Tippe z. B. <b>3/10*2/9</b>, <b>1-30/56</b> oder <b>0,7*0,7</b>. Statt · geht auch *.</p>
+<input id="calcIn" inputmode="text" autocomplete="off" placeholder="Rechnung eingeben">
+<div id="calcOut" class="calcout">–</div></details></div>
+<p class="small">Herr Schobert · GG-GSE24 · Baum-Werkstatt v1.0 · keine Daten werden gespeichert.</p>
+</div>
+<script>
+// ===== Brüche (exakt) =====
+function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a||1}
+function F(n,d){if(d===undefined)d=1;if(d<0){n=-n;d=-d}const g=gcd(n,d);return{n:n/g,d:d/g}}
+const fadd=(a,b)=>F(a.n*b.d+b.n*a.d,a.d*b.d), fsub=(a,b)=>F(a.n*b.d-b.n*a.d,a.d*b.d),
+      fmul=(a,b)=>F(a.n*b.n,a.d*b.d), fdiv=(a,b)=>F(a.n*b.d,a.d*b.n), feq=(a,b)=>a.n*b.d===b.n*a.d;
+function fstr(f){return f.d===1?String(f.n):f.n+'/'+f.d}
+function fdec(f,dig){let v=f.n/f.d;let s=(Math.round(v*Math.pow(10,dig||4))/Math.pow(10,dig||4)).toString();return s.replace('.',',')}
+function fhtml(f,dec){if(dec)return fdec(f);if(f.d===1)return String(f.n);return '<span class="fr"><span>'+f.n+'</span><span>'+f.d+'</span></span>'}
+// Eingabe lesen: "2/7", "0,3", "30 %", "1", Ausdrücke mit + − · * / ( )
+function fparse(str){
+  if(str==null)return null; let s=String(str).trim().replace(/\s+/g,'').replace(/[·×]/g,'*').replace(/[−–]/g,'-').replace(/:/g,'/');
+  if(!s)return null; let pct=false; if(s.endsWith('%')){pct=true;s=s.slice(0,-1)}
+  let i=0;
+  function num(){const m=/^\d+(?:[.,]\d+)?/.exec(s.slice(i));if(!m)throw 0;i+=m[0].length;const t=m[0].replace(',','.');
+    const k=t.indexOf('.');if(k<0)return F(parseInt(t,10));const dd=t.length-k-1;return F(parseInt(t.replace('.',''),10),Math.pow(10,dd))}
+  function atom(){if(s[i]==='('){i++;const v=expr();if(s[i]!==')')throw 0;i++;return v}if(s[i]==='-'){i++;const v=atom();return F(-v.n,v.d)}return num()}
+  function term(){let v=atom();while(s[i]==='*'||s[i]==='/'){const o=s[i++];const w=atom();if(o==='/'&&w.n===0)throw 0;v=o==='*'?fmul(v,w):fdiv(v,w)}return v}
+  function expr(){let v=term();while(s[i]==='+'||s[i]==='-'){const o=s[i++];const w=term();v=o==='+'?fadd(v,w):fsub(v,w)}return v}
+  try{let v=expr();if(i!==s.length)return null;if(pct)v=fdiv(v,F(100));return v}catch(e){return null}
+}
+// ===== Rechner (aufklappbar) =====
+function rechnerHTML(){return `<details class="calc"><summary>🧮 Rechner</summary>
+<p class="small">Tippe z. B. <b>3/10*2/9</b>, <b>1-30/56</b> oder <b>0,7*0,7</b>. Statt · geht auch *.</p>
+<input id="calcIn" inputmode="text" autocomplete="off" placeholder="Rechnung eingeben">
+<div id="calcOut" class="calcout">–</div></details>`}
+function rechnerInit(){const i=document.getElementById('calcIn'),o=document.getElementById('calcOut');if(!i)return;
+  i.addEventListener('input',()=>{const v=fparse(i.value);o.innerHTML=v?('= '+fhtml(v)+(v.d!==1?' &nbsp;≈ '+fdec(v)+' &nbsp;≈ '+fdec(F(v.n*100,v.d),1)+' %':'')):'–'})}
+
+function tab(k){for(const i of [1,2]){document.getElementById('s'+i).classList.toggle('hidden',i!==k);document.getElementById('t'+i).classList.toggle('on',i===k)}}
+// ---------- Losbox ----------
+let box=[],drawn=[];
+function mode(){return document.querySelector('input[name=mode]:checked').value}
+function NG(){let N=Math.max(3,Math.min(20,parseInt(nN.value)||8));let G=Math.max(1,Math.min(N-1,parseInt(nG.value)||2));nN.value=N;nG.value=G;return[N,G]}
+function resetBox(){const[N,G]=NG();box=[];for(let i=0;i<N;i++)box.push({g:i<G,out:false,pick:false});drawn=[];showBox()}
+function showBox(){const v=document.getElementById('boxView');v.innerHTML=box.map(b=>`<div class="los ${b.g?'g':''} ${b.out?'out':''} ${b.pick?'pick':''}">${b.g?'G':'–'}</div>`).join('');
+  const inBox=box.filter(b=>!b.out),g=inBox.filter(b=>b.g).length;
+  let t=`In der Box: <b>${inBox.length} Lose</b>, davon <b>${g} Gewinne</b>. Chance auf G beim nächsten Zug: ${fhtml(F(g,inBox.length))}`;
+  if(drawn.length)t+=`<br>Gezogen: <b>${drawn.join(' → ')}</b>`;
+  if(drawn.length===2)t+=`<br>Das war ein Kind. „Box neu füllen“ für das nächste Kind.`;
+  document.getElementById('boxInfo').innerHTML=t}
+function drawOne(){if(drawn.length>=2){resetBox()}
+  box.forEach(b=>b.pick=false);const inBox=box.filter(b=>!b.out);const b=inBox[Math.floor(Math.random()*inBox.length)];
+  b.pick=true;drawn.push(b.g?'G':'Ḡ');if(mode()==='ohne')b.out=true;showBox()}
+nN.addEventListener('change',resetBox);nG.addEventListener('change',resetBox);
+let cnt={GG:0,'GḠ':0,'ḠG':0,'ḠḠ':0},tot=0;
+function sim(n){const[N,G]=NG();const oh=mode()==='ohne';
+  for(let k=0;k<n;k++){const a=Math.random()<G/N;const g2=oh?(a?G-1:G):G,n2=oh?N-1:N;const b=Math.random()<g2/n2;cnt[(a?'G':'Ḡ')+(b?'G':'Ḡ')]++;tot++}
+  let h=`<table><tr><th>Pfad</th><th>Anzahl</th><th>Anteil</th><th></th></tr>`;
+  for(const p of ['GG','GḠ','ḠG','ḠḠ']){const r=cnt[p]/tot;h+=`<tr><td><b>${p}</b></td><td>${cnt[p]}</td><td>${(r*100).toFixed(1).replace('.',',')} %</td><td style="width:35%"><div class="bar" style="width:${(r*100).toFixed(1)}%"></div></td></tr>`}
+  h+=`</table><p class="small">${tot} Kinder, ${oh?'ohne':'mit'} Zurücklegen, ${N} Lose, ${G} Gewinne. Tipp: Rechnet euren Pfad in Prozent um (Rechner unten) und vergleicht.</p>`;
+  document.getElementById('simOut').innerHTML=h}
+function simReset(){cnt={GG:0,'GḠ':0,'ḠG':0,'ḠḠ':0};tot=0;document.getElementById('simOut').innerHTML=''}
+// ---------- Baum ----------
+const POS={b0:[18,26],b1:[18,74],b00:[52,8],b01:[52,37],b10:[52,63],b11:[52,92],p00:[86,12],p01:[86,38],p10:[86,62],p11:[86,88]};
+const ID=['b0','b1','b00','b01','b10','b11','p00','p01','p10','p11'];
+let vals={};
+function setNames(a,b){nmA.value=a;nmB.value=b;drawTree()}
+function drawTree(){ID.forEach(i=>{const e=document.getElementById('in_'+i);if(e)vals[i]=e.value});
+  const A=nmA.value||'A',B=nmB.value||'B';
+  const W=600,H=360,root=[20,180],n1=[[200,95],[200,265]],lv=[[400,42],[400,135],[400,225],[400,318]];
+  let s=`<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" font-family="Arial">`;
+  s+=`<circle cx="${root[0]}" cy="${root[1]}" r="7" fill="#1F4E79"/>`;
+  n1.forEach((n,i)=>{s+=`<line x1="${root[0]}" y1="${root[1]}" x2="${n[0]-18}" y2="${n[1]}" stroke="#1F4E79" stroke-width="3"/>`;
+    s+=`<circle cx="${n[0]}" cy="${n[1]}" r="18" fill="#fff" stroke="#1F4E79" stroke-width="2"/><text x="${n[0]}" y="${n[1]+7}" text-anchor="middle" font-size="20" font-weight="700">${i?B:A}</text>`;
+    [0,1].forEach(j=>{const l=lv[2*i+j];s+=`<line x1="${n[0]+18}" y1="${n[1]}" x2="${l[0]-18}" y2="${l[1]}" stroke="#1F4E79" stroke-width="3"/>`;
+      s+=`<circle cx="${l[0]}" cy="${l[1]}" r="18" fill="#fff" stroke="#1F4E79" stroke-width="2"/><text x="${l[0]}" y="${l[1]+7}" text-anchor="middle" font-size="20" font-weight="700">${j?B:A}</text>`;
+      s+=`<text x="${l[0]+30}" y="${l[1]+6}" font-size="15" fill="#5b6573">${i?B:A}${j?B:A}</text>`})});
+  s+=`<text x="100" y="18" font-size="15" fill="#5b6573" text-anchor="middle">1. Stufe</text><text x="300" y="18" font-size="15" fill="#5b6573" text-anchor="middle">2. Stufe</text><text x="520" y="18" font-size="15" fill="#5b6573" text-anchor="middle">Pfad</text></svg>`;
+  let h=s;ID.forEach(i=>{const[x,y]=POS[i];h+=`<input id="in_${i}" style="left:${x}%;top:${y}%" value="${vals[i]||''}" placeholder="${i[0]==='p'?'Pfad':'?'}" inputmode="text" aria-label="${i}">`});
+  ['p00','p01','p10','p11'].forEach(i=>{const[x,y]=POS[i];h+=`<label class="mk" style="left:98%;top:${y}%"><input type="checkbox" id="mk_${i}" style="position:static;transform:none;min-width:0;width:20px;min-height:20px"></label>`});
+  document.getElementById('treebox').innerHTML=h}
+function clearTree(){vals={};drawTree();document.getElementById('fb').innerHTML=''}
+function check(){const v={},msg=[];let allok=true;
+  ID.forEach(i=>{const e=document.getElementById('in_'+i);e.classList.remove('ok','no');v[i]=e.value.trim()?fparse(e.value):undefined;if(e.value.trim()&&!v[i]){e.classList.add('no');msg.push(`„${e.value}“ kann ich nicht lesen. Schreibt z. B. 2/7 oder 0,3.`);allok=false}});
+  const one=F(1);const A=nmA.value,B=nmB.value;
+  const node=(a,b,name)=>{if(!v[a]||!v[b]){msg.push(`${name}: Tragt beide Äste ein.`);allok=false;return}
+    const s=fadd(v[a],v[b]);if(feq(s,one)){mark(a,1);mark(b,1)}else{mark(a,0);mark(b,0);allok=false;msg.push(`${name}: Die Äste ergeben ${fhtml(s)}, nicht 1. Prüft, was nach diesem Schritt noch möglich ist.`)}};
+  function mark(i,ok){document.getElementById('in_'+i).classList.add(ok?'ok':'no')}
+  node('b0','b1','Start');node('b00','b01','Verzweigung nach '+A);node('b10','b11','Verzweigung nach '+B);
+  const P={p00:['b0','b00'],p01:['b0','b01'],p10:['b1','b10'],p11:['b1','b11']};let sumP=F(0),allP=true;
+  for(const p in P){const[x,y]=P[p];if(!v[x]||!v[y]){allP=false;continue}const pr=fmul(v[x],v[y]);
+    if(v[p]){if(feq(pr,v[p]))mark(p,1);else{mark(p,0);allok=false;msg.push(`Pfad ${p==='p00'?A+A:p==='p01'?A+B:p==='p10'?B+A:B+B}: Nach der Pfadregel kommt ${fhtml(pr)} heraus. Multipliziert die Äste entlang des Pfades.`)}}
+    else{allok=false;msg.push(`Pfad ${p==='p00'?A+A:p==='p01'?A+B:p==='p10'?B+A:B+B}: noch leer.`)}
+    sumP=fadd(sumP,pr)}
+  let h='';
+  if(allP){h+=feq(sumP,one)?`<li>Alle Pfade zusammen: ${fhtml(sumP)} ✓</li>`:`<li>Alle Pfade zusammen: ${fhtml(sumP)} – das muss 1 sein.</li>`;
+    const mk=Object.keys(P).filter(p=>document.getElementById('mk_'+p).checked);
+    if(mk.length){let s=F(0);mk.forEach(p=>{s=fadd(s,fmul(v[P[p][0]],v[P[p][1]]))});
+      h+=`<li>Markierte Pfade zusammen (Summenregel): <b>${fhtml(s)}</b> ≈ ${fdec(s)} ≈ ${fdec(F(s.n*100,s.d),1)} %</li>`}}
+  document.getElementById('fb').innerHTML=allok?`<div class="fb ok"><b>Alles stimmt.</b><ul>${h}</ul></div>`:`<div class="fb no"><b>Noch nicht ganz:</b><ul>${msg.map(m=>'<li>'+m+'</li>').join('')}${h}</ul></div>`}
+resetBox();drawTree();rechnerInit();
+</script>
+</body></html>

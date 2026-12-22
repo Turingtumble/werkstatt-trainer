@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Umfrage</title>
+<link rel="stylesheet" href="umfrage.css">
+</head>
+<body>
+<header><h1 id="titel">Umfrage</h1><p id="unter"></p></header>
+<main>
+
+<div id="hinweis" class="card" hidden><h2 id="hinweisT"></h2><p class="info" id="hinweisX"></p></div>
+
+<form id="f" novalidate hidden>
+  <div class="card" id="intro"></div>
+  <div id="fragen"></div>
+  <div class="card">
+    <p class="info" style="margin-top:0" id="schluss"></p>
+    <button type="submit" id="senden">Antwort absenden</button>
+    <p class="fehler" id="fehler" role="alert"></p>
+  </div>
+</form>
+
+<div id="danke" class="card danke" hidden>
+  <div class="haken">✓</div>
+  <h2 id="dankeT"></h2>
+  <p class="info" id="dankeX"></p>
+  <p class="info"><a href="#" id="nochmal"></a> <span id="aendernX"></span></p>
+</div>
+
+<footer id="fuss"></footer>
+</main>
+<script src="kern.js"></script>
+<script>
+(function(){
+'use strict';
+var U = window.UMF, $ = function(id){ return document.getElementById(id); };
+var u = U.uid(), def = null, T = U.ANREDE.ihr;
+
+function hinweis(t, x){ $('f').hidden = true; $('danke').hidden = true; $('hinweis').hidden = false; $('hinweisT').textContent = t; $('hinweisX').textContent = x || ''; }
+if (!u) { hinweis('Keine Umfrage gewählt.', 'Bitte den Link oder QR-Code aus dem Unterricht verwenden.'); return; }
+
+var ENTWURF = 'umf_entwurf_' + u, FERTIG = 'umf_fertig_' + u, GERAET = 'umf_geraet';
+/* Gerätekennung: Zufallszahl nur auf diesem Gerät, damit „Antwort ändern“ nicht doppelt zählt */
+var g = U.hol(GERAET);
+if (!g || !/^[a-f0-9]{32}$/.test(g)) {
+  var b = new Uint8Array(16); (window.crypto || window.msCrypto).getRandomValues(b);
+  g = Array.prototype.map.call(b, function(x){ return ('0' + x.toString(16)).slice(-2); }).join('');
+  U.speicher(GERAET, g);
+}
+
+function pflicht(f){ return f.pflicht !== undefined ? !!f.pflicht : f.typ !== 'text'; }
+
+function bauen(){
+  T = U.ANREDE[def.anrede] || U.ANREDE.ihr;
+  document.title = def.titel || 'Umfrage';
+  $('titel').textContent = def.titel || 'Umfrage';
+  $('unter').textContent = def.untertitel || '';
+  $('fuss').textContent = def.fusszeile || '';
+  var intro = U.md(def.einleitung) + '<p class="info"><b>' + U.esc(T.ohneName.split(':')[0]) + ':</b>' + U.esc(T.ohneName.split(':').slice(1).join(':')) + '</p>';
+  if (def.kasten) intro += '<div class="fest">' + U.md(def.kasten).replace(/^<p>|<\/p>$/g, '') + '</div>';
+  $('intro').innerHTML = intro;
+  $('schluss').textContent = def.schluss || '';
+  $('senden').textContent = T.senden;
+  $('dankeT').textContent = T.danke; $('dankeX').textContent = def.danke || T.dankeText;
+  $('nochmal').textContent = T.aendern; $('aendernX').textContent = T.aendernText;
+
+  var box = $('fragen');
+  def.fragen.forEach(function(f, n){
+    var c = document.createElement('div'); c.className = 'card'; c.id = 'q_' + f.id;
+    var h = '<h2><span class="nr">' + (n + 1) + '</span>' + U.esc(f.titel) + '</h2>';
+    if (f.text) h += '<div class="ftext">' + U.esc(f.text) + '</div>';
+    if (pflicht(f)) h += '<div class="pflicht">' + U.esc(f.typ === 'skala' ? T.pflichtSkala : (f.typ === 'mehrfach' ? (f.max ? T.max(f.max) : T.mehr) : T.pflicht)) + '</div>';
+    else h += '<div class="frei">' + T.frei + (f.typ === 'mehrfach' ? ' · ' + (f.max ? T.max(f.max) : T.mehr) : '') + '</div>';
+    if (f.schreibhilfe) h += '<div class="sh"><b>Schreibhilfe:</b> ' + U.esc(f.schreibhilfe) + '</div>';
+    c.innerHTML = h;
+    if (f.typ === 'skala') {
+      f.items.forEach(function(it, i){
+        it = U.opt(it);
+        var d = document.createElement('div'); d.className = 'opt'; d.id = 'q_' + f.id + '_' + i;
+        d.setAttribute('role', 'radiogroup'); d.setAttribute('aria-label', it.t);
+        d.innerHTML = '<b>' + U.esc(it.t) + '</b>' + (it.d ? '<div class="d">' + U.esc(it.d) + '</div>' : '') + '<div class="seg"></div>';
+        var seg = d.querySelector('.seg');
+        f.stufen.forEach(function(s, k){
+          var l = document.createElement('label');
+          l.innerHTML = '<input type="radio" name="' + f.id + '_' + i + '" value="' + k + '"><span>' + U.esc(s) + '</span>';
+          seg.appendChild(l);
+        });
+        c.appendChild(d);
+      });
+    } else if (f.typ === 'einfach' || f.typ === 'mehrfach') {
+      var w = document.createElement('div'); w.className = 'wahl';
+      var art = f.typ === 'einfach' ? 'radio' : 'checkbox';
+      var liste = f.optionen.map(U.opt);
+      if (f.typ === 'einfach' && f.andere) liste.push({ t:'Andere …', d:'' });
+      liste.forEach(function(o, i){
+        var l = document.createElement('label');
+        l.innerHTML = '<input type="' + art + '" name="' + f.id + '" value="' + i + '"><span>' + U.esc(o.t) + (o.d ? '<small>' + U.esc(o.d) + '</small>' : '') + '</span>';
+        w.appendChild(l);
+      });
+      c.appendChild(w);
+      if (f.typ === 'einfach' && f.andere) {
+        var a = document.createElement('div'); a.id = 'q_' + f.id + '_andere'; a.hidden = true;
+        a.innerHTML = '<input type="text" maxlength="200" placeholder="' + U.esc(T.andere) + '" aria-label="Andere">';
+        c.appendChild(a);
+      }
+    } else {
+      var t = document.createElement('textarea');
+      t.maxLength = Math.max(20, Math.min(f.max_zeichen || 600, 1500)); t.setAttribute('aria-label', f.titel); t.name = f.id;
+      c.appendChild(t);
+    }
+    box.appendChild(c);
+  });
+}
+
+function lesen(){
+  var a = {};
+  def.fragen.forEach(function(f){
+    if (f.typ === 'skala') {
+      a[f.id] = f.items.map(function(_, i){ var x = document.querySelector('input[name="' + f.id + '_' + i + '"]:checked'); return x ? +x.value : null; });
+      if (a[f.id].every(function(v){ return v === null; })) a[f.id] = null;
+    } else if (f.typ === 'einfach') {
+      var x = document.querySelector('input[name="' + f.id + '"]:checked'), v = x ? +x.value : null;
+      if (v !== null && f.andere && v === f.optionen.length) v = document.querySelector('#q_' + f.id + '_andere input').value;
+      a[f.id] = v;
+    } else if (f.typ === 'mehrfach') {
+      a[f.id] = Array.prototype.map.call(document.querySelectorAll('input[name="' + f.id + '"]:checked'), function(x){ return +x.value; });
+    } else {
+      a[f.id] = document.querySelector('textarea[name="' + f.id + '"]').value;
+    }
+  });
+  return a;
+}
+function andereZeigen(){
+  def.fragen.forEach(function(f){
+    if (f.typ !== 'einfach' || !f.andere) return;
+    var x = document.querySelector('input[name="' + f.id + '"]:checked');
+    $('q_' + f.id + '_andere').hidden = !(x && +x.value === f.optionen.length);
+  });
+}
+function setzen(a){
+  if (!a) return;
+  def.fragen.forEach(function(f){
+    var v = a[f.id]; if (v === null || v === undefined) return;
+    if (f.typ === 'skala' && Array.isArray(v)) v.forEach(function(k, i){ if (k !== null) { var x = document.querySelector('input[name="' + f.id + '_' + i + '"][value="' + k + '"]'); if (x) x.checked = true; } });
+    else if (f.typ === 'einfach') {
+      if (typeof v === 'string') { var y = document.querySelector('input[name="' + f.id + '"][value="' + f.optionen.length + '"]'); if (y) { y.checked = true; document.querySelector('#q_' + f.id + '_andere input').value = v; } }
+      else { var z = document.querySelector('input[name="' + f.id + '"][value="' + v + '"]'); if (z) z.checked = true; }
+    } else if (f.typ === 'mehrfach' && Array.isArray(v)) v.forEach(function(k){ var x = document.querySelector('input[name="' + f.id + '"][value="' + k + '"]'); if (x) x.checked = true; });
+    else if (f.typ === 'text') { var t = document.querySelector('textarea[name="' + f.id + '"]'); if (t) t.value = v; }
+  });
+  andereZeigen();
+}
+/* Was fehlt? Liefert das erste Element, das rot markiert wird. */
+function pruefen(a){
+  var erstes = null;
+  function mark(el){ el.classList.add('fehlt'); erstes = erstes || el; }
+  def.fragen.forEach(function(f){
+    var v = a[f.id], c = $('q_' + f.id);
+    if (f.typ === 'skala') {
+      if (!pflicht(f)) return;
+      f.items.forEach(function(_, i){ if (!v || v[i] === null) mark($('q_' + f.id + '_' + i)); });
+    } else if (f.typ === 'einfach') {
+      if (v === null) { if (pflicht(f)) mark(c); }
+      else if (typeof v === 'string' && !v.trim()) mark($('q_' + f.id + '_andere'));
+    } else if (f.typ === 'mehrfach') {
+      if (!v.length && pflicht(f)) mark(c);
+      else if (f.max && v.length > f.max) mark(c);
+    } else if (pflicht(f) && !v.trim()) mark(c);
+  });
+  return erstes;
+}
+
+function zeigeDanke(){ $('f').hidden = true; $('danke').hidden = false; window.scrollTo(0, 0); }
+$('nochmal').addEventListener('click', function(e){ e.preventDefault(); $('danke').hidden = true; $('f').hidden = false; });
+
+function merken(e){ var o = e.target.closest('.fehlt'); if (o) o.classList.remove('fehlt'); andereZeigen(); U.speicher(ENTWURF, JSON.stringify(lesen())); }
+$('f').addEventListener('input', merken);
+$('f').addEventListener('change', merken);
+
+$('f').addEventListener('submit', function(e){
+  e.preventDefault();
+  document.querySelectorAll('.fehlt').forEach(function(x){ x.classList.remove('fehlt'); });
+  var a = lesen(), fehlt = pruefen(a);
+  if (fehlt) { $('fehler').textContent = T.fehlt; fehlt.scrollIntoView({ behavior:'smooth', block:'center' }); return; }
+  $('fehler').textContent = ''; $('senden').disabled = true; $('senden').textContent = T.sendet;
+  U.post({ a:'senden', u:u, g:g, antworten:a }).then(function(r){
+    if (r && r.ok) { U.speicher(FERTIG, '1'); zeigeDanke(); }
+    else $('fehler').textContent = (r && r.fehler) || 'Senden hat nicht geklappt. Bitte noch einmal tippen.';
+  }).catch(function(){ $('fehler').textContent = T.netz; })
+    .then(function(){ $('senden').disabled = false; $('senden').textContent = T.senden; });
+});
+
+U.ladeDef(u).then(function(d){
+  def = d; bauen(); $('f').hidden = false;
+  try { setzen(JSON.parse(U.hol(ENTWURF) || 'null')); } catch(e){}
+  if (U.hol(FERTIG)) zeigeDanke();
+  if (d.offen === false) { hinweis(T.zu, T.zuText); return; }
+  U.post({ a:'status', u:u }).then(function(r){ if (r && r.ok && !r.offen) hinweis(T.zu, T.zuText); }).catch(function(){});
+}).catch(function(){ hinweis('Diese Umfrage gibt es nicht.', 'Bitte den Link oder QR-Code noch einmal prüfen.'); });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,35 @@
+{
+  "id": "stochastik-rueckblick-dez26",
+  "titel": "Rückblick 2026: Was hilft euch beim Lernen?",
+  "untertitel": "Mathematik · ohne Namen · etwa 5 Minuten",
+  "anrede": "ihr",
+  "einleitung": "Seit Dezember arbeitet ihr mit Wochenblättern und interaktiven Inhalten. Sagt ehrlich, was euch hilft und was im Januar anders werden soll.\n\nDie Antworten sind **ohne Namen**. Herr Schobert sieht nur die Summe.",
+  "fragen": [
+    { "id": "f1", "typ": "skala", "titel": "Wie hilfreich ist das für euch?",
+      "items": [
+        { "t": "Wochenblatt", "d": "Ein Blatt pro Woche mit Notizseiten am Ende" },
+        { "t": "Tipps im Anhang", "d": "Tipp 1 bis 3 zum Nachschlagen" },
+        { "t": "Interaktive Inhalte am Handy", "d": "z. B. Würfel-Labor, Gegenereignis, UND/ODER, Vierfeldertafel" },
+        { "t": "Prüfgang als Hausaufgabe", "d": "Gang mit Prüfprotokollen und Code" },
+        { "t": "Kurze Besprechung im Plenum", "d": "Stopp nach etwa 30 Minuten mit Kernfrage" }
+      ],
+      "stufen": [ "hilft mir", "geht so", "hilft mir nicht", "nicht genutzt" ] },
+    { "id": "f2", "typ": "einfach", "titel": "Wie findet ihr das Tempo im Moment?",
+      "optionen": [ "zu schnell", "passt", "zu langsam" ] },
+    { "id": "f3", "typ": "mehrfach", "titel": "Was wünscht ihr euch für Januar bis zur Prüfung?", "max": 2,
+      "optionen": [ "mehr Übungsaufgaben im Prüfungsstil", "mehr Erklärung an der Tafel", "mehr interaktive Inhalte", "Kurzlösungen zum Selbstkontrollieren", "früher eine Probeprüfung" ],
+      "andere": true },
+    { "id": "f4", "typ": "einfach", "titel": "Formelsammlung in der FHR-Prüfung: Was ist euch lieber?", "pflicht": false,
+      "optionen": [ "mit Formelsammlung, dafür mehr Anwendungsaufgaben", "ohne Formelsammlung, Formeln auswendig lernen", "weiß ich noch nicht" ] },
+    { "id": "f5", "typ": "text", "titel": "Eure Idee für Januar",
+      "schreibhilfe": "„Mir hilft …, weil …“ · „Im Januar wäre besser, wenn …, denn …“", "max_zeichen": 600 }
+  ],
+  "schluss": "Frage 4 und 5 sind freiwillig.",
+  "danke": "Danke! Frohe Weihnachten und erholsame Ferien.",
+  "offen": true,
+  "bis": "2027-01-15",
+  "verfall_tage": 45,
+  "max_antworten": 30,
+  "besitzer": "standard",
+  "fusszeile": "Herr Schobert · Mathematik · Rückblick Dezember 2026 · v1.0"
+}

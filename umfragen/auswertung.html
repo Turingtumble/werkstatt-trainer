@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Umfrage · Auswertung</title>
+<link rel="stylesheet" href="umfrage.css">
+</head>
+<body>
+<header><h1 id="titel">Auswertung</h1><p id="unter">Nur für die Lehrkraft · Code nötig</p></header>
+<main id="haupt">
+
+<div class="card nurlehrkraft" id="anmelden">
+  <h2>Code eingeben</h2>
+  <p class="info">Der Code steht in <code>config.php</code> auf dem Schulserver. Er bleibt nur in diesem Browser-Tab gespeichert.</p>
+  <input type="password" id="code" autocomplete="current-password" aria-label="Code">
+  <p><button class="klein" id="los">Anzeigen</button></p>
+  <p class="fehler" id="fehler" role="alert"></p>
+</div>
+
+<div id="ansicht" hidden>
+  <div class="card">
+    <div class="kopf">
+      <span class="gross" id="anzahl">0</span><span id="anzahlX">Antworten</span>
+      <span id="stand" class="info" style="margin-left:auto"></span>
+      <button class="klein" id="beamer">Beamer-Ansicht (ohne Texte)</button>
+    </div>
+    <p class="info" id="status"></p>
+    <div class="nurlehrkraft">
+      <button class="klein" id="csv">CSV speichern</button>
+      <button class="klein" id="auf"></button>
+      <button class="klein warn" id="leeren">Alle Antworten löschen</button>
+      <p class="info">Link für die Lernenden: <code id="link"></code></p>
+    </div>
+  </div>
+  <div id="ergebnis"></div>
+</div>
+
+<div class="card nurlehrkraft" id="uebersicht" hidden>
+  <h2>Meine Umfragen auf dem Server</h2>
+  <table class="liste"><thead><tr><th>Umfrage</th><th>Antworten</th><th>zuletzt</th><th></th></tr></thead><tbody id="liste"></tbody></table>
+  <p class="info">Umfragen ohne Antworten erscheinen hier noch nicht. Alles wird nach Ablauf der Frist automatisch gelöscht.</p>
+</div>
+<footer>Antworten liegen nur auf dem Schulserver, ohne Namen. Die Fragen liegen auf GitHub.</footer>
+</main>
+<script src="kern.js"></script>
+<script>
+(function(){
+'use strict';
+var U = window.UMF, $ = function(id){ return document.getElementById(id); };
+var u = U.uid(), def = null, daten = null, code = '', timer = null, leerenScharf = false;
+var FARBEN = ['#2E7D32', '#7CB342', '#F9A825', '#EF6C00', '#C62828', '#6A1B9A', '#1F4E79'];
+try { code = sessionStorage.getItem('umf_code') || ''; } catch(e){}
+
+function fehler(t){ $('fehler').textContent = t || ''; }
+function pct(n, g){ return g ? Math.round(n * 100 / g) : 0; }
+function balken(label, n, g){
+  return '<div class="balken"><span class="l">' + U.esc(label) + '</span><span class="b"><i style="width:' + pct(n, g) + '%"></i></span><span class="z">' + n + ' · ' + pct(n, g) + ' %</span></div>';
+}
+function farbe(k, n){ return n <= 3 ? ['#2E7D32', '#F9A825', '#C62828'][k] : FARBEN[k % FARBEN.length]; }
+
+function zeichnen(){
+  var A = daten.antworten, html = '';
+  $('anzahl').textContent = A.length;
+  $('anzahlX').textContent = A.length === 1 ? 'Antwort' : 'Antworten';
+  $('stand').textContent = 'Stand ' + new Date().toLocaleTimeString('de-DE', { hour:'2-digit', minute:'2-digit', second:'2-digit' });
+  $('status').textContent = (daten.offen ? 'Offen: Antworten werden angenommen.' : 'Geschlossen: Es werden keine Antworten angenommen.') +
+    ' Höchstens ' + daten.max + ' Antworten, Löschung nach ' + daten.verfall_tage + ' Tagen.';
+  $('auf').textContent = daten.geschlossen ? 'Umfrage wieder öffnen' : 'Umfrage schließen';
+  def.fragen.forEach(function(f, n){
+    var werte = A.map(function(x){ return x.a[f.id]; }).filter(function(v){ return v !== undefined && v !== null; });
+    html += '<div class="card' + (f.typ === 'text' ? ' nurlehrkraft' : '') + '"><h2><span class="nr">' + (n + 1) + '</span>' + U.esc(f.titel) + '</h2>';
+    if (f.typ === 'skala') {
+      html += '<div class="legende">' + f.stufen.map(function(s, k){ return '<i style="background:' + farbe(k, f.stufen.length) + '"></i>' + U.esc(s); }).join('') + '</div>';
+      f.items.forEach(function(it, i){
+        var z = f.stufen.map(function(){ return 0; }), g = 0;
+        werte.forEach(function(v){ if (v[i] !== null && v[i] !== undefined) { z[v[i]]++; g++; } });
+        html += '<b>' + U.esc(U.opt(it).t) + '</b> <span class="info">(' + g + ')</span><div class="stapel">' + z.map(function(c, k){
+          return c ? '<i style="width:' + pct(c, g) + '%;background:' + farbe(k, f.stufen.length) + '" title="' + U.esc(f.stufen[k]) + '">' + c + '</i>' : '';
+        }).join('') + '</div>';
+      });
+    } else if (f.typ === 'einfach' || f.typ === 'mehrfach') {
+      var opts = f.optionen.map(function(o){ return U.opt(o).t; }), z = opts.map(function(){ return 0; }), andere = [];
+      werte.forEach(function(v){
+        if (typeof v === 'string') andere.push(v);
+        else (Array.isArray(v) ? v : [v]).forEach(function(k){ if (z[k] !== undefined) z[k]++; });
+      });
+      var g = werte.length;
+      opts.forEach(function(o, k){ html += balken(o, z[k], g); });
+      if (f.andere) {
+        html += balken('Andere …', andere.length, g);
+        if (andere.length) html += '<ul class="texte">' + andere.map(function(t){ return '<li>' + U.esc(t) + '</li>'; }).join('') + '</ul>';
+      }
+      if (f.typ === 'mehrfach') html += '<p class="info">Prozent bezogen auf ' + g + ' Antworten, Mehrfachnennung möglich.</p>';
+    } else {
+      html += werte.length ? '<ul class="texte">' + werte.map(function(t){ return '<li>' + U.esc(t) + '</li>'; }).join('') + '</ul>' : '<p class="info">Noch keine Texte.</p>';
+    }
+    html += '</div>';
+  });
+  $('ergebnis').innerHTML = html;
+}
+
+function laden(){
+  return U.post({ a:'auswertung', u:u, code:code }).then(function(r){
+    if (!r || !r.ok) { fehler((r && r.fehler) || 'Fehler'); $('anmelden').hidden = false; $('ansicht').hidden = true; stopp(); return; }
+    fehler(''); daten = r; $('anmelden').hidden = true; $('ansicht').hidden = false; zeichnen();
+  }).catch(function(){ fehler('Keine Verbindung zum Schulserver.'); });
+}
+function stopp(){ if (timer) clearInterval(timer); timer = null; }
+
+function liste(){
+  U.post({ a:'liste', code:code }).then(function(r){
+    if (!r || !r.ok) { fehler((r && r.fehler) || 'Fehler'); return; }
+    fehler(''); $('anmelden').hidden = true; $('uebersicht').hidden = false;
+    $('liste').innerHTML = r.umfragen.length ? r.umfragen.map(function(x){
+      return '<tr><td>' + U.esc(x.titel || x.u) + '<br><code>' + U.esc(x.u) + '</code></td><td>' + x.anzahl + (x.geschlossen ? ' (zu)' : '') + '</td><td>' + U.esc(x.zuletzt) + '</td><td><a href="?u=' + encodeURIComponent(x.u) + '">öffnen</a></td></tr>';
+    }).join('') : '<tr><td colspan="4">Noch keine Antworten auf dem Server.</td></tr>';
+  }).catch(function(){ fehler('Keine Verbindung zum Schulserver.'); });
+}
+
+function start(){
+  try { sessionStorage.setItem('umf_code', code); } catch(e){}
+  if (!u) { liste(); return; }
+  laden().then(function(){ if (!timer && daten) timer = setInterval(laden, 10000); });
+}
+$('los').addEventListener('click', function(){ code = $('code').value.trim(); start(); });
+$('code').addEventListener('keydown', function(e){ if (e.key === 'Enter') { code = $('code').value.trim(); start(); } });
+
+$('beamer').addEventListener('click', function(){
+  var an = document.body.classList.toggle('beamer');
+  $('beamer').textContent = an ? 'Zurück zur Lehrkraft-Ansicht' : 'Beamer-Ansicht (ohne Texte)';
+});
+$('auf').addEventListener('click', function(){
+  U.post({ a: daten.geschlossen ? 'oeffnen' : 'schliessen', u:u, code:code }).then(laden);
+});
+$('leeren').addEventListener('click', function(){
+  if (!leerenScharf) { leerenScharf = true; $('leeren').textContent = 'Wirklich alle löschen? Noch einmal tippen.'; setTimeout(function(){ leerenScharf = false; $('leeren').textContent = 'Alle Antworten löschen'; }, 5000); return; }
+  leerenScharf = false; $('leeren').textContent = 'Alle Antworten löschen';
+  U.post({ a:'leeren', u:u, code:code }).then(laden);
+});
+$('csv').addEventListener('click', function(){
+  var kopf = ['Datum'], zeilen = [];
+  def.fragen.forEach(function(f, n){
+    if (f.typ === 'skala') f.items.forEach(function(it){ kopf.push('F' + (n + 1) + ' ' + U.opt(it).t); });
+    else kopf.push('F' + (n + 1) + ' ' + f.titel);
+  });
+  daten.antworten.forEach(function(x){
+    var z = [x.t];
+    def.fragen.forEach(function(f){
+      var v = x.a[f.id];
+      if (f.typ === 'skala') f.items.forEach(function(_, i){ z.push(v && v[i] !== null && v[i] !== undefined ? f.stufen[v[i]] : ''); });
+      else if (f.typ === 'einfach') z.push(v === undefined || v === null ? '' : (typeof v === 'string' ? 'Andere: ' + v : U.opt(f.optionen[v]).t));
+      else if (f.typ === 'mehrfach') z.push((v || []).map(function(k){ return U.opt(f.optionen[k]).t; }).join(' | '));
+      else z.push(v || '');
+    });
+    zeilen.push(z);
+  });
+  var csv = '\ufeff' + [kopf].concat(zeilen).map(function(r){ return r.map(function(c){ return '"' + String(c).replace(/"/g, '""') + '"'; }).join(';'); }).join('\r\n');
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type:'text/csv;charset=utf-8' }));
+  a.download = 'Umfrage_' + u + '_' + new Date().toISOString().slice(0, 10) + '.csv';
+  document.body.appendChild(a); a.click(); a.remove();
+});
+
+if (u) {
+  $('link').textContent = location.href.replace(/auswertung\.html.*$/, '?u=' + u);
+  U.ladeDef(u).then(function(d){
+    def = d; $('titel').textContent = 'Auswertung: ' + (d.titel || u); document.title = 'Auswertung · ' + (d.titel || u);
+    if (code) start();
+  }).catch(function(){ fehler('Diese Umfrage gibt es auf GitHub nicht (' + u + '.json fehlt).'); });
+} else if (code) start();
+})();
+</script>
+</body>
+</html>
