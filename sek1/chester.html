@@ -332,6 +332,9 @@ const platten=(g,w,h,c0,c,R,Q,f)=>{g.fillStyle=c0;g.fillRect(0,0,w,h);const z=h/
 const bodenM=(name,w,mal)=>{stoff(name,w,w,mal,{mat:{}});TEX[name].depthWrite=false;TEX[name].polygonOffset=false};
 bodenM('platten',512,(g,w,h)=>platten(g,w,h,'#8d8174',['#cfc0ab','#c4b4a0','#d8cbb7','#bdae9d','#cdb8a4'],10,6,1.6));
 bodenM('gasse',512,(g,w,h)=>platten(g,w,h,'#5e5954',['#9d958b','#8c857d','#a59a8d','#857d77','#958a80'],22,14,1.4));
+// Böden schreiben keine Tiefe, das geht nur auf Straßenhöhe gut. Alles darüber (Mauergang) und Innenräume brauchen gasse2,
+// sonst übermalen Häuser und Straße dahinter den Boden.
+{const m=TEX.gasse.clone();m.depthWrite=true;TEX.gasse2=m}
 bodenM('asphalt',256,(g,w,h)=>{g.fillStyle='#8b8a88';g.fillRect(0,0,w,h);koernung(g,w,h,1600,0.10)});
 bodenM('rasen',256,(g,w,h)=>{g.fillStyle='#79a34e';g.fillRect(0,0,w,h);for(let i=0;i<2600;i++){g.fillStyle=rr()<0.5?'rgba(40,80,20,.20)':'rgba(190,220,110,.18)';g.fillRect(rr()*w,rr()*h,2,3+rr()*4)}});
 // ---------- Schaufenster: 16 Läden, je 4 m × 2,6 m. Die Schrift wird immer auf die Schildbreite eingepasst. ----------
@@ -483,14 +486,14 @@ function mauerPunkt(s){let i=0;while(i<MP.length-2&&s>mauerL[i+1])i++;const l=ma
  for(let i=1;i<schnitt.length;i++){const s0=schnitt[i-1],s1=schnitt[i];if(s1-s0<0.05)continue;const m=(s0+s1)/2,tor=D.mauer.tore.find(t=>m>t.a&&m<t.b),a0=at(A,s0),a1=at(A,s1),i0=at(I,s0),i1=at(I,s1),L=s1-s0;
   RAUM.solid([a0,a1,i1,i0],tor?5.2:0,MH,{geh:1,offen:1});
   if(!tor){wandF('sandstein',a1,a0,0,MH,[0,0,L/3,2],SAND);wandF('sandstein',i0,i1,0,MH,[0,0,L/3,2],SAND)}
-  vier('gasse',[i0[0],MH,i0[1]],[i1[0],MH,i1[1]],[a1[0],MH,a1[1]],[a0[0],MH,a0[1]],[0,0,L/4,1],0xe9dccd);
+  vier('gasse2',[i0[0],MH,i0[1]],[i1[0],MH,i1[1]],[a1[0],MH,a1[1]],[a0[0],MH,a0[1]],[0,0,L/4,1],0xe9dccd);
   // Brüstung außen, Geländer innen (an den Treppen offen)
   const b=(P,Q)=>[mix2(P,Q,0.09)],q0=b(a0,i0)[0],q1=b(a1,i1)[0];wandF('sandstein',a1,a0,MH-0.02,MH+1.05,[0,0,L/3,0.36],SAND);wandF('sandstein',q0,q1,MH-0.02,MH+1.05,[0,0,L/3,0.36],SAND);vier('fein',[q0[0],MH+1.05,q0[1]],[q1[0],MH+1.05,q1[1]],[a1[0],MH+1.05,a1[1]],[a0[0],MH+1.05,a0[1]],[0,0,L,0.4],0xe3b7a2);RAUM.wand(q0,q1,MH-0.3,MH+1.2);
   if(!offenI.some(([p,q])=>m>p&&m<q)){const z0=mix2(i0,a0,0.04),z1=mix2(i1,a1,0.04);if(tor){const r0=mix2(i0,a0,0.09),r1=mix2(i1,a1,0.09);wandF('sandstein',i0,i1,MH-0.02,MH+1.05,[0,0,L/3,0.36],SAND);wandF('sandstein',r1,r0,MH-0.02,MH+1.05,[0,0,L/3,0.36],SAND);vier('fein',[i0[0],MH+1.05,i0[1]],[i1[0],MH+1.05,i1[1]],[r1[0],MH+1.05,r1[1]],[r0[0],MH+1.05,r0[1]],[0,0,L,0.4],0xe3b7a2);RAUM.wand(r0,r1,MH-0.3,MH+1.2)}
     else{zaun(z0,z1,MH,1.05,0.16);RAUM.wand(z0,z1,MH-0.3,MH+1.2)}}}
  for(const s of[0,MGES]){const a=at(A,s),b=at(I,s),c=mauerPunkt(s?s-0.6:0.6).p,d=[c[0]+(a[0]-b[0])/2,c[1]+(a[1]-b[1])/2],e=[c[0]-(a[0]-b[0])/2,c[1]-(a[1]-b[1])/2];zaun(d,e,MH,1.5,0.14);RAUM.wand(d,e,MH-0.3,MH+1.6);s?wandF('sandstein',b,a,0,MH,[0,0,1.4,2],SAND):wandF('sandstein',a,b,0,MH,[0,0,1.4,2],SAND)}
  // Treppen zur Mauer mit Podest
- for(const t of D.mauer.t){RAUM.treppe(t);stufen(t,'sandstein',SAND,0.19);RAUM.solid(t.pod,0,MH,{geh:1,offen:1});prisma('sandstein',t.pod,0,MH,3,SAND,'fein',0xe3c4b2);
+ for(const t of D.mauer.t){RAUM.treppe(t);stufen(t,'sandstein',SAND,0.19);RAUM.solid(t.pod,0,MH,{geh:1,offen:1});for(let i=0;i<4;i++)RAUM.wand(t.pod[i],t.pod[(i+1)%4],0,MH-.7);prisma('sandstein',t.pod,0,MH,3,SAND,'fein',0xe3c4b2);
   const dx=t.o[0]-t.u[0],dz=t.o[1]-t.u[1],l=Math.hypot(dx,dz),ux=dx/l,uz=dz/l,n=t.n,w=t.w,o=t.o;const a=[o[0]+n[0]*w,o[1]+n[1]*w],b=[a[0]+ux*2,a[1]+uz*2],c=[b[0]-n[0]*2*w,b[1]-n[1]*2*w];
   const z=(p)=>[p[0]-n[0]*.06,p[1]-n[1]*.06],y=(p)=>[p[0]-ux*.06,p[1]-uz*.06];zaun(z(a),z(b),MH,1,0.16);zaun(y(b),y(c),MH,1,0.16);RAUM.wand(a,b,MH-0.3,MH+1.2);RAUM.wand(b,c,MH-0.3,MH+1.2)}}
 // Umriss einer Mauer mit Bogenöffnungen am Boden (als ein Linienzug, damit die Flächen sauber zerlegt werden)
@@ -507,7 +510,9 @@ function torbau(t,o){const a=mauerPunkt(t.a).p,b=mauerPunkt(t.b).p,L=L2(a,b),ux=
   return{c,w,q,L,B}}
 const EG=torbau(D.mauer.tore[0],{H:MH,flach:1,bogen:[[0,3.15,2.7],[-4.75,0.85,2.1],[4.75,0.85,2.1]]});
 const NG=torbau(D.mauer.tore[1],{H:MH,flach:1,bogen:[[0,4.3,2.0]]});
-for(const s of[-1,1]){const p=NG.q(s*(NG.B+0.6),0);saeule('sandstein',p[0],0,p[1],1.9,1.75,8.2,8,SAND,3,Math.PI/8);saeule('dach',p[0],8.2,p[1],2,0.001,2.4,8,0xffffff,3,Math.PI/8)}
+// Türme des Newgate vor der Außenseite: auf der Mauerachse stünden sie mitten im Mauergang
+{const a=NG.q(0,1),v=(a[0]-NG.c[0]>0?1:-1)*(MB+2.05);for(const s of[-1,1]){const p=NG.q(s*(NG.B+0.6),v),P=[];saeule('sandstein',p[0],0,p[1],1.9,1.75,8.2,8,SAND,3,Math.PI/8);saeule('dach',p[0],8.2,p[1],2,0.001,2.4,8,0xffffff,3,Math.PI/8);
+ for(let i=0;i<8;i++)P.push([p[0]+Math.cos(Math.PI/8+i*Math.PI/4)*1.9,p[1]+Math.sin(Math.PI/8+i*Math.PI/4)*1.9]);RAUM.solid(P,0,8.2,{})}}
 // ---------- Eastgate-Uhr (1899): Eisenpavillon mit vier Zifferblättern und Kupferhaube ----------
 const UHR=(()=>{const[x,z]=EG.c,w=EG.w,y=MH,q=(u,v)=>[x+Math.cos(w)*u+Math.sin(w)*v,z-Math.sin(w)*u+Math.cos(w)*v],F=0x2b3238;
   const S1=1.62;   // halbe Seitenlänge des Pavillons
@@ -595,7 +600,7 @@ const HC=[-43.2,52.6];for(const[r,h,y]of[[1.9,.28,0],[1.45,.28,.28],[1,.28,.56]]
 const AMP={x:249,z:163,a:29,b:25};
 {const E=(w,k)=>[AMP.x+Math.cos(w)*AMP.a*k,AMP.z+Math.sin(w)*AMP.b*k],n=40;const A=[];for(let i=0;i<n;i++)A.push(E(-i/n*Math.PI*2,.72));deckel('sandboden',A,0,4);
  for(let i=0;i<n;i++){const w0=i/n*Math.PI*2,w1=(i+1)/n*Math.PI*2,m=(w0+w1)/2,f=a=>Math.abs(Math.atan2(Math.sin(m-a),Math.cos(m-a)));if(f(-Math.PI/2)<.12||f(Math.PI)<.12||f(0)<.12||f(Math.PI/2)<.12)continue;
-  for(const[k0,k1,h,gr]of[[.72,.78,1.5,0],[.78,1,1.1,1],[1,1.05,1.7,0]]){const P=[E(w0,k0),E(w1,k0),E(w1,k1),E(w0,k1)];if(k1*AMP.a>30.5&&f(-Math.PI/2)>9)continue;prisma('sandstein',P,0,h,3,0xe0b8a2,gr?'rasenfest':'fein',gr?0xffffff:0xe8c9b6);if(k0!==.78)RAUM.solid(P,0,h,{});else RAUM.solid(P,0,h,{blick:1})}}}
+  for(const[k0,k1,h,gr]of[[.72,.78,1.5,0],[.78,1,1.1,1],[1,1.05,1.7,0]]){const P=[E(w0,k0),E(w1,k0),E(w1,k1),E(w0,k1)];if(k1*AMP.a>30.5&&f(-Math.PI/2)>9)continue;prisma('sandstein',P,0,h,3,0xe0b8a2,gr?'rasenfest':'fein',gr?0xffffff:0xe8c9b6);RAUM.solid(P,0,h,{})}}}
 // ---------- Straßenmöbel ----------
 const BAUM=[],LAT=[],BANK=[];
 for(const b of D.baeume){BAUM.push([b[0],b[1],0.8+R1()*0.5]);RAUM.solid([[b[0]-.25,b[1]-.25],[b[0]+.25,b[1]-.25],[b[0]+.25,b[1]+.25],[b[0]-.25,b[1]+.25]],0,2.5,{})}
@@ -686,7 +691,7 @@ const WX={x:1200,z:0};
  for(const[x,z]of[[-1.7,-2.6],[-1.4,-1.6],[1.9,-1.8]])kasten('glatt',X+x,.9,z,.35,.03,.25,R1(),0xf6f1e2,1);
  for(const[a,b,c,d]of[[-W,-T,-W,T],[W,T,W,-T],[-W,-T,W,-T],[W,T,-W,T]])RAUM.wand([X+a,b],[X+c,d],0,5);
  for(const z of[-3.4,.2,3.6]){kasten('eisen',X,3.95,z,.03,.3,.03,0,0x222222,1);saeule('lampe2',X,3.55,z,.24,.08,.24,10,0xffffff)}}
-{const m=TEX.gasse.clone();m.depthWrite=true;TEX.gasse2=m;TEX.lampe2=new THREE.MeshBasicMaterial({color:0xffdf9e})}
+{TEX.lampe2=new THREE.MeshBasicMaterial({color:0xffdf9e})}
 fertig(INNEN);
 schild('CHESTER MAKERS\nExchange Workshop',2.6,.8,WX.x+.0,2.75,-7.32,0,{bg:'#1f5a4e',ziel:INNEN});
 // Tafel mit dem Plan der Seilkamera
