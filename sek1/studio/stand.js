@@ -13,6 +13,7 @@ window.STAND = {
  "mond.html": "1505568fb8",
  "london-zug.html": "684ca1eea5",
  "chester.html": "2f4bab1e15",
+ "sorpekapelle.html": "db76f6d835",
  "studio/offroad.html": "7fd47d03c4",
  "studio/london.html": "750cbbf0a1",
  "studio/menden.html": "89c30b31f1",
