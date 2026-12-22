@@ -490,7 +490,7 @@ const g3c=()=>{const a=pick([1,-1,2,-2,.5,-.5]),d=ri(-3,3),e=a>0?ri(-4,2):ri(-1,
     tpl:'y = [[0]] · (x − [[1]])² + [[2]]',a:[a,d,e],aTxt:'y = '+vtx(a,d,e),
     hint:['Lies den roten Scheitel ab: S(d | e).','Geh vom Scheitel genau 1 nach rechts. Wie weit geht es dann hoch (+) oder runter (−)? Das ist a.'],
     sol:`S(${fmt(d)} | ${fmt(e)}); 1 nach rechts geht es ${Math.abs(a)===1?'1':fmt(Math.abs(a))} ${a>0?'hoch':'runter'}, also a = ${fmt(a)}.`,diag:v=>v[1]===-d&&d?'Den x-Wert des Scheitels setzt du direkt für d ein – das Minus steht schon in der Klammer.':null}};
-const g3d=()=>{const a=pick([-2,-1,-.5,.5,2,3]),d=nz(-4,4),e=nz(-4,4);
+const g3d=()=>{const a=pick([-3,-2,-.5,.5,2,3]),d=nz(-4,4);let e;do{e=nz(-4,4)}while(e===d);
   const T=[`Der Scheitel ist S(${fmt(d)} | ${fmt(e)}).`,a<0?'Die Parabel ist nach unten geöffnet.':'Die Parabel ist nach oben geöffnet.',Math.abs(a)<1?'Sie ist breiter als die Normalparabel.':'Sie ist schmaler als die Normalparabel.'];
   const F=[`Der Scheitel ist S(${fmt(-d)} | ${fmt(e)}).`,a<0?'Die Parabel ist nach oben geöffnet.':'Die Parabel ist nach unten geöffnet.',Math.abs(a)<1?'Sie ist schmaler als die Normalparabel.':'Sie ist breiter als die Normalparabel.',`Der Scheitel ist S(${fmt(e)} | ${fmt(d)}).`];
   const r=mcFrom(pick(T),shuffle(F).slice(0,3));
@@ -680,10 +680,10 @@ const f5e=()=>{const [r1,r2]=twoRoots(-7,7,{nz:1}),p=-(r1+r2),q=r1*r2;
     hint:[`Suche zwei ganze Zahlen r und s mit r · s = ${fmt(q)} und r + s = ${fmt(p)}.`,`Gefunden: r = ${fmt(-r1)} und s = ${fmt(-r2)}. Die Lösungen sind x₁ = −r und x₂ = −s.`],
     sol:`r = ${fmt(-r1)}, s = ${fmt(-r2)}: r · s = ${fmt(q)} und r + s = ${fmt(p)}. Also ${polyStr(1,p,q)} = ${lf(r1)} · ${lf(r2)} = 0 und L = {${fmt(r1)}; ${fmt(r2)}}.`,
     diag:v=>v.includes(-r1)&&v.includes(-r2)?'Das sind r und s. Die Lösungen sind x = −r und x = −s.':null}};
-const f5f=()=>{const [r1,r2]=twoRoots(-6,6,{nz:1}),p=-(r1+r2),q=r1*r2;const r=mcFrom(`${lf(r1)} · ${lf(r2)}`,[`${lf(-r1)} · ${lf(-r2)}`,`${lf(r1)} · ${lf(-r2)}`,`${lf(-r1)} · ${lf(r2)}`,`${lf(q)} · ${lf(1)}`]);
+const f5f=()=>{const [r1,r2]=twoRoots(-6,6,{nz:1}),p=-(r1+r2),q=r1*r2;const r=mcFrom(`${lf(r1)} · ${lf(r2)}`,[[-r1,-r2],[r1,-r2],[-r1,r2],[q,1]].filter(w=>w[0]+w[1]!==r1+r2||w[0]*w[1]!==q).map(w=>`${lf(w[0])} · ${lf(w[1])}`));
   return {kind:'mc',q:`Welche Linearfaktorzerlegung gehört zu <span class="m">${polyStr(1,p,q)}</span>?`,...r,hint:['Multipliziere die Klammern zur Probe aus.','Die Zahlen in den Klammern müssen multipliziert '+fmt(q)+' und addiert '+fmt(p)+' ergeben.'],sol:`${lf(r1)} · ${lf(r2)} = ${polyStr(1,p,q)}.`}};
 const f5g=()=>{const a=pick([1,-1]),[r1,r2]=twoRoots(-4,4),P=mkPlot({x0:-6.5,x1:6.5,y0:-6.5,y1:9.5,gx:1,lx:2,gy:1,ly:2,H:470});
-  const r=mcFrom('f(x) = '+fakt(a,r1,r2),['f(x) = '+fakt(a,-r1,-r2),'f(x) = '+fakt(-a,r1,r2),'f(x) = '+fakt(a,r1,-r2)].filter(x=>x!=='f(x) = '+fakt(a,r1,r2)));
+  const r=mcFrom('f(x) = '+fakt(a,r1,r2),['f(x) = '+fakt(a,-r1,-r2),'f(x) = '+fakt(-a,r1,r2),'f(x) = '+fakt(a,r1,-r2)].filter(x=>x!=='f(x) = '+fakt(a,r1,r2)&&!(r1===-r2&&x==='f(x) = '+fakt(a,-r1,-r2))));
   return {kind:'mc',q:`Welche Gleichung gehört zur Parabel?<div style="max-width:460px">${P.svg(P.fn(x=>a*(x-r1)*(x-r2),PARA),'pl','Parabel')}</div>`,...r,
     hint:['Lies die Nullstellen ab – sie stehen in den Klammern.','Ist die Parabel nach unten geöffnet, steht ein Minus vorne.'],sol:`Nullstellen ${fmt(r1)} und ${fmt(r2)}, ${a>0?'nach oben':'nach unten'} geöffnet: f(x) = ${fakt(a,r1,r2)}.`}};
 
@@ -721,9 +721,9 @@ const h7c=()=>{const [r1,r2]=twoRoots(-6,6),p=-(r1+r2),q=r1*r2,on=Math.random()<
   return {kind:'mc',fixed:true,q:`Probe: Ist x = ${fmt(x)} eine Lösung von <span class="m">${polyStr(1,p,q)} = 0</span>?`,opts:['Ja','Nein'],c:ok?0:1,
     hint:['Setze x ein und rechne aus.','Kommt genau 0 heraus, ist x eine Lösung.'],sol:`${fp(x)}² ${p<0?'−':'+'} ${fmt(Math.abs(p))} · ${fp(x)} ${q<0?'−':'+'} ${fmt(Math.abs(q))} = ${fmt(x*x+p*x+q)}${ok?' ✓':' ≠ 0'}.`}};
 const h8a=()=>{const a=ri(2,5),k=nz(-6,6),b=-a*k;
-  return {kind:'nums',unordered:true,q:`Bestimme die Lösungsmenge von <span class="m">${a}x² = ${polyStr(0,b,0)}</span>.`,tpl:LQ,a:[0,k],aTxt:`L = {${fmt(Math.min(0,k))}; ${fmt(Math.max(0,k))}}`,
-    hint:[`Bring alles auf eine Seite und teile durch ${a}.`,'Dann x ausklammern und den Satz vom Nullprodukt nutzen – nicht durch x teilen!'],sol:`: ${a} ⇒ x² = ${polyStr(0,-k,0)} ⇒ ${polyStr(1,k,0)} = 0 ⇒ x · ${lf(-k)} = 0 ⇒ x = 0 oder x = ${fmt(-k)}.`.replace(`x = ${fmt(-k)}.`,`x = ${fmt(k)}.`),
-    diag:v=>v.includes(k)&&!v.includes(0)?'x = 0 fehlt – wer durch x teilt, verliert diese Lösung.':null}};
+  return {kind:'nums',unordered:true,q:`Bestimme die Lösungsmenge von <span class="m">${a}x² = ${polyStr(0,b,0)}</span>.`,tpl:LQ,a:[0,-k],aTxt:`L = {${fmt(Math.min(0,-k))}; ${fmt(Math.max(0,-k))}}`,
+    hint:[`Bring alles auf eine Seite und teile durch ${a}.`,'Dann x ausklammern und den Satz vom Nullprodukt nutzen – nicht durch x teilen!'],sol:`: ${a} ⇒ x² = ${polyStr(0,-k,0)} ⇒ ${polyStr(1,k,0)} = 0 ⇒ x · ${lf(-k)} = 0 ⇒ x = 0 oder x = ${fmt(-k)}.`,
+    diag:v=>v.includes(-k)&&!v.includes(0)?'x = 0 fehlt – wer durch x teilt, verliert diese Lösung.':null}};
 
 /* ---------- Station 9: Problemlösen ---------- */
 const f9a=()=>{const k=ri(2,6),x=ri(k+2,12),P=x*(x-k);

@@ -72,6 +72,7 @@ const ERSETZEN = [
 ];
 
 for (const [id, quelle] of Object.entries(GAMES)) {
+  if (id === 'querpass') continue; // liegt als eigene Seite ../querpass.html im Studio, mit demselben Spielstand
   let n = 0;
   let html = quelle.replace(LADER, () => { n++; return '<script src="three-src.js"></script>\n<script>'; });
   for (const [spiel, alt, neu] of ERSETZEN) if (spiel === id) {
