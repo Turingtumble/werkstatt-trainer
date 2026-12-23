@@ -56,6 +56,7 @@ document.write('<script src="studio/stand.js?' + Date.now() + '"><\/script>');
 <script>
 const angabe = new URLSearchParams(location.search), id = angabe.get('s');
 const eintrag = k => STUDIO.spiele.find(s => s.id === k), spiel = eintrag(id);
+const reiseziele = von => [...STUDIO.spiele, ...STUDIO.draussen || []].filter(z => (z.von || []).includes(von)); // draussen: auf einer anderen Webseite
 const buehne = document.getElementById('buehne');
 const $ = i => document.getElementById(i);
 
@@ -65,13 +66,13 @@ const heim = spiel && (spiel.von || []).includes(angabe.get('von')) ? eintrag(an
 const adresse = (ziel, von) => 'spiel.html?s=' + ziel.id + (von ? '&von=' + von : '');
 const heimweg = heim ? adresse(heim, (heim.von || [])[0]) + '#rueck=' + spiel.id : spiel && spiel.versteckt ? './?alle' : './';
 // Woher man gerade zurückkommt. Das Spiel erfährt es über #rueck=… in seiner Adresse; mit ?… müsste der Browser die ganze Datei neu holen.
-let rueck = (/^#rueck=(\w+)$/.exec(location.hash) || [])[1]; if (!spiel || !eintrag(rueck) || !(eintrag(rueck).von || []).includes(spiel.id)) rueck = '';
+let rueck = (/^#rueck=(\w+)$/.exec(location.hash) || [])[1]; if (!spiel || !reiseziele(spiel.id).some(z => z.id === rueck)) rueck = '';
 if (/^#rueck=/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
 if (spiel) {
-  const ziele = STUDIO.spiele.filter(s => (s.von || []).includes(spiel.id));
+  const ziele = reiseziele(spiel.id);
   if (ziele.length) window.SEK1_ZIELE = {
     v: 1, liste: Object.fromEntries(ziele.map(s => [s.id, { name: s.name, thema: s.thema }])),
-    oeffne(k) { const z = ziele.find(s => s.id === k); if (z) location.assign(adresse(z, spiel.id)); return !!z },
+    oeffne(k) { const z = ziele.find(s => s.id === k); if (z) location.assign(z.adresse || adresse(z, spiel.id)); return !!z },
   };
   if (heim) { window.SEK1_HEIM = () => location.assign(heimweg); window.SEK1_HEIM.text = 'Zurück ' + heim.ruck.replace(/^./, b => b.toLowerCase()) }
 }

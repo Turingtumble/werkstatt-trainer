@@ -8,6 +8,8 @@
 // von: Von diesen Spielen aus ist der Eintrag als Reiseziel erreichbar (spiel.html?s=chester&von=schule). Dann führt der Knopf links dorthin zurück.
 //      Das Spiel liest die Ziele aus parent.SEK1_ZIELE, die Mission den Rückweg aus parent.SEK1_HEIM (beides in ../spiel.html).
 // ruck: Aufschrift für den Rückweg zu diesem Eintrag. reise: Bild und Text, während die Reise dorthin lädt.
+// draussen: Reiseziele auf einer anderen Webseite, ohne Kachel in der Übersicht und ohne Datei hier. adresse wird genau so geöffnet, ohne Zusatz.
+//      Zurück führt von dort spiel.html?s=schule#rueck=<id>.
 window.STUDIO = {
   gruppen: [
     { id: 'sofort', name: 'Sofort losspielen', satz: 'In etwa 10 Minuten angezockt. Gerechnet wird erst später oder nebenbei.' },
@@ -38,5 +40,8 @@ window.STUDIO = {
     { id: 'sorpesee', gruppe: 'missionen', versteckt: true, name: 'Sorpesee', thema: 'Daten und Diagramme', satz: 'Lieferungen vergleichen und ein Seefest planen. Hier fehlen noch Wegpfeile, schau öfter auf die Karte.', datei: 'studio/sorpesee.html', tasten: true, vorschau: true },
 
     { id: 'schule', name: 'Schulgelände in 3D', thema: 'Alle Themen', satz: 'Dein erster Tag an der neuen Schule: Komm mit dem Bus an, lass dir von Lina den Weg zeigen und hol dir drei Stempel für deinen Laufzettel. Daran wird parallel weitergebaut.', datei: 'schulgelaende.html', ruck: 'Zur Schule', reise: { bild: '🚌', text: 'Zurück zur Schule …' }, tasten: true, geraet: 'am besten am PC, Laufen geht auch per Touch', vorschau: true },
+  ],
+  draussen: [
+    { id: 'betrieb', name: 'Hönne-Werk', thema: 'Betriebstag in Factory Sim', adresse: 'https://hbk-digital.de/I40/factory-sim/?von=schule', von: ['schule'] },
   ],
 };
