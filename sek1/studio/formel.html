@@ -1438,7 +1438,7 @@ const IN={steer:0,gas:0,brk:0,src:'kb',kbS:0,gp:null,gyro:null,padPrev:{}};
 const LSG=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}},LSS=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 let PADMAP=LSG('formel-m-pad',null);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-function padRaw(){const ps=navigator.getGamepads?[...navigator.getGamepads()]:[];return ps.find(p=>p&&p.connected&&(p.axes.length||p.buttons.length))||null}
+function padRaw(){let ps=[];try{ps=navigator.getGamepads?[...navigator.getGamepads()]:[]}catch(e){}return ps.find(p=>p&&p.connected&&(p.axes.length||p.buttons.length))||null}
 const isWheel=p=>/wheel|g29|g920|g923|driving force|thrustmaster|fanatec|t150|t300|tmx/i.test(p.id);
 function readPad(){const p=padRaw();if(!p)return null;const bv=i=>p.buttons[i]?(p.buttons[i].value||(p.buttons[i].pressed?1:0)):0,ax=i=>p.axes[i]||0;
   let st=0,g=0,b=0;const m=PADMAP&&PADMAP.id===p.id?PADMAP:null;
@@ -1731,13 +1731,138 @@ function funkAfterRace(T,laps,sm,DL,fin){if(!(S.funk&&S.funk.aktiv)||!window.Sek
 /* ================= 3D-Ansicht: Verfolgerkamera (Three.js) =================
    Physik, Gegner und Extras laufen unverändert in der Ebene (x,y).
    Für 3D gilt: x → X, y → Z, Höhe → Y. */
-const has3D=()=>typeof THREE!=='undefined';const PCB=true;
+const has3D=()=>typeof THREE!=='undefined';const PCB=true,TB=matchMedia('(pointer:coarse)').matches;
+// ================= Leistung: automatische Qualitätsstufe für die 3D-Spiele von Sek 1 =================
+// Einbau (nach renderer, scene, camera und Licht, vor dem ersten Bild):
+//   const LEISTUNG = Leistung({ name: 'chester', renderer, scene, camera });   // scene darf auch () => scene sein, wenn sie wechselt
+// Mehr ist nicht nötig: Der Baustein misst selbst, wie schnell die Bilder kommen, und stellt drei Regler:
+//   aufl     Auflösung (zuerst, fällt am wenigsten auf)
+//   schatten Schattenkarte nur in jedem 2., 3. oder 4. Bild neu (die Schatten bleiben stehen, nichts wird neu übersetzt)
+//   sicht    Sichtweite, der Nebel rückt mit heran (nur wenn es wirklich ruckelt)
+// Er merkt, wenn ein Regler nichts bringt (z. B. Stromsparmodus des iPads mit festen 30 Bildern), und stellt ihn zurück.
+// Weitere Angaben: dprMax (1.5 am Tablet, sonst 2), dprMin (1 bei feinem Bildschirm, sonst 0.7), zusatz: [stufe => …] eigene Regler des Spiels (0 = volle Qualität, 1, 2),
+//   sicht: false schaltet die Sichtweite ab, nachGroesse: () => … wird nach jeder neuen Auflösung aufgerufen.
+// Danach setzt nur noch dieser Baustein renderer.setPixelRatio. Grafikmenü: LEISTUNG.fest('hoch'|'mittel'|'niedrig') oder LEISTUNG.auto().
+function Leistung(o) {
+  const R = o.renderer, szeneJetzt = () => typeof o.scene === 'function' ? o.scene() : o.scene, SP = 'sek1-leistung', name = o.name || 'spiel';
+  const DPR = Math.min(window.devicePixelRatio || 1, o.dprMax || (matchMedia('(pointer:coarse)').matches ? 1.5 : 2)), MIN = Math.min(DPR, o.dprMin || (DPR > 1.3 ? 1 : DPR * 0.7));
+  const AUFL = [1, 0.85, 0.72, 0.6, 0.5].map(f => Math.max(MIN, DPR * f)).filter((v, i, a) => !i || a[i - 1] - v > 0.04);
+  const GUT = DPR > 1.3 ? Math.min(MIN * 1.3, DPR) : DPR * 0.85;          // bis hierher fällt die Auflösung kaum auf
+  const SCHATTEN = [1, 2, 3, 4], SICHT = [1, 0.8, 0.65, 0.5];
+  const REGLER = {
+    aufl: { n: AUFL.length - 1, sanft: Math.max(0, AUFL.filter(v => v >= GUT - 0.01).length - 1) },
+    schatten: { n: R.shadowMap && R.shadowMap.enabled ? 3 : 0, sanft: 1 },
+    sicht: { n: o.sicht !== false && o.camera && (typeof o.scene === 'function' || o.scene && o.scene.fog) ? 3 : 0, sanft: 0 },
+  };
+  (o.zusatz || []).forEach((f, i) => { REGLER['zusatz' + i] = { n: 2, sanft: 1, setz: f } });
+  const st = {}; for (const k in REGLER) st[k] = 0;
+  let modus = 'auto', faellig = true, sichtIst = 1, bild = 0;
+
+  // ---------- Stellen: immer erst unmittelbar vor dem Zeichnen, sonst blitzt ein leeres Bild auf ----------
+  const zeichne = R.render;
+  let imBild = false;
+  R.render = function (szene, kamera) {
+    if (imBild) return zeichne.apply(R, arguments);
+    if (faellig) { faellig = false; if (Math.abs(R.getPixelRatio() - AUFL[st.aufl]) > 0.01) { R.setPixelRatio(AUFL[st.aufl]); if (o.nachGroesse) o.nachGroesse() } }
+    const haupt = szene === szeneJetzt(), sm = R.shadowMap, jede = SCHATTEN[st.schatten], nebel = haupt && REGLER.sicht.n ? szene.fog : null;
+    let far = 0, n0 = 0, f0 = 0, auto = sm && sm.autoUpdate;
+    if (haupt) bild++;
+    if (haupt && jede > 1 && auto) { sm.autoUpdate = false; sm.needsUpdate = sm.needsUpdate || bild % jede === 0 }
+    if (nebel && sichtIst < 0.995 && nebel.far) { far = kamera.far; n0 = nebel.near; f0 = nebel.far; nebel.near *= sichtIst; nebel.far *= sichtIst; kamera.far = Math.min(far, Math.max(nebel.far * 1.05, kamera.near * 10)); kamera.updateProjectionMatrix() }
+    imBild = true;
+    try { return zeichne.apply(R, arguments) } finally {
+      imBild = false; if (haupt) gezeichnet = true;
+      if (sm && auto) sm.autoUpdate = true;
+      if (far) { nebel.near = n0; nebel.far = f0; kamera.far = far; kamera.updateProjectionMatrix() }
+    }
+  };
+  function stelle(k, v) { v = Math.max(0, Math.min(REGLER[k].n, v)); if (v === st[k]) return false; st[k] = v; if (k === 'aufl') faellig = true; if (REGLER[k].setz) REGLER[k].setz(v); return true }
+
+  // ---------- Messen: Abstand der Bilder und reine Rechenzeit ----------
+  const raf = window.requestAnimationFrame;
+  let tBild = -1, gezeichnet = false, js = 0, lahm = 0, D = [], J = [], sperre = 1.5, fps = 0, rechen = 0;
+  window.requestAnimationFrame = function (f) {
+    return raf.call(window, t => {
+      if (t !== tBild) { const dt = t - tBild; if (tBild >= 0) neuesBild(dt); tBild = t; js = 0; gezeichnet = false }
+      const a = performance.now(); try { f(t) } finally { js += performance.now() - a }
+    });
+  };
+  function neuesBild(dt) {
+    const ziel = SICHT[st.sicht]; sichtIst += (ziel - sichtIst) * Math.min(1, dt / 700);   // Nebel gleitet, springt nicht
+    lahm = gezeichnet && dt > 400 && dt < 3000 ? lahm + 1 : 0;                            // ein langes Bild ist ein Hänger, viele hintereinander sind ein sehr langsames Gerät
+    if (!gezeichnet || document.hidden || (dt > 400 && lahm < 4) || dt > 3000 || dt <= 0) { D.length = J.length = 0; sperre = Math.max(sperre, 0.8); return }  // Pause, Fensterwechsel, Laden
+    if (sperre > 0) { sperre -= dt / 1000; return }
+    D.push(dt); J.push(js); let s = 0; for (const d of D) s += d;
+    if ((s >= 1500 && D.length >= 12) || s >= 4000) { const m = J.slice().sort((a, b) => a - b); fps = D.length * 1000 / s; rechen = m[m.length >> 1]; D = []; J = []; if (modus === 'auto') urteil() }
+  }
+
+  // ---------- Entscheiden ----------
+  let schlecht = 0, gut = 0, probe = null, hochProbe = null, wartHoch = 0, wartZeit = 60, takt = 0, deckel = 0, deckelBis = 0, basis = 0, gegen = null; const tot = {};
+  const frei = (k, hart) => REGLER[k].n && st[k] < (hart ? REGLER[k].n : REGLER[k].sanft) && !(tot[k] > takt);
+  function waehle(hart) {
+    const rest = Object.keys(REGLER).filter(k => k.startsWith('zusatz'));
+    const reihe = rechen > 0.6 * 1000 / fps ? ['schatten', ...rest, 'sicht', 'aufl'] : st.aufl < 2 ? ['aufl', 'schatten', ...rest, 'sicht'] : ['schatten', 'aufl', ...rest, 'sicht'];
+    return reihe.find(k => frei(k, false)) || (hart && reihe.find(k => frei(k, true))) || null;
+  }
+  // Kein Regler hilft weiter: Hat das Herunterschalten überhaupt etwas gebracht? Wenn nicht, volle Qualität und zwei Minuten Ruhe.
+  function amEnde() {
+    probe = null; deckel = fps; deckelBis = takt + 80;
+    if (Object.values(st).every(v => !v)) return;
+    if (basis) { if (fps < basis * 1.12) { for (const r in st) stelle(r, 0); merke() } return }
+    gegen = { st: Object.assign({}, st), fps }; for (const r in st) stelle(r, 0); sperre = 0.8;   // Stufe stammt vom letzten Mal: einmal gegenprüfen
+  }
+  function urteil() {
+    takt++;                                         // eine Runde = 1,5 s Messung
+    if (gegen) { basis = fps; if (fps < gegen.fps * 0.92) for (const r in st) stelle(r, gegen.st[r]); gegen = null; sperre = 0.8; merke(); return }
+    if (deckel) { if (takt < deckelBis && fps > deckel * 0.85) return; deckel = 0 }
+    // Hat der letzte Schritt nach oben geschadet? Dann zurück und länger warten.
+    if (hochProbe) {
+      if (fps < 48) { stelle(hochProbe, st[hochProbe] + 1); wartHoch = takt + wartZeit / 1.5; wartZeit = Math.min(600, wartZeit * 2); hochProbe = null; sperre = 0.8; gut = schlecht = 0; merke(); return }
+      if (++gut >= 3) { hochProbe = null; gut = 0; merke() } return;
+    }
+    // Zwei Schritte am selben Regler (wenn es stark ruckelt: alle) ohne Wirkung: Der Regler ist nicht die Bremse, also zurück.
+    if (probe && fps < 48 && ((fps >= 28 && st[probe.k] - probe.von >= 2) || !frei(probe.k, fps < 28))) {
+      if (fps < probe.fps * 1.08) { stelle(probe.k, probe.von); tot[probe.k] = takt + 60; const k = probe.k; probe = null; schlecht = 1; sperre = 0.8;
+        if (Object.keys(REGLER).every(r => !REGLER[r].n || tot[r] > takt)) amEnde(); return }
+      probe = null;
+    }
+    if (fps < 48) {
+      gut = 0; if (++schlecht < 2 && !probe && fps >= 18) return;  // ein einzelner Hänger zählt nicht
+      const k = waehle(fps < 28);
+      if (!k) { amEnde(); return }
+      if (Object.values(st).every(v => !v)) basis = fps;
+      if (!probe || probe.k !== k) probe = { k, von: st[k], fps };
+      stelle(k, st[k] + (k === 'aufl' && fps < 18 ? 2 : 1)); sperre = 0.8; merke(); return;
+    }
+    schlecht = 0; probe = null;
+    // Lange flüssig mit Luft nach oben: einen Schritt zurück zu mehr Qualität, das Auffälligste zuerst
+    if (fps >= 56 && rechen < 11 && takt > wartHoch) { if (++gut >= 7) { gut = 0; const k = ['sicht', ...Object.keys(st).filter(k => k.startsWith('zusatz')), 'aufl', 'schatten'].find(k => st[k] > 0); if (k) { stelle(k, st[k] - 1); hochProbe = k; sperre = 0.8 } } } else gut = 0;
+  }
+
+  // ---------- Merken: Beim nächsten Start gleich mit der passenden Stufe beginnen ----------
+  const lies = () => { try { return JSON.parse(localStorage.getItem(SP)) || {} } catch (e) { return {} } };
+  function merke() { try { const a = lies(); a[name] = Object.assign({}, st); localStorage.setItem(SP, JSON.stringify(a)) } catch (e) { } }
+  { const a = lies()[name]; if (a) for (const k in st) if (a[k] > 0) stelle(k, a[k] | 0); sichtIst = SICHT[st.sicht] }
+
+  const FEST = { hoch: 0, mittel: 1, niedrig: 9 };
+  const api = {
+    fest(w) { modus = w; const v = FEST[w] === undefined ? +w || 0 : FEST[w]; for (const k in st) stelle(k, k === 'sicht' && w === 'mittel' ? 0 : v); probe = hochProbe = null; return api },
+    auto() { modus = 'auto'; schlecht = gut = 0; probe = hochProbe = gegen = null; deckel = basis = 0; for (const k in tot) delete tot[k]; return api },
+    stand: () => ({ modus, fps: Math.round(fps), rechen: +rechen.toFixed(1), regler: Object.assign({}, st), max: Object.fromEntries(Object.entries(REGLER).map(([k, r]) => [k, r.n])), dpr: +AUFL[st.aufl].toFixed(2), sicht: SICHT[st.sicht], deckel: Math.round(deckel) }),
+  };
+  // Schalter für Tests und Bildvergleiche: ?leistung=hoch (auch #leistung=…, mittel, niedrig) hält die Stufe fest, auch in eingebetteten Spielen
+  const adresse = f => { try { const m = /[?&#]leistung=(hoch|mittel|niedrig)\b/.exec(f.location.search + f.location.hash); return m && m[1] } catch (e) { return null } };
+  const fest = adresse(window) || adresse(window.parent) || adresse(window.top); if (fest) { api.fest(fest); sichtIst = SICHT[st.sicht]; api.auto = () => api }
+  window.LEISTUNG = api;                              // die Leistungsanzeige im Beta-Test-Studio liest hier mit
+  return api;
+}
+
 let G3=null;
 function init3D(){if(G3)return G3;if(!has3D())return null;let ren;
   try{ren=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'})}catch(e){return null}
   ren.setPixelRatio(Math.min(PCB?2:1.75,devicePixelRatio||1));ren.setSize(innerWidth,innerHeight);if(PCB){ren.shadowMap.enabled=true;ren.shadowMap.type=THREE.PCFSoftShadowMap}
   const cv=ren.domElement;cv.id='r3';cv.style.cssText='position:absolute;inset:0;width:100%;height:100%;display:none';RV.insertBefore(cv,RC.nextSibling);
-  const cam=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,4,7000);
+  const cam=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,4,7000);Leistung({name:'formel',renderer:ren,scene:()=>R.s3,camera:cam,sicht:false});
   const cTex=(w,h,draw,near)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);if(near){t.magFilter=THREE.NearestFilter;t.minFilter=THREE.NearestFilter}return t};
   const tex={
     chev:cTex(256,256,(g,w,h)=>{g.fillStyle='#ffc400';for(let k=0;k<3;k++){const x=20+k*78;g.beginPath();g.moveTo(x,10);g.lineTo(x+60,h/2);g.lineTo(x,h-10);g.lineTo(x-26,h-10);g.lineTo(x+30,h/2);g.lineTo(x-26,10);g.closePath();g.fill()}}),
@@ -1759,7 +1884,7 @@ function scene3D(T){buildTrack(T);if(G3.scenes[T.id])return G3.scenes[T.id];
   const th=TH3[T.theme],nt=T.theme==='night',F=Object.fromEntries((T.feat||[]).map(k=>[k,1])),sc=new THREE.Scene(),tex=G3.tex;
   sc.background=new THREE.Color(th.sky);sc.fog=new THREE.Fog(th.sky,nt?450:1200,nt?2400:4800);
   sc.add(new THREE.HemisphereLight(nt?0x6677bb:0xffffff,nt?0x10160f:0x445533,nt?.8:.85));const sun=new THREE.DirectionalLight(nt?0x8899ff:0xffffff,nt?.2:PCB?.85:.7);sun.position.set(.4,1,.3);sc.add(sun);sc.add(sun.target);sc.userData.sun=sun;
-  if(PCB&&!nt){sun.castShadow=true;sun.shadow.mapSize.set(4096,4096);const s=sun.shadow.camera;s.left=-700;s.right=700;s.top=700;s.bottom=-700;s.near=10;s.far=2600;sun.shadow.bias=-.0006;sun.shadow.normalBias=1.5}
+  if(PCB&&!nt){sun.castShadow=true;sun.shadow.mapSize.set(TB?2048:4096,TB?2048:4096);const s=sun.shadow.camera;s.left=-700;s.right=700;s.top=700;s.bottom=-700;s.near=10;s.far=2600;sun.shadow.bias=-.0006;sun.shadow.normalBias=1.5}
   const Lm=o=>new THREE.MeshLambertMaterial(Object.assign({side:THREE.DoubleSide},o)),add=(geo,mat)=>{const m=new THREE.Mesh(geo,mat);sc.add(m);return m};
   const [x0,z0,x1,z1]=T.box,sz=Math.max(x1-x0,z1-z0)+9000,ground=add(new THREE.PlaneGeometry(sz,sz).rotateX(-Math.PI/2),Lm({color:th.gr}));if(PCB)sc.traverse(o=>{o.receiveShadow=true});ground.position.set((x0+x1)/2,0,(z0+z1)/2);
   const W=T.W/2,red=[.85,.07,.1],wh=[1,1,1];
