@@ -749,6 +749,8 @@ const AUSL=[];   // {x,y,z,w,nr} Tafelmitte, Richtung quer zur Wand
 {const FM=[[0x24405f,0xf4ead2],[0x8d4a2c,0xf4ead2],[0x7d2f34,0xf4ead2],[0x1f5a4e,0xf4ead2],[0x3c3f4b,0xf4ead2],[0xc28a1f,0xfff6dc],[0x4a6b36,0xf4ead2],[0x7d3f6d,0xf7e3ec],[0x5a6470,0xf4ead2],[0xa56a3f,0xfff0d2],[0x2d56a0,0xf4f4f4],[0x33383f,0xe9d9c4],[0x6a4a33,0xf4ead2],[0x1f6a55,0xf3e2b2],0,[0xb3312f,0xf6f0e4]];
  LADEN.forEach((l,i)=>{const L=L2(l.a,l.b);if(l.y0>0||l.y1<3||L<3.2||l.nr===14||!FM[l.nr])return;const ux=(l.b[0]-l.a[0])/L,uz=(l.b[1]-l.a[1])/L,nx=-uz,nz=ux,m=mix2(l.a,l.b,.5),P=(s,v)=>[l.a[0]+ux*s+nx*v,l.a[1]+uz*s+nz*v];
   if(RAUM.fest(m[0]+nx*.7,1,m[1]+nz*.7,.3)||!inW(m[0]+nx*1.1,m[1]+nz*1.1))return;const w=RZ();
+  // Führt vor dem Laden eine Treppe hinauf, stünde beides mitten im Aufgang (der Zufall läuft gleich weiter, damit sich sonst nichts verschiebt)
+  let stufe=0;for(let q=.2;q<L;q+=.4)for(const v of[.4,.8,1.1])stufe=Math.max(stufe,RAUM.boden(...P(q,v),20));if(stufe>.1){if(w>=.42&&w<.82)RZ();return}
   if(w<.42){// Markise in Streifen mit Volant
    const n=9,a0=.22,a1=L-.22,T=.95,yo=3.18,yu=2.72,V0=.17;for(let k=0;k<n;k++){const s=lerp(a0,a1,k/n),t=lerp(a0,a1,(k+1)/n),c=FM[l.nr][k%2],[A,B,C,E]=[P(s,.03),P(t,.03),P(t,T),P(s,T)];
      vier('glatt',[E[0],yu,E[1]],[C[0],yu,C[1]],[B[0],yo,B[1]],[A[0],yo,A[1]],[0,0,.2,.4],c);vier('glatt',[E[0],yu-V0,E[1]],[C[0],yu-V0,C[1]],[C[0],yu,C[1]],[E[0],yu,E[1]],[0,0,.2,.1],c)}
@@ -1369,7 +1371,7 @@ let bild=.033,neu=true;
 // Aufblitzen: schnell an, langsamer aus, etwa eine halbe Sekunde; jeder Punkt im eigenen Abstand von p Sekunden
 const blitz=t=>{const u=((zeit/t.p+t.e)%1)*t.p;return u<.12?st(u/.12):u<.6?Math.pow(1-(u-.12)/.48,1.6):0};
 let zeit=0,an=0;const hoch=i=>pkt[i][1]+(halb[i]?.24:.06);
-function lege(dt,weg,p,tag){zeit+=dt;if(!weg||weg.length<3)W=null;else if(!W||W.P!==weg){W=bereite(weg);neu=true;s0=0;let b=1e9;weg.forEach((q,i)=>{const d=Math.hypot(q[0]-p[0],q[2]-p[2])+Math.abs(q[1]-p[1])*2;if(d<b){b=d;s0=W.L[i]}});sAlt=null;if(band.visible===false)an=0}
+function lege(dt,weg,p,tag){zeit=Math.max(0,zeit+dt);if(!weg||weg.length<3)W=null;else if(!W||W.P!==weg){W=bereite(weg);neu=true;s0=0;let b=1e9;weg.forEach((q,i)=>{const d=Math.hypot(q[0]-p[0],q[2]-p[2])+Math.abs(q[1]-p[1])*2;if(d<b){b=d;s0=W.L[i]}});sAlt=null;if(band.visible===false)an=0}
   const w=W&&lageStuetz(p);if(!w||w.n<7){an=wk=0;sAlt=null;band.visible=punkte.visible=false;return}
   an=Math.min(1,an+dt*2.2);band.visible=punkte.visible=true;const SM=O('schimmer',0),TI=O('tief',.18)-.06,HO=O('hoch',.7),WI=O('wippen',.05),GR=O('groesse',1),TE=O('tempo',1),PU=O('puls',.4),SR=O('streuung',.58);bandM.visible=SM>0;U.schimmer.value=SM;const n=w.n,ges=lauf[n-1],lang=Math.min(LANG,ges);U.zeit.value=zeit%4000;U.an.value=an;U.tag.value=tag||0;U.lang.value=ges<LANG?ges*1.35:LANG;U.px.value=o.renderer.domElement.height*.9;U.fein.value=o.renderer.getPixelRatio();
   const VO=Math.min(O('vorn',2.2),Math.max(.7,w.rest*.36)),EIN=Math.min(1.8,.4+w.rest*.22),AUS=Math.min(1,w.rest/9),DE=O('deckung',1),FU=O('funkeln',1);U.vorn.value=VO;
