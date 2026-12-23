@@ -16,6 +16,8 @@ h1{font-size:clamp(1.8rem,5vw,2.6rem);line-height:1.15;margin:0 0 8px;letter-spa
 .kopf p{color:var(--leise);margin:0 0 16px;max-width:60ch}
 .kopf .studio{color:var(--leise);font-weight:600;font-size:.95rem;margin:0 0 2px}
 .kopf .unter{color:var(--akzent);font-size:clamp(1.05rem,3vw,1.3rem);font-weight:600;margin:0 0 12px}
+#zurschule{display:inline-flex;align-items:center;min-height:46px;margin:0 0 18px;padding:0 18px;border-radius:10px;background:var(--akzent);color:#1d1503;font-weight:700;text-decoration:none}
+#zurschule:hover{filter:brightness(1.08)}
 nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rand)}
 nav .innen{display:flex;flex-wrap:wrap;gap:6px;padding-top:8px;padding-bottom:8px}
 nav a{padding:8px 11px;border-radius:8px;background:var(--card);border:1px solid var(--rand);color:var(--text);text-decoration:none;font-weight:600;font-size:.95rem}
@@ -59,6 +61,7 @@ footer a{color:inherit}
 <h1>Schichtwechsel</h1>
 <p class="unter">Schule. Werk. Und der Rest der Welt.</p>
 <p>Hier liegt alles, was sich schon anspielen lässt. Manches ist weit, manches noch ein Versuch. Such dir etwas aus, spiel es an und sag deiner Lehrkraft, was hakt.</p>
+<a id="zurschule" href="spiel.html?s=schule">Zum Schulgelände</a>
 </header>
 <section class="innen" id="filter" aria-label="Inhalte suchen"></section>
 <nav id="sprungleiste" aria-label="Bereiche"><div class="innen" id="sprung"></div></nav>
