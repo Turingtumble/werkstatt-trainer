@@ -67,7 +67,10 @@ const adresse = (ziel, von) => 'spiel.html?s=' + ziel.id + (von ? '&von=' + von 
 const heimweg = heim ? adresse(heim, (heim.von || [])[0]) + '#rueck=' + spiel.id : spiel && spiel.versteckt ? './?alle' : './';
 // Woher man gerade zurückkommt. Das Spiel erfährt es über #rueck=… in seiner Adresse; mit ?… müsste der Browser die ganze Datei neu holen.
 let rueck = (/^#rueck=(\w+)$/.exec(location.hash) || [])[1]; if (!spiel || !reiseziele(spiel.id).some(z => z.id === rueck)) rueck = '';
-if (/^#rueck=/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
+// Mathe-Zettel aus dem Betrieb (&zettel=stufe.anlass,…): Text für das Schulgelände, es prüft ihn und leert ihn wieder. Aus der Adresse heraus, damit er beim Neuladen nicht noch einmal ankommt.
+const zettel = angabe.get('zettel'); angabe.delete('zettel');
+if (id === 'schule' && /^[a-z0-9.,]{1,600}$/.test(zettel || '')) window.SEK1_ZETTEL = zettel;
+if (zettel !== null || /^#rueck=/.test(location.hash)) history.replaceState(null, '', location.pathname + '?' + angabe);
 if (spiel) {
   const ziele = reiseziele(spiel.id);
   if (ziele.length) window.SEK1_ZIELE = {
