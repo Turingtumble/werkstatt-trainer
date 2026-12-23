@@ -48,7 +48,6 @@ window.STUDIO = {
     { id: 'schule', name: 'Schulgelände in 3D', thema: 'Alle Themen', satz: 'Dein erster Tag an der neuen Schule: Komm mit dem Bus an, lass dir von Lina den Weg zeigen und hol dir drei Stempel für deinen Laufzettel. Daran wird parallel weitergebaut.', datei: 'schulgelaende.html', ruck: 'Zur Schule', reise: { bild: '🚌', text: 'Zurück zur Schule …' }, tasten: true, geraet: 'am besten am PC, Laufen geht auch per Touch', vorschau: true },
   ],
   draussen: [
-    // Hönne-Werk (Factory Sim): Eintrag erst wieder aufnehmen, wenn dort eine Haltestelle zurück zur Schule führt:
-    // { id: 'betrieb', name: 'Hönne-Werk', thema: 'Betriebstag in Factory Sim', adresse: 'https://turingtumble.github.io/werkstatt-trainer/factory-sim/?von=schule', von: ['schule'] },
+    { id: 'betrieb', name: 'Hönne-Werk', thema: 'Betriebstag in Factory Sim', adresse: 'https://turingtumble.github.io/werkstatt-trainer/factory-sim/?von=schule', von: ['schule'] },
   ],
 };
