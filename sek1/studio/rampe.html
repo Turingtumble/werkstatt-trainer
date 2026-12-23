@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Die Rampe für den Bus</title>
+<meta name="claude:search" content="3D-Lernspiel Technische Mathematik: Winkel messen, Sinus, Satz des Pythagoras und Winkelsumme an einer Laderampe. An der Bushaltestelle baut man eine Rampe, damit der Schulroboter in den Kofferraum fahren kann. Mit Übungsteil zu rechtwinkligen Dreiecken.">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;height:100%;overflow:hidden;background:#1d262e;color:#f4f1ea;font:17px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+.hide{display:none!important}button{font:inherit;color:inherit;border:0;cursor:pointer}button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#app{display:flex;flex-direction:column;height:100%;height:100dvh}#szene{position:relative;flex:1 1 0;min-height:0;overflow:hidden;background:#cfd8dc}#gl{position:absolute;inset:0;width:100%;height:100%;display:block}
+#punkte{position:absolute;left:8px;top:max(10px,env(safe-area-inset-top));display:flex;gap:6px;padding:6px 8px;border-radius:12px;background:#1d262e99}#punkte:empty{display:none}#punkte i{width:11px;height:11px;border-radius:50%;background:#ffffff99;border:2px solid #33424e}#punkte i.da{background:#2f9e57}#punkte i.jetzt{background:#ffb84d;transform:scale(1.3)}
+#bMenu{position:absolute;right:8px;top:max(6px,env(safe-area-inset-top));width:44px;height:44px;border-radius:12px;background:#1d262ecc;font-size:21px}
+#rede{position:absolute;left:50%;transform:translateX(-50%);bottom:10px;width:max-content;max-width:min(560px,calc(100% - 20px));background:#fffdf7;color:#22303a;border-radius:14px;padding:9px 14px;font-size:17px;box-shadow:0 3px 12px #0005;text-wrap:balance;text-align:center}#rede:empty{display:none}#rede.gut{box-shadow:inset 0 0 0 3px #2f9e57,0 3px 12px #0005}#rede.weh{box-shadow:inset 0 0 0 3px #d9682b,0 3px 12px #0005}
+#schild{position:absolute;left:50%;top:max(10px,env(safe-area-inset-top));transform:translateX(-50%);background:#11181e;color:#9dffb0;border:2px solid #55656f;border-radius:9px;padding:3px 12px;font:700 19px/1.3 ui-monospace,Menlo,Consolas,monospace;white-space:nowrap}#schild.weh{color:#ff9a7a}
+#pult{flex:0 0 auto;background:linear-gradient(#34434e,#27333c);border-top:3px solid #55656f;padding:10px max(8px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));display:flex;flex-direction:column;align-items:center;gap:10px}#pult:empty{display:none}
+#pult>*{width:100%;max-width:640px}
+.knopf{display:flex;gap:8px}.knopf button{min-height:50px;border-radius:12px;padding:0 16px;background:#4a5b67;font-weight:650}.knopf .haupt{flex:1;background:#ffb84d;color:#2a1b00;font-size:19px}.knopf .haupt:disabled{opacity:.4}.knopf .tipp{min-width:72px}
+.ablage{display:flex;flex-wrap:wrap;justify-content:center;gap:7px}.ablage button{min-height:48px;padding:3px 12px;border-radius:11px;background:#efe6cf;color:#22303a;font-weight:700;line-height:1.15}.ablage small{display:block;font-weight:500;font-size:13px}.ablage button:disabled{opacity:.25}
+.regler{display:flex;align-items:center;gap:12px;font-weight:700;font-size:20px}.regler input{flex:1;height:44px;accent-color:#ffb84d;min-width:0}.regler span{min-width:112px;text-align:right}
+/* Dreieck als Zeichnung */
+.drei{background:#fffdf0;color:#22303a;border-radius:8px;display:grid;place-items:center;padding:2px}.drei svg{display:block;width:100%;max-width:400px;height:auto;max-height:150px}.drei text{font:700 17px system-ui,sans-serif;fill:#22303a}.drei .suche{fill:#c43c2e}.drei .an{cursor:pointer}
+/* Rechner mit den gegebenen Zahlen als Tasten */
+.anz{background:#c9d8bd;color:#16240f;border-radius:10px;padding:6px 12px;min-height:44px;font:700 20px/1.55 ui-monospace,Menlo,Consolas,monospace;text-align:right;overflow:hidden;white-space:nowrap;display:flex;justify-content:flex-end}
+.tasten{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}.tasten button{min-height:46px;border-radius:10px;background:#efe6cf;color:#22303a;font-weight:750;font-size:19px;padding:0 2px;line-height:1.05}.tasten button small{font-weight:500;font-size:13px}.tasten .fn{background:#2f6f63;color:#fff;font-size:18px}.tasten .op{background:#3d7fb8;color:#fff;font-size:24px}.tasten .weg{background:#4a5b67;color:#fff}
+.zettel{background:#fffdf0;color:#22303a;border-radius:8px;padding:7px 12px;text-align:center;font-size:19px;font-weight:650}.zettel small{display:block;font-weight:400;font-size:15px}.bruch{display:inline-grid;vertical-align:middle;text-align:center}.bruch i{font-style:normal;padding:0 6px}.bruch i+i{border-top:2px solid}
+.karten{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.karten.zwei{grid-template-columns:1fr 1fr}.karten button{min-height:58px;border-radius:12px;background:#efe6cf;color:#22303a;font-weight:750;font-size:19px;padding:4px}
+#ov{position:fixed;inset:0;background:#0009;display:grid;place-items:center;z-index:9;padding:12px}#ovc{background:#fffdf7;color:#22303a;border-radius:16px;padding:16px;width:min(440px,100%);max-height:100%;overflow:auto}#ovc h2{margin:0 0 10px;font-size:21px}#ovc p{margin:0 0 12px}#ovc .liste{display:grid;gap:8px}#ovc .liste button{min-height:48px;border-radius:11px;background:#e4ebef;font-weight:650;color:#22303a}#ovc .liste .haupt{background:#ffb84d}
+/* Querformat: Bild links, Pult rechts. So bleibt auch mit Rechner mehr als die halbe Fläche für die Szene. */
+@media (min-aspect-ratio:5/4){#app{flex-direction:row}#pult{width:min(54%,480px);border-top:0;border-left:3px solid #55656f;justify-content:center;overflow:auto}}
+@media (max-height:520px) and (min-aspect-ratio:5/4){#pult{gap:5px;padding-top:5px;padding-bottom:max(5px,env(safe-area-inset-bottom))}#rede{font-size:15.5px;padding:6px 11px}.drei svg{max-height:118px}.anz{min-height:34px;padding:1px 12px}.tasten{gap:5px;grid-template-columns:repeat(6,1fr)}.tasten span{display:none}.tasten button{min-height:44px}.knopf button{min-height:44px}}
+@media (min-width:900px) and (min-height:600px){#pult{padding:16px;gap:14px}#rede{font-size:20px}.drei svg{max-height:190px}.tasten button{min-height:54px}}
+</style>
+</head>
+<body>
+<div id="app">
+ <div id="szene"><canvas id="gl" aria-label="Haltestelle mit Bus und Rampe"></canvas>
+  <div id="punkte" aria-label="Fortschritt"></div><button id="bMenu" aria-label="Menü">☰</button>
+  <div id="rede" aria-live="polite"></div><div id="schild" class="hide"></div>
+ </div>
+ <div id="pult"></div>
+</div>
+<div id="ov" class="hide"><div id="ovc" role="dialog" aria-modal="true"></div></div>
+<script src="three-src.js"></script>
+<script></script>
+<script>
+(()=>{
+// ================= Kern: Zahlen, Spielstand, Uhr, Ton, Fenster =================
+'use strict';
+const $ = i => document.getElementById(i), SKEY = 'sek1-rampe', clamp = (x, a, b) => Math.max(a, Math.min(b, x)), lerp = (a, b, t) => a + (b - a) * t;
+const TOUCH = matchMedia('(pointer:coarse)').matches, RUHIG = matchMedia('(prefers-reduced-motion:reduce)').matches;
+// Anzeige: vier gültige Stellen, ab 1000 ganze Zahlen, Punkt erst ab fünf Stellen (1000, aber 10.000), Komma und echtes Minus
+const f = x => { const a = Math.abs(x); return (a >= 1000 ? Math.round(x).toLocaleString('de-DE', { useGrouping: a >= 9999.5 }) : x.toLocaleString('de-DE', { maximumSignificantDigits: 4, useGrouping: false })).replace('-', '−') };
+const GRAD = Math.PI / 180;
+// m = Maße der laufenden Rampe { g: Grenzwinkel, L: Brett in cm }. weiter = nächster Schritt (0–5), sauber[i] = Schritt ohne Fehlversuch, fertig = Rampe gebaut, best = meiste Schritte ohne Fehlversuch, serie = beste Serie an der Übungsbank
+const S0 = () => ({ v: 1, weiter: 0, sauber: [], fertig: 0, best: 0, serie: 0, stumm: 0, m: null });
+let S = S0(); try { const s = JSON.parse(localStorage.getItem(SKEY)); if (s && s.v === 1) S = Object.assign(S, s, { weiter: clamp(s.weiter | 0, 0, 5), sauber: Array.isArray(s.sauber) ? s.sauber : [] }) } catch (e) { }
+const sichern = () => { try { localStorage.setItem(SKEY, JSON.stringify(S)) } catch (e) { } };
+// Nachricht an das Schulgelände: { rampe: 1, typ: 'fertig' | 'zurueck' }
+// Knopf „Zur Schule“ nur im Schulgelände. Im Beta-Test-Studio und in der Vorschau steckt das Spiel auch in einem Rahmen, dort antwortet aber niemand.
+const DRIN = (() => { try { return parent !== window && !!parent.SCHULE } catch (e) { return false } })();
+const melde = typ => { try { if (parent !== window) parent.postMessage({ rampe: 1, typ }, '*') } catch (e) { } };
+// Ein Lauf ist eine Folge von Schritten. Wer abbricht oder neu beginnt, erhöht LAUF; alte Wartende laufen dann ins Leere.
+let LAUF = 0, UHR = 0; const WECKER = [];
+const nur = p => { const m = LAUF; return new Promise(r => p.then(v => { if (m === LAUF) r(v) })) };
+const warte = s => nur(new Promise(r => WECKER.push([UHR + s, r])));
+const druck = (...el) => nur(new Promise(r => el.forEach(e => e.onclick = () => r(e))));
+// ---------- Ton: Motor nach Drehzahl, Rattern, Klick, Klang ----------
+const TON = (() => { let c, o, g, r, rg; const an = () => { if (S.stumm) return null; try { if (!c) { c = new (window.AudioContext || window.webkitAudioContext)(); o = c.createOscillator(); o.type = 'sawtooth'; g = c.createGain(); g.gain.value = 0; const t = c.createBiquadFilter(); t.type = 'lowpass'; t.frequency.value = 420; o.connect(t).connect(g).connect(c.destination); o.start(); const b = c.createBuffer(1, c.sampleRate, c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++)d[i] = (Math.random() * 2 - 1) * (Math.sin(i / 260) > .4 ? 1 : .25); r = c.createBufferSource(); r.buffer = b; r.loop = true; rg = c.createGain(); rg.gain.value = 0; const h = c.createBiquadFilter(); h.type = 'bandpass'; h.frequency.value = 1500; r.connect(h).connect(rg).connect(c.destination); r.start() } if (c.state === 'suspended') c.resume(); return c } catch (e) { return null } };
+  return { motor(n, laut) { if (!an()) return; o.frequency.setTargetAtTime(45 + Math.min(260, Math.sqrt(Math.max(0, n)) * 3.4), c.currentTime, .15); g.gain.setTargetAtTime(n > 0 ? .05 : 0, c.currentTime, .12); rg.gain.setTargetAtTime(n > 0 ? laut : 0, c.currentTime, .1) },
+    still() { if (c) { g.gain.setTargetAtTime(0, c.currentTime, .05); rg.gain.setTargetAtTime(0, c.currentTime, .05) } },
+    pling(...h) { if (!an()) return; h.forEach((x, i) => { const p = c.createOscillator(), q = c.createGain(), t = c.currentTime + i * .11; p.frequency.value = x; q.gain.setValueAtTime(0, t); q.gain.linearRampToValueAtTime(.09, t + .01); q.gain.exponentialRampToValueAtTime(.001, t + .3); p.connect(q).connect(c.destination); p.start(t); p.stop(t + .32) }) } } })();
+// ---------- Fenster ----------
+let FOK = null;
+const fenster = h => { if ($('ov').classList.contains('hide')) FOK = document.activeElement; $('ovc').innerHTML = h; $('ov').classList.remove('hide'); $('ovc').querySelectorAll('[data-zu]').forEach(b => b.addEventListener('click', zu)); const b = $('ovc').querySelector('button'); if (b) b.focus() };
+const zu = () => { $('ov').classList.add('hide'); if (FOK && FOK.isConnected) FOK.focus() };
+$('ov').addEventListener('click', e => { if (e.target === $('ov')) zu() });
+addEventListener('keydown', e => { if (e.key === 'Escape') $('ov').classList.contains('hide') ? $('bMenu').click() : zu() });
+const rede = (t, art) => { $('rede').innerHTML = t || ''; $('rede').className = art || '' };
+const schild = (t, weh) => { $('schild').textContent = t || ''; $('schild').className = t ? (weh ? 'weh' : '') : 'hide' };
+
+// ================= Haltestelle in 3D (erfunden): Bus mit offenem Heck, Rampe, Roboter, Sanne =================
+const R3 = new THREE.WebGLRenderer({ canvas: $('gl'), antialias: true }), SZ = new THREE.Scene(), KAM = new THREE.PerspectiveCamera(42, 1, .1, 40);
+R3.outputEncoding = THREE.sRGBEncoding; R3.shadowMap.enabled = true; R3.shadowMap.type = THREE.PCFSoftShadowMap; SZ.background = new THREE.Color(0xbfe0f2).convertSRGBToLinear();
+SZ.add(new THREE.HemisphereLight(0xffffff, 0x7f8a6a, .7)); const SONNE = new THREE.DirectionalLight(0xfff0d8, .78); SONNE.position.set(-3.6, 6.5, 5); SONNE.target.position.set(-.6, .6, 0); SONNE.castShadow = true; SONNE.shadow.mapSize.set(2048, 1024); Object.assign(SONNE.shadow.camera, { left: -4.6, right: 4.6, top: 3, bottom: -3, near: 1, far: 14 }); SONNE.shadow.bias = -.0012; SZ.add(SONNE, SONNE.target);
+const MATS = {}, mat = (c, glanz) => MATS[c + '|' + (glanz || 0)] || (MATS[c + '|' + (glanz || 0)] = glanz ? new THREE.MeshPhongMaterial({ color: new THREE.Color(c).convertSRGBToLinear(), shininess: glanz, specular: 0x777777 }) : new THREE.MeshLambertMaterial({ color: new THREE.Color(c).convertSRGBToLinear() }));
+const netz = (p, geo, m, x, y, z, rx, ry, rz) => { const n = new THREE.Mesh(geo, m); n.position.set(x || 0, y || 0, z || 0); n.rotation.set(rx || 0, ry || 0, rz || 0); n.castShadow = n.receiveShadow = true; p.add(n); return n };
+const kasten = (p, w, h, d, m, x, y, z) => netz(p, new THREE.BoxGeometry(w, h, d), m, x, y, z), rolle = (p, r, r2, l, m, x, y, z, rx, ry, rz, n) => netz(p, new THREE.CylinderGeometry(r, r2, l, n || 28), m, x, y, z, rx, ry, rz), HP = Math.PI / 2;
+const tafel = (w, h, mal) => { const c = document.createElement('canvas'); c.width = w; c.height = h; mal(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = 4; return t };
+const STAHL = mat(0xb9c1c7, 70), DUNKEL = mat(0x3b454c, 30), ALU = mat(0xcfd6da, 80), GELB = mat(0xf2b632, 40), HOLZ = mat(0xb98a55), HOLZ2 = mat(0x94683b), ROT = mat(0xc43c2e, 40), SCHWARZ = mat(0x1e2327, 30);
+// ---------- Umgebung: Straße, Bordstein, Wiese, Wartehäuschen, Bäume ----------
+{ const flach = (w, h, m, x, y, z) => { const n = netz(SZ, new THREE.PlaneGeometry(w, h), m, x, y, z, -HP); n.castShadow = false; return n };
+  flach(60, 30, mat(0x86ab5e), 0, -.02, -8); const T = tafel(256, 256, (g, w, h) => { g.fillStyle = '#8b8f92'; g.fillRect(0, 0, w, h); for (let i = 0; i < 1600; i++) { const v = i % 2 ? 50 : 230; g.fillStyle = `rgba(${v},${v},${v},.09)`; g.fillRect(i * 97 % w, i * 61 % h, 1 + i % 2, 1 + i % 2) } }); T.wrapS = T.wrapT = THREE.RepeatWrapping; T.repeat.set(20, 6); flach(40, 12, new THREE.MeshLambertMaterial({ map: T }), 0, 0, 4.2); kasten(SZ, 40, .14, .16, mat(0xc9c6bd), 0, .05, -1.88); flach(40, 1.9, mat(0xbdb8ab), 0, .1, -2.9);
+  for (const [x, z, s] of [[-8, -7, 1.2], [-5.2, -8, 1], [-1.2, -7.4, 1.35], [2, -9, 1.1], [6, -8, 1.3], [-11, -10, 1.5]]) { rolle(SZ, .1 * s, .14 * s, 1.6 * s, HOLZ2, x, .8 * s, z); for (const [a, b, c, r] of [[0, 2.3, 0, .95], [.5, 1.9, .2, .65], [-.55, 2, -.1, .7]]) netz(SZ, new THREE.IcosahedronGeometry(r * s, 1), mat(a ? 0x5f9148 : 0x6ba04f), x + a * s, b * s, z + c * s) }
+  // Wartehäuschen und Haltestellenschild
+  const w = new THREE.Group(); w.position.set(-4.6, .1, -3.1); SZ.add(w); for (const [x, z] of [[-1.1, -.5], [1.1, -.5], [-1.1, .5], [1.1, .5]]) rolle(w, .035, .035, 2.2, DUNKEL, x, 1.1, z); kasten(w, 2.5, .08, 1.3, DUNKEL, 0, 2.24, 0); kasten(w, 2.2, 1.5, .03, mat(0xb9d6e2), 0, 1.25, -.5); kasten(w, 1.7, .06, .36, HOLZ, 0, .5, -.25); for (const x of [-.7, .7]) kasten(w, .06, .5, .3, DUNKEL, x, .25, -.25);
+  rolle(SZ, .03, .03, 2.5, STAHL, -2.75, 1.3, -2.3); const h = rolle(SZ, .27, .27, .03, mat(0x2d8a4e), -2.75, 2.55, -2.27, HP); netz(SZ, new THREE.CircleGeometry(.24, 32), new THREE.MeshLambertMaterial({ map: tafel(128, 128, g => { g.fillStyle = '#f7d117'; g.fillRect(0, 0, 128, 128); g.fillStyle = '#1f7a43'; g.font = '800 104px system-ui,sans-serif'; g.textAlign = 'center'; g.fillText('H', 64, 102) }) }), -2.75, 2.55, -2.25).castShadow = false }
+// ---------- Bus: Heck bei x = 0, Ladekante 0,6 m hoch ----------
+const KANTE = .6, BUS = new THREE.Group(); SZ.add(BUS); const LACK = mat(0xf4f2ec, 40), BLAU = mat(0x2c6ea8, 50), GLAS = mat(0x33475a, 90), KLAPPE = new THREE.Group();
+{ kasten(BUS, .12, .3, 2.3, DUNKEL, .06, .43, 0); kasten(BUS, 7.6, .26, 2.3, BLAU, 3.86, .47, 0); kasten(BUS, 2.4, .02, 2.2, mat(0x6b737a), 1.25, .602, 0); kasten(BUS, .05, 1.1, 2.2, mat(0x565e66), 2.45, 1.12, 0); for (const z of [-1.13, 1.13]) kasten(BUS, 7.6, .99, .04, LACK, 3.86, 1.095, z); kasten(BUS, 7.6, 1.5, 2.3, LACK, 3.86, 2.33, 0); kasten(BUS, 7.6, .12, 2.1, BLAU, 3.86, 3.12, 0);
+  for (const z of [-1.16, 1.16]) { kasten(BUS, 7.2, .8, .02, GLAS, 4, 2.35, z); for (let i = 0; i < 4; i++) kasten(BUS, .06, .8, .03, LACK, 1.9 + i * 1.6, 2.35, z); kasten(BUS, 7.6, .1, .015, BLAU, 3.86, 1.72, z) } kasten(BUS, .02, .75, 1.8, GLAS, .05, 2.4, 0);
+  for (const z of [-.95, .95]) kasten(BUS, .03, .3, .16, ROT, .045, 1.75, z);
+  netz(BUS, new THREE.PlaneGeometry(1.5, .3), new THREE.MeshLambertMaterial({ map: tafel(500, 100, (g, w, h) => { g.fillStyle = '#101418'; g.fillRect(0, 0, w, h); g.fillStyle = '#ffb33a'; g.font = '700 72px system-ui,sans-serif'; g.textAlign = 'center'; g.fillText('Chester', w / 2, 76) }) }), 1.2, 1.42, 1.156).castShadow = false;
+  for (const x of [2.1, 6.2]) for (const z of [-1.02, 1.02]) { rolle(BUS, .46, .46, .3, SCHWARZ, x, .46, z, HP); rolle(BUS, .25, .25, .32, STAHL, x, .46, z, HP) }
+  kasten(BUS, .5, .62, .34, ROT, 2.1, .92, -.8); kasten(BUS, .42, .5, .3, mat(0x3f7f5b), 2.1, .86, .82); kasten(BUS, .46, .4, .3, GELB, 2.15, .81, -.4);
+  KLAPPE.position.set(.02, 1.6, 0); BUS.add(KLAPPE); kasten(KLAPPE, .05, 1.0, 2.2, LACK, 0, -.5, 0); kasten(KLAPPE, .06, .06, .5, DUNKEL, -.02, -.85, 0); KLAPPE.rotation.z = -1.75 }
+// ---------- Rampe: Rahmen mit Platte, Fußpunkt und Neigung kommen aus den eingestellten Maßen ----------
+const RAMPE = new THREE.Group(), BRETT = new THREE.Group(), BREIT = .75; SZ.add(RAMPE); RAMPE.add(BRETT); let RL = 2, RW = 0, RB = 0, ROB_AUF = false;
+const brett = (L, fertig) => { RL = L; BRETT.children.slice().forEach(c => { BRETT.remove(c); c.geometry.dispose() }); kasten(BRETT, L, .025, BREIT, fertig ? ALU : HOLZ, L / 2, -.013, 0); if (fertig) { for (const z of [-1, 1]) kasten(BRETT, L, .07, .035, GELB, L / 2, -.01, z * BREIT / 2); for (let i = 1; i < L / .16; i++) kasten(BRETT, .02, .008, BREIT * .9, DUNKEL, i * .16, .003, 0) } };
+// Fuß im Abstand b vor der Kante. Reicht das Brett nicht bis zur Kante, liegt es flach. Rückgabe: Neigung in Grad
+const lege = b => { RB = b; const da = Math.hypot(b, KANTE) <= RL + .006; RW = da ? Math.atan2(KANTE, b) : 0; RAMPE.position.set(-b, da ? .02 : .04, 0); BRETT.rotation.z = RW; return RW / GRAD };
+const STOPPER = new THREE.Group(); SZ.add(STOPPER); kasten(STOPPER, .14, .12, 1, GELB, -.07, .06, 0); for (const z of [-.35, 0, .35]) kasten(STOPPER, .145, .125, .12, SCHWARZ, -.07, .06, z); STOPPER.visible = false;
+// Stütze: Pfosten, dessen Spitze oben den Winkel w hat (90 = gerade abgesägt)
+const STUETZE = new THREE.Group(); SZ.add(STUETZE); const stuetze = (x, h, w) => { STUETZE.children.slice().forEach(c => { STUETZE.remove(c); c.geometry.dispose() }); const B = .16, d = Math.min(B * Math.tan((90 - w) * GRAD), 1.2), s = new THREE.Shape(), mitte = B / 2 * Math.tan(RW), o = Math.min(h - mitte + Math.min(d, 2 * mitte), h + mitte); s.moveTo(-B / 2, 0); s.lineTo(B / 2, 0); s.lineTo(B / 2, o); s.lineTo(-B / 2, Math.max(.02, o - d)); s.closePath(); for (const z of [-.27, .19]) { const g = new THREE.ExtrudeGeometry(s, { depth: .08, bevelEnabled: false }); netz(STUETZE, g, HOLZ2, x, 0, z) } STUETZE.visible = true }; STUETZE.visible = false;
+// ---------- Schulroboter mit vier Mecanum-Rädern ----------
+const ROB = new THREE.Group(), RK = new THREE.Group(), RR = []; SZ.add(ROB); ROB.add(RK); kasten(RK, .46, .13, .34, BLAU, 0, .17, 0); kasten(RK, .36, .16, .3, LACK, -.01, .31, 0); kasten(RK, .1, .05, .3, GELB, .235, .15, 0); rolle(RK, .008, .008, .2, STAHL, -.13, .48, -.1); netz(RK, new THREE.SphereGeometry(.022, 10, 8), ROT, -.13, .59, -.1);
+const GES = new THREE.MeshBasicMaterial(), gesicht = a => { GES.map = tafel(160, 80, g => { g.fillStyle = '#10202c'; g.fillRect(0, 0, 160, 80); g.strokeStyle = g.fillStyle = '#7ff0ff'; g.lineWidth = 7; g.lineCap = 'round'; for (const x of [48, 112]) { g.beginPath(); a === 'froh' ? g.arc(x, 42, 13, 3.5, 5.93) : a === 'angst' ? g.arc(x, 34, 12, 0, 6.3) : g.arc(x, 34, 8, 0, 6.3); a === 'froh' || a === 'angst' ? g.stroke() : g.fill() } g.beginPath(); a === 'angst' ? g.arc(80, 70, 11, 3.5, 5.93) : g.arc(80, 50, 13, .5, 2.64); g.stroke() }); GES.needsUpdate = true }; netz(RK, new THREE.PlaneGeometry(.26, .13), GES, -.01, .31, .152).castShadow = false; gesicht('');
+for (const x of [-.15, .15]) for (const z of [-.2, .2]) { const w = new THREE.Group(); w.position.set(x, .095, z); ROB.add(w); RR.push(w); rolle(w, .078, .078, .07, DUNKEL, 0, 0, 0, HP, 0, 0, 20); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, r = rolle(w, .02, .02, .085, SCHWARZ, .08 * Math.cos(a), .08 * Math.sin(a), 0, HP, 0, 0, 8); r.rotation.set(HP + .7 * Math.sin(a), .7 * Math.cos(a), 0) } }
+let ROBX = -2.9, ROBZ = 0; const auf = x => x < -RB || !RW ? 0 : x > 0 ? KANTE : Math.min((x + RB) * Math.tan(RW), KANTE + .5);
+const rob = (x, dreh) => { const d = x - ROBX; ROBX = x; const a = auf(x - .15), b = auf(x + .15); ROB.position.set(x, (a + b) / 2 + .02, ROBZ); ROB.rotation.z = Math.atan2(b - a, .3); RR.forEach(w => w.rotation.z -= dreh || d / .09) };
+// ---------- Kippversuch: Brett an einem Scharnier, großer Winkelmesser dahinter ----------
+const KIPP = new THREE.Group(), KARM = new THREE.Group(), KROB = -2.5; KIPP.position.set(KROB, .03, .2); SZ.add(KIPP); KIPP.add(KARM); kasten(KARM, 1.5, .03, .5, HOLZ, .75, -.015, 0); rolle(KIPP, .03, .03, .56, STAHL, 0, -.005, 0, HP); const HUB = rolle(KIPP, .035, .035, 1, STAHL, 1.35, .3, 0), HUBF = kasten(KIPP, .3, .04, .4, ROT, 1.35, 0, 0);
+{ const n = netz(KIPP, new THREE.CircleGeometry(.95, 60, 0, Math.PI), new THREE.MeshLambertMaterial({ side: THREE.DoubleSide, map: tafel(1024, 1024, g => { g.fillStyle = '#fdf6d8'; g.fillRect(0, 0, 1024, 1024); g.translate(512, 512); g.strokeStyle = '#22303a'; g.fillStyle = '#22303a'; g.textAlign = 'center'; g.textBaseline = 'middle'; for (let w = 0; w <= 180; w += 5) { const a = -w * GRAD, z = w % 10 === 0; g.lineWidth = z ? 4 : 2.5; g.beginPath(); g.moveTo(508 * Math.cos(a), 508 * Math.sin(a)); g.lineTo((z ? 474 : 488) * Math.cos(a), (z ? 474 : 488) * Math.sin(a)); g.stroke(); if (z && w > 0 && w < 180) { g.font = '700 38px system-ui,sans-serif'; g.fillStyle = '#22303a'; g.fillText(w, 442 * Math.cos(a), 442 * Math.sin(a)); g.fillStyle = '#b0402f'; g.font = '600 30px system-ui,sans-serif'; g.fillText(180 - w, 376 * Math.cos(a), 376 * Math.sin(a)) } } g.lineWidth = 2; g.beginPath(); g.arc(0, 0, 410, Math.PI, 0); g.stroke() }) }), 0, 0, -.28); n.castShadow = false }
+let KW = 0; const kipp = w => { KW = w; const a = w * GRAD; KARM.rotation.z = a; const y = 1.35 * Math.tan(a); HUB.scale.y = Math.max(.02, y); HUB.position.y = y / 2 - .02 };
+const kippRob = s => { const a = KW * GRAD; ROBX = -99; ROB.position.set(KROB + s * Math.cos(a), .03 + s * Math.sin(a), .2); ROB.rotation.z = a };
+// ---------- Rahmen am Boden, schief oder rechtwinklig, mit Maßband über die Diagonale ----------
+const RAHM = new THREE.Group(); RAHM.position.set(-1.6, .05, .75); SZ.add(RAHM); RAHM.visible = false; const stab = (m, d) => { const s = kasten(RAHM, 1, .05, d, m, 0, 0, 0); s.zw = (x, z, a, b, y) => { s.position.set((x + a) / 2, y || 0, (z + b) / 2); s.scale.x = Math.hypot(a - x, b - z); s.rotation.y = -Math.atan2(b - z, a - x) }; return s }, ST4 = [0, 1, 2, 3].map(() => stab(ALU, .06)), BAND = stab(GELB, .035), PLATTE = kasten(RAHM, 1, .02, 1, mat(0x8fb4cc, 40), 0, .035, 0);
+// Neigung q: sin des Kippwinkels, 0 = rechtwinklig
+const rahmen = (L, q, platte) => { const W = BREIT, c = Math.sqrt(1 - q * q), dx = W * q / 2, z = W * c / 2, h = L / 2; ST4[0].zw(-h - dx, z, h - dx, z); ST4[1].zw(-h + dx, -z, h + dx, -z); ST4[2].zw(-h - dx, z, -h + dx, -z); ST4[3].zw(h - dx, z, h + dx, -z); BAND.zw(-h - dx, z, h + dx, -z, .05); PLATTE.visible = !!platte; PLATTE.scale.set(L, 1, W) };
+// ---------- Sanne, Trainerin der Robotik-AG ----------
+const KO = (() => { const g = new THREE.Group(), blau = mat(0xe0752c), haut = mat(0xf0c4a0), haar = mat(0xd9b25a), hose = mat(0x35507a); SZ.add(g);
+  const r = new THREE.Group(); r.position.y = .95; g.add(r); const t = rolle(r, .19, .2, .6, blau, 0, .33, 0); t.scale.z = .66; netz(r, new THREE.SphereGeometry(.21, 16, 10), blau, 0, .62, 0).scale.set(1, .5, .68); kasten(r, .2, .1, .02, mat(0xc4611f), 0, .2, .128); netz(r, new THREE.TorusGeometry(.1, .035, 8, 20), mat(0xc4611f), 0, .69, -.01, HP);
+  for (const s of [-1, 1]) { rolle(g, .085, .075, .8, hose, s * .1, .45, 0); kasten(g, .11, .09, .26, SCHWARZ, s * .1, .045, .04) }
+  const k = new THREE.Group(); k.position.y = .9; r.add(k); netz(k, new THREE.SphereGeometry(.145, 22, 16), haut, 0, 0, 0).scale.set(.95, 1.08, .97); netz(k, new THREE.SphereGeometry(.03, 10, 8), haut, 0, -.015, .145); for (const s of [-1, 1]) { netz(k, new THREE.SphereGeometry(.028, 10, 8), haut, s * .138, -.005, 0); kasten(k, .045, .01, .012, mat(0xa8843a), s * .052, .08, .135); netz(k, new THREE.SphereGeometry(.05, 10, 10), haar, s * .118, .02, .045).scale.set(.5, 1.5, .8) }
+  const A = [-1, 1].map(s => { const a = netz(k, new THREE.SphereGeometry(.016, 10, 8), SCHWARZ, s * .052, .03, .131); a.castShadow = false; return a }); const mund = kasten(k, .045, .01, .01, mat(0xa84a3c), 0, -.075, .13);
+  netz(k, new THREE.SphereGeometry(.158, 22, 12, 0, 6.2832, 0, 1.75), haar, 0, .025, -.022, -.32); const M = new THREE.Group(); k.add(M); netz(M, new THREE.SphereGeometry(.05, 12, 10), mat(0x2f6fb2), 0, .1, -.15); netz(M, new THREE.SphereGeometry(.065, 12, 12), haar, 0, .02, -.21).scale.set(.8, 1.9, .8); // Pferdeschwanz hüpft beim Erschrecken
+  const arm = [-1, 1].map(s => { const a = new THREE.Group(); a.position.set(s * .25, .6, 0); r.add(a); rolle(a, .062, .052, .3, blau, 0, -.15, 0); const u = new THREE.Group(); u.position.y = -.3; a.add(u); rolle(u, .052, .045, .26, blau, 0, -.13, 0); netz(u, new THREE.SphereGeometry(.053, 12, 10), haut, 0, -.29, 0); a.u = u; a.rotation.z = s * .1; return a });
+  g.position.set(-2.9, 0, -.9); g.scale.setScalar(.97); return { g, r, k, A, M, arm, mund, geste: '', blickt: .3, ziel: null, schlaf: 0, hut: 0 } })();
+// ---------- Bild ----------
+let KSOLL = [0, 0, 0, 0, 0, 0], KIST = null, WACKEL = 0; const DREH = {};
+// Blickpunkte: [x, y, z der Kamera, x, y, z des Ziels]. Im Hochformat rückt die Kamera weiter weg, damit alles ins Bild passt.
+const BLICK = { ganz: [-1.6, 1.9, 5.4, -.9, 1.15, 0], seite: [-1.4, 1.25, 4.1, -1.25, .78, 0], nah: [-1.2, .75, 2.5, -1.05, .42, 0], kipp: [-1.95, .8, 2.7, -1.8, .58, 0], unten: [-1.7, 2.7, 2.7, -1.7, .2, .45], hin: [.6, 1.7, 6.2, 1.1, 1.3, 0] };
+const blick = (n, sofort) => { KSOLL = BLICK[n]; if (sofort) KIST = KSOLL.slice() };
+const STEH = { ganz: [-2.7, -.75], seite: [-1.35, -1.15], nah: [-1.5, -1.7], kipp: [-1.0, -1.6], unten: [-2.1, -.75], hin: [-1.1, -.6] }, steh = n => { KO.ziel = STEH[n] };
+let BR = 0, HO = 0; const mass = () => { const e = $('szene'), w = e.clientWidth, h = e.clientHeight; if (w < 2 || h < 2 || w === BR && h === HO) return; BR = w; HO = h; R3.setPixelRatio(Math.min(devicePixelRatio || 1, TOUCH ? 2 : 1.75)); R3.setSize(w, h, false); KAM.aspect = w / h; KAM.updateProjectionMatrix() };
+function bild(dt) {
+  mass(); if (!KIST) KIST = KSOLL.slice(); const q = 1 - Math.exp(-dt * 3.2); KIST = KIST.map((v, i) => lerp(v, KSOLL[i], q)); WACKEL = lerp(WACKEL, 0, 1 - Math.exp(-dt * 4));
+  const [x, y, z, a, b, c] = KIST, k = clamp(1.32 / KAM.aspect, .82, 1.75), w = RUHIG ? 0 : WACKEL * .02; KAM.position.set(a + (x - a) * k + Math.sin(UHR * 71) * w, b + (y - b) * k + Math.sin(UHR * 83) * w, c + (z - c) * k); KAM.lookAt(a, b - (KAM.aspect < 1.1 ? .1 : .12) * k, c);
+  // Sanne
+  const G = KO.g; if (KO.ziel) { const d = Math.hypot(KO.ziel[0] - G.position.x, KO.ziel[1] - G.position.z), s = Math.min(d, dt * 2.4); if (d > .02) { G.position.x += (KO.ziel[0] - G.position.x) / d * s; G.position.z += (KO.ziel[1] - G.position.z) / d * s } }
+  const u = UHR, g = KO.geste; KO.r.position.y = .95 + Math.sin(u * 1.8) * .004; G.rotation.y = lerp(G.rotation.y, Math.atan2(KAM.position.x - G.position.x, KAM.position.z - G.position.z) * .8, Math.min(1, dt * 4)); KO.schlaf = lerp(KO.schlaf, g === 'schlaf' ? 1 : 0, Math.min(1, dt * 3)); KO.k.rotation.set(KO.schlaf * .5 + (g === 'schau' ? .22 : 0), Math.sin(u * .7) * .12 + (g === 'schau' ? KO.blickt : 0), KO.schlaf * .2 + (g === 'nein' ? Math.sin(u * 9) * .03 : 0)); if (g === 'nein') KO.k.rotation.y = Math.sin(u * 7) * .3;
+  KO.A.forEach(e => e.scale.y = KO.schlaf > .5 || u % 3.7 < .12 ? .12 : 1); KO.mund.scale.y = g === 'rede' ? 1 + 1.4 * Math.abs(Math.sin(u * 9)) : g === 'schreck' ? 3.6 : 1; const zu_ = (o, a, b, c) => { o.rotation.x = lerp(o.rotation.x, a, Math.min(1, dt * 7)); o.rotation.z = lerp(o.rotation.z, c, Math.min(1, dt * 7)); o.u.rotation.x = lerp(o.u.rotation.x, b, Math.min(1, dt * 7)) };
+  zu_(KO.arm[0], g === 'schreck' ? -2.7 : g === 'jubel' ? -2.8 : -.1, g === 'schreck' ? -.6 : -.3, g === 'jubel' ? -.4 : -.12); zu_(KO.arm[1], g === 'rede' ? -.6 + Math.sin(u * 3) * .15 : g === 'schreck' ? -2.7 : g === 'jubel' ? -2.8 + Math.sin(u * 8) * .15 : -.1, g === 'rede' ? -1.1 + Math.sin(u * 2.3) * .2 : g === 'schreck' ? -.6 : -.3, g === 'jubel' ? .4 : .12);
+  KO.hut = lerp(KO.hut, g === 'schreck' ? 1 : 0, Math.min(1, dt * 5)); KO.M.position.y = KO.hut * .05 + (g === 'schreck' ? Math.sin(u * 13) * .02 : 0); KO.M.rotation.x = KO.hut * .7;
+  R3.render(SZ, KAM)
+}
+let TV = performance.now(); (function tick() { requestAnimationFrame(tick); const t = performance.now(), dt = Math.min(.05, (t - TV) / 1000); TV = t; if (document.hidden) return; UHR += dt; for (let i = WECKER.length - 1; i >= 0; i--) if (WECKER[i][0] <= UHR) WECKER.splice(i, 1)[0][1](); bild(dt) })();
+
+// ================= Rechner und Dreieck =================
+const sinG = x => Math.sin(x * GRAD), ZEI = { '*': '·', '/': ':', '+': '+', '-': '−' };
+const tu = (x, op, w) => op === '*' ? x * w : op === '/' ? x / w : op === '+' ? x + w : x - w;
+// Rechner mit den Zahlen der Aufgabe als Tasten. z: [{ w, sym, g: 1 bei Grad }], fn: welche Zusatztasten ('q' x², 'w' Wurzel, 'sin', 'cos', 'tan').
+// x² und sin wirken auf die letzte Zahl, die Wurzel auf alles, was dasteht. „=“ fasst zusammen, Punkt vor Strich gilt.
+class Rechner {
+  constructor(z, fn) {
+    this.T = []; this.el = document.createElement('div'); this.el.style.cssText = 'display:grid;gap:7px'; const N = { q: 'x²', w: '√', sin: 'sin', cos: 'cos', tan: 'tan' }, vor = z.map((q, i) => `<button data-z="${i}">${f(q.w)}${q.g ? '°' : ''}<br><small>${q.sym}</small></button>`), fT = fn.map(n => `<button class="fn" data-f="${n}" aria-label="${{ q: 'Quadrat', w: 'Wurzel aus allem' }[n] || n}">${N[n]}</button>`), ist = '<button class="op" data-g aria-label="gleich">=</button>', weg = '<button class="weg" data-w aria-label="letztes löschen">⌫</button>';
+    this.el.innerHTML = `<div class="anz" aria-live="polite"></div><div class="tasten">${vor.join('')}${'<span></span>'.repeat(3 - z.length)}${weg}${['+', '-', '*', '/'].map(o => `<button class="op" data-o="${o}" aria-label="${{ '+': 'plus', '-': 'minus', '*': 'mal', '/': 'geteilt' }[o]}">${ZEI[o]}</button>`).join('')}${fT.slice(0, 3).join('')}${'<span></span>'.repeat(Math.max(0, 3 - fT.length))}${ist}${fT.slice(3).join('')}</div>`;
+    const q = s => this.el.querySelectorAll(s), voll = () => this.T.length % 2;
+    q('[data-z]').forEach(b => b.onclick = () => { if (voll()) { if (this.T.length === 1 && this.erg) this.T = []; else return this.wink() } const x = z[+b.dataset.z]; this.erg = 0; this.T.push({ v: x.w, t: f(x.w) + (x.g ? '°' : '') }); this.zeig() });
+    q('[data-o]').forEach(b => b.onclick = () => { if (!this.T.length) return this.wink(); this.erg = 0; if (voll()) this.T.push(b.dataset.o); else this.T[this.T.length - 1] = b.dataset.o; this.zeig() });
+    q('[data-f]').forEach(b => b.onclick = () => { if (!voll()) return this.wink(); const n = b.dataset.f; if (n === 'w') { if (this.wert() < 0) return this.wink(); return this.fass('√' + (this.T.length > 1 ? `(${this.text()})` : this.text()), Math.sqrt(this.wert())) } const a = this.T.pop(); this.erg = 0; this.T.push(n === 'q' ? { v: a.v * a.v, t: (/^[\d.,]+$/.test(a.t) ? a.t : `(${a.t})`) + '²' } : { v: Math[n](a.v * GRAD), t: n + ' ' + a.t }); this.zeig() });
+    q('[data-g]')[0].onclick = () => { if (voll() && (this.T.length > 1 || !/^[−\d.,]+$/.test(this.T[0].t))) this.fass(this.text(), this.wert()) };
+    q('[data-w]')[0].onclick = () => { this.T.pop(); this.erg = 0; this.zeig() }; this.zeig()
+  }
+  fass(t, v) { this.spur = (this.spur || []).concat(t); this.T = [{ v, t: f(v) }]; this.erg = 1; this.zeig(); TON.pling(660) }
+  wink() { const a = this.el.querySelector('.anz'); a.style.background = '#e8c9b4'; setTimeout(() => a.style.background = '', 160) }
+  text() { return this.T.map((x, i) => i % 2 ? ` ${ZEI[x]} ` : x.t).join('') }
+  wert() { const t = this.T, p = [t[0].v], o = []; for (let i = 1; i < t.length; i += 2) if (t[i] === '*' || t[i] === '/') p.push(tu(p.pop(), t[i], t[i + 1].v)); else { o.push(t[i]); p.push(t[i + 1].v) } return p.reduce((a, b, i) => i ? tu(a, o[i - 1], b) : a) }
+  fertig() { return this.T.length % 2 === 1 && (!!this.erg || this.T.length > 1 || !/^[\d.,]+°?$/.test(this.T[0].t)) }
+  nimm() { if (!this.erg) this.el.querySelector('[data-g]').onclick(); return this.T[0].v }
+  zeig() { const a = this.el.querySelector('.anz'); a.textContent = this.text() || '0'; if (this.beiTaste) this.beiTaste() }
+}
+// Rechtwinkliges Dreieck, rechter Winkel unten rechts. o: { u unten, r rechts, s schräg, a Winkel links, b Winkel oben, form: Breite zu Höhe }. „?“ wird rot.
+// tipp(seite) macht die drei Seiten antippbar.
+const dreieck = (o, tipp) => {
+  const form = o.form || 2.2, h = 116, w = Math.min(270, h * form), x0 = (400 - w) / 2 - 8, y1 = 142, x1 = x0 + w, y0 = y1 - (w / form), T = (t, x, y, a) => t == null ? '' : `<text x="${x}" y="${y}" text-anchor="${a || 'middle'}" class="${/\?/.test(t) ? 'suche' : ''}">${t}</text>`, d = document.createElement('div'), al = Math.atan(1 / form), R = clamp(13 / Math.sin(al / 2), 44, 90); d.className = 'drei';
+  const S = { u: [x0, y1, x1, y1], r: [x1, y1, x1, y0], s: [x0, y1, x1, y0] }, bog = (x, y, r, a, b) => `<path d="M${x + r * Math.cos(a)} ${y + r * Math.sin(a)}A${r} ${r} 0 0 ${b > a ? 1 : 0} ${x + r * Math.cos(b)} ${y + r * Math.sin(b)}" fill="none" stroke="#2f6f63" stroke-width="2"/>`;
+  d.innerHTML = `<svg viewBox="0 ${Math.max(0, y0 - 22)} 400 ${y1 + 26 - Math.max(0, y0 - 22)}" role="img" aria-label="Dreieck: unten ${o.u || ''}, rechts ${o.r || ''}, schräg ${o.s || ''}"><path d="M${x0} ${y1}L${x1} ${y1}L${x1} ${y0}Z" fill="#dfeaf2" stroke="#22303a" stroke-width="3" stroke-linejoin="round"/><path d="M${x1 - 15} ${y1}v-15h15" fill="none" stroke="#22303a" stroke-width="2"/><circle cx="${x1 - 6.5}" cy="${y1 - 6.5}" r="1.8"/>${o.a ? bog(x0, y1, Math.min(46, R - 18), -al, 0) : ''}${o.b ? bog(x1, y0, 30, Math.PI / 2, Math.PI - al) : ''}
+    ${T(o.u, (x0 + x1) / 2, y1 + 19)}${T(o.r, x1 + 8, (y0 + y1) / 2 + 6, 'start')}${T(o.s, (x0 + x1) / 2 - 8, (y0 + y1) / 2 - 9, 'end')}${T(o.a, x0 + R * Math.cos(al / 2) + 3, y1 - R * Math.sin(al / 2) + 7)}${T(o.b, x1 + 8, y0 + 8, 'start')}${tipp ? Object.entries(S).map(([k, l]) => `<line class="an" data-s="${k}" x1="${l[0]}" y1="${l[1]}" x2="${l[2]}" y2="${l[3]}" stroke="#0000" stroke-width="44" pointer-events="stroke"/>`).join('') : ''}</svg>`;
+  if (tipp) { d.classList.add('wahl'); d.querySelectorAll('.an').forEach(e => { e.setAttribute('tabindex', 0); e.setAttribute('role', 'button'); e.setAttribute('aria-label', { u: 'untere Seite', r: 'rechte Seite', s: 'schräge Seite' }[e.dataset.s]); e.onkeydown = v => { if (v.key === 'Enter' || v.key === ' ') e.onclick() } }) }
+  d.farbe = (k, c) => { const l = S[k], n = document.createElementNS('http://www.w3.org/2000/svg', 'line'); [['x1', l[0]], ['y1', l[1]], ['x2', l[2]], ['y2', l[3]], ['stroke', c], ['stroke-width', 7], ['stroke-linecap', 'round'], ['pointer-events', 'none']].forEach(x => n.setAttribute(...x)); d.querySelectorAll('.mark').forEach(e => e.remove()); n.setAttribute('class', 'mark'); d.querySelector('svg').append(n) }; return d
+};
+
+// ================= Mission: fünf Schritte, eine Rampe =================
+const PULT = $('pult'), pult = (...el) => { PULT.replaceChildren(...el.filter(Boolean)) }, bau = h => { const d = document.createElement('div'); d.innerHTML = h; return d.firstElementChild };
+const leiste = (text, tipp) => bau(`<div class="knopf">${tipp ? '<button class="tipp">Tipp</button>' : ''}<button class="haupt">${text}</button></div>`), haupt = l => l.querySelector('.haupt');
+const wahl = l => l[Math.random() * l.length | 0], misch = l => l.map(x => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map(x => x[1]), zi = (a, b, s = 1) => a + s * (Math.random() * ((b - a) / s + 1) | 0), r1 = x => f(Math.abs(x) < 1 ? x : Math.round(x * 10) / 10);
+const punkte = i => $('punkte').innerHTML = [0, 1, 2, 3, 4].map(k => `<i class="${k < i ? 'da' : k === i ? 'jetzt' : ''}"></i>`).join('');
+const sag = (t, art, geste) => { rede(t, art); KO.geste = geste === undefined ? 'rede' : geste; if (KO.geste === 'rede') warte(1.6).then(() => { if (KO.geste === 'rede') KO.geste = '' }) };
+const weiter = async (t = 'Weiter') => { const l = leiste(t); pult(...[...PULT.children].filter(e => !e.classList.contains('knopf') && !e.classList.contains('karten')), l); await druck(haupt(l)) };
+const tippen = (l, T) => { let i = 0; l.querySelector('.tipp').onclick = () => { sag(T[Math.min(i, T.length - 1)]); i++ } };
+const zettel = (h, k) => bau(`<div class="zettel">${h}${k ? `<small>${k}</small>` : ''}</div>`), karten = l => bau(`<div class="karten" style="grid-template-columns:repeat(${l.length},1fr)">${l.map(x => `<button>${x}</button>`).join('')}</div>`), sperre = () => PULT.querySelectorAll('button,input').forEach(b => b.disabled = true);
+let FEHL = 0; const falsch = () => { FEHL++ };
+const film = async (D, tu) => { const t0 = UHR; while (UHR - t0 < D) { tu((UHR - t0) / D); await warte(0) } tu(1) }, sanft = t => t * t * (3 - 2 * t);
+// rechnen: zeigt Dreieck und Rechner, wartet auf ein Ergebnis und gibt { x, weg } zurück
+async function rechnen(bild, zahlen, fn, tipps, text = 'Übernehmen') { const R = new Rechner(zahlen, fn), l = leiste(text, true); haupt(l).disabled = true; R.beiTaste = () => haupt(l).disabled = !R.fertig(); tippen(l, tipps); pult(bild, R.el, l); await druck(haupt(l)); const x = R.nimm(); sperre(); return { x, weg: (R.spur || []).join(' → ') } }
+const nah = (x, soll) => Math.abs(x - soll) < Math.abs(soll) * .01, KH = KANTE * 100, fuss = L => Math.sqrt(L * L - KH * KH), M = () => S.m || (S.m = { g: 20, L: 200 });
+// Aufbau zeigen: stand 0 leer, 1 Brett, 2 fertige Rampe, 3 mit Stopper, 4 mit Stütze
+const aufbau = n => { const L = M().L, b = fuss(L) / 100; KIPP.visible = false; RAHM.visible = false; RAMPE.visible = n > 0; STOPPER.visible = n > 2; STUETZE.visible = false; brett(L / 100, n > 1); lege(b); STOPPER.position.x = -b; if (n > 3) stuetze(-b / 2, .27, 90 - Math.round(Math.asin(KH / L) / GRAD)); gesicht(''); ROBZ = 0; rob(-b - .55) };
+// Roboter fährt los und bleibt oben, rutscht zurück oder kommt nicht hinauf
+async function fahrt() {
+  const a = RW / GRAD, start = -RB - .55, da = RW > 0; rob(start); KO.geste = 'schau'; TON.motor(260, 0); let art = 'oben';
+  if (!da) { await film(1.6, t => rob(lerp(start, -.27, t))); art = 'kante'; WACKEL = 1; TON.motor(260, .05); gesicht('angst'); await warte(.5) }
+  else if (a > M().g) { const h = lerp(-RB, 0, .5); await film(1.7, t => rob(lerp(start, h, sanft(t)))); gesicht('angst'); KO.geste = 'schreck'; TON.motor(420, .06); await film(.6, () => rob(h, .5)); await film(.7, t => rob(lerp(h, start, t * t), .5)); WACKEL = .8; art = 'rutscht' }
+  else { await film(2.6, t => rob(lerp(start, .8, sanft(t)))); gesicht('froh') }
+  TON.still(); await warte(.4); return art
+}
+// ---------- 1 Kippversuch: Winkel ablesen ----------
+async function kippen() {
+  S.m = { g: S.fertig ? wahl([20, 25]) : 20, L: 200 }; sichern(); const g = S.m.g; aufbau(0); KIPP.visible = true; steh('kipp'); blick('kipp'); kipp(0); kippRob(.8); sag('Mach das Brett langsam steiler, bis er rutscht.');
+  const r = bau('<div class="regler"><span style="min-width:0">flach</span><input type="range" min="0" max="35" step=".5" value="0" aria-label="Neigung des Bretts"><span style="min-width:0">steil</span></div>'), i = r.querySelector('input'); pult(r); let w = 0;
+  await nur(new Promise(ok => i.oninput = () => { w = Math.min(+i.value, w + 4, g); kipp(w); kippRob(.8); if (w >= g) ok() })); i.value = g; i.disabled = true; gesicht('angst'); KO.geste = 'schreck'; TON.motor(300, .05); await film(.8, t => kippRob(lerp(.8, .24, t * t))); TON.still(); await warte(.3); let ok = false, stumm = 0;
+  while (!ok) {
+    if (!stumm) sag('Stopp! Bei welchem Winkel ist er gerutscht? Lies ab.'); const K = karten(misch([g, 180 - g, g + 10]).map(x => x + '°')); pult(K); const c = parseInt((await druck(...K.children)).textContent); ok = c === g; stumm = 1;
+    if (!ok) { falsch(); TON.pling(220); sag(c > 90 ? `${c}°? So weit ist das Brett nicht gekippt. Zähl von der flachen Lage aus.` : 'Fast. Folge der Oberkante des Bretts bis zur Skala.', 'weh', 'nein') }
+  }
+  gesicht('froh'); sag(`Genau, ${g}°. Zur Sicherheit nehmen wir 2° weniger: ${g - 2}°.`, 'gut', 'jubel'); await weiter()
+}
+// ---------- 2 Brettlänge: Sinus ----------
+async function laenge() {
+  const g = M().g, a = g - 2, Lm = KH / sinG(a); let ok = false; aufbau(0); steh('seite'); blick('seite');
+  while (!ok) {
+    RAMPE.visible = false; rob(-2.6); gesicht(''); schild(''); sag(`Die Kante ist ${KH} cm hoch. Wie lang muss das Brett für ${a}° mindestens sein?`);
+    const e = await rechnen(dreieck({ r: KH + ' cm', s: '? cm', a: a + '°', form: 1 / Math.tan(a * GRAD) }), [{ w: KH, sym: 'cm' }, { w: a, sym: 'Winkel', g: 1 }], ['sin'], ['Das Brett liegt schräg, gegenüber vom rechten Winkel. Es ist die Hypotenuse.', 'sin α = Gegenkathete : Hypotenuse. Die Kante liegt dem Winkel gegenüber.', 'Gesucht steht unter dem Bruchstrich. Aus 3 = 12 : □ wird □ = 12 : 3.']), x = e.x;
+    if (!nah(x, Lm)) { falsch(); const zu = x < KH; RAMPE.visible = true; brett(clamp(x / 100, .06, 3.4), false); RB = 1.9; RW = 0; RAMPE.position.set(-1.9, .04, 0); BRETT.rotation.z = 0; rob(-2.45); KO.geste = 'schau'; await warte(1.4); sag(zu ? `${r1(x)} cm? Das Brett wäre kürzer, als die Kante hoch ist.` : `${r1(x)} cm? ${x > 400 ? 'So ein langes Brett gibt es hier nicht.' : 'Das passt nicht zu ' + a + '°.'}`, 'weh', 'nein'); pult(zettel(`sin ${a}° = ${KH} : Brett`, e.weg)); await weiter('Neu rechnen'); continue }
+    let gut = false; while (!gut) {
+      sag(`Mindestens ${r1(x)} cm. Welches Brett nehmen wir?`); const K = karten([140, 170, 200, 230].map(x => x + ' cm')); pult(K); const L = parseInt((await druck(...K.children)).textContent); sperre(); M().L = L; aufbau(1); const art = await fahrt(); gut = art === 'oben';
+      if (gut) { ok = true; sichern(); sag(L - x > 30 ? 'Geht auch, es ist nur schwerer als nötig. Jetzt braucht es einen Rahmen.' : 'Passt! Allein ist das Brett zu wacklig. Es braucht einen Rahmen.', 'gut', 'jubel'); pult(zettel(`sin ${a}° = ${KH} : Brett`, `Brett = ${KH} : sin ${a}° = ${r1(x)} cm`)); await weiter() }
+      else { falsch(); sag(`Zu steil! Mit ${L} cm sind es ${Math.round(RW / GRAD)}°.`, 'weh', 'schreck'); await weiter('Anderes Brett') }
+    } }
+}
+// ---------- 3 Rahmen: Diagonale prüft den rechten Winkel ----------
+async function rahmenbau() {
+  const L = M().L, W = BREIT * 100, D = Math.hypot(L, W); let q = .42, ok = false; aufbau(0); ROB.visible = false; RAHM.visible = true; rahmen(L / 100, q); steh('unten'); blick('unten');
+  while (!ok) {
+    schild(''); sag('Der Rahmen ist schief. Wie lang muss die Diagonale sein, damit er rechtwinklig ist?'); const e = await rechnen(dreieck({ u: L + ' cm', r: W + ' cm', s: '? cm', form: L / W }), [{ w: L, sym: 'cm' }, { w: W, sym: 'cm' }], ['q', 'w'], ['Zwei Seiten und die Diagonale bilden ein rechtwinkliges Dreieck.', 'Pythagoras: Kathete² + Kathete² = Hypotenuse².', 'Beispiel: 3² + 4² = 25, und die Wurzel daraus ist 5.']), x = e.x; ok = nah(x, D);
+    const z = ok ? 0 : clamp((x * x - L * L - W * W) / (2 * L * W), -.96, .96), q0 = q, d = q => Math.sqrt(L * L + W * W + 2 * L * W * q); KO.geste = 'schau'; TON.motor(120, .02); await film(1.6, t => { q = lerp(q0, z, sanft(t)); rahmen(L / 100, q); schild(r1(d(q)) + ' cm') }); TON.still(); rahmen(L / 100, q, true); await warte(.6);
+    if (ok) { sag('Rechtwinklig, die Platte passt genau. So prüft man jeden Rahmen.', 'gut', 'jubel'); pult(zettel(`${L}² + ${W}² = Diagonale²`, `${e.weg} = ${r1(x)} cm`)); await weiter() }
+    else { falsch(); schild(''); sag(nah(x, L * L + W * W) ? `${r1(x)}? Das ist erst das Quadrat der Diagonale.` : nah(x, L + W) ? `${r1(x)} cm? So lang wäre sie nur, wenn der Rahmen platt zusammenklappt.` : `${r1(x)} cm? ${x > L + W ? 'So lang kann sie nicht werden.' : x < L ? 'Die Diagonale ist die längste Seite.' : 'Die Platte passt nicht.'}`, 'weh', 'nein'); pult(zettel(e.weg)); await weiter('Neu rechnen'); rahmen(L / 100, q) }
+  } ROB.visible = true; schild('')
+}
+// ---------- 4 Stopper: Kathete gesucht ----------
+async function stopper() {
+  const L = M().L, b0 = fuss(L); aufbau(2); RAMPE.visible = false; steh('seite'); blick('seite'); let da = false, ok = false; const o = { u: '? cm', r: KH + ' cm', s: L + ' cm', form: b0 / KH }, D = dreieck(o, 1);
+  sag('Ein Stopper hält die Rampe fest. Tipp zuerst die Hypotenuse an.'); pult(D);
+  while (!da) { const k = (await druck(...D.querySelectorAll('.an'))).dataset.s; da = k === 's'; D.farbe(k, da ? '#2f9e57' : '#d9682b'); TON.pling(da ? 660 : 220); if (!da) { falsch(); sag(k === 'u' ? 'Die liegt am rechten Winkel, also eine Kathete. Such gegenüber.' : 'Die Kante steht am rechten Winkel. Such die Seite gegenüber.', 'weh', 'nein') } }
+  sag('Richtig, die Rampe selbst. Sie liegt dem rechten Winkel gegenüber.', 'gut', 'jubel'); await weiter();
+  while (!ok) {
+    RAMPE.visible = STOPPER.visible = false; rob(-2.6); gesicht(''); schild(''); sag('Wie weit vor der Kante muss der Stopper liegen?'); const e = await rechnen(dreieck(o), [{ w: L, sym: 'cm' }, { w: KH, sym: 'cm' }], ['q', 'w'], ['Diesmal kennst du die Hypotenuse. Gesucht ist eine Kathete.', 'Kathete² + Kathete² = Hypotenuse². Was musst du abziehen?', 'Beispiel: Hypotenuse 5, Kathete 3. Dann ist die andere √(25 − 9) = 4.']), x = e.x; ok = nah(x, b0);
+    if (x > 400 || x < 15) { falsch(); sag(nah(x, b0 * b0) ? `${r1(x)}? Das ist erst das Quadrat vom Abstand.` : `${r1(x)} cm? Da steht der Stopper ${x > 0 ? 'nicht mehr an der Haltestelle.' : 'im Bus.'}`, 'weh', 'nein'); pult(zettel(e.weg)); await weiter('Neu rechnen'); continue }
+    RAMPE.visible = STOPPER.visible = true; const b = ok ? b0 / 100 : x / 100; STOPPER.position.x = -b; schild(r1(x) + ' cm', !ok); const w = lege(b), z = RW; RAMPE.position.x = -b; if (!w) { await film(.5, t => BRETT.rotation.z = .33 * (1 - t * t)); WACKEL = 1.4; TON.pling(110, 90) } rob(-b - .55); await warte(.5); const art = await fahrt();
+    if (ok) { sag('Sitzt! Nur in der Mitte biegt sie sich noch durch.', 'gut', 'jubel'); pult(zettel(`Abstand² + ${KH}² = ${L}²`, `${e.weg} = ${r1(x)} cm`)); await weiter() }
+    else { falsch(); sag(art === 'kante' ? 'Klatsch! So weit reicht die Rampe nicht. Der Abstand muss kürzer sein als sie selbst.' : art === 'rutscht' ? `Zu nah dran, die Rampe wird ${Math.round(z / GRAD)}° steil und steht über.` : 'Die Rampe steht über und kippelt. Das geht genauer.', 'weh', art === 'rutscht' ? 'schreck' : 'nein'); pult(zettel(e.weg)); await weiter('Neu rechnen') }
+  } schild('')
+}
+// ---------- 5 Stütze: Winkelsumme ----------
+async function stuetzen() {
+  const L = M().L, b = fuss(L) / 100, a = Math.round(Math.asin(KH / L) / GRAD); let ok = false, v = 45; aufbau(3); rob(-b - .5); steh('nah'); blick('nah');
+  while (!ok) {
+    STUETZE.visible = false; schild(''); sag(`Unten sind es ${a}°. Welchen Winkel säge ich oben an die Stütze?`); const r = bau(`<div class="regler"><input type="range" min="0" max="90" step="1" value="${v}" aria-label="Sägewinkel"><span></span></div>`), i = r.firstChild, z = () => r.lastChild.textContent = i.value + '°', l = leiste('Sägen', true); i.oninput = z; z(); tippen(l, ['Stütze, Boden und Rampe bilden ein Dreieck. Wo ist der rechte Winkel?', 'In jedem Dreieck sind alle drei Winkel zusammen 180°.', 'Beispiel: Bei 90° und 30° bleiben 60° übrig.']); pult(dreieck({ a: a + '°', b: '?', form: b / KANTE }), r, l); await druck(haupt(l)); sperre(); v = +i.value; ok = Math.abs(v - (90 - a)) <= 1; KO.geste = 'schau';
+    TON.motor(700, .09); await warte(.9); TON.still(); stuetze(-b / 2, .27, clamp(v, 6, 90)); schild(v + '°', !ok); await warte(1);
+    if (ok) { TON.pling(520, 660); sag('Kein Spalt, die Stütze trägt!', 'gut', 'jubel'); pult(zettel(`180° − 90° − ${a}° = ${90 - a}°`)); await weiter() }
+    else { falsch(); WACKEL = .8; sag(v === a ? `Oben klafft ein Spalt. ${a}° hat schon die Ecke unten.` : v > 90 - a ? 'Da klafft ein Spalt. Die Spitze muss spitzer sein.' : 'Da klafft ein Spalt. Die Spitze ist zu spitz.', 'weh', 'nein'); await weiter('Noch einmal') }
+  } schild('')
+}
+// ---------- Finale: einsteigen, Klappe zu, Abfahrt ----------
+async function finale() {
+  punkte(5); schild(''); aufbau(4); steh('seite'); blick('seite'); sag('Alles fest. Einsteigen, bitte!', '', 'jubel'); const l = leiste('Hochfahren'), b = fuss(M().L) / 100, n = S.sauber.filter(Boolean).length; pult(l); await druck(haupt(l)); pult(); rede(''); KO.geste = 'schau'; TON.motor(260, 0); await film(3, t => rob(lerp(-b - .55, 1.5, sanft(t)))); TON.still(); gesicht('froh'); TON.pling(523, 659, 784); await warte(.4);
+  blick('hin'); steh('hin'); const w = RW, x0 = -b, xs = STOPPER.position.x; await film(1.6, t => { const s = sanft(t); BRETT.rotation.z = w * (1 - s); RAMPE.position.set(lerp(x0, .06, s), lerp(.02, .63, Math.min(1, s * 1.6)), 0); STOPPER.position.set(lerp(xs, .5, s), Math.min(1, s * 1.6) * .63, 0); STUETZE.position.set(s * (b / 2 + .9), Math.min(1, s * 2) * .63, 0) }); STUETZE.visible = STOPPER.visible = false;
+  await film(1, t => KLAPPE.rotation.z = -1.75 * (1 - sanft(t))); TON.pling(180); WACKEL = .4; KO.geste = 'jubel'; await warte(.5); S.fertig = 1; S.best = Math.max(S.best, n); S.weiter = 0; S.sauber = []; S.m = null; sichern(); melde('fertig'); TON.motor(120, .02); await film(3.4, t => { const x = 12 * t * t; BUS.position.x = x; ROB.position.x = 1.5 + x; RAMPE.position.x = .06 + x }); TON.still(); BUS.visible = ROB.visible = RAMPE.visible = false; TON.pling(523, 659, 784, 1047);
+  sag(n > 3 ? `Danke! ${n === 5 ? 'Alles' : 'Fast alles'} auf Anhieb gepasst. Bis bald in Chester!` : 'Danke! Er ist gut verstaut. Bis bald in Chester!', 'gut', 'jubel'); await auswahl()
+}
+async function auswahl() {
+  const drin = DRIN, m = karten(['Üben', 'Neue Rampe', ...(drin ? ['Zur Schule'] : [])]); pult(m); const b = await druck(...m.children); if (b === m.children[0]) starte('ueben'); else if (b === m.children[1]) starte(0); else { melde('zurueck'); auswahl() }
+}
+async function wieder() { $('punkte').innerHTML = ''; aufbau(4); steh('seite'); KO.g.position.set(STEH.seite[0], 0, STEH.seite[1]); blick('seite', true); sag('Hallo noch mal! Üben oder eine neue Rampe bauen?'); await auswahl() }
+// ---------- Üben: Dreiecke aus dem Betrieb ----------
+// Je Eintrag eine Funktion: { was, d: Dreieck, z: Tasten, fn, x: Ergebnis, e: Einheit, um: Rechenweg in Buchstaben, tipp }
+const PY = 'Pythagoras: Kathete² + Kathete² = Hypotenuse².', W3 = ['q', 'w'], TR = ['sin', 'cos', 'tan'];
+const UEBEN = [
+  () => { const L = zi(3, 8), a = zi(1, 2); return { was: 'Leiter an der Wand: Wie hoch reicht sie?', d: { u: a + ' m', r: '? m', s: L + ' m' }, form: a / Math.sqrt(L * L - a * a), z: [[L, 'm'], [a, 'm']], fn: W3, x: Math.sqrt(L * L - a * a), e: 'm', um: '√(Leiter² − Abstand²)', tipp: PY } },
+  () => { const a = zi(80, 400, 10), b = zi(50, 300, 10); return { was: 'Blech prüfen: Wie lang ist die Diagonale?', d: { u: a + ' mm', r: b + ' mm', s: '? mm' }, form: a / b, z: [[a, 'mm'], [b, 'mm']], fn: W3, x: Math.hypot(a, b), e: 'mm', um: '√(Länge² + Breite²)', tipp: PY } },
+  () => { const c = zi(60, 160, 5), a = zi(25, 55, 5); return { was: 'Zwei Bohrungen: Wie weit liegen sie waagerecht auseinander?', d: { u: '? mm', r: a + ' mm', s: c + ' mm' }, form: Math.sqrt(c * c - a * a) / a, z: [[c, 'mm'], [a, 'mm']], fn: W3, x: Math.sqrt(c * c - a * a), e: 'mm', um: '√(Lochabstand² − Höhe²)', tipp: PY } },
+  () => { const h = zi(20, 90, 5), w = zi(8, 25); return { was: 'Auffahrt: Wie lang wird die Schräge?', d: { r: h + ' cm', s: '? cm', a: w + '°' }, form: 1 / Math.tan(w * GRAD), z: [[h, 'cm'], [w, 'Winkel', 1]], fn: TR, x: h / sinG(w), e: 'cm', um: 'Höhe : sin α', tipp: 'sin α = Gegenkathete : Hypotenuse.' } },
+  () => { const L = zi(4, 15), w = zi(20, 70, 5); return { was: 'Kranarm: Wie hoch hängt der Haken?', d: { r: '? m', s: L + ' m', a: w + '°' }, form: 1 / Math.tan(w * GRAD), z: [[L, 'm'], [w, 'Winkel', 1]], fn: TR, x: L * sinG(w), e: 'm', um: 'Arm · sin α', tipp: 'sin α = Gegenkathete : Hypotenuse.' } },
+  () => { const b = zi(100, 400, 20), w = zi(20, 50, 5); return { was: 'Schräge Strebe: Wie lang muss sie sein?', d: { u: b + ' mm', s: '? mm', a: w + '°' }, form: 1 / Math.tan(w * GRAD), z: [[b, 'mm'], [w, 'Winkel', 1]], fn: TR, x: b / Math.cos(w * GRAD), e: 'mm', um: 'Breite : cos α', tipp: 'cos α = Ankathete : Hypotenuse.' } },
+  () => { const b = zi(40, 150, 10), w = zi(10, 45, 5); return { was: 'Keil: Wie hoch ist er am dicken Ende?', d: { u: b + ' mm', r: '? mm', a: w + '°' }, form: 1 / Math.tan(w * GRAD), z: [[b, 'mm'], [w, 'Winkel', 1]], fn: TR, x: b * Math.tan(w * GRAD), e: 'mm', um: 'Länge · tan α', tipp: 'tan α = Gegenkathete : Ankathete.' } },
+  () => { const w = zi(12, 68); return { was: 'Zuschnitt: Wie groß ist der obere Winkel?', d: { a: w + '°', b: '?' }, form: 1 / Math.tan(w * GRAD), z: [[180, 'Summe', 1], [90, 'rechter W.', 1], [w, 'unten', 1]], fn: [], x: 90 - w, e: '°', um: '180° − 90° − α', tipp: 'Alle drei Winkel im Dreieck sind zusammen 180°.' } }
+];
+async function ueben() {
+  $('punkte').innerHTML = ''; schild(''); aufbau(4); steh('seite'); blick('seite'); let serie = 0, vor = -1;
+  for (; ;) {
+    let i; do i = Math.random() * UEBEN.length | 0; while (i === vor); vor = i; const A = UEBEN[i](); let erst = true, ok = false; A.d.form = clamp(A.form, .55, 4); aktuell = A;
+    while (!ok) {
+      schild(serie ? '★ ' + serie : ''); sag(erst ? A.was : 'Noch einmal. Schau, was gegeben ist.', erst ? '' : 'weh', erst ? undefined : 'nein'); const e = await rechnen(dreieck(A.d), A.z.map(([w, sym, g]) => ({ w, sym, g })), A.fn, ['Such den rechten Winkel. Was liegt ihm gegenüber?', A.tipp, 'Überschlage: Muss das Ergebnis größer oder kleiner sein als die gegebene Seite?'], 'Fertig'); ok = nah(e.x, A.x);
+      if (ok) { if (erst) serie++; S.serie = Math.max(S.serie, serie); sichern(); TON.pling(523, 784); schild('★ ' + serie); gesicht('froh'); sag(wahl(['Stimmt.', 'Passt genau.', 'Gut gerechnet.']), 'gut', 'jubel'); pult(zettel(A.um, `${e.weg} = ${f(e.x)}${A.e === '°' ? '°' : ' ' + A.e}`)); await weiter('Nächstes Dreieck') } else { erst = false; serie = 0; gesicht(''); TON.pling(220) }
+    } }
+}
+let aktuell = null;
+// ---------- Ablauf ----------
+const SCHRITTE = [kippen, laenge, rahmenbau, stopper, stuetzen];
+async function anfang() { punkte(0); aufbau(0); rob(-1.0); steh('ganz'); KO.g.position.set(STEH.ganz[0], 0, STEH.ganz[1]); blick('ganz', true); sag('Unser Roboter soll mit nach Chester. Aber er kommt nicht in den Bus!'); await film(1.2, t => rob(lerp(-1.0, -.27, t * t))); WACKEL = 1; gesicht('angst'); TON.pling(140); await film(.4, t => rob(lerp(-.27, -.5, t))); const l = leiste('Ich baue eine Rampe'); pult(l); await druck(haupt(l)); pult() }
+function starte(ab) {
+  LAUF++; WECKER.length = 0; TON.still(); schild(''); rede(''); KO.geste = ''; pult(); BUS.position.x = 0; BUS.visible = ROB.visible = true; KLAPPE.rotation.z = -1.75; STOPPER.position.set(0, 0, 0); STUETZE.position.set(0, 0, 0);
+  (async () => { if (ab === 'ueben') return ueben(); if (ab === 'wieder') return wieder(); if (ab === 0) { S.sauber = []; S.weiter = 0; await anfang() } for (let i = ab; i < 5; i++) { punkte(i); FEHL = 0; S.weiter = i; sichern(); await SCHRITTE[i](); S.sauber[i] = FEHL ? 0 : 1; S.weiter = i + 1; sichern() } await finale() })().catch(e => { console.error(e) })
+}
+$('bMenu').onclick = () => { fenster(`<h2>Die Rampe für den Bus</h2><div class="liste"><button class="haupt" data-zu>Weiterspielen</button><button id="mHilf">Merkzettel</button><button id="mBank">Üben</button><button id="mNeu">Von vorn</button><button id="mTon">${S.stumm ? 'Ton einschalten' : 'Ton ausschalten'}</button>${DRIN ? '<button id="mRaus">Spiel verlassen</button>' : ''}</div>`);
+  $('mHilf').onclick = () => { fenster('<h2>Das rechtwinklige Dreieck</h2><p>Die <b>Hypotenuse</b> liegt dem rechten Winkel gegenüber und ist die längste Seite. Die beiden anderen heißen <b>Katheten</b>.</p><p>Kathete² + Kathete² = Hypotenuse²</p><p>sin α = Gegenkathete : Hypotenuse<br>cos α = Ankathete : Hypotenuse<br>tan α = Gegenkathete : Ankathete</p><p>Alle drei Winkel zusammen: 180°</p><div class="liste"><button class="haupt" data-zu>Alles klar</button></div>') };
+  $('mBank').onclick = () => { zu(); starte('ueben') }; $('mNeu').onclick = () => { zu(); starte(0) }; $('mTon').onclick = () => { S.stumm = S.stumm ? 0 : 1; if (S.stumm) TON.still(); sichern(); zu() }; if ($('mRaus')) $('mRaus').onclick = () => melde('zurueck') };
+starte(S.fertig && !S.weiter ? 'wieder' : S.weiter);
+window.RAMPTEST = { get S() { return S }, get A() { return aktuell }, starte, UEBEN, KO, R3 };
+
+})();
+</script>
+</body>
+</html>

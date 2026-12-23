@@ -119,6 +119,11 @@ window.STUFEN = {
    "id": "potenzen",
    "name": "Potenzen, Wurzeln, Zehnerpotenzen",
    "k": 1,
+   "raum": [
+    "Werkstattmeister Herr Kowalski",
+    "Vorsilben, Zehnerpotenzen und Wurzeln sicher benutzen"
+   ],
+   "wo": "H-Gebäude",
    "tm": "Kleine und große Einheiten: 1 Mikrometer sind 0,001 mm, 1 Kilonewton sind 1000 Newton.",
    "os": "Ableiten heißt mit Hochzahlen rechnen."
   },
@@ -177,6 +182,11 @@ window.STUFEN = {
    "id": "verhaeltnis",
    "name": "Prozent und Verhältnisse",
    "k": 3,
+   "raum": [
+    "Jule (Azubi Lagerlogistik)",
+    "Mit Verhältnissen rechnen: Zahnräder, Mischungen, Anteile"
+   ],
+   "wo": "G-Gebäude",
    "tm": "Übersetzung bei Zahnrädern und Riemen."
   },
   {
@@ -251,6 +261,11 @@ window.STUFEN = {
    "id": "koordinaten",
    "name": "Koordinaten",
    "k": 5,
+   "raum": [
+    "Werkstattmeister Herr Kowalski",
+    "Punkte im Koordinatensystem ablesen und berechnen"
+   ],
+   "wo": "G-Gebäude",
    "block": [
     "Schatzkarte"
    ],
@@ -286,6 +301,11 @@ window.STUFEN = {
    "id": "winkel",
    "name": "Winkel, Symmetrie, Abbildungen",
    "k": 6,
+   "raum": [
+    "Werkstattmeister Herr Kowalski",
+    "Winkel ergänzen, spiegeln und im Kreis verteilen"
+   ],
+   "wo": "N-Gebäude",
    "block": [
     "Spiegeltor"
    ],
@@ -312,6 +332,11 @@ window.STUFEN = {
    "id": "thales",
    "name": "Winkelsätze, Konstruktion, Thales",
    "k": 6,
+   "raum": [
+    "Werkstattmeister Herr Kowalski",
+    "Fehlende Winkel im Dreieck berechnen"
+   ],
+   "wo": "N-Gebäude",
    "tm": "Fehlende Winkel in der Zeichnung und Gehrungen bestimmen."
   },
   {
@@ -331,6 +356,11 @@ window.STUFEN = {
    "id": "strahlensatz",
    "name": "Ähnlichkeit, Strahlensatz",
    "k": 6,
+   "raum": [
+    "Herr Brandt (Hausmeister)",
+    "Längen aus ähnlichen Dreiecken berechnen"
+   ],
+   "wo": "N-Gebäude",
    "block": [
     "Wachturm: Schattenmethode"
    ],
@@ -352,6 +382,11 @@ window.STUFEN = {
    "id": "trigo",
    "name": "Sinus, Kosinus, Tangens",
    "k": 6,
+   "raum": [
+    "Herr Brandt (Hausmeister)",
+    "Mit Sinus, Kosinus und Tangens rechnen"
+   ],
+   "wo": "N-Gebäude",
    "tm": "Schrägen anreißen, Neigungen einstellen, Kräfte zerlegen."
   },
   {
@@ -373,6 +408,11 @@ window.STUFEN = {
    "id": "prisma",
    "name": "Prismen",
    "k": 7,
+   "raum": [
+    "Werkstattmeister Herr Kowalski",
+    "Volumen eines Prismas: Querschnitt mal Länge"
+   ],
+   "wo": "Metallwerkstatt",
    "block": [
     "Schluchtbrücke"
    ],
@@ -382,6 +422,11 @@ window.STUFEN = {
    "id": "pyramide",
    "name": "Pyramide, Zylinder, Kegel",
    "k": 7,
+   "raum": [
+    "Werkstattmeister Herr Kowalski",
+    "Volumen von Zylinder, Kegel und Pyramide"
+   ],
+   "wo": "Metallwerkstatt",
    "block": [
     "Pyramidendach"
    ],
@@ -409,6 +454,11 @@ window.STUFEN = {
    "id": "boxplot",
    "name": "Häufigkeiten und Boxplot",
    "k": 8,
+   "raum": [
+    "Frau Yilmaz (Mensa)",
+    "Boxplot lesen und Häufigkeiten in Prozent angeben"
+   ],
+   "wo": "Selbstlernzentrum",
    "tm": "Die Streuung von zwei Maschinen vergleichen."
   },
   {
@@ -438,6 +488,8 @@ window.STUFEN = {
  "live": [
   "wetterstation",
   "teilelager",
+  "telemetrie",
+  "grossesbrett",
   "messschieber",
   "schneidkeil",
   "tangram",

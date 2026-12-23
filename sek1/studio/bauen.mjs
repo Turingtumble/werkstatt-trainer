@@ -114,8 +114,6 @@ function stufenAus(html) {
   const von = html.indexOf('const ORTE = {'), bis = html.indexOf('// Erasmus-Tafel am Eingang');
   if (von < 0 || bis < von) throw new Error('Filter: Stufenliste im Hauptspiel nicht gefunden');
   let quelle = html.slice(von, bis);
-  // Solange die Themenwahl nicht im Hauptspiel steckt, gilt die Kopie themen_daten.js. Danach zählt nur noch das Hauptspiel, die Kopie kann weg.
-  if (!quelle.includes('const THEMEN = {')) quelle += readFileSync(join(HIER, 'themen_daten.js'), 'utf8');
   const D = new Function(quelle + '\nreturn { STUFEN, KAPITEL, ORTE, BG, THEMEN }')();
   // Fachräume: Einträge '6.4': { … figur: '…', ziel: '…' in LERN und GRUND
   const raum = {};
