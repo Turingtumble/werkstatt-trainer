@@ -3,7 +3,7 @@
 //   kann:  Kennung der Stufe oder des Zusatzthemas → was genau man dort damit macht ('' = darum geht es)
 //   fuer:  nur nötig, wenn die Zielgruppe nicht aus den Stufen folgt. gl = Grundlagen, tm = Technische Mathematik, os = Oberstufe
 //   marke: [Datei, Text]. Der Inhalt erscheint, sobald der Text in der Datei steht.
-//   link:  ab dem Ordner sek1/. Im Schulgelände: raum=<Kennung> Fachraum, auftrag=<Kennung> Mission (die Goldspur führt hin), ort=<Ort> Fenster dieses Ortes.
+//   link:  ab dem Ordner sek1/. Im Schulgelände: raum=<Kennung> Fachraum, auftrag=<Kennung> Mission (die Goldspur führt hin), ort=<Ort> Fenster dieses Ortes. In den Spielen: kapitel=<Name> öffnet ein Zusatzkapitel, wenn das Spiel #<Name> versteht.
 window.INHALTE = {
   // Themen, die keine Stufe der Karriere sind. In der Themenwahl stehen sie nur, wenn es dazu etwas gibt.
   zusatz: {
@@ -20,6 +20,7 @@ window.INHALTE = {
     { id: 'rampe', art: 'mission', name: 'Die Rampe für den Bus', satz: 'In der Sporthalle: Bau mit Sanne eine Rampe, damit der Schulroboter mit nach Chester kann.', bild: 'schule', link: 'spiel.html?s=schule&ort=sporthalle', kann: { trigo: 'Länge der Rampe aus dem Winkel', pythagoras: 'Diagonale im Rahmen', thales: 'Winkelsumme an der Stütze', winkel: 'Winkel messen' }, marke: ['schulgelaende.html', 'sek1-rampe'] },
     { id: 'telemetrie', art: 'mission', name: 'Telemetrie-Labor in Formel m', satz: 'Werte deine eigene Fahrt aus. Tippe in Formel m ganz unten auf „Schon in der Oberstufe?“.', bild: 'formel', link: 'spiel.html?s=formel', kann: { ableitung: '' }, marke: ['studio/formel.html', 'Telemetrie-Labor'] },
     { id: 'grossesbrett', art: 'mission', name: 'Das große Brett am Galtonberg', satz: 'Wie viele Kugeln landen wo? Tippe im Menü des Galtonbergs auf „Schon in der Oberstufe?“.', bild: 'galton', link: 'spiel.html?s=galton', kann: { binomial: '' }, marke: ['studio/galton.html', 'Das große Brett'] },
+    { id: 'seilkamera', art: 'mission', name: 'Die Seilkamera', satz: 'Bring der Kamera Linse mit Vektoren das Fliegen bei, bis sie das Pokalfinale filmt.', bild: 'querpass', link: 'spiel.html?s=querpass&kapitel=seilkamera', kann: { vektoren: '' }, worte: 'Kräfte Gleichungssystem Kreuzprodukt Betrag', marke: ['querpass.html', 'SEILKAMERA-ANFANG'] },
     // Übungen aus dem Werkstatt-Trainer
     { id: 'messschieber', art: 'uebung', name: 'Messschieber-Trainer', satz: 'Lies Maße ab oder stelle sie selbst ein.', link: '../messschieber.html', kann: { stellenwert: 'Maße auf Zehntel und Hundertstel ablesen', groessen: 'Millimeter ablesen' }, worte: 'Messschieber Schieblehre Nonius' },
     { id: 'schneidkeil', art: 'uebung', name: 'Schneidkeil-Werkstatt', satz: 'Verstelle Freiwinkel und Spanwinkel und rechne den dritten Winkel aus.', link: '../schneidkeil.html', kann: { winkel: '' }, worte: 'Schneidkeil Zerspanung' },

@@ -79,6 +79,8 @@ if (spiel) {
   };
   if (heim) { window.SEK1_HEIM = () => location.assign(heimweg); window.SEK1_HEIM.text = 'Zurück ' + heim.ruck.replace(/^./, b => b.toLowerCase()) }
 }
+// Ein Zusatzkapitel gleich öffnen (&kapitel=seilkamera): Das Spiel liest es aus #… seiner Adresse.
+const kapitel = (/^[a-z]+$/.exec(angabe.get('kapitel') || '') || [''])[0];
 let ersterStart = true, rahmen = null, uhr = 0, gespielt = false; // gespielt: Im Spiel wurde schon getippt oder eine Taste gedrückt
 function lade() {
   gespielt = false;
@@ -94,7 +96,7 @@ function lade() {
     if (!da) return melde('Das Spiel konnte nicht geladen werden.', 'Prüfe die Internetverbindung und lade dann neu.');
     $('hinweis').className = $('hinweis').textContent = ''; f.contentWindow.focus(); belausche(f); oeffneZiel(f);
   };
-  f.src = spiel.datei + (window.STAND && STAND[spiel.datei] ? '?v=' + STAND[spiel.datei] : '') + (ersterStart && rueck ? '#rueck=' + rueck : ''); ersterStart = false; buehne.appendChild(f); rahmen = f; merke(true);
+  f.src = spiel.datei + (window.STAND && STAND[spiel.datei] ? '?v=' + STAND[spiel.datei] : '') + (ersterStart && rueck ? '#rueck=' + rueck : kapitel ? '#' + kapitel : ''); ersterStart = false; buehne.appendChild(f); rahmen = f; merke(true);
 }
 // Direkt aus dem Filter der Startseite in einen Fachraum (raum=pythagoras) zu einer Mission (auftrag=mittelwert) oder zum Fenster eines Ortes (ort=werkstatt) auf dem Schulgelände.
 // Wer gezielt sucht, wartet nicht auf die Stufe davor: Der Fachraum öffnet auch bei gesperrter Stufe. Freigegeben oder gespeichert wird dabei nichts.
