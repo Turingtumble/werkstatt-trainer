@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Berlin · Sek 1 – Das Antennennetz</title>
+<title>Berlin · Das Antennennetz</title>
 <meta name="claude:search" content="3D-Lernspiel Mathematik Sek 1: Mit einem Telepräsenz-Roboter durch Berlin-Mitte (Reichstag, Brandenburger Tor, Spree, Fernsehturm, Alexanderplatz). Sitzverteilung mit Prozenten und 5-%-Hürde, Kugel (Maßstab, Oberfläche, Volumen), Kreisbogen an der Weltzeituhr, optionale Politik-Führung. Teil von Das Antennennetz.">
 <style>
 *{box-sizing:border-box}
@@ -542,7 +542,7 @@ function roboterBauen(){const g=new THREE.Group();const M=K.mat;
   const kopf=new THREE.Mesh(new THREE.BoxGeometry(0.56,0.4,0.06),M('#2a2f38'));kopf.position.set(0,1.28,0);g.add(kopf);
   // Bildschirm mit Gesicht der Spielfigur (vom Mond aus zugeschaltet)
   const bt=K.canvasTex(256,180,(c,W,H)=>{c.fillStyle='#0d2a3a';c.fillRect(0,0,W,H);c.fillStyle='#2b6e8a';c.fillRect(0,H*0.72,W,H);c.fillStyle='#e8b48a';c.beginPath();c.arc(W/2,H*0.52,46,0,7);c.fill();c.fillStyle='#3a2a1a';c.fillRect(W/2-50,H*0.18,100,26);
-    c.fillStyle='#111';c.fillRect(W/2-20,H*0.48,8,10);c.fillRect(W/2+12,H*0.48,8,10);c.strokeStyle='#7a3a2a';c.lineWidth=4;c.beginPath();c.arc(W/2,H*0.6,14,0.2,Math.PI-0.2);c.stroke();c.fillStyle='#5fe0ff';c.font='700 18px Arial';c.fillText('SEK 1 · LIVE',10,22)});
+    c.fillStyle='#111';c.fillRect(W/2-20,H*0.48,8,10);c.fillRect(W/2+12,H*0.48,8,10);c.strokeStyle='#7a3a2a';c.lineWidth=4;c.beginPath();c.arc(W/2,H*0.6,14,0.2,Math.PI-0.2);c.stroke();c.fillStyle='#5fe0ff';c.font='700 18px Arial';c.fillText('LIVE',10,22)});
   const bild=new THREE.Mesh(new THREE.PlaneGeometry(0.5,0.35),new THREE.MeshBasicMaterial({map:bt}));bild.position.set(0,1.28,0.031);g.add(bild);R.bild=bild;
   const abz=new THREE.Mesh(new THREE.CircleGeometry(0.07,16),new THREE.MeshBasicMaterial({color:0x5fe0ff}));abz.position.set(0,0.3,0.47);g.add(abz);
   const ant=new THREE.Mesh(new THREE.CylinderGeometry(0.01,0.01,0.35,4),M('#333'));ant.position.set(0.22,1.62,0);g.add(ant);const tip=new THREE.Mesh(new THREE.SphereGeometry(0.035,8,6),new THREE.MeshBasicMaterial({color:0xff4040}));tip.position.set(0.22,1.8,0);g.add(tip);R.tip=tip;
@@ -750,7 +750,7 @@ function lehrkraft(){K.formular({titel:'Lehrkraft',html:'<p>Bereich für Lehrkr�
   if(!K.solo){c.querySelector('#lK').onclick=()=>{L.zeichenZuruecksetzen();toast('Spielerzeichen gelöscht','Fortschritt bleibt. Beim nächsten Code neu wählen.')};
     c.querySelector('#lC').onclick=()=>K.formular({titel:'Code einlesen (Lehrkraft)',html:'<p>Für vergessene Zeichen oder alte Codes. Das Zeichen darf leer bleiben.</p>',felder:[{typ:'text',id:'c',label:'Code'},{typ:'text',id:'z',label:'Spielerzeichen (falls bekannt)'}],knopf:'Einlesen'}).then(w=>{if(!w)return;const r=L.ladeCodeMitZeichen(w.c,w.z||null);K.info(r.ok?`<h1>✅ Eingelesen</h1><p>${r.neu||0} neue Einträge.</p>`:`<h1>Nicht lesbar</h1><p>${esc(r.fehler||'')}</p>`,['OK']).then(()=>{C.nachCode&&C.nachCode()})})}
   C.lehrerAn&&C.lehrerAn(c,L)})}
-function abspann(){K.info(`<h1>Mitwirkende</h1>${C.abspann||''}<p class="small">Gebaut mit three.js (MIT-Lizenz).${K.solo?'':' Teil von „Sek 1 – Das Antennennetz“.'}</p>`,['Zurück']).then(K.menu)}
+function abspann(){K.info(`<h1>Mitwirkende</h1>${C.abspann||''}<p class="small">Gebaut mit three.js (MIT-Lizenz).${K.solo?'':' Teil von „Das Antennennetz“.'}</p>`,['Zurück']).then(K.menu)}
 $('bMenu').onclick=()=>{sfx.init();K.menu()};$('bKarte').onclick=()=>{sfx.init();K.zeigeKarte()};
 
 // ---------------- Eingabe ----------------
@@ -1633,8 +1633,8 @@ function lehrerAn(c){const b=document.createElement('button');b.className='b alt
 
 // ======================= Start =======================
 KERN.start({id:'berlin',name:'Berlin',akzent:'#24589c',
-  titel:'Berlin · Station am Fernsehturm',untertitel:'Sek 1 – Das Antennennetz · Großstadt-Station mit Emre',
-  einleitung:SEK1?`<p>Du sitzt auf dem Mond „Sek 1“ fest. Ellas Freunde bauen auf der Erde Empfangsstationen nach dem Vorbild von LOFAR. In Berlin steuerst du vom Mond aus einen kleinen <b>Telepräsenz-Roboter</b>.</p>
+  titel:'Berlin · Station am Fernsehturm',untertitel:'Das Antennennetz · Großstadt-Station mit Emre',
+  einleitung:SEK1?`<p>Du sitzt auf dem Mond fest. Ellas Freunde bauen auf der Erde Empfangsstationen nach dem Vorbild von LOFAR. In Berlin steuerst du vom Mond aus einen kleinen <b>Telepräsenz-Roboter</b>.</p>
    <p><b>Emre</b> macht ein Praktikum beim Besucherdienst des Bundestags. Seine Station steht auf der <b>Dachterrasse am Fernsehturm</b>. Sie soll das Signal aus NRW übernehmen und zum Mond schicken. Akku und Funk sind begrenzt: Lade an den grünen Ladestationen.</p>`:`<p>Mit einem kleinen <b>Telepräsenz-Roboter</b> fährst du durch Berlin-Mitte: vom Brandenburger Tor über die Spree bis zum Alexanderplatz.</p><p><b>Emre</b> macht ein Praktikum beim Besucherdienst des Bundestags und baut eine Funkstation auf der Dachterrasse am Fernsehturm. Hilf ihm mit Mathe. Akku und Funk sind begrenzt: Lade an den grünen Ladestationen.</p>`,
   bereich:{x0:-320,x1:360,z0:-130,z1:170},funkRand:32,grenzText:'Hier wird der Funk zu schwach. Der Roboter kehrt um.',kartenMass:100,
   start:P.start,startZeit:16.2,tempo:7,blockiert:BE.blockiert,
@@ -1651,7 +1651,7 @@ KERN.start({id:'berlin',name:'Berlin',akzent:'#24589c',
   missionen:BM.REIHE.map(m=>({id:m.id,name:m.name,stufe:m.stufe,mathe:m.mathe,wo:m.wo})),
   // Hinweis: Beim Bauen speichern die Missionsmodule ihre Zahlen (K.save schreibt dabei auch die Roboterposition) → Position vorher merken
   welt:K=>{const r0=K.S._r,h0=K.S._h;if(!K.S.seed)K.S.seed=1+Math.floor(Math.random()*2147483000);weltMission(K);if(r0)K.S._r=r0;else delete K.S._r;if(h0!=null)K.S._h=h0;else delete K.S._h},
-  introFilm:()=>SEK1?[{dur:5,sub:['Ella','Sek 1, hörst du mich? Ich schalte dich nach Berlin. Die Hauptstadt ist die nächste Station im Antennennetz.'],cam:K.camVon([420,140,260],[300,120,160],[100,40,0],[0,20,0])},
+  introFilm:()=>SEK1?[{dur:5,sub:['Ella','Hallo Mond, hörst du mich? Ich schalte dich nach Berlin. Die Hauptstadt ist die nächste Station im Antennennetz.'],cam:K.camVon([420,140,260],[300,120,160],[100,40,0],[0,20,0])},
     {dur:5,sub:['Ella','Am Fernsehturm baut Emre seine Station. Er war mit mir in London und arbeitet jetzt beim Bundestag.'],cam:K.camVon([260,60,90],[240,190,60],[200,40,-5],[200,216,-5])},
     {dur:4.5,sub:['Ella','Dein Roboter steht am Brandenburger Tor. Emre ist gerade beim Reichstag. Viel Glück!'],cam:K.camVon([-100,20,80],[-125,6,62],[-178,12,50],[-150,2,55])}]:[{dur:5,sub:['Emre','Willkommen in Berlin! Hier tagt der Bundestag, und dahinten steht der Fernsehturm.'],cam:K.camVon([420,140,260],[300,120,160],[100,40,0],[0,20,0])},{dur:4.5,sub:['Emre','Dein Roboter steht am Brandenburger Tor. Ich bin gerade beim Reichstag. Bis gleich!'],cam:K.camVon([-100,20,80],[-125,6,62],[-178,12,50],[-150,2,55])}],
   ersteBegegnung:async()=>{await K.sprich([{wer:'Emre',text:'Hallo, hörst du mich? Hier ist Emre! Ich stehe beim Planspiel auf dem Platz der Republik, gleich westlich vom Reichstag. Fahr am Tor vorbei nach Norden, du siehst mich an der gelben Markierung.'}]);aktualisiereZiel()},

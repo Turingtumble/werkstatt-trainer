@@ -119,6 +119,89 @@ details{border-bottom:1px solid var(--line);padding:8px 0}summary{cursor:pointer
   <div id="askLog" class="ask"></div>
 </section>
 <script>
+// ================= RECHNER 1.0 · aufklappbarer Taschenrechner für alle Welten und Missionen =================
+// Aus dem Rechner der Blockwelt weiterentwickelt: Komma, Klammern, Potenz, Wurzel, Prozent, π, sin/cos/tan in Grad samt Umkehrung.
+// Einbau: Datei VOR der Tastatursteuerung der Welt laden, dann irgendwo RECHNER.knopf() als HTML in einen Fensterkopf oder ins Menü setzen.
+//   Jeder Knopf mit data-rechner öffnet und schließt ihn, mehr ist nicht nötig. Der Rechner legt sich nie von selbst über das Spiel.
+//   RECHNER.zeig(), RECHNER.zu(), RECHNER.um(), RECHNER.offen, RECHNER.rechne('3·√16') → 12, RECHNER.text(12.5) → „12,5“
+//   RECHNER.ton=fn: Klickton. RECHNER.seite='links': am PC links statt rechts unten. Verschieben geht immer am Kopf.
+//   RECHNER.feld='#panel input.in': Dann erscheint „Ins Antwortfeld“ für das zuletzt benutzte Feld.
+const RECHNER=(()=>{let D=null,In,Aus,letzt=0,fertig=false,inv=false,ziel=null,vorher=null;const R={offen:false,ton:null,feld:null,seite:'rechts'};
+  // ---------- Rechnen, ohne eval ----------
+  const FN={sin:v=>Math.sin(v*Math.PI/180),cos:v=>Math.cos(v*Math.PI/180),tan:v=>{if(Math.abs(Math.cos(v*Math.PI/180))<1e-12)throw'tan';return Math.tan(v*Math.PI/180)},asin:v=>Math.asin(v)*180/Math.PI,acos:v=>Math.acos(v)*180/Math.PI,atan:v=>Math.atan(v)*180/Math.PI,wurzel:v=>{if(v<0)throw'wurzel';return Math.sqrt(v)}};
+  function rechne(t){const s=t.toLowerCase().replace(/\s+/g,'').replace(/(sin|cos|tan)⁻¹/g,'a$1').replace(/√/g,'wurzel').replace(/[×·*x]/g,'*').replace(/[÷:]/g,'/').replace(/[−–]/g,'-').replace(/,/g,'.').replace(/ans/g,'A').replace(/pi/g,'π');let i=0;
+    const atom=()=>{if(s[i]==='('){i++;const v=summe();if(s[i]===')')i++;else if(i<s.length)throw 0;return v}if(s[i]==='π'){i++;return Math.PI}if(s[i]==='A'){i++;return letzt}
+      const f=/^(asin|acos|atan|sin|cos|tan|wurzel)/.exec(s.slice(i));if(f){i+=f[0].length;return FN[f[0]](s[i]==='('?atom():hoch())}
+      const m=/^(\d+\.?\d*|\.\d+)/.exec(s.slice(i));if(!m)throw 0;i+=m[0].length;return parseFloat(m[0])};
+    const nach=()=>{let v=atom();for(;;){if(s[i]==='²'){i++;v*=v}else if(s[i]==='%'){i++;v/=100}else return v}};
+    const hoch=()=>{let v=nach();if(s[i]==='^'){i++;const n=s[i]==='-'?(i++,-hoch()):hoch();v=Math.pow(v,n)}return v};
+    const vz=()=>{if(s[i]==='-'){i++;return-vz()}if(s[i]==='+'){i++;return vz()}return hoch()};
+    const mal=()=>{let v=vz();for(;;){if(s[i]==='*'||s[i]==='/'){const o=s[i++],w=vz();if(o==='/'&&w===0)throw'null';v=o==='*'?v*w:v/w}else if(i<s.length&&/[(πAacstw]/.test(s[i]))v*=hoch();else return v}};   // auch 2π und 3(4+1)
+    const summe=()=>{let v=mal();while(s[i]==='+'||s[i]==='-'){const o=s[i++],w=mal();v=o==='+'?v+w:v-w}return v};
+    const v=summe();if(i<s.length||!Number.isFinite(v))throw 0;return Math.abs(v)<1e-11?0:+v.toPrecision(12)}
+  const text=v=>{const a=Math.abs(v);let t=a&&(a<1e-6||a>=1e12)?v.toExponential(6).replace(/\.?0+e/,'e').replace(/e\+?(-?)(\d+)/,(m,q,n)=>' · 10^'+q+n):String(+v.toFixed(9));return t.replace('.',',').replace('-','−')};
+  R.rechne=rechne;R.text=text;
+  const BILD='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="2.5" width="16" height="19" rx="3"/><path d="M8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16.5h.01M12 16.5h.01M16 16.5h.01"/></svg>';
+  R.knopf=k=>'<button type="button" class="'+(k==null?'btn zwei':k)+' re-knopf" data-rechner aria-label="Taschenrechner">'+BILD+'<span>Rechner</span></button>';
+  // ---------- Aussehen ----------
+  const css=`.re-knopf{display:inline-flex;align-items:center;justify-content:center;gap:7px;flex:none}.re-knopf svg{flex:none}@media(max-width:560px){header .re-knopf span{display:none}header .re-knopf{padding-left:12px!important;padding-right:12px!important}}
+#rechner{position:fixed;z-index:9000;right:14px;bottom:14px;width:312px;max-width:calc(100vw - 16px);box-sizing:border-box;background:#22303a;color:#fff;border-radius:16px;padding:8px 10px 10px;box-shadow:0 12px 40px rgba(0,0,0,.5);font:600 16px/1.2 Inter,system-ui,sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
+#rechner[hidden]{display:none}#rechner *{box-sizing:border-box}#rechner .re-k{display:flex;align-items:center;justify-content:space-between;cursor:move;min-height:36px;padding-left:4px;font-size:14px;opacity:.95}
+#rechner .re-k button{width:44px;height:36px;font-size:18px;background:none!important}
+#rechner small{font-weight:500;font-size:12px;opacity:.75;margin-left:5px}#rechner .re-k .m{display:none;width:auto;height:34px;padding:0 12px;margin-left:auto;font-size:14px;background:#3b4d59!important}#rechner.links{right:auto;left:14px}
+#rechner input{display:block;width:100%;height:36px;border:0;border-radius:9px 9px 0 0;background:#101a21;color:#fff;font:600 19px Inter,system-ui,sans-serif;text-align:right;padding:4px 10px;outline:0;user-select:text;-webkit-user-select:text}
+#rechner .re-a{min-height:38px;border-radius:0 0 9px 9px;background:#101a21;color:#ffd873;font-size:25px;font-weight:800;text-align:right;padding:2px 10px 6px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden}#rechner .re-a.leise{font-size:15px;font-weight:600;color:#ffb3a0;padding-top:9px}
+#rechner .re-t{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-top:6px}#rechner button{border:0;border-radius:9px;background:#3b4d59;color:#fff;font:700 18px Inter,system-ui,sans-serif;height:44px;padding:0;margin:0;min-width:0;cursor:pointer;touch-action:manipulation}
+#rechner .f button{background:#2f3e48;font-size:15px}#rechner button.o{background:#4d6675}#rechner button.g{background:#ffc94d;color:#2f2000}#rechner button.w{background:#7a4038}#rechner button.an{background:#ffc94d;color:#2f2000}#rechner button:focus-visible{outline:3px solid #ffd873;outline-offset:1px}@media(hover:hover){#rechner button:hover{filter:brightness(1.15)}}
+#rechner .re-u{width:100%;margin-top:6px;background:#3f8f4f}#rechner .re-u:disabled{opacity:.45}
+@media(max-width:560px){#rechner .re-k .m{display:block}#rechner:not(.voll) .f{display:none}#rechner.voll .re-k .m{background:#ffc94d!important;color:#2f2000}#rechner,#rechner.links{right:8px;left:8px;bottom:calc(8px + env(safe-area-inset-bottom));width:auto}}
+@media(max-height:480px){#rechner,#rechner.links{width:min(620px,calc(100vw - 16px));left:auto;right:8px;bottom:8px;display:grid;grid-template-columns:1fr 1fr;gap:0 10px;padding-top:4px}#rechner[hidden]{display:none}#rechner .re-k{grid-column:1/3}#rechner .re-t.z{grid-column:2;grid-row:2/5;margin-top:0}#rechner .re-l{grid-column:1}#rechner .re-t.f{grid-column:1}#rechner .re-u{grid-column:1/3}}`;
+  const FT=[['inv','inv','Umkehrfunktion'],['sin','sin','Sinus, in Grad'],['cos','cos','Kosinus, in Grad'],['tan','tan','Tangens, in Grad'],['√','√','Wurzel'],['x²','²','Quadrat'],['xʸ','^','Hoch'],['π','π','Pi'],['%','%','Prozent'],['Ans','Ans','Letztes Ergebnis']];
+  const ZT=[['7'],['8'],['9'],['('],[')'],['4'],['5'],['6'],['·',0,'mal','o'],[':',0,'geteilt','o'],['1'],['2'],['3'],['+',0,'plus','o'],['−',0,'minus','o'],['0'],[','],['⌫','weg','Letztes Zeichen löschen','w'],['C','C','Alles löschen','w'],['=','=','Ausrechnen','g']];
+  const taste=([a,k,l,c])=>'<button type="button" data-r="'+(k||a)+'"'+(l?' aria-label="'+l+'" title="'+l+'"':'')+(c?' class="'+c+'"':'')+'>'+a+'</button>';
+  const grob=()=>matchMedia('(pointer:coarse)').matches;
+  {const st=document.createElement('style');st.textContent=css;document.head.append(st)}
+  function bau(){D=document.createElement('div');D.id='rechner';if(R.seite==='links')D.className='links';D.hidden=true;D.setAttribute('role','dialog');D.setAttribute('aria-label','Taschenrechner');
+    D.innerHTML='<div class="re-k"><span>Rechner <small>Winkel in Grad</small></span><button type="button" class="m" data-r="mehr" aria-expanded="false">sin √ π</button><button type="button" data-r="zu" aria-label="Rechner schließen">✕</button></div><div class="re-l"><input autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Rechnung"><div class="re-a" aria-live="polite"></div></div><div class="re-t f">'+FT.map(taste).join('')+'</div><div class="re-t z">'+ZT.map(taste).join('')+'</div><button type="button" class="re-u" data-r="feld" hidden>Ins Antwortfeld</button>';
+    document.body.append(D);In=D.querySelector('input');Aus=D.querySelector('.re-a');if(grob()){In.inputMode='none';In.readOnly=true}
+    D.addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;if(R.ton)R.ton();druck(b.dataset.r)});In.addEventListener('input',()=>{fertig=false;zeige()});
+    for(const t of['pointerdown','pointermove','pointerup','wheel'])D.addEventListener(t,e=>e.stopPropagation());
+    // Am Kopf verschieben
+    const K=D.querySelector('.re-k');K.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;e.preventDefault();const r=D.getBoundingClientRect(),dx=e.clientX-r.left,dy=e.clientY-r.top;K.setPointerCapture(e.pointerId);
+      const mv=q=>{D.style.width=r.width+'px';D.style.left=Math.max(4,Math.min(innerWidth-r.width-4,q.clientX-dx))+'px';D.style.top=Math.max(4,Math.min(innerHeight-Math.min(r.height,innerHeight-8)-4,q.clientY-dy))+'px';D.style.right=D.style.bottom='auto'},up=()=>{K.removeEventListener('pointermove',mv);K.removeEventListener('pointerup',up);K.removeEventListener('pointercancel',up)};K.addEventListener('pointermove',mv);K.addEventListener('pointerup',up);K.addEventListener('pointercancel',up)});
+    addEventListener('resize',()=>{for(const k of['left','top','right','bottom','width'])D.style[k]=''})}
+  function setz(t,ab){In.value=t;if(ab!=null&&!In.readOnly)In.setSelectionRange(ab,ab)}
+  function ein(t){let v=In.value;const op=/^[·:+−^²%]$/.test(t);if(fertig){v=op?'Ans':'';fertig=false;setz(v+t,(v+t).length);return}
+    if(In.readOnly){setz(v+t);return}const a=In.selectionStart,b=In.selectionEnd;setz(v.slice(0,a)+t+v.slice(b),a+t.length)}
+  function druck(k){if(k==='zu')return R.zu();if(k==='feld')return uebernimm();if(k==='mehr'){D.querySelector('.m').setAttribute('aria-expanded',D.classList.toggle('voll'));return}if(k==='inv'){inv=!inv;for(const n of['sin','cos','tan']){const b=D.querySelector('[data-r="'+n+'"]');b.innerHTML=n+(inv?'<sup>−1</sup>':'')}D.querySelector('[data-r="inv"]').classList.toggle('an',inv);return}
+    if(k==='C'){setz('',0);fertig=false}else if(k==='weg'){fertig=false;const v=In.value,a=In.readOnly?v.length:In.selectionStart,b=In.readOnly?a:In.selectionEnd;if(a!==b)setz(v.slice(0,a)+v.slice(b),a);else{const m=/(?:(?:sin|cos|tan)(?:⁻¹)?\(|√\(|Ans|.)$/.exec(v.slice(0,a));if(m)setz(v.slice(0,m.index)+v.slice(a),m.index)}}
+    else if(k==='=')return gleich();else if(/^(sin|cos|tan)$/.test(k)){ein(k+(inv?'⁻¹':'')+'(');if(inv)druck('inv')}else if(k==='√')ein('√(');else ein(k);zeige();if(!In.readOnly)In.focus();In.scrollLeft=1e6}
+  // Während des Tippens steht das Ergebnis schon da, sobald die Rechnung vollständig ist
+  function zeige(end){Aus.classList.remove('leise');const t=In.value.trim();let v=null;if(t)try{v=rechne(t)}catch(e){if(end){Aus.classList.add('leise');Aus.textContent=e==='null'?'Durch 0 kann man nicht teilen.':e==='wurzel'?'Aus einer negativen Zahl geht das nicht.':e==='tan'?'Der Tangens von 90° hat keinen Wert.':'Da fehlt noch etwas.';R.wert=null;feldKnopf();return null}}
+    Aus.textContent=v==null?'':'= '+text(v);R.wert=v;feldKnopf();return v}
+  function gleich(){const v=zeige(true);if(v!=null){letzt=v;fertig=true}}
+  function feldKnopf(){const b=D.querySelector('.re-u');b.hidden=!R.feld;b.disabled=!(ziel&&document.contains(ziel)&&R.wert!=null)}
+  function uebernimm(){if(!ziel||R.wert==null)return;ziel.value=text(R.wert).replace('−','-');ziel.dispatchEvent(new Event('input',{bubbles:true}));if(!grob())ziel.focus()}
+  R.zeig=()=>{if(!D)bau();if(R.offen)return;R.offen=true;vorher=document.activeElement;D.hidden=false;if(R.feld&&!(ziel&&document.contains(ziel)))ziel=document.querySelector(R.feld);feldKnopf();if(!In.readOnly){In.focus();In.select()}};
+  R.zu=()=>{if(!R.offen)return;R.offen=false;D.hidden=true;if(vorher&&document.contains(vorher)&&vorher.focus&&!grob())vorher.focus({preventScroll:true});else if(D.contains(document.activeElement))document.activeElement.blur();vorher=null};
+  R.um=()=>R.offen?R.zu():R.zeig();
+  addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-rechner]');if(b){e.preventDefault();if(R.ton)R.ton();R.um()}});
+  addEventListener('focusin',e=>{if(R.feld&&e.target.matches&&e.target.matches(R.feld)){ziel=e.target;if(D)feldKnopf()}});
+  // Tasten gehören dem Rechner nur, solange man in ihm schreibt; das Spiel darunter läuft dabei nicht los
+  addEventListener('keydown',e=>{if(!R.offen||!D.contains(e.target))return;if(e.key==='Tab')return;e.stopImmediatePropagation();if(e.ctrlKey||e.metaKey||e.altKey&&e.key!=='AltGraph')return;
+    if(e.key==='Escape'){e.preventDefault();R.zu();return}if(e.target!==In&&(e.key==='Enter'||e.key===' '))return;if(e.key==='Enter'||e.key==='='){e.preventDefault();gleich();return}
+    const m={'*':'·','/':':','-':'−','.':',','+':'+',':':':'}[e.key]||(/^[\d,()%π]$/.test(e.key)?e.key:null);if(m){e.preventDefault();ein(m);zeige()}else if(e.key.length===1&&fertig){setz('',0);fertig=false}},true);
+  addEventListener('keyup',e=>{if(R.offen&&D.contains(e.target))e.stopImmediatePropagation()},true);
+  return R})();
+
+// ---------- Zusatz für das Hauptspiel: Knopf nur, wo wirklich gerechnet wird; der Rechner geht von selbst zu, wenn die Aufgabe weg ist ----------
+RECHNER.dazu=(frage,klasse)=>/ohne Taschenrechner|Kopfrechn|im Kopf|Kästchen|schätz|überschlag/i.test(frage||'')?'':RECHNER.knopf((klasse||'')+' re-klein');
+{const st=document.createElement('style');st.textContent='.re-klein svg{pointer-events:none}@media(max-width:560px){.re-klein span{display:none}}';document.head.append(st);
+let weg=0;setInterval(()=>{if(!RECHNER.offen){weg=0;return}weg=[...document.querySelectorAll('[data-rechner]')].some(b=>b.getClientRects().length)?0:weg+1;if(weg>1)RECHNER.zu()},400)}
+
+RECHNER.feld='.in';
+</script>
+<script>
 {
 /* ================= Grundwerkzeuge ================= */
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
@@ -175,8 +258,8 @@ const K=(el,k)=>el.querySelector(`[data-k="${k}"]`);
 function taskBox(t,box,opt={}){const m=new Map();let sel=null,lock=false;
   let h=`<div class="q">${t.q}</div>`;
   const inp=i=>`<input class="in" data-i="${i}" inputmode="decimal" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Eingabe ${i+1}"><button type="button" class="pm" data-pm="${i}" aria-label="Vorzeichen wechseln">±</button>`;
-  if(t.kind==='num')h+=`<div class="ans">${inp(0)}<span>${t.unit||''}</span></div>`;
-  else if(t.kind==='nums')h+=`<div class="ans">${t.tpl.replace(/\[\[(\d+)\]\]/g,(x,n)=>inp(+n))}</div>`;
+  if(t.kind==='num')h+=`<div class="ans">${inp(0)}<span>${t.unit||''}</span>${RECHNER.dazu(t.q,'btn ghost')}</div>`;
+  else if(t.kind==='nums')h+=`<div class="ans">${t.tpl.replace(/\[\[(\d+)\]\]/g,(x,n)=>inp(+n))}${RECHNER.dazu(t.q,'btn ghost')}</div>`;
   else if(t.kind==='match'){h+=`<div style="display:grid;gap:10px;margin-top:6px">${t.left.map((l,i)=>`<div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:10px;align-items:center"><div><b>${l}</b></div><select class="in" data-mi="${i}" style="width:100%;text-align:left;font-size:16px" aria-label="Zuordnung ${i+1}"><option value="-1">bitte wählen …</option>${t.right.map((r,j)=>`<option value="${j}">${r}</option>`).join('')}</select></div>`).join('')}</div>`}
   else if(t.kind==='order'){const ord=shuffle(t.items.map((_,i)=>i));h+=`<ol class="ordsel" style="min-height:30px;margin:6px 0 10px;padding-left:24px"></ol><div class="opts">${ord.map(i=>`<button type="button" class="opt" data-o="${i}">${t.items[i]}</button>`).join('')}</div><div style="margin-top:8px"><button type="button" class="btn ghost" data-ordreset>Zurücksetzen</button></div>`}
   else if(t.kind==='mc'){const ord=t.fixed?t.opts.map((_,i)=>i):shuffle(t.opts.map((_,i)=>i));h+=`<div class="opts">${ord.map(i=>`<button type="button" class="opt" data-j="${i}">${t.opts[i]}</button>`).join('')}</div>`}
@@ -842,7 +925,7 @@ function go(v){VIEW=v;S.last=v;save();closeAsk();drawNav();window.scrollTo(0,0);
   $('#askBtn').style.display=v[0]==='s'?'block':'none'}
 
 function home(){const nd=ST.filter(s=>S.done[s.id]).length,lt=S.test[S.test.length-1];
-  app.innerHTML=`<div class="hero"><p class="eb">Quadratische Funktionen &amp; Gleichungen · Klasse 10</p><h1>Parabel-Labor ✨</h1>
+  app.innerHTML=`<div class="hero"><p class="eb">Quadratische Funktionen &amp; Gleichungen</p><h1>Parabel-Labor ✨</h1>
    <p><b>POV:</b> Du verstehst, <i>warum</i> eine Parabel gebogen ist, warum in (x − 3)² ein Minus steht, obwohl sie nach rechts wandert – und was die pq-Formel eigentlich macht.</p>
    <p>Jede Station ist wie ein kleiner Feed: <b>Hook</b> → <b>Umfrage</b> (erst vermuten) → <b>Ausprobieren</b> → <b>Erklär’s dir selbst</b> → <b>Challenge</b> → <b>Speichern</b>.</p>
    <div class="ht"><span>#mathe</span><span>#parabeln</span><span>#verstanden</span></div>
@@ -960,6 +1043,50 @@ drawNav();go(S.last&&(S.last==='home'||S.last==='test'||S.last==='merk'||/^s[1-9
 
 
 }
+</script>
+<style>#askBtn{bottom:calc(max(18px,env(safe-area-inset-bottom)) + var(--klh,0px))!important}</style><script>
+// KNOPFLEISTE 1.0 · Knöpfe, die in einem rollenden Fenster unter dem Rand liegen, stehen zusätzlich fest an dessen unterem Rand.
+// Der Inhalt bleibt unverändert, ein Druck in der Leiste drückt den echten Knopf und rollt zu ihm hin. Passt nicht alles hinein, zeigt „↓ mehr“ an, dass unten noch etwas zur Auswahl steht.
+// KNOPFLEISTE({kasten:'#panel', knopf:'.btn', ohne:'.liste .btn', erst:'.btn:not(.ghost)', max:3})   kasten 'seite' = die ganze Seite rollt
+function KNOPFLEISTE(o) {
+  const seite = o.kasten === 'seite', W = document.scrollingElement || document.documentElement, L = document.createElement('div'), P = document.createElement('button'), warte = setTimeout;
+  L.className = 'knopfleiste'; L.setAttribute('aria-hidden', 'true'); L.style.cssText = 'position:fixed;display:none;box-sizing:border-box;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 14px;z-index:' + (o.z || 9000) + ';box-shadow:0 -7px 14px -8px rgba(0,0,0,.45)';
+  P.type = 'button'; P.tabIndex = -1; P.setAttribute('aria-hidden', 'true'); P.className = 'knopfleiste-mehr'; P.textContent = '↓ mehr';
+  P.style.cssText = 'position:fixed;display:none;z-index:' + ((o.z || 9000) + 1) + ';min-height:36px;padding:4px 14px;border:0;border-radius:18px;background:#14202b;color:#fff;font:700 14px/1.2 system-ui,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.4);cursor:pointer';
+  const da = e => e.checkVisibility ? e.checkVisibility({ opacityProperty: true, visibilityProperty: true }) : e.getClientRects().length > 0;
+  const kasten = () => seite ? W : [...document.querySelectorAll(o.kasten)].filter(k => da(k) && k.clientHeight > 60).pop();
+  const flaeche = k => { const r = seite ? { left: 0, top: 0, right: W.clientWidth, bottom: innerHeight } : k.getBoundingClientRect(); return { l: Math.max(0, r.left), t: Math.max(0, r.top), r: Math.min(innerWidth, r.right), b: Math.min(innerHeight, r.bottom) } };
+  const quer = q => { for (; q && q !== document.body; q = q.parentElement) if (getComputedStyle(q).position === 'fixed') { const r = q.getBoundingClientRect(); if (r.width * r.height > innerWidth * innerHeight * .4) return true } return false }, passt = (e, w, t) => typeof w === 'function' ? w(e, t) : e.matches(w), GEFAHR = /von vorne? |lösch|zurücksetzen|verlassen|Wirklich/i;
+  const wort = e => (e.innerText || e.value || '').trim().replace(/\s+/g, ' ');
+  const klebt = (e, k, w = /sticky|fixed/) => { for (let q = e; q && q !== k; q = q.parentElement) if (w.test(getComputedStyle(q).position)) return true; return false };
+  let stand = '', K = null, echt = [];
+  const aus = () => { if (stand) { stand = ''; L.style.display = P.style.display = 'none'; document.documentElement.style.setProperty('--klh', '0px'); echt.forEach(e => e.removeAttribute('data-kl')); echt = [] } };
+  function schau() {
+    const k = kasten(); if (!k || k.scrollHeight <= k.clientHeight + 4 || !seite && !/auto|scroll/.test(getComputedStyle(k).overflowY) || o.aus && document.querySelector(o.aus) && da(document.querySelector(o.aus))) return aus();
+    const F = flaeche(k); let vorn = 0; for (const y of [.25, .5, .7]) { const q = document.elementFromPoint((F.l + F.r) / 2, F.t + (F.b - F.t) * y); if (q && (seite ? !quer(q) : k.contains(q))) vorn++ } if (vorn < 2) return aus();
+    const alle = [...k.querySelectorAll('button,a[href],select,input:not([type=hidden]),summary,[role=button],[role=radio]')].filter(e => e !== P && !L.contains(e) && !e.closest('[data-rollt]') && da(e) && e.getBoundingClientRect().height > 3);
+    const unten = e => { const r = e.getBoundingClientRect(); return r.top + Math.min(r.height, 48) * .7 > F.b }, fest = alle.some(e => { const r = e.getBoundingClientRect(); return r.bottom <= F.b + 2 && r.bottom > F.b - 90 && klebt(e, k, /sticky/) });
+    const tief = alle.filter(e => unten(e) && !klebt(e, k)), zahl = {}; for (const e of alle) { const w = wort(e); zahl[w] = (zahl[w] || 0) + 1 }
+    let B = fest ? [] : tief.filter(e => passt(e, o.knopf, tief) && !(o.ohne && e.matches(o.ohne)) && zahl[wort(e)] < 3 && wort(e) && !GEFAHR.test(wort(e))); const erst = B.filter(e => !e.disabled && passt(e, o.erst || o.knopf, tief));
+    B = [...new Set([...erst, ...B.filter(e => !e.disabled)])].slice(0, o.max || 3).sort((a, b) => a.compareDocumentPosition(b) & 4 ? -1 : 1);
+    const mehr = tief.some(e => !B.includes(e) && !e.disabled && e.tagName !== 'SUMMARY'), S = [F.l, F.r, F.b, mehr, fest, ...B.map(wort)].join('|'); if (S === stand && k === K && B.every((e, i) => e === echt[i])) return;
+    stand = S; K = k; echt.forEach(e => e.removeAttribute('data-kl')); echt = B; if (!L.isConnected) document.body.append(L, P);
+    L.textContent = ''; for (const e of B) {
+      const c = getComputedStyle(e), n = document.createElement('button'); n.type = 'button'; n.tabIndex = -1; n.innerHTML = e.innerHTML; n.querySelectorAll('[id]').forEach(q => q.removeAttribute('id')); n.title = wort(e);
+      for (const s of ['color', 'backgroundColor', 'backgroundImage', 'border', 'borderRadius', 'fontFamily', 'fontWeight', 'textShadow', 'boxShadow', 'letterSpacing', 'textTransform']) n.style[s] = c[s];
+      n.style.cssText += ';font-size:' + Math.min(17, Math.max(14, parseFloat(c.fontSize))) + 'px;line-height:1.2;min-height:44px;padding:6px 14px;margin:0;cursor:pointer;flex:0 1 auto;max-width:100%;min-width:0;overflow:hidden;text-overflow:ellipsis;opacity:1'; if (innerHeight < 420) n.style.whiteSpace = 'nowrap';
+      n.onclick = v => { v.stopPropagation(); const s = k.scrollTop; e.click(); warte(() => { if (e.isConnected && da(e) && k.scrollTop === s && da(k)) e.scrollIntoView({ block: 'center' }); schau() }, 90) }; e.setAttribute('data-kl', '1'); L.append(n);
+    }
+    let g = 'transparent'; for (let q = seite ? document.body : k; q && /rgba\(0, 0, 0, 0\)|transparent/.test(g); q = q.parentElement) g = getComputedStyle(q).backgroundColor; if (/rgba\(0, 0, 0, 0\)|transparent/.test(g)) g = '#fff';
+    Object.assign(L.style, { display: B.length ? 'flex' : 'none', left: F.l + 'px', width: Math.round(F.r - F.l) + 'px', bottom: innerHeight - F.b + 'px', background: o.grund || g, flexWrap: innerHeight < 420 ? 'nowrap' : 'wrap', paddingRight: mehr ? '104px' : '14px', borderRadius: seite ? '0' : '0 0 ' + getComputedStyle(k).borderBottomRightRadius + ' ' + getComputedStyle(k).borderBottomLeftRadius });
+    const h = B.length ? L.offsetHeight : 0; document.documentElement.style.setProperty('--klh', h + 'px');
+    if (mehr) { P.style.display = 'block'; const w = P.offsetWidth; Object.assign(P.style, { left: (B.length || fest ? F.r - 16 - w : (F.l + F.r - w) / 2) + 'px', bottom: innerHeight - F.b + (h ? Math.max(4, (h - 36) / 2) : fest ? 74 : 8) + 'px' }) } else P.style.display = 'none';
+  }
+  L.onmousedown = P.onmousedown = v => v.preventDefault();
+  P.onclick = v => { v.stopPropagation(); if (K) { K.scrollBy({ top: Math.max(120, (seite ? innerHeight : K.clientHeight) * .6), behavior: 'smooth' }); warte(schau, 350) } };
+  (window.__KL = window.__KL || []).push(schau); setInterval(schau, 200); addEventListener('resize', schau); addEventListener('click', () => warte(schau, 30), true); document.addEventListener('scroll', schau, true); warte(schau, 60); return { schau, aus };
+}
+KNOPFLEISTE({kasten:'seite',knopf:(e,t)=>e.matches('.btn')&&(e.matches('[data-go]')||t.filter(x=>x.matches('.btn:not([data-go])')).length<=3),erst:'.btn:not(.ghost)',max:3});KNOPFLEISTE({kasten:'.ask',knopf:'.keiner'});
 </script>
 </body>
 </html>

@@ -542,7 +542,7 @@ function roboterBauen(){const g=new THREE.Group();const M=K.mat;
   const kopf=new THREE.Mesh(new THREE.BoxGeometry(0.56,0.4,0.06),M('#2a2f38'));kopf.position.set(0,1.28,0);g.add(kopf);
   // Bildschirm mit Gesicht der Spielfigur (vom Mond aus zugeschaltet)
   const bt=K.canvasTex(256,180,(c,W,H)=>{c.fillStyle='#0d2a3a';c.fillRect(0,0,W,H);c.fillStyle='#2b6e8a';c.fillRect(0,H*0.72,W,H);c.fillStyle='#e8b48a';c.beginPath();c.arc(W/2,H*0.52,46,0,7);c.fill();c.fillStyle='#3a2a1a';c.fillRect(W/2-50,H*0.18,100,26);
-    c.fillStyle='#111';c.fillRect(W/2-20,H*0.48,8,10);c.fillRect(W/2+12,H*0.48,8,10);c.strokeStyle='#7a3a2a';c.lineWidth=4;c.beginPath();c.arc(W/2,H*0.6,14,0.2,Math.PI-0.2);c.stroke();c.fillStyle='#5fe0ff';c.font='700 18px Arial';c.fillText('SEK 1 · LIVE',10,22)});
+    c.fillStyle='#111';c.fillRect(W/2-20,H*0.48,8,10);c.fillRect(W/2+12,H*0.48,8,10);c.strokeStyle='#7a3a2a';c.lineWidth=4;c.beginPath();c.arc(W/2,H*0.6,14,0.2,Math.PI-0.2);c.stroke();c.fillStyle='#5fe0ff';c.font='700 18px Arial';c.fillText('LIVE',10,22)});
   const bild=new THREE.Mesh(new THREE.PlaneGeometry(0.5,0.35),new THREE.MeshBasicMaterial({map:bt}));bild.position.set(0,1.28,0.031);g.add(bild);R.bild=bild;
   const abz=new THREE.Mesh(new THREE.CircleGeometry(0.07,16),new THREE.MeshBasicMaterial({color:0x5fe0ff}));abz.position.set(0,0.3,0.47);g.add(abz);
   const ant=new THREE.Mesh(new THREE.CylinderGeometry(0.01,0.01,0.35,4),M('#333'));ant.position.set(0.22,1.62,0);g.add(ant);const tip=new THREE.Mesh(new THREE.SphereGeometry(0.035,8,6),new THREE.MeshBasicMaterial({color:0xff4040}));tip.position.set(0.22,1.8,0);g.add(tip);R.tip=tip;
@@ -750,7 +750,7 @@ function lehrkraft(){K.formular({titel:'Lehrkraft',html:'<p>Bereich für Lehrkr�
   if(!K.solo){c.querySelector('#lK').onclick=()=>{L.zeichenZuruecksetzen();toast('Spielerzeichen gelöscht','Fortschritt bleibt. Beim nächsten Code neu wählen.')};
     c.querySelector('#lC').onclick=()=>K.formular({titel:'Code einlesen (Lehrkraft)',html:'<p>Für vergessene Zeichen oder alte Codes. Das Zeichen darf leer bleiben.</p>',felder:[{typ:'text',id:'c',label:'Code'},{typ:'text',id:'z',label:'Spielerzeichen (falls bekannt)'}],knopf:'Einlesen'}).then(w=>{if(!w)return;const r=L.ladeCodeMitZeichen(w.c,w.z||null);K.info(r.ok?`<h1>✅ Eingelesen</h1><p>${r.neu||0} neue Einträge.</p>`:`<h1>Nicht lesbar</h1><p>${esc(r.fehler||'')}</p>`,['OK']).then(()=>{C.nachCode&&C.nachCode()})})}
   C.lehrerAn&&C.lehrerAn(c,L)})}
-function abspann(){K.info(`<h1>Mitwirkende</h1>${C.abspann||''}<p class="small">Gebaut mit three.js (MIT-Lizenz).${K.solo?'':' Teil von „Sek 1 – Das Antennennetz“.'}</p>`,['Zurück']).then(K.menu)}
+function abspann(){K.info(`<h1>Mitwirkende</h1>${C.abspann||''}<p class="small">Gebaut mit three.js (MIT-Lizenz).${K.solo?'':' Teil von „Das Antennennetz“.'}</p>`,['Zurück']).then(K.menu)}
 $('bMenu').onclick=()=>{sfx.init();K.menu()};$('bKarte').onclick=()=>{sfx.init();K.zeigeKarte()};
 
 // ---------------- Eingabe ----------------
@@ -2112,12 +2112,12 @@ const orte=[].concat(...NRW.ORTE.map(o=>o.orte||[]));
 const missionen=NRW.MISSIONEN.filter(sichtbar).map(m=>({id:m.id,name:m.name,stufe:m.stufe,mathe:m.mathe,wo:m.wo}));
 const portraits={};for(const n in NRW.FIGUREN)portraits[n]=NRW.FIGUREN[n].portrait;portraits.Ella={haar:'#8a4a22',stil:'zopf',shirt:'#e2574c',haut:'#e8b48a'};
 KERN.start({id:NRW.STATION,name:'NRW',akzent:'#1a8a3c',kontakt:{name:'Mira'},
-  titel:'Land NRW · Wuppertal und Düsseldorf',untertitel:'Sek 1 – Das Antennennetz · Kapitel 6 (optional) · Station NRW mit Mira',
-  einleitung:`<p>Du sitzt auf dem Mond „Sek 1“ fest. Ellas Freundinnen und Freunde bauen auf der Erde Empfangsstationen nach dem Vorbild von LOFAR. Hier steuerst du vom Mond aus einen <b>Telepräsenz-Roboter</b> durch Nordrhein-Westfalen.</p>
+  titel:'Land NRW · Wuppertal und Düsseldorf',untertitel:'Das Antennennetz · Kapitel 6 (optional) · Station NRW mit Mira',
+  einleitung:`<p>Du sitzt auf dem Mond fest. Ellas Freundinnen und Freunde bauen auf der Erde Empfangsstationen nach dem Vorbild von LOFAR. Hier steuerst du vom Mond aus einen <b>Telepräsenz-Roboter</b> durch Nordrhein-Westfalen.</p>
     <p>Die Karte ist <b>verdichtet</b> wie in einem Open-World-Rennspiel: <b>Wuppertal</b> mit der Schwebebahn und <b>Düsseldorf</b> am Rhein liegen nur ein paar Minuten auseinander, dazwischen das Bergische Land. <b>Mira</b> wartet am Wuppertaler Hauptbahnhof.</p>`,
   bereich:NK.BEREICH,funkRand:30,grenzText:'Hier endet das Funknetz. Der Roboter kehrt um.',kartenMass:100,
   start:P.startW,startZeit:15,tempo:7.5,akkuVerbrauch:0.12,blockiert:NK.blockiert,portraits,orte,missionen,welt,
-  introFilm:()=>[{dur:5,sub:['Ella','Sek 1, hörst du mich? Diesmal schalte ich dich nach Nordrhein-Westfalen. Erst nach Wuppertal: Die Stadt hat eine Bahn, die über dem Fluss hängt!'],cam:K.camVon([180,60,-120],[230,34,-60],[260,8,NK.wz(260)],[300,8,NK.wz(300)])},
+  introFilm:()=>[{dur:5,sub:['Ella','Hallo Mond, hörst du mich? Diesmal schalte ich dich nach Nordrhein-Westfalen. Erst nach Wuppertal: Die Stadt hat eine Bahn, die über dem Fluss hängt!'],cam:K.camVon([180,60,-120],[230,34,-60],[260,8,NK.wz(260)],[300,8,NK.wz(300)])},
     {dur:5,sub:['Ella','Und da hinten, hinter den Hügeln, liegt Düsseldorf am Rhein mit dem Landtag und dem Rheinturm. Auf dieser Karte ist alles näher zusammengerückt.'],cam:K.camVon([40,90,60],[-80,70,40],[-214,90,66],[-214,140,66])},
     {dur:4.5,sub:['Ella','Mira baut die Station NRW. Sie wartet am Hauptbahnhof in Wuppertal. Viel Spaß!'],cam:K.camVon([330,20,90],[312,8,64],[312,2,40])}],
   ersteBegegnung:async()=>{await K.sprich([['Mira','Hallo, hörst du mich? Hier ist Mira! Ich stehe direkt vor dir am Hauptbahnhof. Fahr zu mir, du siehst mich an der gelben Markierung.']]);NRW.ziel()},
