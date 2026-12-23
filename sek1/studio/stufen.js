@@ -490,6 +490,7 @@ window.STUFEN = {
   "teilelager",
   "telemetrie",
   "grossesbrett",
+  "seilkamera",
   "messschieber",
   "schneidkeil",
   "tangram",

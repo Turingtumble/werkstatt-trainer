@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Beta-Test-Studio · Sek 1</title>
-<meta name="description" content="Mathe-Spiele zum Antesten: kurze Spiele, Aufbauspiele, Rätsel, Missionen und das Schulgelände in 3D. Läuft im Browser, ohne Anmeldung.">
+<title>Schichtwechsel · Beta-Test-Studio</title>
+<meta name="description" content="Schichtwechsel, Mathe-Spiele zum Antesten: kurze Spiele, Aufbauspiele, Rätsel, Missionen und das Schulgelände in 3D. Läuft im Browser, ohne Anmeldung.">
 <style>
 :root{--bg:#0f1a22;--card:#182731;--rand:#2b3f4d;--text:#eef3f6;--leise:#a9bac6;--akzent:#ffb84d}
 *{box-sizing:border-box}
@@ -14,6 +14,8 @@ body{margin:0;background:var(--bg);color:var(--text);font:17px/1.5 system-ui,-ap
 .kopf{padding-top:28px}
 h1{font-size:clamp(1.8rem,5vw,2.6rem);line-height:1.15;margin:0 0 8px;letter-spacing:-.01em}
 .kopf p{color:var(--leise);margin:0 0 16px;max-width:60ch}
+.kopf .studio{color:var(--leise);font-weight:600;font-size:.95rem;margin:0 0 2px}
+.kopf .unter{color:var(--akzent);font-size:clamp(1.05rem,3vw,1.3rem);font-weight:600;margin:0 0 12px}
 nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rand)}
 nav .innen{display:flex;flex-wrap:wrap;gap:6px;padding-top:8px;padding-bottom:8px}
 nav a{padding:8px 11px;border-radius:8px;background:var(--card);border:1px solid var(--rand);color:var(--text);text-decoration:none;font-weight:600;font-size:.95rem}
@@ -53,7 +55,9 @@ footer a{color:inherit}
 </head>
 <body>
 <header class="innen kopf">
-<h1>Beta-Test-Studio</h1>
+<div class="studio">Beta-Test-Studio</div>
+<h1>Schichtwechsel</h1>
+<p class="unter">Schule. Werk. Und der Rest der Welt.</p>
 <p>Hier liegt alles, was sich schon anspielen lässt. Manches ist weit, manches noch ein Versuch. Such dir etwas aus, spiel es an und sag deiner Lehrkraft, was hakt.</p>
 </header>
 <section class="innen" id="filter" aria-label="Inhalte suchen"></section>
@@ -68,7 +72,7 @@ footer a{color:inherit}
 <details>
 <summary>QR-Codes zum Abscannen</summary>
 <div class="qr">
-<figure><img src="qr/start.png" alt="QR-Code Beta-Test-Studio"><figcaption>Beta-Test-Studio</figcaption></figure>
+<figure><img src="qr/start.png" alt="QR-Code Schichtwechsel, alle Spiele"><figcaption>Schichtwechsel, alle Spiele</figcaption></figure>
 <figure><img src="qr/schulgelaende.png" alt="QR-Code Schulgelände"><figcaption>Schulgelände</figcaption></figure>
 <figure><img src="qr/mondsprung.png" alt="QR-Code Mondsprung"><figcaption>Mondsprung</figcaption></figure>
 <figure><img src="qr/querpass.png" alt="QR-Code Querpass"><figcaption>Querpass</figcaption></figure>

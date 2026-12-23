@@ -1478,7 +1478,10 @@ return{scene,car,R,K,D,frei,sky,LIFE,WELT,GR,MAPC,MO,weg,setze,schritt,TEMPO,get
 })();
 LON.setze(LON.car.x,LON.car.z,LON.car.th);
 
-// Goldspur 2.4 (23.12.2026): blasser, langsamer Goldstaub mit aufblitzenden Sternchen, der vor der Figur in Wegrichtung schwebt und zum Ziel zieht. Eigenständiger Baustein, braucht nur three.js r128 (globale Variable THREE).
+// Goldspur 2.5 (23.12.2026): Goldstaub mit Sternchen wie 2.4, dazu ein zartes Bodenband, das ruhig zum Ziel fließt. Eine Spur für alle Welten, auch für den runden Mond.
+// Eigenständiger Baustein, braucht nur three.js r128 (globale Variable THREE).
+// 2.5: Auf dunklem Boden leuchtet das Band, auf hellem tönt es ihn golden (Licht auf hellem Pflaster sieht man nicht). Es beginnt gut einen Meter vor der Figur, ist auf Treppen aus und weicht Wänden aus.
+// 2.4: blasser, langsamer Goldstaub mit aufblitzenden Sternchen, der vor der Figur in Wegrichtung schwebt und zum Ziel zieht.
 // Neu gegenüber 2.0: Punkte halb so groß und durchsichtiger, dafür mit warmem Kern und kurzem Funkeln; nichts mehr neben oder hinter der Figur; der Schwarm fliegt mit und ist kurz vor ihr dichter;
 // schaut man vom Weg weg, zieht ein kleiner Schwarm vor der Figur zu der Seite, nach der man sich drehen muss (Wink).
 // 2.4: Die Spur beginnt erst gut zwei Meter vor der Figur und blendet dort weich ein. Kurz vor dem Ziel rückt der Anfang näher, damit sie nicht verschwindet.
@@ -1489,59 +1492,65 @@ LON.setze(LON.car.x,LON.car.z,LON.car.th);
 //   GS.lege(dt, weg, p, tag);                                 einmal je Bild
 //     weg: Liste [[x, y, z], …] mit Punkten etwa alle 0,3 bis 1 m vom Start zum Ziel, y = Bodenhöhe, oder null (Spur aus). Neuer Weg = neue Liste.
 //     p: [x, y, z] der Figur.   tag: Helligkeit der Szene, 0 = Nacht bis 1 = heller Tag.
-//   GS.band (leeres Netz, wird ohne Schimmer nicht gezeichnet), GS.punkte, GS.rest (Meter bis zum Ziel), GS.neben (Abstand der Figur vom Weg), GS.einstellungen (das Parameterobjekt)
+//   GS.band, GS.punkte (beide .visible, solange die Spur zu sehen ist), GS.rest (Meter bis zum Ziel), GS.neben (Abstand der Figur vom Weg), GS.einstellungen (das Parameterobjekt)
 // Optionale Felder im Parameterobjekt, auch später über GS.einstellungen änderbar:
 //   vorn 2.2       so viele Meter vor der Figur beginnt die Spur frühestens         wink 1   Schwarm beim Wegschauen, 0 = aus
 //   deckung 1      Faktor auf die Deckkraft               funkeln 1     Stärke des Aufblitzens
-//   schimmer 0     zarter leuchtender Bodenschimmer, 0 = aus bis 1 = wie nachts auf dem Mond
+//   schimmer 1     Stärke des Bodenbands, 0 = aus (sieht dann aus wie 2.4)
+//   bandvorn 1.1   so viele Meter vor der Figur beginnt das Band; auf dem kleinen Mond negativ, weil der Horizont dort alles verdeckt, was vor der Figur liegt
+//   boden          Helligkeit des Bodens, 0 = dunkel (leuchtet) bis 1 = helles Pflaster (tönt bernsteinfarben). Vorgabe: tag
+//   abbild(x, z, h, aus)   nur für gewölbte Böden (Mond): schreibt zum Wegpunkt x, z und der Höhe h über dem Boden den Ort in der Welt nach aus[0..2]
+//   blick()                nur mit abbild: Blickrichtung der Kamera in Wegkoordinaten als [x, z]
 //   tief 0.18, hoch 0.7    Höhe über dem Boden, etwa von tief bis tief + hoch, in Metern     wippen 0.05     Auf und Ab in Metern
 //   groesse 1      Faktor auf 0,022 bis 0,048 m           tempo 1     Faktor auf 0,75 bis 1,3 m/s
 //   puls 0.4       Tiefe des Pulsierens, jeder Punkt im eigenen Takt     streuung 0.58   quer zum Weg in Metern, an Wänden von selbst weniger
 // Die Blickrichtung liest der Baustein selbst von der Kamera ab, mit der er gezeichnet wird.
-// Kosten: ein Zeichenaufruf, mit Schimmer zwei. Kein Licht, kein Schatten, keine Textur.
+// Kosten: zwei Zeichenaufrufe. Kein Licht, kein Schatten, keine Textur.
 function goldspur(o){
 const cl=(v,a,b)=>v<a?a:v>b?b:v,st=t=>t*t*(3-2*t);
 const O=(n,v)=>o[n]==null?v:o[n],N1=72,DS=.32,LANG=17,BREIT=.62,NP=o.punkte||200,NW=30,NA=NP+NW,NAH=7.5,HINTEN=3.2,SCHWUNG=1.45,WELLE=.6;
 // ---------- Weg vorbereiten: Länge, Querrichtung und seitlicher Platz je Punkt ----------
 let W=null;
 function bereite(P){const n=P.length,L=[0],Q=[],F=new Float32Array(n).fill(-1),H=[];for(let i=1;i<n;i++)L[i]=L[i-1]+Math.hypot(P[i][0]-P[i-1][0],P[i][2]-P[i-1][2]);
-  for(let i=0;i<n;i++){const a=P[Math.max(0,i-1)],b=P[Math.min(n-1,i+1)],l=Math.hypot(b[0]-a[0],b[2]-a[2])||1;Q[i]=[-(b[2]-a[2])/l,(b[0]-a[0])/l];H[i]=[-2,-1,0,1,2].some(k=>P[i+k]&&Math.abs(P[i+k][1]-P[i][1])>.02)}
+  for(let i=0;i<n;i++){const a=P[Math.max(0,i-1)],b=P[Math.min(n-1,i+1)],l=Math.hypot(b[0]-a[0],b[2]-a[2])||1;Q[i]=[-(b[2]-a[2])/l,(b[0]-a[0])/l];H[i]=[-2,-1,0,1,2].some(k=>{const e=P[i+k];return e&&Math.abs(e[1]-P[i][1])>.02+.12*Math.hypot(e[0]-P[i][0],e[2]-P[i][2])})}
   return{P,L,Q,F,H,R:new Float32Array(n),i:0,ges:L[n-1]}}
-// Platz zu beiden Seiten, erst gerechnet, wenn die Spur dort liegt. Auf Treppen schwingt sie nicht.
+// Platz zu beiden Seiten, erst gerechnet, wenn die Spur dort liegt. Auf Treppen schwingt sie nicht. Rampen bis 12 % gelten nicht als Treppe.
 function platz(w,i){if(w.F[i]>=0)return w.F[i];if(w.H[i])return w.F[i]=0;const p=w.P[i],q=w.Q[i];let d=SCHWUNG+BREIT;for(const s of[-1,1])for(let k=.35;k<d;k+=.35)if(!o.frei(p[0]+q[0]*k*s,p[2]+q[1]*k*s,p[1])){d=Math.max(0,k-.35);break}w.R[i]=d;return w.F[i]=cl(d-BREIT*.55,0,SCHWUNG)}
 const stelle=(w,s)=>{let i=w.i;while(i<w.L.length-2&&w.L[i+1]<s)i++;while(i>0&&w.L[i]>s)i--;w.i=i;return i};
 // ---------- Stützpunkte im sichtbaren Stück ----------
-const pkt=Array.from({length:N1},()=>[0,0,0]),quer=pkt.map(()=>[0,0]),lauf=new Float32Array(N1),frei=new Float32Array(N1),halb=new Float32Array(N1),raum=new Float32Array(N1),roh=new Float32Array(N1);let s0=0,ab=[0,0],abst=0;
+const pkt=Array.from({length:N1},()=>[0,0,0]),quer=pkt.map(()=>[0,0]),lauf=new Float32Array(N1),frei=new Float32Array(N1),halb=new Float32Array(N1),raum=new Float32Array(N1),roh=new Float32Array(N1),passt=new Float32Array(N1).fill(1);let ph=0,altRest=null,s0=0,ab=[0,0],abst=0;
 function lageStuetz(p){const w=W,P=w.P,Lg=w.L;
   // Fußpunkt der Figur auf dem Weg, nahe der letzten Stelle gesucht
   let d=1e9,s=s0;for(let i=0;i<P.length-1;i++){if(Lg[i+1]<s0-6||Lg[i]>s0+14)continue;const a=P[i],b=P[i+1],ex=b[0]-a[0],ez=b[2]-a[2],l=ex*ex+ez*ez||1,t=cl(((p[0]-a[0])*ex+(p[2]-a[2])*ez)/l,0,1),y=a[1]+(b[1]-a[1])*t,e=Math.hypot(p[0]-a[0]-ex*t,p[2]-a[2]-ez*t)+Math.abs(y-p[1])*2;if(e<d){d=e;s=Lg[i]+Math.sqrt(l)*t;ab=[p[0]-a[0]-ex*t,p[2]-a[2]-ez*t]}}
-  s0=s;const rest=w.ges-s0;let n=0;w.i=0;
+  s0=s;const rest=w.ges-s0;let n=0;w.i=0;if(altRest!==null){ph+=altRest-rest;for(const t of korn)t.u-=altRest-rest;altRest=null}
   // Neben dem Weg beginnt die Spur bei der Figur und schwenkt nach etwa drei Metern auf den Weg ein, wenn dazwischen Platz ist
   const al=abst=Math.hypot(ab[0],ab[1]);let ok=al<3.2;if(ok&&al>.4){const i=stelle(w,Math.min(w.ges,s0+2.5)),z=P[i];for(let k=1;k<6&&ok;k++)ok=o.frei(p[0]+(z[0]-p[0])*k/6,p[2]+(z[2]-p[2])*k/6,p[1])}if(!ok)ab=[0,0];
   for(let u=-HINTEN;n<N1&&u<=Math.min(rest,LANG+1);u+=DS,n++){const q=s0+u,i=stelle(w,cl(q,0,w.ges)),a=P[i],b=P[i+1]||a,l=(Lg[i+1]-Lg[i])||1,t=cl((q-Lg[i])/l,0,1),k=Math.exp(-(u*u)/7),r=pkt[n];r[0]=a[0]+(b[0]-a[0])*t+ab[0]*k;r[2]=a[2]+(b[2]-a[2])*t+ab[1]*k;r[1]=a[1]+(b[1]-a[1])*t;halb[n]=w.H[i]?1:0;lauf[n]=u;frei[n]=q<0?0:platz(w,i);roh[n]=q<0?0:w.R[i]}
   if(n<4)return{n,rest};
   for(let g=0;g<6;g++)for(let i=1;i<n-1;i++){pkt[i][0]=(pkt[i-1][0]+2*pkt[i][0]+pkt[i+1][0])/4;pkt[i][2]=(pkt[i-1][2]+2*pkt[i][2]+pkt[i+1][2])/4}
   for(let g=0;g<8;g++)for(let i=1;i<n-1;i++)frei[i]=Math.min(frei[i],(frei[i-1]+frei[i+1])/2+.03);
-  richten(n);for(let i=0;i<n;i++){const f=frei[i]*st(cl((rest-lauf[i])/2.4,0,1))*Math.sin((rest-lauf[i])*WELLE);raum[i]=.28+Math.max(0,Math.min(roh[Math.max(0,i-1)],roh[i],roh[Math.min(n-1,i+1)])-Math.abs(f));pkt[i][0]+=quer[i][0]*f;pkt[i][2]+=quer[i][1]*f}richten(n);return{n,rest}}
+  richten(n);for(let i=0;i<n;i++){const f=frei[i]*st(cl((rest-lauf[i])/2.4,0,1))*Math.sin((rest-lauf[i]+ph)*WELLE);raum[i]=.28+Math.max(0,Math.min(roh[Math.max(0,i-1)],roh[i],roh[Math.min(n-1,i+1)])-Math.abs(f));pkt[i][0]+=quer[i][0]*f;pkt[i][2]+=quer[i][1]*f}richten(n);return{n,rest}}
 function richten(n){for(let i=0;i<n;i++){const a=pkt[Math.max(0,i-1)],b=pkt[Math.min(n-1,i+1)],l=Math.hypot(b[0]-a[0],b[2]-a[2])||1;quer[i][0]=-(b[2]-a[2])/l;quer[i][1]=(b[0]-a[0])/l}}
 // ---------- Band ----------
-const pos=new Float32Array(N1*9),dat=new Float32Array(N1*9),bandG=new THREE.BufferGeometry(),ix=[];for(let i=1;i<N1;i++)for(const k of[0,1]){const q=i*3+k;ix.push(q-3,q-2,q,q-2,q+1,q)}
-bandG.setIndex(ix);bandG.setAttribute('position',new THREE.BufferAttribute(pos,3).setUsage(THREE.DynamicDrawUsage));bandG.setAttribute('dat',new THREE.BufferAttribute(dat,3).setUsage(THREE.DynamicDrawUsage));
+const pos=new Float32Array(N1*9),dat=new Float32Array(N1*12),bandG=new THREE.BufferGeometry(),ix=[];for(let i=1;i<N1;i++)for(const k of[0,1]){const q=i*3+k;ix.push(q-3,q-2,q,q-2,q+1,q)}
+bandG.setIndex(ix);bandG.setAttribute('position',new THREE.BufferAttribute(pos,3).setUsage(THREE.DynamicDrawUsage));bandG.setAttribute('dat',new THREE.BufferAttribute(dat,4).setUsage(THREE.DynamicDrawUsage));
 const misch={transparent:true,depthWrite:false,blending:THREE.CustomBlending,blendEquation:THREE.AddEquation,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor};
-const U={zeit:{value:0},an:{value:0},lang:{value:LANG},px:{value:1},tag:{value:0},schimmer:{value:0},fein:{value:1},vorn:{value:2.2},funk:{value:1}};
+const U={zeit:{value:0},an:{value:0},lang:{value:LANG},px:{value:1},tag:{value:0},schimmer:{value:0},fein:{value:1},vorn:{value:2.2},funk:{value:1},hell:{value:0},bv:{value:1}};
 const bandM=new THREE.ShaderMaterial(Object.assign({uniforms:U,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4,
-  vertexShader:'attribute vec3 dat;varying vec3 d;void main(){d=dat;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader:`precision highp float;uniform float zeit,an,lang,tag,schimmer,vorn;varying vec3 d;
+  vertexShader:'attribute vec4 dat;varying vec4 d;void main(){d=dat;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader:`precision highp float;uniform float zeit,an,lang,hell,schimmer,bv;varying vec4 d;
 float h(vec2 p){p=fract(p*vec2(.1031,.1130));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x*37.);}
-float korn(vec2 p,float g){vec2 z=floor(p),f=fract(p)-.5;float r=h(z);f+=(vec2(h(z+7.),h(z+19.))-.5)*.5;return smoothstep(.34,.08,length(f))*step(g,r)*(.55+.45*sin(zeit*(2.+4.*r)+r*40.));}
-void main(){float x=abs(d.x),fl=d.y+zeit*2.6;
-  float w=fract((fl-x*x*1.1)/3.2),kopf=smoothstep(0.,.05,w)*pow(1.-w,1.9);            // Welle: vorn hell und spitz, nach hinten auslaufend
-  float schmal=mix(.42,1.,kopf),q=1.-smoothstep(0.,1.,x/schmal);
-  float k=korn(vec2(fl*7.,d.x*4.6),.45)+korn(vec2(fl*13.+5.,d.x*8.+3.),.55);
-  float ein=smoothstep(vorn,vorn+2.,d.z)*(1.-smoothstep(lang*.55,lang,d.z))*an;
-  float a=q*(.2+.62*kopf)*ein,g=k*(1.-x)*(.3+.9*kopf)*ein;
-  vec3 nacht=mix(vec3(1.,.6,.1),vec3(1.,.83,.36),kopf*q);vec4 n=vec4(nacht*a+vec3(1.,.86,.5)*g*.75,min(1.,a+g*.45));
-  gl_FragColor=n*schimmer*(1.-.45*tag);}`},misch));
+float korn(vec2 p,float g){vec2 z=floor(p),f=fract(p)-.5;float r=h(z);f+=(vec2(h(z+7.),h(z+19.))-.5)*.5;return smoothstep(.34,.08,length(f))*step(g,r)*(.5+.5*sin(zeit*(1.+2.*r)+r*40.));}
+void main(){float x=abs(d.x),fl=d.y+zeit*1.15;
+  float w=fract((fl-x*x*1.1)/3.2),kopf=smoothstep(0.,.16,w)*pow(1.-w,1.5);            // ruhige Welle: weiche Spitze, nach hinten auslaufend
+  float q=1.-smoothstep(0.,1.,x/mix(.72,1.,kopf));
+  float k=korn(vec2(fl*7.,d.x*4.6),.55)+korn(vec2(fl*13.+5.,d.x*8.+3.),.62);
+  float ein=smoothstep(bv,bv+2.6,d.z)*(1.-smoothstep(lang*.55,lang,d.z))*an*d.w*schimmer;
+  float a=q*(.20+.46*kopf)*ein,g=k*(1.-x)*(.3+.7*kopf)*ein;
+  // Dunkler Boden: leuchtet, deckt kaum. Heller Boden: tönt bernsteinfarben, denn Licht auf Hellem sieht man nicht
+  vec4 n=vec4(mix(vec3(1.,.62,.2),vec3(1.,.80,.42),kopf*q)*a*1.05+vec3(1.,.86,.55)*g*.6,a*.35+g*.3);
+  float t=min(1.,a*1.25);vec4 m=vec4(vec3(.93,.68,.28)*t,t);float u=min(1.,g*.8);m=vec4(vec3(1.,.93,.70)*u,u)+m*(1.-u);
+  gl_FragColor=mix(n,m,hell);}`},misch));
 const band=new THREE.Mesh(bandG,bandM);band.frustumCulled=false;band.visible=false;band.renderOrder=2;o.scene.add(band);
 // ---------- Goldstaub darüber ----------
 const pp=new Float32Array(NA*3),pa=new Float32Array(NA*3),punktG=new THREE.BufferGeometry();punktG.setAttribute('position',new THREE.BufferAttribute(pp,3).setUsage(THREE.DynamicDrawUsage));punktG.setAttribute('sg',new THREE.BufferAttribute(pa,3).setUsage(THREE.DynamicDrawUsage));
@@ -1559,7 +1568,7 @@ const punktM=new THREE.ShaderMaterial(Object.assign({uniforms:U,
   gl_FragColor=mix(n,t,tag)*a*an;}`},misch));
 const punkte=new THREE.Points(punktG,punktM);punkte.frustumCulled=false;punkte.visible=false;punkte.renderOrder=3;o.scene.add(punkte);
 // Blickrichtung der Kamera in der Ebene (aus dem letzten gezeichneten Bild)
-const blick=[0,0];punkte.onBeforeRender=(r,sz,c)=>{const e=c.matrixWorld.elements,l=Math.hypot(e[8],e[10]);if(c.isPerspectiveCamera&&l>.15){blick[0]=-e[8]/l;blick[1]=-e[10]/l}};
+const blick=[0,0],ort=[0,0,0];punkte.onBeforeRender=(r,sz,c)=>{if(o.blick)return;const e=c.matrixWorld.elements,l=Math.hypot(e[8],e[10]);if(c.isPerspectiveCamera&&l>.15){blick[0]=-e[8]/l;blick[1]=-e[10]/l}};
 // Drei von fünf Punkten bleiben auf den ersten Metern: Dort ist der Schwarm dichter
 const korn=Array.from({length:NP},(_,i)=>({u:Math.random()*LANG,nah:i%2<1,q:Math.random()+Math.random()-1,h:Math.pow(Math.random(),1.6),v:.75+Math.random()*.55,g:.022+Math.pow(Math.random(),2)*.026,w:.8+Math.random()*1.1,f:Math.random()*6.3,z:i%3,p:1.3+Math.random()*2.2,e:Math.random(),ok:true,zu:0,da:1}));let runde=0;
 const winke=Array.from({length:NW},()=>({t:Math.random(),r:2.3+Math.random()*.9,h:.35+Math.random()*1.1,g:.022+Math.random()*.02,v:.2+Math.random()*.1,f:Math.random()*6.3,p:1.4+Math.random()*2,e:Math.random(),ok:true}));let wk=0,seite=1,tempoW=0,sAlt=null;
@@ -1568,36 +1577,40 @@ let bild=.033,neu=true;
 // Aufblitzen: schnell an, langsamer aus, etwa eine halbe Sekunde; jeder Punkt im eigenen Abstand von p Sekunden
 const blitz=t=>{const u=((zeit/t.p+t.e)%1)*t.p;return u<.12?st(u/.12):u<.6?Math.pow(1-(u-.12)/.48,1.6):0};
 let zeit=0,an=0;const hoch=i=>pkt[i][1]+(halb[i]?.24:.06);
-function lege(dt,weg,p,tag){zeit+=dt;if(!weg||weg.length<3)W=null;else if(!W||W.P!==weg){W=bereite(weg);neu=true;s0=0;let b=1e9;weg.forEach((q,i)=>{const d=Math.hypot(q[0]-p[0],q[2]-p[2])+Math.abs(q[1]-p[1])*2;if(d<b){b=d;s0=W.L[i]}});sAlt=null;if(band.visible===false)an=0}
+function lege(dt,weg,p,tag){zeit=Math.max(0,zeit+dt);if(!weg||weg.length<3)W=null;else if(!W||W.P!==weg){if(o.abbild&&W&&band.visible){altRest=W.ges-s0-tempoW*dt}else{neu=true;ph=0}const lauft=tempoW;W=bereite(weg);s0=0;let b=1e9;weg.forEach((q,i)=>{const d=Math.hypot(q[0]-p[0],q[2]-p[2])+Math.abs(q[1]-p[1])*2;if(d<b){b=d;s0=W.L[i]}});sAlt=altRest===null?null:s0;tempoW=altRest===null?0:lauft;if(band.visible===false)an=0}
   const w=W&&lageStuetz(p);if(!w||w.n<7){an=wk=0;sAlt=null;band.visible=punkte.visible=false;return}
-  an=Math.min(1,an+dt*2.2);band.visible=punkte.visible=true;const SM=O('schimmer',0),TI=O('tief',.18)-.06,HO=O('hoch',.7),WI=O('wippen',.05),GR=O('groesse',1),TE=O('tempo',1),PU=O('puls',.4),SR=O('streuung',.58);bandM.visible=SM>0;U.schimmer.value=SM;const n=w.n,ges=lauf[n-1],lang=Math.min(LANG,ges);U.zeit.value=zeit%4000;U.an.value=an;U.tag.value=tag||0;U.lang.value=ges<LANG?ges*1.35:LANG;U.px.value=o.renderer.domElement.height*.9;U.fein.value=o.renderer.getPixelRatio();
-  const VO=Math.min(O('vorn',2.2),Math.max(.7,w.rest*.36)),EIN=Math.min(1.8,.4+w.rest*.22),AUS=Math.min(1,w.rest/9),DE=O('deckung',1),FU=O('funkeln',1);U.vorn.value=VO;
+  an=Math.min(1,an+dt*2.2);band.visible=punkte.visible=true;const SM=O('schimmer',1),TI=O('tief',.18)-.06,HO=O('hoch',.7),WI=O('wippen',.05),GR=O('groesse',1),TE=O('tempo',1),PU=O('puls',.4),SR=O('streuung',.58);bandM.visible=SM>0;U.schimmer.value=SM;U.hell.value=O('boden',tag||0);if(o.blick){const b=o.blick();blick[0]=b[0];blick[1]=b[1]}const n=w.n,ges=lauf[n-1],lang=Math.min(LANG,ges);U.zeit.value=zeit%4000;U.an.value=an;U.tag.value=tag||0;U.lang.value=ges<LANG?ges*1.35:LANG;U.px.value=o.renderer.domElement.height*.9;U.fein.value=o.renderer.getPixelRatio();
+  const VO=Math.min(O('vorn',2.2),Math.max(.7,w.rest*.36)),EIN=Math.min(1.8,.4+w.rest*.22),AUS=Math.min(1,w.rest/9),DE=O('deckung',1),FU=O('funkeln',1);U.vorn.value=VO;U.bv.value=Math.min(O('bandvorn',1.1),VO*.5);
   // Der Schwarm fliegt mit: So bleibt er vor der Figur, statt ihr entgegenzukommen
   if(dt>0){const v=sAlt===null?0:cl((s0-sAlt)/dt,0,8);tempoW+=(v-tempoW)*Math.min(1,dt*4);sAlt=s0}
-  for(let i=0;i<N1;i++){const j=Math.min(i,n-1),y=hoch(j);for(let k=0;k<3;k++){const c=(i*3+k)*3;pos[c]=pkt[j][0]+quer[j][0]*(k-1)*BREIT;pos[c+1]=y;pos[c+2]=pkt[j][2]+quer[j][1]*(k-1)*BREIT;dat[c]=k-1;dat[c+1]=w.rest-lauf[j];dat[c+2]=lauf[j]}}
+  // Ragt das Band in eine Wand (die geglättete Linie schneidet Ecken), blendet es dort aus. Jede vierte Stelle je Bild wird geprüft
+  if(SM>0)for(let i=0;i<n;i++){if(!neu&&dt>0&&i%4!==runde)continue;const B=Math.min(BREIT,raum[i])*.8;let g=lauf[i]<-.5&&!o.abbild?1:0;if(!g){g=1;for(const e of[-B,0,B])if(!o.frei(pkt[i][0]+quer[i][0]*e,pkt[i][2]+quer[i][1]*e,pkt[i][1])){g=0;break}}passt[i]=neu||dt===0?g:passt[i]+(g-passt[i])*Math.min(1,g?dt*12:dt*40)}
+  for(let i=0;i<N1;i++){const j=Math.min(i,n-1),y=hoch(j);for(let k=0;k<3;k++){const c=(i*3+k)*3,e=(i*3+k)*4,B=(k-1)*Math.min(BREIT,raum[j]);if(o.abbild){o.abbild(pkt[j][0]+quer[j][0]*B,pkt[j][2]+quer[j][1]*B,.07,ort);pos.set(ort,c)}else{pos[c]=pkt[j][0]+quer[j][0]*B;pos[c+1]=y-.03;pos[c+2]=pkt[j][2]+quer[j][1]*B}dat[e]=k-1;dat[e+1]=w.rest-lauf[j]+ph;dat[e+2]=lauf[j];dat[e+3]=Math.max(halb[j],halb[Math.max(0,j-1)],halb[Math.min(n-1,j+1)])?0:Math.min(passt[j],passt[Math.max(0,j-1)],passt[Math.min(n-1,j+1)])}}
   bandG.attributes.position.needsUpdate=bandG.attributes.dat.needsUpdate=true;bandG.setDrawRange(0,(n-1)*12);
-  if(dt>0)bild=Math.min(.07,Math.max(dt,bild*.95));runde=(runde+1)%4;const mitBlick=blick[0]||blick[1];
+  if(dt>0)bild=Math.min(.07,Math.max(dt,bild*.95));runde=(runde+1)%4;
+  const mitBlick=blick[0]||blick[1];
   for(let i=0;i<NP;i++){const t=korn[i],weit=t.nah?Math.min(NAH,lang):lang,ganz=Math.max(.5,weit-VO),unten=w.rest-weit;t.u-=dt*(t.v*TE+tempoW*.85);t.u=unten+(((t.u-unten)%ganz)+ganz)%ganz;
-    const s=w.rest-t.u,f=cl((s+HINTEN)/DS,0,n-1.001),j=f|0,k=f-j,a=pkt[j],b=pkt[j+1],br=Math.min(raum[j],raum[j+1]),sm=Math.min(SR,br),q=cl(sm*(.62*Math.sin(t.u*.85+t.z*2.1+zeit*.22)+.38*t.q)+Math.min(.05,br*.2)*Math.sin(zeit*.8+t.f),-br,br),qk=q-cl(q,-.1,.1);
+    const s=w.rest-t.u,f=cl((s+HINTEN)/DS,0,n-1.001),j=f|0,k=f-j,a=pkt[j],b=pkt[j+1],br=Math.min(raum[j],raum[j+1]),sm=Math.min(SR,br),q=cl(sm*(.62*Math.sin((t.u+ph)*.85+t.z*2.1+zeit*.22)+.38*t.q)+Math.min(.05,br*.2)*Math.sin(zeit*.8+t.f),-br,br),qk=q-cl(q,-.1,.1);
     // Jeder Punkt fragt reihum alle vier Bilder, ob dort Platz ist, wo er gleich ankommt, sonst verlischt er vorher: An Hausecken schneidet die geglättete Linie sonst in die Wand.
     // Danach bleibt er so lange dunkel, bis er sicher an der Ecke vorbei ist
     t.zu-=dt;if(i%4===runde||dt===0||neu){const vor=dt===0?0:Math.min(1.6,(t.v*TE+tempoW)*(bild*4+.1)),m=Math.ceil(vor/.3);let zu=false;
       for(let e=0;e<=m&&!zu;e++){const f2=cl(f+vor*e/(m||1)/DS,0,n-1.001),j2=f2|0,k2=f2-j2,c=pkt[j2],g=pkt[j2+1];zu=!o.frei(c[0]+(g[0]-c[0])*k2+quer[j2][0]*qk,c[2]+(g[2]-c[2])*k2+quer[j2][1]*qk,c[1]+(g[1]-c[1])*k2);if(!e&&br>2.2)e=Math.max(0,m-1)}
       if(zu){t.zu=bild*4+.05;if(neu)t.da=0}t.ok=t.zu<=0}
-    const x=pp[i*3]=a[0]+(b[0]-a[0])*k+quer[j][0]*q,z=pp[i*3+2]=a[2]+(b[2]-a[2])*k+quer[j][1]*q;pp[i*3+1]=hoch(j)*(1-k)+hoch(j+1)*k+Math.max(.02,TI+HO*(.42+.3*Math.sin(t.u*.6+t.z*2.1+zeit*.17)+.28*t.h)+WI*Math.sin(zeit*.9+t.f));
+    const x=pp[i*3]=a[0]+(b[0]-a[0])*k+quer[j][0]*q,z=pp[i*3+2]=a[2]+(b[2]-a[2])*k+quer[j][1]*q;pp[i*3+1]=hoch(j)*(1-k)+hoch(j+1)*k+Math.max(.02,TI+HO*(.42+.3*Math.sin((t.u+ph)*.6+t.z*2.1+zeit*.17)+.28*t.h)+WI*Math.sin(zeit*.9+t.f));
     // Nichts dicht an, neben oder hinter der Figur, vom Blick der Kamera aus gesehen
     const dx=x-p[0],dz=z-p[2],ab1=Math.hypot(dx,dz),vd=dx*blick[0]+dz*blick[1],hinten=mitBlick?st(cl((vd-.5)/.7,0,1))*st(cl((vd/(ab1||1)-.2)/.3,0,1)):1;
     // Wo Wände in Reichweite sind, zählt zuletzt der genaue Ort: Wer trotz Vorausschau anstößt, ist sofort weg
     if(br<2.2&&t.da>0&&!o.frei(a[0]+(b[0]-a[0])*k+quer[j][0]*qk,a[2]+(b[2]-a[2])*k+quer[j][1]*qk,a[1]+(b[1]-a[1])*k)){t.ok=false;t.zu=.1;t.da=0}
     t.da=cl(t.da+(t.ok?dt*3:-dt*14),0,1);const fu=FU*blitz(t);
     pa[i*3]=Math.min(1,DE*(.5+.22*(tag||0)+.6*fu)*t.da*hinten*st(cl((ab1-VO*.9)/(EIN*.7),0,1))*st(cl((s-VO)/EIN,0,1))*st(cl((weit-s)/((t.nah?3:4)*AUS),0,1))*Math.max(fu,1-PU+PU*Math.sin(zeit*t.w+t.f*3)));pa[i*3+1]=t.g*GR;pa[i*3+2]=fu}
+  if(o.abbild)for(let i=0;i<NP;i++){o.abbild(pp[i*3],pp[i*3+2],pp[i*3+1],ort);pp.set(ort,i*3)}
   neu=false;
   // Wink: Wer vom Weg wegschaut, sieht vor sich einen kleinen Schwarm zu der Seite ziehen, nach der es weitergeht
   {const j=Math.min(n-1,Math.round((HINTEN+Math.min(3,w.rest))/DS)),zx=pkt[j][0]-p[0],zz=pkt[j][2]-p[2],vor=zx*blick[0]+zz*blick[1],re=zz*blick[0]-zx*blick[1],wi=Math.atan2(re,vor),weg1=mitBlick&&w.rest>1.5&&O('wink',1)>0&&Math.abs(wi)>(wk>.02?.75:.95);
     wk=cl(wk+(weg1?dt*2.5:-dt*3),0,1);if(Math.abs(wi)<2.7)seite=wi<0?-1:1;const bogen=Math.min(1.75,Math.abs(wi));
     for(let i=0;i<NW;i++){const t=winke[i],m=(NP+i)*3;t.t+=dt*t.v*TE;if(t.t>1)t.t-=1;const g=seite*(-.25+(bogen+.25)*st(t.t)),c=Math.cos(g),si=Math.sin(g),x=p[0]+(blick[0]*c-blick[1]*si)*t.r,z=p[2]+(blick[1]*c+blick[0]*si)*t.r;
       if(wk>0)t.ok=!!o.frei(x,z,p[1]);pp[m]=x;pp[m+1]=p[1]+t.h+WI*Math.sin(zeit*1.7+t.f);pp[m+2]=z;const fu=FU*blitz(t);
-      pa[m]=wk<=0||!t.ok?0:Math.min(1,DE*wk*(.6+.1*(tag||0)+.5*fu)*st(cl(t.t/.2,0,1))*st(cl((1-t.t)/.25,0,1)));pa[m+1]=t.g*GR;pa[m+2]=fu}}
+      pa[m]=wk<=0||!t.ok?0:Math.min(1,DE*wk*(.6+.1*(tag||0)+.5*fu)*st(cl(t.t/.2,0,1))*st(cl((1-t.t)/.25,0,1)));pa[m+1]=t.g*GR;pa[m+2]=fu;if(o.abbild){o.abbild(x,z,pp[m+1],ort);pp.set(ort,m)}}}
   punktG.attributes.position.needsUpdate=punktG.attributes.sg.needsUpdate=true}
 return{lege,band,punkte,einstellungen:o,get rest(){return W?W.ges-s0:0},get neben(){return W?abst:0}}}
 
