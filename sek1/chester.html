@@ -1271,6 +1271,7 @@ const knopf=id=>$(knapp&&(id==='bHandy'||id==='bTipp'||id==='messen'&&mess===nul
 let zielAlt='',tascheAlt='';function zeigAuftrag(){const a=auftrag(),z=$('ziel'),b=tasche();if(zielAlt!==a.t||tascheAlt!==b){if(zielAlt!==a.t)zielNeu=!!a.t;zielAlt=a.t;tascheAlt=b;z.innerHTML='<span class="kurz">'+(a.k||a.t)+'</span><span class="lang">'+a.t+b+'</span>';if(zielNeu)zielAuf()}$('hud').style.setProperty('--zh',z.offsetHeight+'px')}
 // Den Rennen-Knopf gibt es am Handy nicht mehr, darum einmal sagen, wie es geht
 let rennHinweis=false;
+let spurSelbst=false;
 let auftragT=0;function hilfeTakt(dt){if(!spielt()||busy())return;if((auftragT-=dt)<0){auftragT=.5;zeigAuftrag()}
   if(knapp&&!rennHinweis){if(IN.renn)rennHinweis=true;else if(car.weg>6&&redeT<=0&&mess===null){rennHinweis=true;rede('','Zieh den Stick über den Rand hinaus, dann rennst du.',5)}}
   if(hint&&NACHR.some(n=>n.ziel===hint&&n.fertig()))hint=null;
@@ -1278,6 +1279,8 @@ let auftragT=0;function hilfeTakt(dt){if(!spielt()||busy())return;if((auftragT-=
   if(aufT>0){aufT-=dt;if(aufT<=0||aufT<6.5&&car.weg-aufWeg>2.5)zielAuf(false)}
   if(zielNeu){zielNeu=false;zielAuf();leuchte($('ziel'));const a=auftrag();if(a.el&&(a.el!=='bHandy'||neu()))leuchte(knopf(a.el))}
   if(S.phase>2)return;ruhe+=dt;
+  // Wer das Handy wegklickt, bekommt die Goldspur zu Ella nach 20 Sekunden von selbst
+  if(S.phase===0&&!spurAn&&!spurSelbst&&!car.innen&&ruhe>20&&redeT<=0){spurSelbst=true;hint=TIPPS.ella.spur;spurAn=true;rede('Ella','Folge der Goldspur, dann findest du mich.',5)}
   if(ruhe>70&&!nochmal){nochmal=true;leuchte($('ziel'))}
   if(ruhe>150&&!angeboten.has(schritt)){angeboten.add(schritt);leuchte(knopf('bTipp'));rede('Ella',knapp?'Hängst du fest? Im Menü unter „Tipp“ habe ich dir was aufgeschrieben.':'Hängst du fest? Unter „Tipp“ habe ich dir was aufgeschrieben.',6)}}
 // ---------- Tipps ----------
