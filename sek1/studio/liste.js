@@ -5,6 +5,9 @@
 // pause: Knöpfe des Spiels für Pause und Weiter, damit es anhält, während die Leiste nachfragt (ausser: nicht, wenn das sichtbar ist).
 // menue: Die Leiste zeigt „☰ Menü“, weil das Spiel selbst beim Spielen keinen beschrifteten Weg ins Menü zeigt.
 //        true = öffnet die Pause, sonst ruf = Objekt im Spiel mit menu() und ausser = daran erkennt man das offene Menü.
+// von: Von diesen Spielen aus ist der Eintrag als Reiseziel erreichbar (spiel.html?s=chester&von=schule). Dann führt der Knopf links dorthin zurück.
+//      Das Spiel liest die Ziele aus parent.SEK1_ZIELE, die Mission den Rückweg aus parent.SEK1_HEIM (beides in ../spiel.html).
+// ruck: Aufschrift für den Rückweg zu diesem Eintrag. reise: Bild und Text, während die Reise dorthin lädt.
 window.STUDIO = {
   gruppen: [
     { id: 'sofort', name: 'Sofort losspielen', satz: 'In etwa 10 Minuten angezockt. Gerechnet wird erst später oder nebenbei.' },
@@ -25,7 +28,7 @@ window.STUDIO = {
 
     { id: 'mond', gruppe: 'missionen', name: 'Gestrandet auf dem Mond', thema: 'Erkunden, Rechnen nur beim Stationsbau', satz: 'Steuere von der Schule aus einen Androiden über den Mond. Finde drei Raketenteile und bring ihn heil nach Hause. Wenn du magst, baust du dort deine eigene Station.', datei: 'mond.html', pause: { knopf: '#bMenu', weiter: '#tafel button' }, tipp: 'Mit dem Kraterspiel Mondsprung.' },
     { id: 'londonzug', gruppe: 'missionen', name: 'London: Eine Mütze für Big Ben', thema: 'Strahlensatz, Maßstab und Einheiten', satz: 'Ella hat dem Rathaus von Chester ein Foto versprochen: Big Ben mit Bommelmütze. Such die passende Mütze und die passende Stange, dann drück um acht ab.', datei: 'london-zug.html', pause: { knopf: '#bMenu', weiter: '#mZ', ausser: '#ov:not(.hide)' }, vorschau: true },
-    { id: 'chester', gruppe: 'missionen', name: 'Chester: Meet me under the clock', thema: 'Maßstab, Gefälle in Prozent, Einheiten und Englisch', satz: 'Besuche deine Schwester Ella in Chester. Erkunde die Stadt zu Fuß und spanne mit ihrem Team eine Seilkamera über die Straße.', datei: 'chester.html', pause: { knopf: '#bMenu', weiter: '[data-zu]', ausser: '#ov:not(.hide)' }, vorschau: true },
+    { id: 'chester', gruppe: 'missionen', name: 'Chester: Meet me under the clock', thema: 'Maßstab, Gefälle in Prozent, Einheiten und Englisch', satz: 'Besuche deine Schwester Ella in Chester. Erkunde die Stadt zu Fuß und spanne mit ihrem Team eine Seilkamera über die Straße.', datei: 'chester.html', von: ['schule'], reise: { bild: '✈️', text: 'Du fliegst nach Chester …' }, pause: { knopf: '#bMenu', weiter: '[data-zu]', ausser: '#ov:not(.hide)' }, vorschau: true },
     { id: 'sorpekapelle', gruppe: 'missionen', name: 'Sorpesee: Die Kapelle muss übers Wasser', thema: 'Tragkraft, Hebel, Median und Boxplot', satz: 'Núria hat 200 Plakate aufgehängt, ein Boot hat sie nicht. Bau mit Bootsverleiher Jupp ein Floß aus Fässern und bring die Blaskapelle trocken zur Seebühne.', datei: 'sorpekapelle.html', pause: { knopf: '#bMenu', weiter: '[data-zu]', ausser: '#ov:not(.hide)' }, vorschau: true },
     { id: 'doetinchem', gruppe: 'missionen', name: 'Doetinchem: De vlag kan uit', thema: 'Zahnräder und Übersetzung, Überschlagen, Programmieren', satz: 'Sanne will die alte Windmühle wieder zum Laufen bringen. Such das fehlende Zahnrad, bau das Getriebe und hiss am Abend die Flagge.', datei: 'doetinchem.html', pause: { knopf: '#bMenu', weiter: '#mZ', ausser: '#ov:not(.hide)' }, vorschau: true },
     { id: 'galton', gruppe: 'missionen', name: 'Galtonberg', thema: 'Wahrscheinlichkeit', satz: 'Eine riesige Kugelbahn vom Gipfel bis ins Tal. An jeder Station entscheidet der Zufall, und du rechnest nach.', datei: 'studio/galton.html' },
@@ -34,6 +37,6 @@ window.STUDIO = {
     { id: 'nrw', gruppe: 'missionen', versteckt: true, name: 'Wuppertal und Düsseldorf', thema: 'Funktionen, Maßstab, Pythagoras', satz: 'Schwebebahn, Rheinbrücke, Rheinturm und Fähre: sechs Aufträge in zwei Städten.', datei: 'studio/nrw.html', tasten: true },
     { id: 'sorpesee', gruppe: 'missionen', versteckt: true, name: 'Sorpesee', thema: 'Daten und Diagramme', satz: 'Lieferungen vergleichen und ein Seefest planen. Hier fehlen noch Wegpfeile, schau öfter auf die Karte.', datei: 'studio/sorpesee.html', tasten: true, vorschau: true },
 
-    { id: 'schule', name: 'Schulgelände in 3D', thema: 'Alle Themen', satz: 'Dein erster Tag an der neuen Schule: Komm mit dem Bus an, lass dir von Lina den Weg zeigen und hol dir drei Stempel für deinen Laufzettel. Daran wird parallel weitergebaut.', datei: 'schulgelaende.html', tasten: true, geraet: 'am besten am PC, Laufen geht auch per Touch', vorschau: true },
+    { id: 'schule', name: 'Schulgelände in 3D', thema: 'Alle Themen', satz: 'Dein erster Tag an der neuen Schule: Komm mit dem Bus an, lass dir von Lina den Weg zeigen und hol dir drei Stempel für deinen Laufzettel. Daran wird parallel weitergebaut.', datei: 'schulgelaende.html', ruck: 'Zur Schule', reise: { bild: '🚌', text: 'Zurück zur Schule …' }, tasten: true, geraet: 'am besten am PC, Laufen geht auch per Touch', vorschau: true },
   ],
 };

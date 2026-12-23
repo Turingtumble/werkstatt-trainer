@@ -278,6 +278,8 @@ const SKEY='sek1-doetinchem-v1';
 // phase: 0 ankommen, 1 Probekasten, 2 Besorgungen, 3 Getriebe einbauen, 4 Bremsprogramm, 5 Abend, 6 frei
 const S0=()=>({phase:0,probe:0,rad:0,weizen:0,flagge:0,buch:0,loes:null,programm:0,versuche:0,progV:0,muts:0,sterne:{},auftraege:{},fliesen:{},radP:null,intro:0,stempel:0,grafik:'auto',ton:1,ort:null});
 let S=(()=>{try{return Object.assign(S0(),JSON.parse(localStorage.getItem(SKEY))||{})}catch(e){return S0()}})();for(const k of['sterne','auftraege','fliesen'])if(!S[k]||typeof S[k]!=='object')S[k]={};
+// Rückweg zur Schule: nur wenn die Rahmenseite ihn anbietet (parent.SEK1_HEIM). alt: Knopf, der dann heimführt, oder Knopf, neben dem ein neuer entsteht (neu=1)
+function heimKnopf(alt,vorher,neu){let h=null;try{h=parent!==self&&parent.SEK1_HEIM}catch(e){}if(typeof h!=='function'||!alt)return null;let b=alt;if(neu){b=document.createElement('button');b.className='btn';alt.classList.add('zwei');alt.after(b)}b.dataset.heim='1';b.textContent=h.text||'Zurück zur Schule';b.onclick=()=>{if(vorher)vorher();h()};return b}
 function save(){try{localStorage.setItem(SKEY,JSON.stringify(S))}catch(e){}}
 
 const renderer=new THREE.WebGLRenderer({canvas:$('gl'),antialias:true,powerPreference:'high-performance'});
@@ -1875,22 +1877,30 @@ const TIPPS={
  galerie:{n:'Zu Sanne hinauf',spur:'muehle',t:['Sanne steht oben auf der Galerie am Bremsseil. Die Leiter steht in der Mühle.','Die Leiter steht hinten in der Mühle. Von draußen kommst du nicht auf die Galerie.','Wer im Leuchtturm zum Licht will, klettert auch nicht außen hoch.']},
  auftrag:{n:'Sannes Aufträge',spur:'muehle',t:['Jeder Auftrag nennt sein eigenes Ziel. Steck vier Räder und lass kurbeln. Bei „so langsam“ und „so schnell wie möglich“ zählt nur der beste Wert, den der Vorrat hergibt.','Eine Stufe ist treibendes Rad geteilt durch getriebenes Rad. Für ein kleines Ergebnis müssen kleine Räder treiben, für ein großes die großen. Und zwei Stufen können sich auch gegenseitig aufheben.','Mit den Rädern 9, 15, 30 und 36 wäre das Schnellste 36 : 9 mal 30 : 15, also 4 · 2 = 8. Das Langsamste ist der Kehrwert: 9 : 36 mal 15 : 30, also ein Achtel.']}};
 
-// Goldspur 2.0 (22.12.2026): Glühwürmchen, die über dem Boden schweben und langsam zum Ziel ziehen. Eigenständiger Baustein, braucht nur three.js r128 (globale Variable THREE).
-// Ersatz für goldspur.js mit DERSELBEN Schnittstelle: gleicher Funktionsname, gleiche Parameter, gleiche Rückgabefelder.
-//   const GS = goldspur({ scene, renderer, punkte, frei });   frei(x, z, y): Kann man hier stehen, ohne eine Wand zu berühren?   punkte: Zahl der Lichtpunkte (Vorgabe 240, am Handy 150)
+// Goldspur 2.4 (23.12.2026): blasser, langsamer Goldstaub mit aufblitzenden Sternchen, der vor der Figur in Wegrichtung schwebt und zum Ziel zieht. Eigenständiger Baustein, braucht nur three.js r128 (globale Variable THREE).
+// Neu gegenüber 2.0: Punkte halb so groß und durchsichtiger, dafür mit warmem Kern und kurzem Funkeln; nichts mehr neben oder hinter der Figur; der Schwarm fliegt mit und ist kurz vor ihr dichter;
+// schaut man vom Weg weg, zieht ein kleiner Schwarm vor der Figur zu der Seite, nach der man sich drehen muss (Wink).
+// 2.4: Die Spur beginnt erst gut zwei Meter vor der Figur und blendet dort weich ein. Kurz vor dem Ziel rückt der Anfang näher, damit sie nicht verschwindet.
+// 2.3: Champagner statt Gelb, halb so große Körner in drei losen Strähnen, weniger Punkte, ein Drittel des Tempos. Jeder Punkt blitzt alle 1,3 bis 3,5 Sekunden für eine halbe Sekunde als kleiner Stern auf.
+// 2.2: Kein Punkt mehr in oder dicht an Wandecken (jeder Punkt fragt vorausschauend nach Platz); blasse Punkte vor hellen Wänden sind helles Gold statt bräunlich.
+// Schnittstelle wie 2.0: gleicher Funktionsname, gleiche Parameter, gleiche Rückgabefelder.
+//   const GS = goldspur({ scene, renderer, punkte, frei });   frei(x, z, y): Kann man hier stehen, ohne eine Wand zu berühren?   punkte: Zahl der Lichtpunkte (Vorgabe 200, am Handy 180)
 //   GS.lege(dt, weg, p, tag);                                 einmal je Bild
 //     weg: Liste [[x, y, z], …] mit Punkten etwa alle 0,3 bis 1 m vom Start zum Ziel, y = Bodenhöhe, oder null (Spur aus). Neuer Weg = neue Liste.
 //     p: [x, y, z] der Figur.   tag: Helligkeit der Szene, 0 = Nacht bis 1 = heller Tag.
-//   GS.band (leeres Netz, wird ohne Schimmer nicht gezeichnet), GS.punkte, GS.rest (Meter bis zum Ziel), GS.neben (Abstand der Figur vom Weg), neu: GS.einstellungen (das Parameterobjekt)
+//   GS.band (leeres Netz, wird ohne Schimmer nicht gezeichnet), GS.punkte, GS.rest (Meter bis zum Ziel), GS.neben (Abstand der Figur vom Weg), GS.einstellungen (das Parameterobjekt)
 // Optionale Felder im Parameterobjekt, auch später über GS.einstellungen änderbar:
+//   vorn 2.2       so viele Meter vor der Figur beginnt die Spur frühestens         wink 1   Schwarm beim Wegschauen, 0 = aus
+//   deckung 1      Faktor auf die Deckkraft               funkeln 1     Stärke des Aufblitzens
 //   schimmer 0     zarter leuchtender Bodenschimmer, 0 = aus bis 1 = wie nachts auf dem Mond
-//   tief 0.15, hoch 1.15    Höhe über dem Boden: tief + Zufall^1,6 × hoch, in Metern     wippen 0.12     Auf und Ab in Metern
-//   groesse 1      Faktor auf 0,09 bis 0,22 m           tempo 1     Faktor auf 2,1 bis 3,4 m/s
-//   puls 0.4       Tiefe des Pulsierens, jeder Punkt im eigenen Takt     streuung 0.71   quer zum Weg in Metern, an Wänden von selbst weniger
+//   tief 0.18, hoch 0.7    Höhe über dem Boden, etwa von tief bis tief + hoch, in Metern     wippen 0.05     Auf und Ab in Metern
+//   groesse 1      Faktor auf 0,022 bis 0,048 m           tempo 1     Faktor auf 0,75 bis 1,3 m/s
+//   puls 0.4       Tiefe des Pulsierens, jeder Punkt im eigenen Takt     streuung 0.58   quer zum Weg in Metern, an Wänden von selbst weniger
+// Die Blickrichtung liest der Baustein selbst von der Kamera ab, mit der er gezeichnet wird.
 // Kosten: ein Zeichenaufruf, mit Schimmer zwei. Kein Licht, kein Schatten, keine Textur.
 function goldspur(o){
 const cl=(v,a,b)=>v<a?a:v>b?b:v,st=t=>t*t*(3-2*t);
-const O=(n,v)=>o[n]==null?v:o[n],N1=72,DS=.32,LANG=17,BREIT=.62,NP=o.punkte||240,HINTEN=3.2,SCHWUNG=1.45,WELLE=.6;
+const O=(n,v)=>o[n]==null?v:o[n],N1=72,DS=.32,LANG=17,BREIT=.62,NP=o.punkte||200,NW=30,NA=NP+NW,NAH=7.5,HINTEN=3.2,SCHWUNG=1.45,WELLE=.6;
 // ---------- Weg vorbereiten: Länge, Querrichtung und seitlicher Platz je Punkt ----------
 let W=null;
 function bereite(P){const n=P.length,L=[0],Q=[],F=new Float32Array(n).fill(-1),H=[];for(let i=1;i<n;i++)L[i]=L[i-1]+Math.hypot(P[i][0]-P[i-1][0],P[i][2]-P[i-1][2]);
@@ -1917,43 +1927,76 @@ function richten(n){for(let i=0;i<n;i++){const a=pkt[Math.max(0,i-1)],b=pkt[Math
 const pos=new Float32Array(N1*9),dat=new Float32Array(N1*9),bandG=new THREE.BufferGeometry(),ix=[];for(let i=1;i<N1;i++)for(const k of[0,1]){const q=i*3+k;ix.push(q-3,q-2,q,q-2,q+1,q)}
 bandG.setIndex(ix);bandG.setAttribute('position',new THREE.BufferAttribute(pos,3).setUsage(THREE.DynamicDrawUsage));bandG.setAttribute('dat',new THREE.BufferAttribute(dat,3).setUsage(THREE.DynamicDrawUsage));
 const misch={transparent:true,depthWrite:false,blending:THREE.CustomBlending,blendEquation:THREE.AddEquation,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor};
-const U={zeit:{value:0},an:{value:0},lang:{value:LANG},px:{value:1},tag:{value:0},schimmer:{value:0}};
+const U={zeit:{value:0},an:{value:0},lang:{value:LANG},px:{value:1},tag:{value:0},schimmer:{value:0},fein:{value:1},vorn:{value:2.2},funk:{value:1}};
 const bandM=new THREE.ShaderMaterial(Object.assign({uniforms:U,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4,
   vertexShader:'attribute vec3 dat;varying vec3 d;void main(){d=dat;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader:`precision highp float;uniform float zeit,an,lang,tag,schimmer;varying vec3 d;
+  fragmentShader:`precision highp float;uniform float zeit,an,lang,tag,schimmer,vorn;varying vec3 d;
 float h(vec2 p){p=fract(p*vec2(.1031,.1130));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x*37.);}
 float korn(vec2 p,float g){vec2 z=floor(p),f=fract(p)-.5;float r=h(z);f+=(vec2(h(z+7.),h(z+19.))-.5)*.5;return smoothstep(.34,.08,length(f))*step(g,r)*(.55+.45*sin(zeit*(2.+4.*r)+r*40.));}
 void main(){float x=abs(d.x),fl=d.y+zeit*2.6;
   float w=fract((fl-x*x*1.1)/3.2),kopf=smoothstep(0.,.05,w)*pow(1.-w,1.9);            // Welle: vorn hell und spitz, nach hinten auslaufend
   float schmal=mix(.42,1.,kopf),q=1.-smoothstep(0.,1.,x/schmal);
   float k=korn(vec2(fl*7.,d.x*4.6),.45)+korn(vec2(fl*13.+5.,d.x*8.+3.),.55);
-  float ein=smoothstep(-3.4,1.4,d.z)*(1.-smoothstep(lang*.55,lang,d.z))*an;
+  float ein=smoothstep(vorn,vorn+2.,d.z)*(1.-smoothstep(lang*.55,lang,d.z))*an;
   float a=q*(.2+.62*kopf)*ein,g=k*(1.-x)*(.3+.9*kopf)*ein;
   vec3 nacht=mix(vec3(1.,.6,.1),vec3(1.,.83,.36),kopf*q);vec4 n=vec4(nacht*a+vec3(1.,.86,.5)*g*.75,min(1.,a+g*.45));
   gl_FragColor=n*schimmer*(1.-.45*tag);}`},misch));
 const band=new THREE.Mesh(bandG,bandM);band.frustumCulled=false;band.visible=false;band.renderOrder=2;o.scene.add(band);
 // ---------- Goldstaub darüber ----------
-const pp=new Float32Array(NP*3),pa=new Float32Array(NP*2),punktG=new THREE.BufferGeometry();punktG.setAttribute('position',new THREE.BufferAttribute(pp,3).setUsage(THREE.DynamicDrawUsage));punktG.setAttribute('sg',new THREE.BufferAttribute(pa,2).setUsage(THREE.DynamicDrawUsage));
+const pp=new Float32Array(NA*3),pa=new Float32Array(NA*3),punktG=new THREE.BufferGeometry();punktG.setAttribute('position',new THREE.BufferAttribute(pp,3).setUsage(THREE.DynamicDrawUsage));punktG.setAttribute('sg',new THREE.BufferAttribute(pa,3).setUsage(THREE.DynamicDrawUsage));
+// sg: Deckkraft, Größe in Metern, Aufblitzen 0 bis 1. Dicht vor der Kamera verlischt alles, sonst schwebt dort ein großer Fleck.
+// Ein Punkt ist blasser Goldstaub. Blitzt er auf, wächst die Fläche auf das 1 + STERN-fache und zeigt einen feinen Stern, das Staubkorn in der Mitte bleibt gleich groß.
 const punktM=new THREE.ShaderMaterial(Object.assign({uniforms:U,
-  vertexShader:'attribute vec2 sg;uniform float px,tag;varying float a;void main(){a=sg.x;vec4 v=modelViewMatrix*vec4(position,1.);gl_PointSize=clamp(sg.y*(1.+.15*tag)*px*1.2/-v.z,2.5+1.5*tag,40.);gl_Position=projectionMatrix*v;}',
-  fragmentShader:`precision highp float;uniform float an,tag;varying float a;void main(){float r=length(gl_PointCoord-.5)*2.,b=a*an,h=max(0.,1.-r);h*=h;float k=smoothstep(.42,.05,r);
-  vec4 n=vec4((vec3(1.,.6,.08)*h*.95+vec3(.75,.75,.6)*k)*b,min(1.,h*1.1+k*.3)*b);
-  // Heller Tag: der Hof deckt etwas mehr und ist tiefer im Ton, der Kern bleibt hell. So steht der Punkt auch vor hellem Pflaster, Fassade und Himmel
-  float hof=smoothstep(1.,.15,r),d;hof*=hof*.92;float kt=smoothstep(.52,.12,r);d=max(hof,kt)*b;vec4 t=vec4(mix(vec3(.96,.58,.05),vec3(1.,.90,.42),kt)*d,d);
-  gl_FragColor=mix(n,t,tag);}`},misch));
+  vertexShader:`attribute vec3 sg;uniform float px,tag,fein;varying float a,b,g;void main(){vec4 v=modelViewMatrix*vec4(position,1.);a=sg.x*smoothstep(1.2,2.8,-v.z);b=sg.z;
+  float k=clamp(sg.y*px*1.2/-v.z,(2.4+1.3*tag)*fein,11.*fein),s=max(k,min(k*(1.+4.5*b),(4.+(16.+5.*tag)*b)*fein));g=s/k;gl_PointSize=s;gl_Position=projectionMatrix*v;}`,
+  fragmentShader:`precision highp float;uniform float an,tag;varying float a,b,g;void main(){vec2 p=(gl_PointCoord-.5)*2.;float r=length(p),q=r*g;
+  float staub=smoothstep(1.,.1,q),rand=max(0.,1.-r);
+  vec2 l=abs(p);float stern=(exp(-l.x*17.)*pow(max(0.,1.-l.y),2.2)+exp(-l.y*17.)*pow(max(0.,1.-l.x),2.2)*.75)*b,kern=exp(-r*r*70.)*b,hof=rand*rand*rand*b;
+  // Nacht: leuchtet auf, kaum deckend. Tag: Champagnerfarbener Staub deckt zart; der Stern ist fast weiß und liegt in einem weichen goldenen Hof, damit er sich auch vom hellen Pflaster abhebt
+  vec4 n=vec4(vec3(1.,.80,.48)*staub*.8+vec3(1.,.72,.36)*hof*.35+vec3(1.,.94,.80)*(stern+kern),staub*.32+stern*.5+kern);
+  float d=staub*.8,h=min(1.,hof*1.1),w=min(1.,stern*1.15+kern);vec4 t=vec4(vec3(.86,.62,.27)*d,d);t=vec4(vec3(.92,.67,.29)*h,h)+t*(1.-h);t=vec4(vec3(1.,.97,.86)*w,w)+t*(1.-w);
+  gl_FragColor=mix(n,t,tag)*a*an;}`},misch));
 const punkte=new THREE.Points(punktG,punktM);punkte.frustumCulled=false;punkte.visible=false;punkte.renderOrder=3;o.scene.add(punkte);
-const korn=Array.from({length:NP},()=>({u:Math.random()*(LANG+HINTEN),q:Math.random()+Math.random()-1,h:Math.pow(Math.random(),1.6),v:2.1+Math.random()*1.3,g:.09+Math.pow(Math.random(),2)*.13,w:1.6+Math.random()*1.9,f:Math.random()*6.3,ok:true,da:1}));let runde=0;
+// Blickrichtung der Kamera in der Ebene (aus dem letzten gezeichneten Bild)
+const blick=[0,0];punkte.onBeforeRender=(r,sz,c)=>{const e=c.matrixWorld.elements,l=Math.hypot(e[8],e[10]);if(c.isPerspectiveCamera&&l>.15){blick[0]=-e[8]/l;blick[1]=-e[10]/l}};
+// Drei von fünf Punkten bleiben auf den ersten Metern: Dort ist der Schwarm dichter
+const korn=Array.from({length:NP},(_,i)=>({u:Math.random()*LANG,nah:i%2<1,q:Math.random()+Math.random()-1,h:Math.pow(Math.random(),1.6),v:.75+Math.random()*.55,g:.022+Math.pow(Math.random(),2)*.026,w:.8+Math.random()*1.1,f:Math.random()*6.3,z:i%3,p:1.3+Math.random()*2.2,e:Math.random(),ok:true,zu:0,da:1}));let runde=0;
+const winke=Array.from({length:NW},()=>({t:Math.random(),r:2.3+Math.random()*.9,h:.35+Math.random()*1.1,g:.022+Math.random()*.02,v:.2+Math.random()*.1,f:Math.random()*6.3,p:1.4+Math.random()*2,e:Math.random(),ok:true}));let wk=0,seite=1,tempoW=0,sAlt=null;
+// Vorausschau: Strecke in vier Bildern (bis zur nächsten Frage) und in der Zeit zum Verlöschen. bild: Bilddauer, bei Rucklern sofort höher
+let bild=.033,neu=true;
+// Aufblitzen: schnell an, langsamer aus, etwa eine halbe Sekunde; jeder Punkt im eigenen Abstand von p Sekunden
+const blitz=t=>{const u=((zeit/t.p+t.e)%1)*t.p;return u<.12?st(u/.12):u<.6?Math.pow(1-(u-.12)/.48,1.6):0};
 let zeit=0,an=0;const hoch=i=>pkt[i][1]+(halb[i]?.24:.06);
-function lege(dt,weg,p,tag){zeit+=dt;if(!weg||weg.length<3)W=null;else if(!W||W.P!==weg){W=bereite(weg);s0=0;let b=1e9;weg.forEach((q,i)=>{const d=Math.hypot(q[0]-p[0],q[2]-p[2])+Math.abs(q[1]-p[1])*2;if(d<b){b=d;s0=W.L[i]}});if(band.visible===false)an=0}
-  const w=W&&lageStuetz(p);if(!w||w.n<7){an=0;band.visible=punkte.visible=false;return}
-  an=Math.min(1,an+dt*2.2);band.visible=punkte.visible=true;const SM=O('schimmer',0),TI=O('tief',.15)-.06,HO=O('hoch',1.15),WI=O('wippen',.12),GR=O('groesse',1),TE=O('tempo',1),PU=O('puls',.4),SR=O('streuung',.71);bandM.visible=SM>0;U.schimmer.value=SM;const n=w.n,ges=lauf[n-1],lang=Math.min(LANG,ges);U.zeit.value=zeit%4000;U.an.value=an;U.tag.value=tag||0;U.lang.value=ges<LANG?ges*1.35:LANG;U.px.value=o.renderer.domElement.height*.9;
+function lege(dt,weg,p,tag){zeit+=dt;if(!weg||weg.length<3)W=null;else if(!W||W.P!==weg){W=bereite(weg);neu=true;s0=0;let b=1e9;weg.forEach((q,i)=>{const d=Math.hypot(q[0]-p[0],q[2]-p[2])+Math.abs(q[1]-p[1])*2;if(d<b){b=d;s0=W.L[i]}});sAlt=null;if(band.visible===false)an=0}
+  const w=W&&lageStuetz(p);if(!w||w.n<7){an=wk=0;sAlt=null;band.visible=punkte.visible=false;return}
+  an=Math.min(1,an+dt*2.2);band.visible=punkte.visible=true;const SM=O('schimmer',0),TI=O('tief',.18)-.06,HO=O('hoch',.7),WI=O('wippen',.05),GR=O('groesse',1),TE=O('tempo',1),PU=O('puls',.4),SR=O('streuung',.58);bandM.visible=SM>0;U.schimmer.value=SM;const n=w.n,ges=lauf[n-1],lang=Math.min(LANG,ges);U.zeit.value=zeit%4000;U.an.value=an;U.tag.value=tag||0;U.lang.value=ges<LANG?ges*1.35:LANG;U.px.value=o.renderer.domElement.height*.9;U.fein.value=o.renderer.getPixelRatio();
+  const VO=Math.min(O('vorn',2.2),Math.max(.7,w.rest*.36)),EIN=Math.min(1.8,.4+w.rest*.22),AUS=Math.min(1,w.rest/9),DE=O('deckung',1),FU=O('funkeln',1);U.vorn.value=VO;
+  // Der Schwarm fliegt mit: So bleibt er vor der Figur, statt ihr entgegenzukommen
+  if(dt>0){const v=sAlt===null?0:cl((s0-sAlt)/dt,0,8);tempoW+=(v-tempoW)*Math.min(1,dt*4);sAlt=s0}
   for(let i=0;i<N1;i++){const j=Math.min(i,n-1),y=hoch(j);for(let k=0;k<3;k++){const c=(i*3+k)*3;pos[c]=pkt[j][0]+quer[j][0]*(k-1)*BREIT;pos[c+1]=y;pos[c+2]=pkt[j][2]+quer[j][1]*(k-1)*BREIT;dat[c]=k-1;dat[c+1]=w.rest-lauf[j];dat[c+2]=lauf[j]}}
   bandG.attributes.position.needsUpdate=bandG.attributes.dat.needsUpdate=true;bandG.setDrawRange(0,(n-1)*12);
-  runde=(runde+1)%4;const unten=w.rest-lang,ganz=lang+HINTEN;for(let i=0;i<NP;i++){const t=korn[i];t.u-=dt*t.v*TE;t.u=unten+(((t.u-unten)%ganz)+ganz)%ganz;const s=w.rest-t.u,f=cl((s+HINTEN)/DS,0,n-1.001),j=f|0,k=f-j,a=pkt[j],b=pkt[j+1],br=Math.min(raum[j],raum[j+1]),q=cl(t.q*Math.min(SR,br)+Math.min(.16,br*.3)*Math.sin(zeit*1.3+t.f),-br,br),qk=q-cl(q,-.28,.28);
-    // Jeder Punkt fragt reihum alle vier Bilder, ob dort Platz ist, sonst verlischt er: An Hausecken schneidet die geglättete Linie sonst in die Wand
-    if(i%4===runde||dt===0)t.ok=!!o.frei(a[0]+(b[0]-a[0])*k+quer[j][0]*qk,a[2]+(b[2]-a[2])*k+quer[j][1]*qk,a[1]);t.da=cl(t.da+(t.ok?dt*3:-dt*14),0,1);
-    pp[i*3]=a[0]+(b[0]-a[0])*k+quer[j][0]*q;pp[i*3+1]=hoch(j)*(1-k)+hoch(j+1)*k+Math.max(.02,TI+t.h*HO+WI*Math.sin(zeit*1.7+t.f));pp[i*3+2]=a[2]+(b[2]-a[2])*k+quer[j][1]*q;
-    pa[i*2]=t.da*st(cl((s+HINTEN)/4.4,0,1))*st(cl((s0+s)/.6,0,1))/* vor dem Anfang des Wegs ist nichts: dort könnte eine Wand stehen */*st(cl((lang-s)/4,0,1))*(1-PU+PU*Math.sin(zeit*t.w+t.f*3));pa[i*2+1]=t.g*GR}
+  if(dt>0)bild=Math.min(.07,Math.max(dt,bild*.95));runde=(runde+1)%4;const mitBlick=blick[0]||blick[1];
+  for(let i=0;i<NP;i++){const t=korn[i],weit=t.nah?Math.min(NAH,lang):lang,ganz=Math.max(.5,weit-VO),unten=w.rest-weit;t.u-=dt*(t.v*TE+tempoW*.85);t.u=unten+(((t.u-unten)%ganz)+ganz)%ganz;
+    const s=w.rest-t.u,f=cl((s+HINTEN)/DS,0,n-1.001),j=f|0,k=f-j,a=pkt[j],b=pkt[j+1],br=Math.min(raum[j],raum[j+1]),sm=Math.min(SR,br),q=cl(sm*(.62*Math.sin(t.u*.85+t.z*2.1+zeit*.22)+.38*t.q)+Math.min(.05,br*.2)*Math.sin(zeit*.8+t.f),-br,br),qk=q-cl(q,-.1,.1);
+    // Jeder Punkt fragt reihum alle vier Bilder, ob dort Platz ist, wo er gleich ankommt, sonst verlischt er vorher: An Hausecken schneidet die geglättete Linie sonst in die Wand.
+    // Danach bleibt er so lange dunkel, bis er sicher an der Ecke vorbei ist
+    t.zu-=dt;if(i%4===runde||dt===0||neu){const vor=dt===0?0:Math.min(1.6,(t.v*TE+tempoW)*(bild*4+.1)),m=Math.ceil(vor/.3);let zu=false;
+      for(let e=0;e<=m&&!zu;e++){const f2=cl(f+vor*e/(m||1)/DS,0,n-1.001),j2=f2|0,k2=f2-j2,c=pkt[j2],g=pkt[j2+1];zu=!o.frei(c[0]+(g[0]-c[0])*k2+quer[j2][0]*qk,c[2]+(g[2]-c[2])*k2+quer[j2][1]*qk,c[1]+(g[1]-c[1])*k2);if(!e&&br>2.2)e=Math.max(0,m-1)}
+      if(zu){t.zu=bild*4+.05;if(neu)t.da=0}t.ok=t.zu<=0}
+    const x=pp[i*3]=a[0]+(b[0]-a[0])*k+quer[j][0]*q,z=pp[i*3+2]=a[2]+(b[2]-a[2])*k+quer[j][1]*q;pp[i*3+1]=hoch(j)*(1-k)+hoch(j+1)*k+Math.max(.02,TI+HO*(.42+.3*Math.sin(t.u*.6+t.z*2.1+zeit*.17)+.28*t.h)+WI*Math.sin(zeit*.9+t.f));
+    // Nichts dicht an, neben oder hinter der Figur, vom Blick der Kamera aus gesehen
+    const dx=x-p[0],dz=z-p[2],ab1=Math.hypot(dx,dz),vd=dx*blick[0]+dz*blick[1],hinten=mitBlick?st(cl((vd-.5)/.7,0,1))*st(cl((vd/(ab1||1)-.2)/.3,0,1)):1;
+    // Wo Wände in Reichweite sind, zählt zuletzt der genaue Ort: Wer trotz Vorausschau anstößt, ist sofort weg
+    if(br<2.2&&t.da>0&&!o.frei(a[0]+(b[0]-a[0])*k+quer[j][0]*qk,a[2]+(b[2]-a[2])*k+quer[j][1]*qk,a[1]+(b[1]-a[1])*k)){t.ok=false;t.zu=.1;t.da=0}
+    t.da=cl(t.da+(t.ok?dt*3:-dt*14),0,1);const fu=FU*blitz(t);
+    pa[i*3]=Math.min(1,DE*(.5+.22*(tag||0)+.6*fu)*t.da*hinten*st(cl((ab1-VO*.9)/(EIN*.7),0,1))*st(cl((s-VO)/EIN,0,1))*st(cl((weit-s)/((t.nah?3:4)*AUS),0,1))*Math.max(fu,1-PU+PU*Math.sin(zeit*t.w+t.f*3)));pa[i*3+1]=t.g*GR;pa[i*3+2]=fu}
+  neu=false;
+  // Wink: Wer vom Weg wegschaut, sieht vor sich einen kleinen Schwarm zu der Seite ziehen, nach der es weitergeht
+  {const j=Math.min(n-1,Math.round((HINTEN+Math.min(3,w.rest))/DS)),zx=pkt[j][0]-p[0],zz=pkt[j][2]-p[2],vor=zx*blick[0]+zz*blick[1],re=zz*blick[0]-zx*blick[1],wi=Math.atan2(re,vor),weg1=mitBlick&&w.rest>1.5&&O('wink',1)>0&&Math.abs(wi)>(wk>.02?.75:.95);
+    wk=cl(wk+(weg1?dt*2.5:-dt*3),0,1);if(Math.abs(wi)<2.7)seite=wi<0?-1:1;const bogen=Math.min(1.75,Math.abs(wi));
+    for(let i=0;i<NW;i++){const t=winke[i],m=(NP+i)*3;t.t+=dt*t.v*TE;if(t.t>1)t.t-=1;const g=seite*(-.25+(bogen+.25)*st(t.t)),c=Math.cos(g),si=Math.sin(g),x=p[0]+(blick[0]*c-blick[1]*si)*t.r,z=p[2]+(blick[1]*c+blick[0]*si)*t.r;
+      if(wk>0)t.ok=!!o.frei(x,z,p[1]);pp[m]=x;pp[m+1]=p[1]+t.h+WI*Math.sin(zeit*1.7+t.f);pp[m+2]=z;const fu=FU*blitz(t);
+      pa[m]=wk<=0||!t.ok?0:Math.min(1,DE*wk*(.6+.1*(tag||0)+.5*fu)*st(cl(t.t/.2,0,1))*st(cl((1-t.t)/.25,0,1)));pa[m+1]=t.g*GR;pa[m+2]=fu}}
   punktG.attributes.position.needsUpdate=punktG.attributes.sg.needsUpdate=true}
 return{lege,band,punkte,einstellungen:o,get rest(){return W?W.ges-s0:0},get neben(){return W?abst:0}}}
 
@@ -2002,7 +2045,7 @@ const tippKnopf='<button class="btn zwei tk" data-tipp>Tipp</button>';
 $('bTipp').onclick=()=>!busy()&&tipp();
 // ---------- Goldspur: kürzester Fußweg über Straße, Treppen, Rows und Mauer ----------
 let spurAn=false;
-const SPUR=(()=>{const GS=goldspur({scene:STADT,renderer,punkte:TOUCH?150:240,frei:(x,z,y)=>!RAUM.schieb(x,z,y,.2).hit&&Math.abs(RAUM.boden(x,z,y)-y)<.05}),aus=()=>GS.lege(0,null);
+const SPUR=(()=>{const GS=goldspur({scene:STADT,renderer,punkte:TOUCH?180:200,frei:(x,z,y)=>!RAUM.schieb(x,z,y,.2).hit&&Math.abs(RAUM.boden(x,z,y)-y)<.15}),aus=()=>GS.lege(0,null);
   let fuer=null,Z=null,P=null,such=null,i=0,warte=0;const G=.7,DIR=[[1,0],[-1,0],[0,1],[0,-1],[.7071,.7071],[-.7071,.7071],[.7071,-.7071],[-.7071,-.7071]],key=(x,y,z)=>Math.round(x/G)+'|'+Math.round(z/G)+'|'+Math.round(y/1.3);
   const boden=k=>{const z=zielP(k);return[z[0],k==='muehle'?HY:0,z[2]]};
   const h=(x,y,z)=>(Math.hypot(x-Z[0],z-Z[2])+Math.abs(y-Z[1])*2)*1.1;
@@ -2241,7 +2284,7 @@ function schluss(){const n=S.weizen||6;if(Math.hypot(car.x-mp(6.1,-1.69)[0],car.
   e:{t:'Der Zimmermann sagt, das alte Rad kommt nächste Woche. Das sagt er seit März.',o:WEITER('f')},f:{t:'Solange mahlt dein Getriebe. Ich hätte noch vier Aufträge am Probekasten und acht Fliesen mit Sprüchen am Ufer. {Tot zo|bis gleich}!',o:[['Tot zo!',()=>abschluss()]]}},'a','schluss')}
 const STERNE=[['mehl','Feines Mehl gemahlen'],['erst','Getriebe beim ersten Versuch'],['vorh','Stein auf 0,1 genau vorhergesagt'],['prim','Sonderfrage zur 31 gelöst'],['prog','Bremsprogramm beim ersten Probelauf'],['ans','Probelauf richtig angesagt'],['weizen','Beim ersten Einkauf genau genug Weizen']];
 const sterneH=()=>'<ul class="sterne">'+STERNE.map(([k,t])=>'<li class="'+(S.sterne[k]?'ja':'')+'">'+t+'</li>').join('')+'</ul>';
-function abschluss(){const r=S.loes||[31,10,20,10];fenster('ende','<header><h2>Die Mühle mahlt wieder</h2></header><main><div class="stempel">DOETINCHEM<small>De vlag kan uit</small></div>'+sterneH()+'<ul class="daten"><li><span>Dein Getriebe</span><b>'+r[0]+' : '+r[1]+' und '+r[2]+' : '+r[3]+'</b></li><li><span>Die Rechnung</span><b>'+GETR.quot(r[0],r[1])+' · '+GETR.quot(r[2],r[3])+' = 6,2</b></li><li><span>Versuche am Getriebe</span><b>'+S.versuche+'</b></li><li><span>Fliesen gefunden</span><b>'+fliesenN()+' von 8</b></li></ul><p>Der Abend gehört dir: Am Probekasten liegen Sannes Aufträge, am Ufer stehen Fliesen mit Sprüchen, und das gelbe Fahrrad darfst du behalten. Bis morgen.</p></main><footer><button class="btn" id="eW" data-start>In Doetinchem bleiben</button></footer>',{zu:()=>bleib()});
+function abschluss(){const r=S.loes||[31,10,20,10];fenster('ende','<header><h2>Die Mühle mahlt wieder</h2></header><main><div class="stempel">DOETINCHEM<small>De vlag kan uit</small></div>'+sterneH()+'<ul class="daten"><li><span>Dein Getriebe</span><b>'+r[0]+' : '+r[1]+' und '+r[2]+' : '+r[3]+'</b></li><li><span>Die Rechnung</span><b>'+GETR.quot(r[0],r[1])+' · '+GETR.quot(r[2],r[3])+' = 6,2</b></li><li><span>Versuche am Getriebe</span><b>'+S.versuche+'</b></li><li><span>Fliesen gefunden</span><b>'+fliesenN()+' von 8</b></li></ul><p>Der Abend gehört dir: Am Probekasten liegen Sannes Aufträge, am Ufer stehen Fliesen mit Sprüchen, und das gelbe Fahrrad darfst du behalten. Bis morgen.</p></main><footer><button class="btn" id="eW" data-start>In Doetinchem bleiben</button></footer>',{zu:()=>bleib()});heimKnopf($('eW'),()=>{closeOv();merke()},1);
   $('eW').onclick=()=>closeOv();const bleib=()=>{S.phase=6;save();abend(ABENDFREI);plaetze();zeigUI();rede('Sanne','Nimm dir einen Pfannkuchen. Die Leiter führt wieder nach unten.',6)}}
 // ---------- Sannes Aufträge am Probekasten (nach dem Schluss) ----------
 const genau=u=>dz(u,3)+'-⁠mal';
@@ -2312,7 +2355,7 @@ let nahO=null;function sucheOrt(){if(car.innen&&!drinnen&&(performance.now()-rei
 function act(){if(nahO&&!busy()){sfx.init();nahO.f()}}
 // ---------- Menü ----------
 function menu(){const t=S.ton;fenster('menu','<header><h2>Pause</h2><button class="btn zwei" id="mZ" data-zu>Weiterspielen</button></header><main><div class="liste"><button class="btn zwei" id="mT">Ton: '+(t?'an':'aus')+'</button><label>Grafik <select id="mG">'+[['auto','Automatisch'],['hoch','Hoch'],['mittel','Mittel'],['niedrig','Niedrig']].map(o=>'<option value="'+o[0]+'"'+(S.grafik===o[0]?' selected':'')+'>'+o[1]+'</option>').join('')+'</select></label><button class="btn zwei" id="mE">Festgesteckt? Zurück vor die Mühle</button><button class="btn zwei" id="mV">Spiel verlassen (dein Stand bleibt)</button><button class="btn zwei" id="mN">Von vorn beginnen</button></div><p>Fliesen mit Sprüchen: '+fliesenN()+' von 8</p><details><summary>Quellen und was erfunden ist</summary><p>Straßen, Ufer und Gebäudeumrisse: © OpenStreetMap-Mitwirkende, über Overture Maps (ODbL). Die Walmolen gibt es wirklich, sie mahlt mit einer Übersetzung von 1 : 6,2, und die Flagge draußen heißt dort: geöffnet. Die Uferwiese De Bleek, den Steg an der Oude IJssel und die Klappbrücke gibt es auch. Die acht Redensarten auf den Fliesen sind echte niederländische Redensarten.</p><p>Erfunden sind alle Personen, der Pfannkuchenabend, das fehlende Zahnrad und das gedruckte Getriebe, die Zähnezahlen, das Zählbuch, die Katze, die Lichtschranke mit der automatischen Bremse, die Grenze von 100 Umdrehungen, das Innere der Mühle, das Boot am Steg, das Lastenrad mit dem Drucker, das gelbe Leihfahrrad, die Flagge als Tischdecke und die Fliesen selbst.</p></details></main>',{k:'schmal'});zuKnopf();
-  $('mT').onclick=()=>{sfx.ton(S.ton?0:1);menu()};$('mG').onchange=e=>GR.wahl(e.target.value);$('mE').onclick=()=>{closeOv();if(car.rad)absteigen();if(car.innen)verlasse();const p=mp(20.5,.3);setze(p[0],0,p[1],TH(p,MC))};$('mV').onclick=()=>{closeOv();merke();titel()};
+  $('mT').onclick=()=>{sfx.ton(S.ton?0:1);menu()};$('mG').onchange=e=>GR.wahl(e.target.value);$('mE').onclick=()=>{closeOv();if(car.rad)absteigen();if(car.innen)verlasse();const p=mp(20.5,.3);setze(p[0],0,p[1],TH(p,MC))};$('mV').onclick=()=>{closeOv();merke();titel()};heimKnopf($('mV'),()=>{closeOv();merke()});
   $('mN').onclick=()=>{fenster('sicher','<header><h2>Wirklich von vorn?</h2></header><main><p>Alles, was du in Doetinchem erreicht hast, wird gelöscht.</p></main><footer><button class="btn zwei" id="nJ">Löschen und neu anfangen</button><button class="btn" data-zu data-start>Behalten</button></footer>',{k:'schmal'});zuKnopf();
     $('nJ').onclick=()=>{const g=S.grafik,q=S.ton;S=S0();S.grafik=g;S.ton=q;save();closeOv();car.rad=false;if(car.innen)verlasse();RAETSEL.neu();abend(0);hint=null;spurAn=false;angeboten.clear();for(const k in tippStufe)delete tippStufe[k];for(const k in MERK)delete MERK[k];radStell();plaetze();titel()}}}
 // ---------- Anzeige ----------

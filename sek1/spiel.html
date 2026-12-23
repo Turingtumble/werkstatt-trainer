@@ -31,6 +31,10 @@ dialog div{display:flex;flex-wrap:wrap;gap:10px}
 dialog button,.panne button{min-height:44px;padding:0 16px;border:1px solid #35495a;border-radius:10px;background:#1b2e3c;color:var(--text);font:inherit;font-weight:650;cursor:pointer}
 dialog button.haupt,.panne button{background:var(--accent);border-color:var(--accent);color:#1d1503}
 dialog button:focus-visible,.panne button:focus-visible{outline:2px solid var(--text);outline-offset:2px}
+#hinweis.reise{z-index:2;background:#0b141b;color:var(--text);font-size:18px;gap:14px;overflow:hidden}
+#hinweis.reise span{font-size:56px;line-height:1.2;animation:reise 5s linear infinite}
+@keyframes reise{0%{transform:translateX(-60vw)}100%{transform:translateX(60vw)}}
+@media (prefers-reduced-motion:reduce){#hinweis.reise span{animation:none}}
 @media (max-width:520px){.lang{display:none}}
 </style>
 </head>
@@ -50,15 +54,33 @@ document.write('<script src="studio/liste.js?' + Date.now() + '"><\/script>');
 document.write('<script src="studio/stand.js?' + Date.now() + '"><\/script>');
 </script>
 <script>
-const id = new URLSearchParams(location.search).get('s');
-const spiel = STUDIO.spiele.find(s => s.id === id);
+const angabe = new URLSearchParams(location.search), id = angabe.get('s');
+const eintrag = k => STUDIO.spiele.find(s => s.id === k), spiel = eintrag(id);
 const buehne = document.getElementById('buehne');
 const $ = i => document.getElementById(i);
-let rahmen = null, uhr = 0, gespielt = false; // gespielt: Im Spiel wurde schon getippt oder eine Taste gedrückt
+
+// ---------- Reisen: Vom Schulgelände in eine Mission und zurück (Felder von, ruck und reise in studio/liste.js)
+// heim: Von dort ist man losgefahren. Ohne gültiges „von“ (Kachel, QR-Code) führt der Rückweg wie immer ins Studio.
+const heim = spiel && (spiel.von || []).includes(angabe.get('von')) ? eintrag(angabe.get('von')) : null;
+const adresse = (ziel, von) => 'spiel.html?s=' + ziel.id + (von ? '&von=' + von : '');
+const heimweg = heim ? adresse(heim, (heim.von || [])[0]) + '#rueck=' + spiel.id : spiel && spiel.versteckt ? './?alle' : './';
+// Woher man gerade zurückkommt. Das Spiel erfährt es über #rueck=… in seiner Adresse; mit ?… müsste der Browser die ganze Datei neu holen.
+let rueck = (/^#rueck=(\w+)$/.exec(location.hash) || [])[1]; if (!spiel || !eintrag(rueck) || !(eintrag(rueck).von || []).includes(spiel.id)) rueck = '';
+if (/^#rueck=/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
+if (spiel) {
+  const ziele = STUDIO.spiele.filter(s => (s.von || []).includes(spiel.id));
+  if (ziele.length) window.SEK1_ZIELE = {
+    v: 1, liste: Object.fromEntries(ziele.map(s => [s.id, { name: s.name, thema: s.thema }])),
+    oeffne(k) { const z = ziele.find(s => s.id === k); if (z) location.assign(adresse(z, spiel.id)); return !!z },
+  };
+  if (heim) { window.SEK1_HEIM = () => location.assign(heimweg); window.SEK1_HEIM.text = 'Zurück ' + heim.ruck.replace(/^./, b => b.toLowerCase()) }
+}
+let ersterStart = true, rahmen = null, uhr = 0, gespielt = false; // gespielt: Im Spiel wurde schon getippt oder eine Taste gedrückt
 function lade() {
   gespielt = false;
   buehne.querySelectorAll('iframe').forEach(f => f.remove());
-  const f = document.createElement('iframe');
+  const f = document.createElement('iframe'), h = $('hinweis');
+  if (ersterStart && spiel.reise && (heim || rueck)) { h.className = 'reise'; h.innerHTML = '<span aria-hidden="true"></span><div></div>'; h.firstChild.textContent = spiel.reise.bild; h.lastChild.textContent = spiel.reise.text }
   f.title = spiel.name; f.allow = 'accelerometer; gyroscope; gamepad; fullscreen; autoplay';
   clearTimeout(uhr); uhr = setTimeout(() => melde('Das Spiel lädt ungewöhnlich lange.', 'Vielleicht ist das WLAN gerade langsam. Du kannst noch warten oder neu laden.'), 15000);
   f.onload = () => {
@@ -68,12 +90,13 @@ function lade() {
     if (!da) return melde('Das Spiel konnte nicht geladen werden.', 'Prüfe die Internetverbindung und lade dann neu.');
     $('hinweis').className = $('hinweis').textContent = ''; f.contentWindow.focus(); belausche(f);
   };
-  f.src = spiel.datei + (window.STAND && STAND[spiel.datei] ? '?v=' + STAND[spiel.datei] : ''); buehne.appendChild(f); rahmen = f; merke(true);
+  f.src = spiel.datei + (window.STAND && STAND[spiel.datei] ? '?v=' + STAND[spiel.datei] : '') + (ersterStart && rueck ? '#rueck=' + rueck : ''); ersterStart = false; buehne.appendChild(f); rahmen = f; merke(true);
 }
 // Hinweis über dem Spiel, wenn etwas nicht klappt. ja: was der Knopf tut
 function melde(titel, text, knopf = 'Neu laden', ja = lade) {
   const h = $('hinweis'); h.className = 'panne'; h.innerHTML = '<div><h2></h2><p></p><button type="button"></button><p><a href="./">Zur Übersicht</a></p></div>';
   h.querySelector('h2').textContent = titel; h.querySelector('p').textContent = text;
+  if (heim) { h.querySelector('a').href = heimweg; h.querySelector('a').textContent = heim.ruck }
   const k = h.querySelector('button'); k.textContent = knopf; k.onclick = () => { h.className = ''; h.textContent = 'Lädt …'; ja() };
 }
 // Geht einem Handy der Speicher aus, lädt es die Seite von selbst neu, ohne etwas zu sagen. Daran zu erkennen, dass das Spiel offen war und die Seite nie verlassen wurde.
@@ -127,12 +150,12 @@ if (spiel) {
   document.title = spiel.name + ' · Beta-Test-Studio';
   document.getElementById('titel').textContent = spiel.name;
   try { localStorage.removeItem('sek1-studio') } catch (e) { } // frühere Marke „angespielt“
-  if (spiel.versteckt) document.getElementById('zurueck').href = './?alle';
+  $('zurueck').href = heimweg; if (heim) $('zurueck').textContent = '← ' + heim.ruck;
   $('zurueck').onclick = e => {
     // Nicht noch einmal fragen, wenn das Spiel selbst den Verweis auslöst (z. B. „Zurück zur Schule“ auf dem Mond)
     // Steht das Spiel auf seiner Endtafel (body data-fertig="1"), geht nichts mehr verloren
     if (!gespielt || zuEnde() || !e.isTrusted || e.ctrlKey || e.metaKey || e.shiftKey) return;
-    e.preventDefault(); frage('Spiel verlassen?', GESPEICHERT, 'Zum Studio', () => location.assign($('zurueck').href));
+    e.preventDefault(); frage('Spiel verlassen?', GESPEICHERT, heim ? heim.ruck : 'Zum Studio', () => location.assign($('zurueck').href));
   };
   $('neu').onclick = () => gespielt ? frage('Spiel neu laden?', GESPEICHERT, 'Neu laden', lade) : lade();
   if (spiel.menue) {
