@@ -117,6 +117,7 @@ button.pk:hover{border-color:#d99a00}
 details{margin:0 0 10px}summary{cursor:pointer;font-weight:700;color:#1d4fa8;padding:6px 0}
 body.touch #tRenn{bottom:calc(30px + env(safe-area-inset-bottom))}body.touch #joy{bottom:calc(24px + env(safe-area-inset-bottom))}
 @media (max-width:760px){.planm,.kartm{grid-template-columns:1fr}.kartm canvas{max-height:56vh}#links{top:calc(20px + var(--zh,42px) + env(safe-area-inset-top));flex-direction:row}#messen,#bTipp{font-size:14px;padding:9px 11px}#ziel{left:12px;transform:none;top:calc(12px + env(safe-area-inset-top));max-width:calc(100vw - 160px)}.filmb{grid-template-columns:repeat(2,1fr)}.gross{font-size:17px}.strassen{width:100%}}
+@media (max-height:400px){#tRenn{right:calc(126px + env(safe-area-inset-right))}}
 @media (max-height:520px){#ovc header{padding:7px 14px}.planm canvas{max-height:52vh;object-fit:contain}.gross{font-size:16px}.talk main{padding:8px 14px!important}body.touch #mini{width:96px;height:96px}body.touch #knoepfe{top:calc(114px + env(safe-area-inset-top));width:96px;gap:5px}#knoepfe button{padding:7px 2px;font-size:13px}#skip{top:calc(10vh + 6px)}}
 #skip{background:rgba(8,11,30,.78);border-color:rgba(255,255,255,.6)}
 #film{background:rgba(8,11,30,.78);border-radius:10px;padding:7px 12px}
@@ -1511,11 +1512,14 @@ let zielNeu=false,ruhe=0,nochmal=false,schritt='';const angeboten=new Set();
 // Tasche: Was habe ich schon, was fehlt? Steht immer unter dem Auftrag
 const tasche=()=>S.phase<1||S.phase>2?'':'<span class="tasche">'+[['Fässer',S.faesser===2],['Deck',!!S.boden],['Gewichte '+gewogenN()+'/5',gewogenN()===5]].map(([n,k])=>'<i'+(k?' class="da"':'')+'>'+(k?'✓ ':'')+n+'</i>').join('')+'</span>';
 let zielAlt='',tascheAlt='';function zeigAuftrag(){const a=auftrag(),z=$('ziel'),b=tasche();if(zielAlt!==a.t||tascheAlt!==b){if(zielAlt!==a.t)zielNeu=!!a.t;zielAlt=a.t;tascheAlt=b;z.innerHTML=a.t+b}$('hud').style.setProperty('--zh',z.offsetHeight+'px')}
+const spurSelbst=new Set();
 function hilfeTakt(dt){if(!spielt()||busy())return;
   if(hint&&NACHR.some(n=>n.ziel===hint&&n.fertig()))hint=null;
   const k=[S.phase,S.faesser,S.frosch?1:0,S.boden,gewogenN(),mess===null?0:1].join();if(k!==schritt){schritt=k;ruhe=0;nochmal=false}
   if(zielNeu){zielNeu=false;leuchte($('ziel'));const a=auftrag();if(a.el&&(a.el!=='bHandy'||neu()))leuchte($(a.el))}
   if(S.phase>2)return;ruhe+=dt;
+  // Die Goldspur kommt von selbst: am Anfang nach 12, später nach 45 Sekunden ohne Fortschritt, je Schritt einmal
+  if(!spurAn&&mess===null&&!spurSelbst.has(schritt)&&ruhe>(S.phase?45:12)){const q=TIPPS[offeneTipps()[0]];spurSelbst.add(schritt);if(q&&q.spur){hint=q.spur;spurAn=true;rede('','Folge der Goldspur, wenn du nicht weißt, wohin.',5)}}
   if(ruhe>70&&!nochmal){nochmal=true;leuchte($('ziel'))}
   if(ruhe>150&&!angeboten.has(schritt)){angeboten.add(schritt);leuchte($('bTipp'));rede('Núria','Hängst du fest? Unter „Tipp“ habe ich dir was aufgeschrieben. Für alle Fälle.',6)}}
 // ---------- Tipps ----------
