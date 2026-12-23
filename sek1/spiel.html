@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Beta-Test-Studio</title>
+<title>Schichtwechsel</title>
 <style>
 :root{--bar:#12202b;--text:#eef3f6;--muted:#a9bac6;--accent:#ffb84d}
 *{box-sizing:border-box}
@@ -48,6 +48,31 @@ dialog button:focus-visible,.panne button:focus-visible{outline:2px solid var(--
 </header>
 <main id="buehne"><div id="hinweis">Lädt …</div></main>
 <dialog id="frage"><h2 id="fTitel"></h2><p id="fText"></p><div><button type="button" class="haupt" id="fBleib">Weiterspielen</button><button type="button" id="fJa"></button></div></dialog>
+<script>
+// ---------- Einladungslink für die KI-Tutoren: spiel.html?s=schule#tutoren=NAME.KENNUNG.TOKEN,… (Absprache mit Factory Sim, 23.12.2026)
+// Die Seite ist öffentlich, darum stehen die Adressen nur im Link und danach auf diesem Gerät, nie in einer Datei. Läuft vor allem anderen, damit die Adresszeile sofort wieder sauber ist.
+(() => {
+  const ZIEL = { lina: 'sek1-tutor', kaya: 'factorysim-tutor-kaya', jonas: 'factorysim-tutor-jonas', st: 'factorysim-tutor-st' };
+  // Nur unsere vier Assistenten: Prüfsumme (FNV-1a) der Kennung. Wer in fobizz einen Assistenten neu anlegt, braucht hier eine neue Zahl.
+  const SUMME = { lina: 1080775314, kaya: 3871924591, jonas: 547823682, st: 1499100816 };
+  const summe = t => { let h = 2166136261; for (const z of t) h = Math.imul(h ^ z.charCodeAt(0), 16777619) >>> 0; return h };
+  const GUT = /^(lina|kaya|jonas|st)\.([0-9a-f-]{36})\.([0-9a-f]{32})$/;
+  const lies = () => {
+    const teile = location.hash.slice(1).split('&'), t = teile.find(x => x.startsWith('tutoren=')); if (t === undefined) return 0;
+    let n = 0;
+    for (const x of t.slice(8).replace(/%2C/gi, ',').replace(/(?:%[0-9a-f]{2}|[^A-Za-z0-9])+$/i, '').split(',')) { // Satzzeichen am Ende hängt manche App mit an
+      const m = GUT.exec(x); if (!m || summe(m[2]) !== SUMME[m[1]]) continue;
+      try { if (localStorage.getItem(ZIEL[m[1]]) === 'off') continue; localStorage.setItem(ZIEL[m[1]], 'https://app.fobizz.com/ai/chats/public_assistants/' + m[2] + '?token=' + m[3]); n++ } catch (e) { } // off: Die Lehrkraft hat den Tutor hier ausgeblendet
+    }
+    const rest = teile.filter(x => x && !x.startsWith('tutoren=')).join('&');
+    history.replaceState(history.state, '', location.pathname + location.search + (rest ? '#' + rest : ''));
+    return n;
+  };
+  window.SEK1_TUTOREN = lies();
+  // Link in einen schon offenen Tab eingefügt: Der Browser lädt dann nicht neu. Wir auch nicht, das laufende Spiel bleibt, wie es ist: Die Spiele lesen die Adresse erst, wenn jemand den Tutor ruft.
+  addEventListener('hashchange', () => { if (lies()) zeigeTutoren() });
+})();
+</script>
 <script>
 // Immer frisch laden: Mit einer alten Liste aus dem Zwischenspeicher fehlen neue Spiele
 document.write('<script src="studio/liste.js?' + Date.now() + '"><\/script>');
@@ -180,9 +205,11 @@ function frage(titel, text, ja, tun) {
   $('frage').showModal();
 }
 const GESPEICHERT = 'Eine laufende Runde endet. Was schon gespeichert ist, bleibt auf diesem Gerät.';
+const zeigeTutoren = () => { if (!spiel) return; $('titel').textContent = '✓ KI-Tutoren bereit'; setTimeout(() => { if (!$('titel').classList.contains('esc')) $('titel').textContent = spiel.name }, 6000) };
 if (spiel) {
-  document.title = spiel.name + ' · Beta-Test-Studio';
+  document.title = spiel.name + ' · Schichtwechsel';
   document.getElementById('titel').textContent = spiel.name;
+  if (window.SEK1_TUTOREN) zeigeTutoren();
   try { localStorage.removeItem('sek1-studio') } catch (e) { } // frühere Marke „angespielt“
   $('zurueck').href = heimweg; if (heim) $('zurueck').textContent = '← ' + heim.ruck;
   $('zurueck').onclick = e => {
