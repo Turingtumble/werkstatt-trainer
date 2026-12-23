@@ -10,20 +10,25 @@
    Unsere Schlüssel beginnen absichtlich nicht mit fsim: „Spiel von vorne beginnen“ soll die Einladung nicht löschen. */
 (function () {
   var ZIEL = { kaya: 'factorysim-tutor-kaya', jonas: 'factorysim-tutor-jonas', st: 'factorysim-tutor-st', lina: 'sek1-tutor' };
-  var H = 'https://app.fobizz.com/ai/chats/public_assistants/', ADR = /^https:\/\/app\.fobizz\.com\/ai\/chats\/public_assistants\/[0-9a-f-]{36}\?token=[A-Za-z0-9_-]{16,128}$/;
+  var H = 'https://app.fobizz.com/ai/chats/public_assistants/', ADR = /^https:\/\/app\.fobizz\.com\/ai\/chats\/public_assistants\/[0-9a-f-]{36}\?token=[0-9a-f]{32}$/;
+  /* Prüfsummen der Kennungen: Nur diese Assistenten passen hinein, ein fremder Link kann sie nicht austauschen. Neue Kennung: neue Prüfsumme (einladungslink.py zeigt sie an). Lina prüft Sek 1 selbst. */
+  var SUMME = { kaya: 3871924591, jonas: 547823682, st: 1499100816 };
+  function summe(t) { for (var h = 2166136261, i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 16777619) >>> 0; return h }
+  function passt(n, u) { return ADR.test(u) && (!SUMME[n] || SUMME[n] === summe(u.slice(H.length, H.length + 36))) }
   var m = /(?:^#|&)tutoren=([^&]*)/.exec(location.hash), jetzt = {}, gut = 0, schlecht = 0, zu = 0, hat = Object.prototype.hasOwnProperty;
   function lies(k) { try { return localStorage.getItem(k) || '' } catch (e) { return '' } }
   if (m) {
-    m[1].replace(/%2C/gi, ',').split(',').forEach(function (x) {
+    m[1].replace(/%2C/gi, ',').replace(/(?:%[0-9a-f]{2}|[^A-Za-z0-9])+$/i, '')   /* Satzzeichen, die ein Mailprogramm anhängt */
+      .split(',').forEach(function (x) {
       var p = x.split('.'), n = p[0], u = H + p[1] + '?token=' + p[2]; if (!hat.call(ZIEL, n)) return;
-      if (p.length !== 3 || !ADR.test(u)) { schlecht++; return }
+      if (p.length !== 3 || !passt(n, u)) { schlecht++; return }
       gut++; if (lies(ZIEL[n]) === 'off') return;   /* auf diesem Gerät ausgeblendet: bleibt so */
       try { localStorage.setItem(ZIEL[n], u); jetzt[n] = u } catch (e) { zu++ }
     });
     var rest = location.hash.slice(1).split('&').filter(function (x) { return x && x.indexOf('tutoren=') !== 0 }).join('&');
     try { history.replaceState(history.state, '', location.pathname + location.search + (rest ? '#' + rest : '')) } catch (e) { }
   }
-  function adr(n) { var u = jetzt[n] || lies(ZIEL[n]); return ADR.test(u) ? u : '' }
+  function adr(n) { var u = jetzt[n] || lies(ZIEL[n]); return passt(n, u) ? u : '' }
   /* Link in einem Tab geöffnet, in dem die Seite schon offen ist: Der Browser lädt dann nicht neu */
   addEventListener('hashchange', function () { if (/(?:^#|&)tutoren=/.test(location.hash)) location.reload() });
   window.FSIM_EINLADUNG = { kaya: adr('kaya'), jonas: adr('jonas'), st: adr('st'), neu: !m ? '' : zu ? 'nurjetzt' : schlecht || !gut ? 'kaputt' : 'ok' };
@@ -39,7 +44,7 @@ a.b small{display:block;font-weight:500;font-size:14px;color:#56606c}a.b.empf{ou
 <p class="ein" id="ein" hidden></p>
 <a class="b" id="pc" href="pc.html">💻 Am PC oder Laptop spielen<small>Maus und Tastatur, großer Bildschirm</small></a>
 <a class="b" id="ios" href="ios.html">📱 Am iPad oder Tablet ausprobieren (Test)<small>Kann ruckeln oder abbrechen</small></a>
-<p class="f">Dein Spielstand und dein Spielname bleiben in diesem Browser auf diesem Gerät. Ein Spitzname genügt. Das Spiel sendet nichts davon.<span id="ki" hidden> Fragst du einen KI-Tutor, öffnet sich fobizz. Schreib dort keine persönlichen Daten hinein.</span><br>Die Seite liegt bei GitHub Pages. GitHub sieht beim Aufruf die Internetadresse deines Anschlusses.<br><a href="lizenz/LICENSE-CONTENT.txt">Lizenzen</a> · <a href="lizenz/THIRD-PARTY-NOTICES.txt">Fremdkomponenten</a> · Version 2026-12-23zz85</p>
+<p class="f">Dein Spielstand und dein Spielname bleiben in diesem Browser auf diesem Gerät. Ein Spitzname genügt. Das Spiel sendet nichts davon.<span id="ki" hidden> Fragst du einen KI-Tutor, öffnet sich fobizz. Schreib dort keine persönlichen Daten hinein.</span><br>Die Seite liegt bei GitHub Pages. GitHub sieht beim Aufruf die Internetadresse deines Anschlusses.<br><a href="lizenz/LICENSE-CONTENT.txt">Lizenzen</a> · <a href="lizenz/THIRD-PARTY-NOTICES.txt">Fremdkomponenten</a> · Version 2026-12-24zz86</p>
 </main><script>
 (function () {
   // Erlaubte Zusätze der Adresse an das Spiel weiterreichen, alles andere fällt weg
