@@ -1733,6 +1733,7 @@ function funkAfterRace(T,laps,sm,DL,fin){if(!(S.funk&&S.funk.aktiv)||!window.Sek
    Für 3D gilt: x → X, y → Z, Höhe → Y. */
 const has3D=()=>typeof THREE!=='undefined';const PCB=true,TB=matchMedia('(pointer:coarse)').matches;
 // ================= Leistung: automatische Qualitätsstufe für die 3D-Spiele von Sek 1 =================
+// Fassung 2 (23.12.2026)
 // Einbau (nach renderer, scene, camera und Licht, vor dem ersten Bild):
 //   const LEISTUNG = Leistung({ name: 'chester', renderer, scene, camera });   // scene darf auch () => scene sein, wenn sie wechselt
 // Mehr ist nicht nötig: Der Baustein misst selbst, wie schnell die Bilder kommen, und stellt drei Regler:
@@ -1741,17 +1742,19 @@ const has3D=()=>typeof THREE!=='undefined';const PCB=true,TB=matchMedia('(pointe
 //   sicht    Sichtweite, der Nebel rückt mit heran (nur wenn es wirklich ruckelt)
 // Er merkt, wenn ein Regler nichts bringt (z. B. Stromsparmodus des iPads mit festen 30 Bildern), und stellt ihn zurück.
 // Weitere Angaben: dprMax (1.5 am Tablet, sonst 2), dprMin (1 bei feinem Bildschirm, sonst 0.7), zusatz: [stufe => …] eigene Regler des Spiels (0 = volle Qualität, 1, 2),
-//   sicht: false schaltet die Sichtweite ab, nachGroesse: () => … wird nach jeder neuen Auflösung aufgerufen.
+//   sicht: false schaltet die Sichtweite ab, schatten: false lässt die Schatten in Ruhe, schatten: 1 erlaubt höchstens jedes 2. Bild
+//   (für Spiele mit schnellen Figuren oder Fahrzeugen, sonst hinkt deren Schatten sichtbar nach), nachGroesse: () => … wird nach jeder neuen Auflösung aufgerufen.
 // Danach setzt nur noch dieser Baustein renderer.setPixelRatio. Grafikmenü: LEISTUNG.fest('hoch'|'mittel'|'niedrig') oder LEISTUNG.auto().
 function Leistung(o) {
   const R = o.renderer, szeneJetzt = () => typeof o.scene === 'function' ? o.scene() : o.scene, SP = 'sek1-leistung', name = o.name || 'spiel';
   const DPR = Math.min(window.devicePixelRatio || 1, o.dprMax || (matchMedia('(pointer:coarse)').matches ? 1.5 : 2)), MIN = Math.min(DPR, o.dprMin || (DPR > 1.3 ? 1 : DPR * 0.7));
   const AUFL = [1, 0.85, 0.72, 0.6, 0.5].map(f => Math.max(MIN, DPR * f)).filter((v, i, a) => !i || a[i - 1] - v > 0.04);
-  const GUT = DPR > 1.3 ? Math.min(MIN * 1.3, DPR) : DPR * 0.85;          // bis hierher fällt die Auflösung kaum auf
+  const GUT = DPR > 1.3 ? Math.min(MIN * 1.3, DPR * 0.72) : DPR * 0.85;         // bis hierher fällt die Auflösung kaum auf
   const SCHATTEN = [1, 2, 3, 4], SICHT = [1, 0.8, 0.65, 0.5];
+  const schattenMax = R.shadowMap && R.shadowMap.enabled && o.schatten !== false ? (typeof o.schatten === 'number' ? Math.max(0, Math.min(3, o.schatten | 0)) : 3) : 0;
   const REGLER = {
     aufl: { n: AUFL.length - 1, sanft: Math.max(0, AUFL.filter(v => v >= GUT - 0.01).length - 1) },
-    schatten: { n: R.shadowMap && R.shadowMap.enabled ? 3 : 0, sanft: 1 },
+    schatten: { n: schattenMax, sanft: Math.min(1, schattenMax) },
     sicht: { n: o.sicht !== false && o.camera && (typeof o.scene === 'function' || o.scene && o.scene.fog) ? 3 : 0, sanft: 0 },
   };
   (o.zusatz || []).forEach((f, i) => { REGLER['zusatz' + i] = { n: 2, sanft: 1, setz: f } });
@@ -1797,27 +1800,34 @@ function Leistung(o) {
   }
 
   // ---------- Entscheiden ----------
-  let schlecht = 0, gut = 0, probe = null, hochProbe = null, wartHoch = 0, wartZeit = 60, takt = 0, deckel = 0, deckelBis = 0, basis = 0, gegen = null; const tot = {};
+  let schlecht = 0, gut = 0, probe = null, hochProbe = null, takt = 0, beste = 0, deckel = 0, deckelBis = 0, basis = 0, basisAlt = 0, gegen = null, gegenAb = 0, gegenRuhe = 80, deckelRuhe = 80, neuAb = 0, neuRuhe = 80;
+  const tot = {}, hochAb = {}, hochRuhe = {}, hochWann = {};       // je Regler: bis wann er nicht weiter herunter bzw. nicht wieder herauf darf (in Runden)
   const frei = (k, hart) => REGLER[k].n && st[k] < (hart ? REGLER[k].n : REGLER[k].sanft) && !(tot[k] > takt);
   function waehle(hart) {
     const rest = Object.keys(REGLER).filter(k => k.startsWith('zusatz'));
     const reihe = rechen > 0.6 * 1000 / fps ? ['schatten', ...rest, 'sicht', 'aufl'] : st.aufl < 2 ? ['aufl', 'schatten', ...rest, 'sicht'] : ['schatten', 'aufl', ...rest, 'sicht'];
     return reihe.find(k => frei(k, false)) || (hart && reihe.find(k => frei(k, true))) || null;
   }
-  // Kein Regler hilft weiter: Hat das Herunterschalten überhaupt etwas gebracht? Wenn nicht, volle Qualität und zwei Minuten Ruhe.
+  // Kein Regler hilft weiter: Hat das Herunterschalten überhaupt etwas gebracht? Wenn nicht, volle Qualität.
+  // Der Vergleichswert gilt nur zwei Minuten. Ist er älter oder stammt die Stufe vom letzten Mal, wird einmal mit voller Qualität gegengeprüft, danach immer seltener.
   function amEnde() {
-    probe = null; deckel = fps; deckelBis = takt + 80;
+    probe = null; deckel = fps; deckelBis = takt + deckelRuhe; deckelRuhe = Math.min(640, deckelRuhe * 2);   // zwei Minuten Ruhe, dann immer länger
     if (Object.values(st).every(v => !v)) return;
-    if (basis) { if (fps < basis * 1.12) { for (const r in st) stelle(r, 0); merke() } return }
-    gegen = { st: Object.assign({}, st), fps }; for (const r in st) stelle(r, 0); sperre = 0.8;   // Stufe stammt vom letzten Mal: einmal gegenprüfen
+    if (basis && takt - basisAlt < 80) { if (fps < basis * 1.12) { deckel = basis; for (const r in st) { stelle(r, 0); tot[r] = deckelBis } merke() } return }
+    if (takt < gegenAb) return;
+    gegen = { st: Object.assign({}, st), fps }; for (const r in st) stelle(r, 0); sperre = 0.8;
   }
+  function warteHoch(k) { const w = hochRuhe[k] || 40; hochAb[k] = takt + w; hochRuhe[k] = Math.min(400, w * 2) }
   function urteil() {
     takt++;                                         // eine Runde = 1,5 s Messung
-    if (gegen) { basis = fps; if (fps < gegen.fps * 0.92) for (const r in st) stelle(r, gegen.st[r]); gegen = null; sperre = 0.8; merke(); return }
-    if (deckel) { if (takt < deckelBis && fps > deckel * 0.85) return; deckel = 0 }
+    beste = Math.max(fps, beste * 0.998);           // was dieses Gerät schafft (60, 50 oder weniger Bilder je Sekunde)
+    if (gegen) { basis = fps; basisAlt = takt; if (fps < gegen.fps * 0.92) { for (const r in st) stelle(r, gegen.st[r]) } else { deckel = fps; for (const r in st) tot[r] = deckelBis } gegenAb = takt + gegenRuhe; gegenRuhe = Math.min(640, gegenRuhe * 2); gegen = null; sperre = 0.8; merke(); return }
+    if (deckel) { if (takt < deckelBis && fps > deckel * 0.85 && fps < deckel * 1.25) return;
+      if (takt < deckelBis && takt >= neuAb) { deckelRuhe = 80; for (const k in tot) delete tot[k]; neuAb = takt + neuRuhe; neuRuhe = Math.min(640, neuRuhe * 2) }   // die Lage hat sich geändert: alle Regler neu versuchen
+      if (fps >= deckel * 1.25) basis = 0; deckel = 0 }
     // Hat der letzte Schritt nach oben geschadet? Dann zurück und länger warten.
     if (hochProbe) {
-      if (fps < 48) { stelle(hochProbe, st[hochProbe] + 1); wartHoch = takt + wartZeit / 1.5; wartZeit = Math.min(600, wartZeit * 2); hochProbe = null; sperre = 0.8; gut = schlecht = 0; merke(); return }
+      if (fps < 48) { stelle(hochProbe, st[hochProbe] + 1); warteHoch(hochProbe); hochProbe = null; sperre = 0.8; gut = schlecht = 0; merke(); return }
       if (++gut >= 3) { hochProbe = null; gut = 0; merke() } return;
     }
     // Zwei Schritte am selben Regler (wenn es stark ruckelt: alle) ohne Wirkung: Der Regler ist nicht die Bremse, also zurück.
@@ -1830,13 +1840,18 @@ function Leistung(o) {
       gut = 0; if (++schlecht < 2 && !probe && fps >= 18) return;  // ein einzelner Hänger zählt nicht
       const k = waehle(fps < 28);
       if (!k) { amEnde(); return }
-      if (Object.values(st).every(v => !v)) basis = fps;
+      if (Object.values(st).every(v => !v)) { basis = fps; basisAlt = takt }
+      if (takt - hochWann[k] < 60) warteHoch(k);     // gerade erst heraufgesetzt und schon wieder zu langsam: nicht pendeln
       if (!probe || probe.k !== k) probe = { k, von: st[k], fps };
       stelle(k, st[k] + (k === 'aufl' && fps < 18 ? 2 : 1)); sperre = 0.8; merke(); return;
     }
     schlecht = 0; probe = null;
-    // Lange flüssig mit Luft nach oben: einen Schritt zurück zu mehr Qualität, das Auffälligste zuerst
-    if (fps >= 56 && rechen < 11 && takt > wartHoch) { if (++gut >= 7) { gut = 0; const k = ['sicht', ...Object.keys(st).filter(k => k.startsWith('zusatz')), 'aufl', 'schatten'].find(k => st[k] > 0); if (k) { stelle(k, st[k] - 1); hochProbe = k; sperre = 0.8 } } } else gut = 0;
+    // Lange flüssig: einen Schritt zurück zu mehr Qualität, das Auffälligste zuerst. Mit deutlicher Luft nach zehn Sekunden,
+    // sonst (50-Hz-Bildschirm, viel Rechenzeit) nach einer halben Minute. Einzelne schwächere Runden zählen nur zurück.
+    if (fps < Math.min(beste, 60) * 0.93) { gut = Math.max(0, gut - 1); return }
+    if (++gut < (fps >= 56 && rechen < 11 ? 7 : 20)) return;
+    const k = ['sicht', ...Object.keys(st).filter(k => k.startsWith('zusatz')), 'aufl', 'schatten'].find(k => st[k] > 0 && !(hochAb[k] > takt));
+    if (k) { gut = 0; stelle(k, st[k] - 1); hochProbe = k; hochWann[k] = takt; sperre = 0.8 }
   }
 
   // ---------- Merken: Beim nächsten Start gleich mit der passenden Stufe beginnen ----------
@@ -1847,7 +1862,7 @@ function Leistung(o) {
   const FEST = { hoch: 0, mittel: 1, niedrig: 9 };
   const api = {
     fest(w) { modus = w; const v = FEST[w] === undefined ? +w || 0 : FEST[w]; for (const k in st) stelle(k, k === 'sicht' && w === 'mittel' ? 0 : v); probe = hochProbe = null; return api },
-    auto() { modus = 'auto'; schlecht = gut = 0; probe = hochProbe = gegen = null; deckel = basis = 0; for (const k in tot) delete tot[k]; return api },
+    auto() { modus = 'auto'; schlecht = gut = 0; probe = hochProbe = gegen = null; deckel = basis = beste = gegenAb = neuAb = 0; gegenRuhe = deckelRuhe = neuRuhe = 80; for (const m of [tot, hochAb, hochRuhe, hochWann]) for (const k in m) delete m[k]; return api },
     stand: () => ({ modus, fps: Math.round(fps), rechen: +rechen.toFixed(1), regler: Object.assign({}, st), max: Object.fromEntries(Object.entries(REGLER).map(([k, r]) => [k, r.n])), dpr: +AUFL[st.aufl].toFixed(2), sicht: SICHT[st.sicht], deckel: Math.round(deckel) }),
   };
   // Schalter für Tests und Bildvergleiche: ?leistung=hoch (auch #leistung=…, mittel, niedrig) hält die Stufe fest, auch in eingebetteten Spielen
@@ -1862,7 +1877,7 @@ function init3D(){if(G3)return G3;if(!has3D())return null;let ren;
   try{ren=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'})}catch(e){return null}
   ren.setPixelRatio(Math.min(PCB?2:1.75,devicePixelRatio||1));ren.setSize(innerWidth,innerHeight);if(PCB){ren.shadowMap.enabled=true;ren.shadowMap.type=THREE.PCFSoftShadowMap}
   const cv=ren.domElement;cv.id='r3';cv.style.cssText='position:absolute;inset:0;width:100%;height:100%;display:none';RV.insertBefore(cv,RC.nextSibling);
-  const cam=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,4,7000);Leistung({name:'formel',renderer:ren,scene:()=>R.s3,camera:cam,sicht:false});
+  const cam=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,4,7000);Leistung({name:'formel',schatten:false,renderer:ren,scene:()=>R.s3,camera:cam,sicht:false});
   const cTex=(w,h,draw,near)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);if(near){t.magFilter=THREE.NearestFilter;t.minFilter=THREE.NearestFilter}return t};
   const tex={
     chev:cTex(256,256,(g,w,h)=>{g.fillStyle='#ffc400';for(let k=0;k<3;k++){const x=20+k*78;g.beginPath();g.moveTo(x,10);g.lineTo(x+60,h/2);g.lineTo(x,h-10);g.lineTo(x-26,h-10);g.lineTo(x+30,h/2);g.lineTo(x-26,10);g.closePath();g.fill()}}),
