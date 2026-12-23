@@ -97,7 +97,7 @@ function lade() {
   f.src = spiel.datei + (window.STAND && STAND[spiel.datei] ? '?v=' + STAND[spiel.datei] : '') + (ersterStart && rueck ? '#rueck=' + rueck : ''); ersterStart = false; buehne.appendChild(f); rahmen = f; merke(true);
 }
 // Direkt aus dem Filter der Startseite in einen Fachraum (raum=pythagoras) zu einer Mission (auftrag=mittelwert) oder zum Fenster eines Ortes (ort=werkstatt) auf dem Schulgelände.
-// Wer gezielt sucht, wartet nicht auf die Stufe davor: Der Fachraum ist dann freigegeben, so als hätte die Lehrkraft es getan. Sonst ändert sich nichts.
+// Wer gezielt sucht, wartet nicht auf die Stufe davor: Der Fachraum öffnet auch bei gesperrter Stufe. Freigegeben oder gespeichert wird dabei nichts.
 function oeffneZiel(f) {
   const raum = angabe.get('raum'), auftrag = angabe.get('auftrag'), ort = angabe.get('ort'); if (spiel.id !== 'schule' || !(raum || auftrag || ort)) return;
   try {
@@ -105,7 +105,7 @@ function oeffneZiel(f) {
     const start = d.getElementById('ovW'), neu = !!start.dataset.fest;
     if (!raum) { if (neu) return; return s ? w.starte(s) : A.zeigeOrt(ort) }   // Neue kommen erst mit dem Bus an
     if (!s || !A.LERN[s.nr]) return;
-    A.S.frei[s.id] = 1; A.lernStart(s);
+    A.lernStart(s);
     // Beim ersten Besuch wartet die Startkarte „Dein erster Tag“, bis der Fachraum wieder zu ist
     if (!neu) return;
     start.classList.add('hide');
