@@ -11,7 +11,7 @@ window.STAND = {
  "london-zug.html": "1a3822e778",
  "chester.html": "95f1cd6b5d",
  "sorpekapelle.html": "e7e547c998",
- "doetinchem.html": "c2f550a66d",
+ "doetinchem.html": "debb704e54",
  "studio/galton.html": "cc6cd3faf4",
  "studio/offroad.html": "7fd47d03c4",
  "studio/berlin.html": "11f718637f",
