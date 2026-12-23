@@ -63,6 +63,8 @@
   }
   label.tog{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--dim);cursor:pointer}
   @media (max-width:520px){h1{font-size:32px}.card{padding:16px}}
+  /* Steuerungshinweis oben im dunklen Himmel, dort ist er auf jedem Bildschirm lesbar */
+  #hint{bottom:auto;top:84px;width:min(560px,86vw);color:#d5dbe8;text-shadow:0 0 6px #000}
 </style>
 </head>
 <body>
@@ -87,7 +89,7 @@
       <label class="tog"><input type="checkbox" id="chkHelp"> Hilfe-Stufe (langsamer, längere Sprünge)</label>
       <button id="btnReset" class="tiny" style="padding:6px 10px">Fortschritt löschen</button>
     </div>
-    <p class="tiny" style="margin-top:12px">Springen: Leertaste, Pfeil hoch, Klick oder Tippen. Halten springt höher. Ab Abschnitt 2 gibt es einen Schubstoß in der Luft (nochmal drücken).</p>
+    <p class="tiny" style="margin-top:12px">Springen: Leertaste, Pfeil hoch, Klick oder Tippen. Halten springt höher. In der Luft nochmal drücken gibt einen Schubstoß.</p>
   </div>
 </div>
 
@@ -193,12 +195,13 @@ Builder.prototype = {
 };
 
 const SECTIONS = [
- { id:'s1', name:'Landeplatz', bg:0, boost:false, math:false,
+ { id:'s1', name:'Landeplatz', bg:0, boost:true, math:false,
    intro:'Lauf los. Springen: tippen. Halten: höher. Der Takt hilft.',
    build(B){
     B.cp('Landeplatz').say('Du läufst von allein, du musst nur springen. Halten springt höher.',2)
      .ground(8).rock(0.8,0.5,0).sample(0.25,2.4).ground(4)
      .gap(1).ground(4)
+     .say('Dein Android hat auch einen Schubstoß. In der Luft nochmal drücken, einmal pro Sprung.',0)
      .rock(0.9,1,0).ground(4)
      .spike(0.5,1).ground(4).sample(1.25,2.6)
      .gap(1.5).ground(3)
@@ -213,9 +216,9 @@ const SECTIONS = [
      .end(6);
    }},
  { id:'s2', name:'Kraterfeld', bg:1, boost:true, math:false,
-   intro:'Neu: Schubstoß. In der Luft nochmal drücken.',
+   intro:'Höhere Felsen. Hier brauchst du den Schubstoß.',
    build(B){
-    B.cp('Kraterfeld').say('Neu: Schubstoß. In der Luft nochmal drücken, einmal pro Sprung.',1)
+    B.cp('Kraterfeld').say('Ab hier wird es holpriger. Denk an den Schubstoß: in der Luft nochmal drücken.',1)
      .ground(6)
      .cp('Felsstufe').say('Zu hoch zum Springen: springen, oben nochmal drücken. Das ist der Schubstoß.',0).ground(2)
      .rock(2.2,3,0).ground(5)
@@ -451,7 +454,7 @@ function startSection(i){
   spawn(); G.state='play';
   show('scrMenu',false); show('scrDone',false); show('scrPause',false); show('hud',true); show('helpbar',false);
   $('hudSec').textContent=(i+1)+' · '+G.L.name; updHud();
-  hint(i===0?'Tippen / Leertaste = springen · halten = höher':(G.L.boost&&i===1?'Halten = höher springen · in der Luft nochmal drücken = Schubstoß':''));
+  hint(i===0?'Tippen / Leertaste = springen · halten = höher · in der Luft nochmal = Schubstoß':(G.L.boost&&i===1?'Halten = höher springen · in der Luft nochmal drücken = Schubstoß':''));
   try{ document.activeElement&&document.activeElement.blur&&document.activeElement.blur(); }catch(e){}
 }
 function spawn(){
@@ -507,7 +510,7 @@ function finishSection(){
   persist();
   $('doneTitle').textContent=(L.i+1)+'. '+L.name+' geschafft';
   $('doneFacts').innerHTML=`<span>Proben</span><b>${n} von ${L.samples.length}</b><span>Zeit</span><b>${Math.floor(secs/60)}:${String(secs%60).padStart(2,'0')}</b><span>Neustarts</span><b>${G.deathsTotal}</b>`+(G.glassGot?'<span>Fundstück</span><b>Ein Glas Nussnugatcreme. Auf dem Mond. Frag nicht.</b>':'');
-  const texts=['Als Nächstes: das Kraterfeld, mit Schubstoß in der Luft.',
+  const texts=['Als Nächstes: das Kraterfeld mit höheren Felsen.',
                'Hinter dem Kraterfeld geht es hinunter in eine Lavaröhre.',
                'Hinter der Lavaröhre liegt die große Spalte. Da kommst du mit Springen allein nicht weiter.',
                'Drei Spalten, drei Mal richtig eingestellt. Das Sprungmodul gehört jetzt dir.'];
