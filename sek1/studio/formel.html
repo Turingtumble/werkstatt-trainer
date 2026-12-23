@@ -834,7 +834,7 @@ const RB8=[
 
 /* ================= Spielstand ================= */
 const KEY='formel-m-v1',TANK=60,MPX=.12,DMX=MPX/6;/* 22.12.: Anzeige-Massstab Kartbahn (Physik unveraendert) */
-function fresh(){return {v:5,diff:2,coins:0,fuel:24,car:'kart',owned:['kart'],les:{},best:{},races:0,wins:0,q:null,auto:false,sound:true,wrong:0,hints:0,cup:{},seen:{}}}
+function fresh(){return {v:5,diff:1,coins:0,fuel:24,car:'kart',owned:['kart'],les:{},best:{},races:0,wins:0,q:null,auto:false,sound:true,wrong:0,hints:0,cup:{},seen:{}}}
 let S=Object.assign(fresh(),(()=>{try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}})()||{});
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 if(!S.v||S.v<2){S.auto=false;S.v=2}if(S.v<3){if(S.pace&&S.pace<=1.01)S.pace=.92;S.v=3}if(S.v<4){S.pace=Math.min(S.pace||1.1,.88);S.v=4}if(S.v<5){S.diff=2;S.v=5}S.cup=S.cup||{};S.seen=S.seen||{};mute=!S.sound;
@@ -1486,8 +1486,10 @@ function aiBaseFor(T,leaderTime){buildTrack(T);let s=0;for(let i=0;i<T.n;i++)s+=
 const paceOf=T=>{const p=T&&S.paceT&&S.paceT[T.id];return Math.min(1.7,Math.max(.6,p||(S.pace||1.1)*(T?TRF[T.id]||1:1)))};
 const DIFF={1:{n:'🙂 Normal',f:1},2:{n:'😤 Schwer',f:.95},3:{n:'🔥 Profi',f:.91}};
 /* Zielzeit des schnellsten Gegners: gelerntes Tempo – und nie langsamer als die eigene Bestzeit mit diesem Auto (je nach Stufe) */
+/* Tempo der Gegner je Stufe (1 = Eichung K17 auf den geuebten Menschen; groesser = schneller). Nur diese Zeile aendern. */
+const KT={schwer:1.01,profi:1.06};
 const BESTF={1:1.04,2:.99,3:.955};
-function leadTime(T,car,ideal){const d=S.diff||2,f=(DIFF[d]||DIFF[2]).f,a=ideal*paceOf(T)*(1.02+.015*Math.max(0,CARS.findIndex(c=>c.id===car.id)))*f,bk=T.id+':'+car.id,b=S.bestC&&S.bestC[bk];return b?Math.min(a,b*BESTF[d]):a}
+function leadTime(T,car,ideal){const d=S.diff||1,ci=Math.max(0,CARS.findIndex(c=>c.id===car.id)),cf=1.02+.015*ci,G={oval:[1.054,1.038],stadt:[1.1,1.159],kueste:[1.107,1.159],gp:[1.035,1.096],nacht:[1.04,1.107]}[T.id]||[1,1],gq=G[0]+(G[1]-G[0])*ci/5,fest=ideal*1.1*.91*(TRF[T.id]||1)*gq*cf;const fp=fest/KT.profi,fs=fest*(1.03-.008*ci/5)/KT.schwer;if(d===3)return fp;if(d===2)return fs;const f=(DIFF[d]||DIFF[1]).f,a=ideal*paceOf(T)*cf*f,bk=T.id+':'+car.id,b=S.bestC&&S.bestC[bk];return Math.min(fs*1.12,Math.max(b?Math.min(a,b*BESTF[d]):a,fs*1.06))}
 const TRF={oval:.96,stadt:1,kueste:1,gp:1,nacht:.99};
 function startRace(T,car,res){buildTrack(T);S.fuel=Math.max(0,S.fuel-T.laps*car.fuel);S.races++;save();drawTop();
   const nA=T.nAI||3,ideal=idealRace(T,car),f=shuffle([1,.975,.95,.93,.91].slice(0,nA));S.seen[T.id]=1;const hasN=hasNitro();if(hasN)S.seen.nitro=1;save();
@@ -1495,7 +1497,7 @@ function startRace(T,car,res){buildTrack(T);S.fuel=Math.max(0,S.fuel-T.laps*car.
   const pd=-50-50*nA,ps=mk(pd,nA%2?-50:50);
   const hold=.4+Math.random()*1.2,PRE=1.6,STP=.8;R={T,car,t:-(PRE+5*STP+hold),hold,react:null,stall:0,phase:'count',p:{x:ps.x,y:ps.y,a:ps.a,v:0,prog:pd,idx:pointAt(T,pd).i,lapT:[],last:0,off:false},F:Object.fromEntries((T.feat||[]).map(k=>[k,1])),hasN,nitroN:hasN?2:0,nitro:0,boost:0,slip:0,air:0,airT:1,oil:0,shake:0,skid:[],fxs:'',
     ideal,aiBase:aiBaseFor(T,leadTime(T,car,ideal)),ai:NAMES.slice(0,nA).map((n,i)=>({n:n[0],boost:0,nit:0,nitN:hasN?2:0,air:0,airT:1,car:Object.assign({},carById(n[2]),{c:n[1]}),f:f[i]*(.97+Math.random()*.04),d:-40-50*i,v:0,off:i%2?-50:50,offT:i%2?-50:50,lapT:[],last:0,fin:null})),samples:[],st:0,fin:null,paused:false,zoom:1};
-  R.res=!!res;R.ai.forEach(a=>{const p=mk(a.d,a.off);Object.assign(a,p)});
+  R.res=!!res;if((S.diff||1)===1){const f0=Math.max(...R.ai.map(a=>a.d));R.ai.forEach(a=>{a.d-=100});const ps2=mk(f0,-50);Object.assign(R.p,{x:ps2.x,y:ps2.y,a:ps2.a,prog:f0,idx:pointAt(T,f0).i})}else {const m=Math.floor(R.ai.length/2),pd2=-40-50*m;R.ai.forEach((a,i)=>{if(i>=m)a.d-=55});const ps2=mk(pd2,m%2?-50:50);Object.assign(R.p,{x:ps2.x,y:ps2.y,a:ps2.a,prog:pd2,idx:pointAt(T,pd2).i})}R.ai.forEach(a=>{const p=mk(a.d,a.off);Object.assign(a,p)});
   RV.classList.add('show');$('#rover').classList.remove('show');$('#rmsg').style.display='none';document.body.style.overflow='hidden';
   $('#portrait').classList.toggle('need',innerWidth<innerHeight&&innerWidth<900);
   nitroBtn();$('#rfx').innerHTML='';R.v3=S.view==='3d'&&setup3D();showView();resizeRace();buildMini();keys.l=keys.r=keys.g=keys.b=0;tk.l=tk.r=tk.g=tk.b=0;IN.kbS=0;$('#bgy')&&($('#bgy').style.display=matchMedia('(pointer:coarse)').matches?'':'none');let last=performance.now();
@@ -1548,7 +1550,7 @@ function step(dt){pollInput(dt);const T=R.T,P=R.p,car=R.car,F=R.F;R.t+=dt;const 
     const lap=Math.floor(P.prog/T.L);if(lap>P.lapT.length&&P.prog>0){P.lapT.push(R.t-P.last);P.last=R.t;if(P.lapT.length<T.laps){const m=$('#rmsg');m.textContent=P.lapT.length===T.laps-1?'Letzte Runde!':'Runde '+(P.lapT.length+1);m.style.display='block';setTimeout(()=>{if(R&&R.phase==='go')m.style.display='none'},1100)}}
     if(P.prog>=T.laps*T.L){R.phase='done';R.fin=R.t;R.samples.push([R.t,T.laps*T.L*DMX]);const m=$('#rmsg');m.textContent='ZIEL!';m.style.display='block';sWin();setTimeout(finishRace,1600)}}
   /* Gegner */
-  const base=R.aiBase;R.ai.forEach(a=>{const p0=pointAt(T,a.d);const gap=a.d-R.p.prog,d3=S.diff||2,rb=gap>T.L*.3?(d3===3?1:.96):gap<-T.L*.005?(d3===3?1+Math.min(.3,-gap/T.L*3+.05):d3===2?1+Math.min(.16,-gap/T.L*1.6+.03):gap<-T.L*.15?1.2:gap<-T.L*.03?1.1:1):1;a.boost=Math.max(0,a.boost-dt);a.nit=Math.max(0,a.nit-dt);if(a.nitN>0&&R.phase==='go'&&R.t>4&&T.sf[p0.i]>.97&&Math.random()<dt*.06){a.nitN--;a.nit=1.6}if(a.air>0)a.air-=dt;const tgt=R.phase==='count'?0:base*a.f*T.sf[p0.i]*rb*(a.boost>0?1.18:1)*(a.nit>0?1.25:1);a.v+=(tgt>a.v?Math.min(tgt-a.v,330*dt):Math.max(tgt-a.v,-520*dt));
+  const base=R.aiBase;R.ai.forEach(a=>{const p0=pointAt(T,a.d);const gap=a.d-R.p.prog,d3=S.diff||2,rb=d3>=2?1:gap>T.L*.3?.96:gap<-T.L*.005?(gap<-T.L*.15?1:gap<-T.L*.03?1:1):1;a.boost=Math.max(0,a.boost-dt);a.nit=Math.max(0,a.nit-dt);if(a.nitN>0&&R.phase==='go'&&R.t>4&&T.sf[p0.i]>.97&&Math.random()<dt*.06){a.nitN--;a.nit=1.6}if(a.air>0)a.air-=dt;const tgt=R.phase==='count'?0:base*a.f*T.sf[p0.i]*rb*(a.boost>0?1.18:1)*(a.nit>0?1.25:1);a.v+=(tgt>a.v?Math.min(tgt-a.v,Math.min(330,R.car.acc*1.05)*dt):Math.max(tgt-a.v,-520*dt));
     if(R.phase!=='count'){const before=a.d;a.d+=a.v*dt;const cr=d=>{const k=Math.floor((a.d-d)/T.L);return d+k*T.L>before};if(F.turbo&&T.pads.some(cr))a.boost=1.3;if(F.jump&&a.air<=0&&T.ramps.some(cr)){a.airT=a.air=.35+.6*Math.min(1,a.v/(a.car.vmax/3.6/MPX))}if(a.fin==null){const lap=Math.floor(a.d/T.L);if(a.d>0&&lap>a.lapT.length){a.lapT.push(R.t-a.last);a.last=R.t}if(a.d>=T.laps*T.L)a.fin=R.t}}
     a.off+=(a.offT-a.off)*Math.min(1,2.5*dt);const p=pointAt(T,a.d),nx=-Math.sin(p.a),ny=Math.cos(p.a);a.x=p.x+nx*a.off;a.y=p.y+ny*a.off;a.a=p.a});
   /* Ausweichen und Rempeln */
