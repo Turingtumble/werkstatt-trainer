@@ -106,6 +106,38 @@ for (const id of ['mondsprung', 'querpass']) {
   writeFileSync(pfad, html.replace('<head>', () => '<head>\n' + zeile));
 }
 
+// Für den Filter auf der Startseite (filter.js): Stufen, Fachräume und Blockwelt-Aufträge, so wie sie im Hauptspiel stehen, dazu, welche Einträge aus inhalte.js schon online sind.
+new Function('window', readFileSync(join(HIER, 'inhalte.js'), 'utf8'))(fenster);
+writeFileSync(join(HIER, 'stufen.js'), '// Erzeugt von bauen.mjs, nicht von Hand ändern\nwindow.STUFEN = ' + JSON.stringify(stufenAus(haupt), null, 1) + ';\n');
+
+function stufenAus(html) {
+  const von = html.indexOf('const ORTE = {'), bis = html.indexOf('// Erasmus-Tafel am Eingang');
+  if (von < 0 || bis < von) throw new Error('Filter: Stufenliste im Hauptspiel nicht gefunden');
+  let quelle = html.slice(von, bis);
+  // Solange die Themenwahl nicht im Hauptspiel steckt, gilt die Kopie themen_daten.js. Danach zählt nur noch das Hauptspiel, die Kopie kann weg.
+  if (!quelle.includes('const THEMEN = {')) quelle += readFileSync(join(HIER, 'themen_daten.js'), 'utf8');
+  const D = new Function(quelle + '\nreturn { STUFEN, KAPITEL, ORTE, BG, THEMEN }')();
+  // Fachräume: Einträge '6.4': { … figur: '…', ziel: '…' in LERN und GRUND
+  const raum = {};
+  for (const [, nr, figur, ziel] of html.slice(bis).matchAll(/^\s*(?:LERN\[|GRUND\[)?'(\d\.G?\d)'\]?\s*[:=]\s*\{\s*(?:ort: [^\n]{1,40}?, )?figur: '([^'\n]+)', ziel: '([^'\n]+)'/gm)) raum[nr] = [figur, ziel];
+  const stufen = D.STUFEN.map(s => {
+    const auftrag = s.spiel === 'block' ? [s.auftrag] : [];
+    for (const [text, spiel] of s.z) if (spiel === 'block') auftrag.push(text.replace(/ \(Blockwelt\)$/, ''));
+    return { id: s.id, name: s.name, k: s.k, ...(raum[s.nr] && { raum: raum[s.nr], wo: D.ORTE[D.KAPITEL[s.k - 1].geb].name }), ...(auftrag.length && { block: auftrag }),
+      ...((s.grund || D.BG.hsa.basis.includes(s.nr)) && { gl: 1 }), ...(D.THEMEN.tm.st[s.id] && { tm: D.THEMEN.tm.st[s.id][1] }), ...(D.THEMEN.os.st[s.id] && { os: D.THEMEN.os.st[s.id][1] }) };
+  });
+  // Tippfehler sofort melden: unbekannte Kennungen, fehlende Dateien
+  const bekannt = new Set([...stufen.map(s => s.id), ...Object.keys(fenster.INHALTE.zusatz)]);
+  new Function('window', readFileSync(join(HIER, 'liste.js'), 'utf8'))(fenster);
+  for (const e of [...fenster.STUDIO.spiele, ...fenster.INHALTE.liste]) for (const k in e.kann || {}) if (!bekannt.has(k)) throw new Error(`Filter: ${e.id} nennt die unbekannte Kennung „${k}“`);
+  const live = fenster.INHALTE.liste.filter(e => !e.marke || readFileSync(join(HIER, '..', e.marke[0]), 'utf8').includes(e.marke[1])).map(e => e.id);
+  for (const e of fenster.INHALTE.liste) if (!e.link.startsWith('spiel.html')) readFileSync(join(HIER, '..', e.link));
+  // Die Spielseite öffnet einen Fachraum über SCHULE.lernStart (oeffneZiel in ../spiel.html). Fehlt das eines Tages, erscheinen die Fachräume nicht mehr im Filter.
+  const direkt = /window\.SCHULE = \{[^\n]*\bS, STUFEN\b[^\n]*\blernStart, LERN\b[^\n]*\bzeigeOrt\b/.test(html);
+  console.log('Filter    ', stufen.filter(s => s.raum).length, 'Fachräume', direkt ? '' : '(ACHTUNG: nicht direkt zu öffnen, darum ausgeblendet)', '·', live.length, 'von', fenster.INHALTE.liste.length, 'Inhalten online, es fehlen:', fenster.INHALTE.liste.filter(e => !live.includes(e.id)).map(e => e.id).join(', ') || 'keine');
+  return { direkt, kapitel: D.KAPITEL.map(K => ({ k: K.k, name: K.name })), stufen, live };
+}
+
 // Prüfsumme je Spieldatei: spiel.html hängt sie an die Adresse. So lädt der Browser neue Fassungen sofort,
 // unveränderte Spiele kommen weiter aus dem Zwischenspeicher.
 new Function('window', readFileSync(join(HIER, 'liste.js'), 'utf8'))(fenster);

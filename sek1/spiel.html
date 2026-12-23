@@ -70,15 +70,25 @@ let rueck = (/^#rueck=(\w+)$/.exec(location.hash) || [])[1]; if (!spiel || !reis
 // Mathe-Zettel aus dem Betrieb (&zettel=stufe.anlass,…): Text für das Schulgelände, es prüft ihn und leert ihn wieder. Aus der Adresse heraus, damit er beim Neuladen nicht noch einmal ankommt.
 const zettel = angabe.get('zettel'); angabe.delete('zettel');
 if (id === 'schule' && /^[a-z0-9.,]{1,600}$/.test(zettel || '')) window.SEK1_ZETTEL = zettel;
-if (zettel !== null || /^#rueck=/.test(location.hash)) history.replaceState(null, '', location.pathname + '?' + angabe);
+// Figurnummer aus Factory Sim (&figur=1 bis 6): ein Vorschlag für neue Spieler, das Schulgelände prüft und leert sie.
+const figur = angabe.get('figur'); angabe.delete('figur');
+if (id === 'schule' && /^[1-6]$/.test(figur || '')) window.SEK1_FIGUR = figur;
+if (zettel !== null || figur !== null || /^#rueck=/.test(location.hash)) history.replaceState(null, '', location.pathname + '?' + angabe);
 if (spiel) {
   const ziele = reiseziele(spiel.id);
   if (ziele.length) window.SEK1_ZIELE = {
     v: 1, liste: Object.fromEntries(ziele.map(s => [s.id, { name: s.name, thema: s.thema }])),
-    oeffne(k) { const z = ziele.find(s => s.id === k); if (z) location.assign(z.adresse || adresse(z, spiel.id)); return !!z },
+    oeffne(k, nr) { // nr: Figurnummer 1 bis 6, reist nur zu fremden Seiten mit
+      const z = ziele.find(s => s.id === k); if (!z) return false;
+      if (!z.adresse) location.assign(adresse(z, spiel.id));
+      else { const u = new URL(z.adresse, location.href); if (/^[1-6]$/.test(nr)) u.searchParams.set('figur', nr); location.assign(u) }
+      return true;
+    },
   };
   if (heim) { window.SEK1_HEIM = () => location.assign(heimweg); window.SEK1_HEIM.text = 'Zurück ' + heim.ruck.replace(/^./, b => b.toLowerCase()) }
 }
+// Ein Zusatzkapitel gleich öffnen (&kapitel=seilkamera): Das Spiel liest es aus #… seiner Adresse.
+const kapitel = (/^[a-z]+$/.exec(angabe.get('kapitel') || '') || [''])[0];
 let ersterStart = true, rahmen = null, uhr = 0, gespielt = false; // gespielt: Im Spiel wurde schon getippt oder eine Taste gedrückt
 function lade() {
   gespielt = false;
@@ -92,9 +102,29 @@ function lade() {
     // Netz weg oder Datei fehlt: Der Rahmen meldet trotzdem „geladen“, enthält aber kein Spiel
     let da = false; try { da = !!f.contentDocument.querySelector('script') && !/not found/i.test(f.contentDocument.title) } catch (e) { }
     if (!da) return melde('Das Spiel konnte nicht geladen werden.', 'Prüfe die Internetverbindung und lade dann neu.');
-    $('hinweis').className = $('hinweis').textContent = ''; f.contentWindow.focus(); belausche(f);
+    $('hinweis').className = $('hinweis').textContent = ''; f.contentWindow.focus(); belausche(f); oeffneZiel(f);
   };
-  f.src = spiel.datei + (window.STAND && STAND[spiel.datei] ? '?v=' + STAND[spiel.datei] : '') + (ersterStart && rueck ? '#rueck=' + rueck : ''); ersterStart = false; buehne.appendChild(f); rahmen = f; merke(true);
+  f.src = spiel.datei + (window.STAND && STAND[spiel.datei] ? '?v=' + STAND[spiel.datei] : '') + (ersterStart && rueck ? '#rueck=' + rueck : kapitel ? '#' + kapitel : ''); ersterStart = false; buehne.appendChild(f); rahmen = f; merke(true);
+}
+// Direkt aus dem Filter der Startseite in einen Fachraum (raum=pythagoras) zu einer Mission (auftrag=mittelwert) oder zum Fenster eines Ortes (ort=werkstatt) auf dem Schulgelände.
+// Wer gezielt sucht, wartet nicht auf die Stufe davor: Der Fachraum öffnet auch bei gesperrter Stufe. Freigegeben oder gespeichert wird dabei nichts.
+function oeffneZiel(f) {
+  const raum = angabe.get('raum'), auftrag = angabe.get('auftrag'), ort = angabe.get('ort'); if (spiel.id !== 'schule' || !(raum || auftrag || ort)) return;
+  try {
+    const w = f.contentWindow, d = f.contentDocument, A = w.SCHULE, s = A.STUFEN.find(x => x.id === (raum || auftrag));
+    const start = d.getElementById('ovW'), neu = !!start.dataset.fest;
+    if (!raum) { if (neu) return; return s ? w.starte(s) : A.zeigeOrt(ort) }   // Neue kommen erst mit dem Bus an
+    if (!s || !A.LERN[s.nr]) return;
+    A.lernStart(s);
+    // Beim ersten Besuch wartet die Startkarte „Dein erster Tag“, bis der Fachraum wieder zu ist
+    if (!neu) return;
+    start.classList.add('hide');
+    const warte = setInterval(() => {
+      if (f !== rahmen) return clearInterval(warte);
+      if (d.querySelector('.ov:not(.hide)')) return;
+      clearInterval(warte); if (start.dataset.fest) { start.classList.remove('hide'); d.getElementById('top').inert = true }
+    }, 200);
+  } catch (e) { console.warn('Filter: Ziel nicht geöffnet', e) } // dann steht man wie sonst auf dem Schulgelände
 }
 // Hinweis über dem Spiel, wenn etwas nicht klappt. ja: was der Knopf tut
 function melde(titel, text, knopf = 'Neu laden', ja = lade) {
