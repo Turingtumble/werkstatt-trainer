@@ -71,6 +71,7 @@ const ERSETZEN = [
 // [Spiel]: Prüfsumme der herausgelösten Fassung, auf der die neuere beruht. Ändert sie sich, muss jemand entscheiden:
 // Steckt der neue Stand jetzt im Hauptspiel, die Zeile löschen. Sonst die neuere Fassung auf die neue Vorlage übertragen und die Prüfsumme anpassen.
 const VORAUS = {
+  gang: 'd9330e38d0453a8a', // freundlich als Voreinstellung (Hannes 23.12.), kommt mit Schulgelände 2.14
 };
 
 // Seit dem 22.12.2026 nicht mehr im Studio. Im Hauptspiel können sie noch stecken, eine eigene Seite bekommen sie nicht.
