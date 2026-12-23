@@ -61,7 +61,6 @@ const LADER = /<script>\(function \(\) \{ var w = window, q = null;(?:(?!<\/scri
 const ERSETZEN = [
   ['gang', 'const PC = true;', `const PC = !${TOUCH};`],
   ['block', 'const TOUCH=false;', `const TOUCH=${TOUCH};`],
-  ['galton', 'window.KM_PC=true;', `window.KM_PC=!${TOUCH};`],
   // Die Tastaturzeile lag am Handy unter den Knöpfen für Lenken und Gas
   ['formel', '#kh{position:absolute;', '@media (pointer:coarse){#kh{display:none}}#kh{position:absolute;'],
   // Ein Querverweis auf claude.ai verlangt eine Anmeldung, im Studio liegt das Spiel nebenan

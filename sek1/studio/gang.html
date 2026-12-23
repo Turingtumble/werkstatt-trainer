@@ -187,7 +187,7 @@ const posters = SLOTS.map(([s, z]) => { const g = new THREE.Group(); g.position.
 // ---------- Spielzustand ----------
 const KEY = 'endloser-gang-v1'; let SAVE = { best: {} }; try { SAVE = Object.assign(SAVE, JSON.parse(localStorage.getItem(KEY) || '{}')) } catch (e) { }
 const store = () => { try { localStorage.setItem(KEY, JSON.stringify(SAVE)) } catch (e) { } };
-const STUFEN = [{ id: 1, nr: 'Einstieg', t: 'Klasse 5/6', s: 'Preise, Uhrzeit, Fläche, Brüche, Einheiten' }, { id: 2, nr: 'Fortgeschritten', t: 'Klasse 7/8', s: 'Prozente, Dreisatz, Diagramme, Gleichungen, Winkel, Maßstab' }, { id: 3, nr: 'Profi', t: 'Klasse 9/10', s: 'Geraden, Pythagoras, Potenzen, Zinsen, Wahrscheinlichkeit, Kreis' }];
+const STUFEN = [{ id: 1, nr: 'Stufe 1', t: 'Klasse 5/6', s: 'Preise, Uhrzeit, Fläche, Brüche, Einheiten' }, { id: 2, nr: 'Stufe 2', t: 'Klasse 7/8', s: 'Prozente, Dreisatz, Diagramme, Gleichungen, Winkel, Maßstab' }, { id: 3, nr: 'Stufe 3', t: 'Klasse 9/10', s: 'Geraden, Pythagoras, Potenzen, Zinsen, Wahrscheinlichkeit, Kreis' }];
 let G = null; const P = { x: 0, z: 0, yaw: 0, pitch: 0, bob: 0 }, keys = new Set(), joy = { x: 0, y: 0 };
 let paused = true, last = performance.now();
 function newLoop() { const gens = shuffle(GEN[G.st.id]), anomaly = Math.random() < 0.5 ? Math.floor(Math.random() * posters.length) : -1;
@@ -203,7 +203,7 @@ function hide() { ov.classList.add('hide'); paused = false; last = performance.n
 function msg(t, sub, ms = 2200) { const m = $('msg'); m.innerHTML = t + (sub ? `<small>${sub}</small>` : ''); m.style.opacity = 1; clearTimeout(msg.t); msg.t = setTimeout(() => m.style.opacity = 0, ms) }
 const REGEL = `<div class="regel"><span>${FR ? '🌿' : '🕯️'}</span><span>Du läufst durch ${FR ? 'einen hellen Gang mit Fenstern' : 'einen Kellergang aus Bruchstein'} mit <b>sechs Plakaten</b>. Auf jedem steht etwas Mathematisches: Preise, Fahrpläne, Diagramme …</span><span>🔍</span><span>Manchmal hat sich auf <b>einem</b> Plakat ein <b>Fehler</b> eingeschlichen.</span><span>↩️</span><span>Fehler entdeckt? <b>Dreh um</b> und geh zurück durch den roten Durchgang.</span><span>⬆️</span><span>Alles richtig? <b>Geh geradeaus weiter</b> durch den grünen Durchgang.</span><span>8️⃣</span><span>Richtig entschieden: das Schild zählt hoch. Falsch: zurück auf <b>Ausgang 0</b>. Bei Ausgang 8 bist du draußen.</span></div>`;
 function menu() { show(`<h1>${FR ? '🌿' : '🕯️'} Der endlose Gang</h1><p>${FR ? 'Unter dem W-Gebäude führt ein heller Verbindungsgang mit großen Fenstern und Pflanzen hinaus zum Schulhof, doch' : 'Unter dem W-Gebäude, dem Hanggebäude, liegen alte Katakomben. Ein Gang soll hinaus zum Schulhof führen, doch'} der Gang zum Ausgang hört nicht auf: Immer wieder landest du am selben Schild. Nur wer genau hinschaut, kommt hier raus.</p>
-  <h2>Wähle deine Stufe</h2><div class="lvl">${STUFEN.map((s, i) => `<button data-s="${i}"><b>${s.nr} · ${s.t}</b>${s.s}${SAVE.best[s.id] ? '<br><span class="small">✓ schon entkommen</span>' : ''}</button>`).join('')}</div>
+  <h2>Wähle deine Stufe</h2><div class="lvl">${STUFEN.map((s, i) => `<button data-s="${i}"><b>${s.nr}</b>${s.s}${SAVE.best[s.id] ? '<br><span class="small">✓ schon entkommen</span>' : ''}</button>`).join('')}</div>
   <div class="wozu"><b>Wozu?</b> Fehler finden ist eine echte Mathe-Fähigkeit: Überschlagen, nachrechnen, einen Graphen mit seiner Gleichung vergleichen. Genau das brauchst du auch bei Klassenarbeiten, beim Einkaufen und im Beruf.</div>
   <h2>Wo ist was?</h2>${REGEL}<p class="small" style="margin:6px 0">Stimmung: <button class="b alt" id="stm" style="padding:4px 12px;font-size:14px">${FR ? '🌿 freundlich' : '🕯️ spannend'} · wechseln</button></p>
   <p class="small">${TOUCH ? 'Joystick links: laufen · rechts wischen: umschauen' : 'W A S D oder Pfeiltasten: laufen · Maus ziehen: umschauen · Umschalt: rennen · M: Menü'}</p>${G && !G.fertig ? '<div class="btns"><button class="b" id="weiter">▶ Weiterspielen</button></div>' : ''}`);
@@ -254,5 +254,49 @@ menu(); requestAnimationFrame(loop);
 })();
 
 document.addEventListener('click', e => { if (e.target && e.target.id === 'stm') { try { localStorage.setItem('sek1-stimmung', FR ? 'spannend' : 'freundlich') } catch (x) { } location.reload() } });
+</script>
+<style>@media(max-height:480px){.ov{padding:6px}.card{max-width:820px;max-height:calc(100dvh - 12px);padding:8px 16px;border-top-width:5px}.card h1{font-size:20px;margin:0 0 2px}.card h2{font-size:16px;margin:5px 0 4px}.card p{font-size:15px;margin:4px 0}.card .lvl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.card .lvl button{padding:7px 9px;font-size:14px;margin:0;width:auto}}</style><script>
+// KNOPFLEISTE 1.0 · Knöpfe, die in einem rollenden Fenster unter dem Rand liegen, stehen zusätzlich fest an dessen unterem Rand.
+// Der Inhalt bleibt unverändert, ein Druck in der Leiste drückt den echten Knopf und rollt zu ihm hin. Passt nicht alles hinein, zeigt „↓ mehr“ an, dass unten noch etwas zur Auswahl steht.
+// KNOPFLEISTE({kasten:'#panel', knopf:'.btn', ohne:'.liste .btn', erst:'.btn:not(.ghost)', max:3})   kasten 'seite' = die ganze Seite rollt
+function KNOPFLEISTE(o) {
+  const seite = o.kasten === 'seite', W = document.scrollingElement || document.documentElement, L = document.createElement('div'), P = document.createElement('button'), warte = setTimeout;
+  L.className = 'knopfleiste'; L.setAttribute('aria-hidden', 'true'); L.style.cssText = 'position:fixed;display:none;box-sizing:border-box;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 14px;z-index:' + (o.z || 9000) + ';box-shadow:0 -7px 14px -8px rgba(0,0,0,.45)';
+  P.type = 'button'; P.tabIndex = -1; P.setAttribute('aria-hidden', 'true'); P.className = 'knopfleiste-mehr'; P.textContent = '↓ mehr';
+  P.style.cssText = 'position:fixed;display:none;z-index:' + ((o.z || 9000) + 1) + ';min-height:36px;padding:4px 14px;border:0;border-radius:18px;background:#14202b;color:#fff;font:700 14px/1.2 system-ui,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.4);cursor:pointer';
+  const da = e => e.checkVisibility ? e.checkVisibility({ opacityProperty: true, visibilityProperty: true }) : e.getClientRects().length > 0;
+  const kasten = () => seite ? W : [...document.querySelectorAll(o.kasten)].filter(k => da(k) && k.clientHeight > 60).pop();
+  const flaeche = k => { const r = seite ? { left: 0, top: 0, right: W.clientWidth, bottom: innerHeight } : k.getBoundingClientRect(); return { l: Math.max(0, r.left), t: Math.max(0, r.top), r: Math.min(innerWidth, r.right), b: Math.min(innerHeight, r.bottom) } };
+  const quer = q => { for (; q && q !== document.body; q = q.parentElement) if (getComputedStyle(q).position === 'fixed') { const r = q.getBoundingClientRect(); if (r.width * r.height > innerWidth * innerHeight * .4) return true } return false }, passt = (e, w, t) => typeof w === 'function' ? w(e, t) : e.matches(w), GEFAHR = /von vorne? |lösch|zurücksetzen|verlassen|Wirklich/i;
+  const wort = e => (e.innerText || e.value || '').trim().replace(/\s+/g, ' ');
+  const klebt = (e, k, w = /sticky|fixed/) => { for (let q = e; q && q !== k; q = q.parentElement) if (w.test(getComputedStyle(q).position)) return true; return false };
+  let stand = '', K = null, echt = [];
+  const aus = () => { if (stand) { stand = ''; L.style.display = P.style.display = 'none'; document.documentElement.style.setProperty('--klh', '0px'); echt.forEach(e => e.removeAttribute('data-kl')); echt = [] } };
+  function schau() {
+    const k = kasten(); if (!k || k.scrollHeight <= k.clientHeight + 4 || !seite && !/auto|scroll/.test(getComputedStyle(k).overflowY) || o.aus && document.querySelector(o.aus) && da(document.querySelector(o.aus))) return aus();
+    const F = flaeche(k); let vorn = 0; for (const y of [.25, .5, .7]) { const q = document.elementFromPoint((F.l + F.r) / 2, F.t + (F.b - F.t) * y); if (q && (seite ? !quer(q) : k.contains(q))) vorn++ } if (vorn < 2) return aus();
+    const alle = [...k.querySelectorAll('button,a[href],select,input:not([type=hidden]),summary,[role=button],[role=radio]')].filter(e => e !== P && !L.contains(e) && !e.closest('[data-rollt]') && da(e) && e.getBoundingClientRect().height > 3);
+    const unten = e => { const r = e.getBoundingClientRect(); return r.top + Math.min(r.height, 48) * .7 > F.b }, fest = alle.some(e => { const r = e.getBoundingClientRect(); return r.bottom <= F.b + 2 && r.bottom > F.b - 90 && klebt(e, k, /sticky/) });
+    const tief = alle.filter(e => unten(e) && !klebt(e, k)), zahl = {}; for (const e of alle) { const w = wort(e); zahl[w] = (zahl[w] || 0) + 1 }
+    let B = fest ? [] : tief.filter(e => passt(e, o.knopf, tief) && !(o.ohne && e.matches(o.ohne)) && zahl[wort(e)] < 3 && wort(e) && !GEFAHR.test(wort(e))); const erst = B.filter(e => !e.disabled && passt(e, o.erst || o.knopf, tief));
+    B = [...new Set([...erst, ...B.filter(e => !e.disabled)])].slice(0, o.max || 3).sort((a, b) => a.compareDocumentPosition(b) & 4 ? -1 : 1);
+    const mehr = tief.some(e => !B.includes(e) && !e.disabled && e.tagName !== 'SUMMARY'), S = [F.l, F.r, F.b, mehr, fest, ...B.map(wort)].join('|'); if (S === stand && k === K && B.every((e, i) => e === echt[i])) return;
+    stand = S; K = k; echt.forEach(e => e.removeAttribute('data-kl')); echt = B; if (!L.isConnected) document.body.append(L, P);
+    L.textContent = ''; for (const e of B) {
+      const c = getComputedStyle(e), n = document.createElement('button'); n.type = 'button'; n.tabIndex = -1; n.innerHTML = e.innerHTML; n.querySelectorAll('[id]').forEach(q => q.removeAttribute('id')); n.title = wort(e);
+      for (const s of ['color', 'backgroundColor', 'backgroundImage', 'border', 'borderRadius', 'fontFamily', 'fontWeight', 'textShadow', 'boxShadow', 'letterSpacing', 'textTransform']) n.style[s] = c[s];
+      n.style.cssText += ';font-size:' + Math.min(17, Math.max(14, parseFloat(c.fontSize))) + 'px;line-height:1.2;min-height:44px;padding:6px 14px;margin:0;cursor:pointer;flex:0 1 auto;max-width:100%;min-width:0;overflow:hidden;text-overflow:ellipsis;opacity:1'; if (innerHeight < 420) n.style.whiteSpace = 'nowrap';
+      n.onclick = v => { v.stopPropagation(); const s = k.scrollTop; e.click(); warte(() => { if (e.isConnected && da(e) && k.scrollTop === s && da(k)) e.scrollIntoView({ block: 'center' }); schau() }, 90) }; e.setAttribute('data-kl', '1'); L.append(n);
+    }
+    let g = 'transparent'; for (let q = seite ? document.body : k; q && /rgba\(0, 0, 0, 0\)|transparent/.test(g); q = q.parentElement) g = getComputedStyle(q).backgroundColor; if (/rgba\(0, 0, 0, 0\)|transparent/.test(g)) g = '#fff';
+    Object.assign(L.style, { display: B.length ? 'flex' : 'none', left: F.l + 'px', width: Math.round(F.r - F.l) + 'px', bottom: innerHeight - F.b + 'px', background: o.grund || g, flexWrap: innerHeight < 420 ? 'nowrap' : 'wrap', paddingRight: mehr ? '104px' : '14px', borderRadius: seite ? '0' : '0 0 ' + getComputedStyle(k).borderBottomRightRadius + ' ' + getComputedStyle(k).borderBottomLeftRadius });
+    const h = B.length ? L.offsetHeight : 0; document.documentElement.style.setProperty('--klh', h + 'px');
+    if (mehr) { P.style.display = 'block'; const w = P.offsetWidth; Object.assign(P.style, { left: (B.length || fest ? F.r - 16 - w : (F.l + F.r - w) / 2) + 'px', bottom: innerHeight - F.b + (h ? Math.max(4, (h - 36) / 2) : fest ? 74 : 8) + 'px' }) } else P.style.display = 'none';
+  }
+  L.onmousedown = P.onmousedown = v => v.preventDefault();
+  P.onclick = v => { v.stopPropagation(); if (K) { K.scrollBy({ top: Math.max(120, (seite ? innerHeight : K.clientHeight) * .6), behavior: 'smooth' }); warte(schau, 350) } };
+  (window.__KL = window.__KL || []).push(schau); setInterval(schau, 200); addEventListener('resize', schau); addEventListener('click', () => warte(schau, 30), true); document.addEventListener('scroll', schau, true); warte(schau, 60); return { schau, aus };
+}
+KNOPFLEISTE({kasten:'#card',knopf:'.b:not(.alt)',max:3});
 </script>
 </body></html>
