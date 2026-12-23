@@ -49,13 +49,15 @@ footer a{color:inherit}
 @media (max-width:420px){nav a{padding:8px 7px;font-size:.86rem}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
+<link rel="stylesheet" href="studio/filter.css?v=1">
 </head>
 <body>
 <header class="innen kopf">
 <h1>Beta-Test-Studio</h1>
 <p>Hier liegt alles, was sich schon anspielen lässt. Manches ist weit, manches noch ein Versuch. Such dir etwas aus, spiel es an und sag deiner Lehrkraft, was hakt.</p>
 </header>
-<nav aria-label="Bereiche"><div class="innen" id="sprung"></div></nav>
+<section class="innen" id="filter" aria-label="Inhalte suchen"></section>
+<nav id="sprungleiste" aria-label="Bereiche"><div class="innen" id="sprung"></div></nav>
 <main class="innen">
 <div id="gruppen"></div>
 <section class="gross" id="schule"></section>
@@ -72,11 +74,11 @@ footer a{color:inherit}
 <figure><img src="qr/querpass.png" alt="QR-Code Querpass"><figcaption>Querpass</figcaption></figure>
 </div>
 </details>
-<footer>Stand 22.12.2026. Die Geschichten in den Spielen stammen aus verschiedenen Entwürfen und passen noch nicht überall zusammen. Die Spiele senden keine Daten, der Spielstand bleibt in diesem Browser auf diesem Gerät. <a href="../">Zum Werkstatt-Trainer</a></footer>
+<footer>Stand 23.12.2026. Die Geschichten in den Spielen stammen aus verschiedenen Entwürfen und passen noch nicht überall zusammen. Die Spiele senden keine Daten, der Spielstand bleibt in diesem Browser auf diesem Gerät. <a href="../">Zum Werkstatt-Trainer</a></footer>
 </main>
 <script>
 // Immer frisch laden: Mit einer alten Liste aus dem Zwischenspeicher fehlen neue Spiele
-document.write('<script src="studio/liste.js?' + Date.now() + '"><\/script>');
+for (const f of ['liste', 'inhalte', 'stufen', 'suche']) document.write('<script src="studio/' + f + '.js?' + Date.now() + '"><\/script>');
 </script>
 <script>
 // ../sek1/?alle zeigt auch, was für Lernende noch versteckt ist
@@ -89,6 +91,7 @@ document.getElementById('sprung').innerHTML = STUDIO.gruppen.filter(g => sichtba
 document.getElementById('gruppen').innerHTML = STUDIO.gruppen.map(g => { const l = sichtbar(g); return `<section id="${g.id}"><h2>${g.name}</h2><p>${l.length ? g.satz : g.leer || ''}</p><div class="raster">${l.map(karte).join('')}</div></section>` }).join('');
 document.getElementById('schule').innerHTML = karte(STUDIO.spiele.find(s => s.id === 'schule'));
 </script>
+<script src="studio/filter.js?v=1"></script>
 <script src="studio/anzeige.js"></script>
 </body>
 </html>
