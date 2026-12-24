@@ -75,10 +75,12 @@ const VORAUS = {
 
 // Seit dem 22.12.2026 nicht mehr im Studio. Im Hauptspiel können sie noch stecken, eine eigene Seite bekommen sie nicht.
 const OHNE = ['london', 'menden', 'backrooms'];
+// Spiele der Spielecke liegen im Studio als eigene, vollständige Dateien. Die Kopien im Schulgelände holen sich Schrift und 3D von dort und ersetzen sie nicht.
+const EIGENE = ['schach', 'wuerfel', 'go', 'viererlei', 'g2048', 'nonogramm'];
 
 for (const [id, quelle] of Object.entries(GAMES)) {
   if (id === 'querpass') continue; // liegt als eigene Seite ../querpass.html im Studio, mit demselben Spielstand
-  if (OHNE.includes(id)) continue;
+  if (OHNE.includes(id) || EIGENE.includes(id) || id.startsWith('gespraech_')) continue; // gespraech_…: Einstiege, laufen nur im Schulgelände
   let n = 0;
   let html = quelle.replace(LADER, () => { n++; return '<script src="three-src.js"></script>\n<script>'; });
   for (const [spiel, alt, neu] of ERSETZEN) if (spiel === id) {
