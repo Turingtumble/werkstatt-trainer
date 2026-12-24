@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Rätsel des Tages · Schichtwechsel</title>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Rätsel des Tages · Schichtwechsel</title><meta name="claude:search" content="Tägliches Knobelspiel auf Deutsch: gelochte, farbige Bleche per Ziehen so stapeln, dass der Stapel wie die Vorlage aussieht. Mit Drehen, Tipps und Kalender zum Nachholen. Dunkler Tisch mit bunten Blechen.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231b2a33'/%3E%3Cpath d='M6 6h14v6h-8v8H6z' fill='%23f2b632'/%3E%3Cpath d='M26 26H12v-6h8v-8h6z' fill='%232f9c95'/%3E%3C/svg%3E">
 <style>
 /* Lexend, SIL Open Font License 1.1, (c) The Lexend Project Authors (github.com/googlefonts/lexend). Auf deutsche Zeichen gekürzt, dieselbe Schrift wie im Schach-Trainer */
@@ -22,7 +22,6 @@ figure{margin:0;width:var(--blatt)}figcaption{text-align:center;font-size:14px;c
 .blatt svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .plan{background:#173348;box-shadow:inset 0 0 0 1px #7fb2d055}.bett{background:#10181d;box-shadow:inset 0 2px 10px #000a,0 0 0 1px #ffffff1c}
 .leer{position:absolute;inset:0;display:grid;place-content:center;text-align:center;color:var(--leise);font-size:14px;padding:12px}
-.fehl path{stroke:#fff;stroke-width:2.4;stroke-linecap:round}.fehl .u{stroke:#000c;stroke-width:5}
 .zeig rect{fill:#fff3;stroke:#fff;stroke-width:1.8;stroke-dasharray:4 2}
 #reihe{display:flex;justify-content:center;gap:6px;flex:none}
 .platz{width:var(--bl);display:flex;flex-direction:column;align-items:center;gap:4px}
@@ -30,13 +29,13 @@ figure{margin:0;width:var(--blatt)}figcaption{text-align:center;font-size:14px;c
 .platz.aus>span{color:#ff9d86}.platz.aus .blech{border-style:dashed;border-color:#ff9d8688}
 .blech{width:var(--bl);height:var(--bl);min-height:0;padding:5%;border-radius:10px;background:#ffffff0d;touch-action:none;position:relative}
 .blech svg{width:100%;height:100%;display:block;overflow:visible;pointer-events:none}
-.blech:hover{border-color:#ffffff80}.blech.an{border-color:var(--akzent);background:#f2b63226;box-shadow:0 0 0 2px var(--akzent)}.blech.ziel{border-color:#fff;background:#ffffff30}.blech.weg{opacity:.35}
-.dreh{width:100%;max-width:64px;min-height:40px;padding:0;font-size:20px;line-height:1}
+.blech:hover{border-color:#ffffff80}.blech.weg{opacity:.35}
+.auf{width:100%;max-width:64px;min-height:40px;padding:0;font-size:20px;line-height:1}
 #flug{position:fixed;z-index:9;pointer-events:none;left:0;top:0}#flug svg{width:100%;height:100%;overflow:visible}
 footer{flex:none;display:flex;align-items:center;justify-content:center;gap:10px 16px;flex-wrap:wrap}
 #sagt{margin:0;flex:0 1 560px;min-height:44px;display:flex;align-items:center;font-size:15px;line-height:1.3}#sagt b{color:var(--akzent);font-weight:650}@media (min-width:900px) and (min-height:600px){#sagt{font-size:17px;flex-basis:640px}}
 #knoepfe{display:flex;gap:8px}#bPress{min-width:110px}
-.fertig .dreh,.fertig #bTipp,.fertig #bSehen{display:none!important}.fertig .blech{cursor:default}
+.fertig .auf,.fertig #bTipp,.fertig #bRunter{display:none!important}
 dialog{width:min(440px,calc(100vw - 24px));max-height:calc(100dvh - 16px);padding:0;border:1px solid #ffffff30;border-radius:14px;background:#22313a;color:var(--text);overflow:hidden}
 dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:#0b1216cc}
 .roll{overflow:auto;padding:16px 18px 6px;min-height:0}.fuss{flex:none;padding:8px 18px 14px;display:flex;justify-content:flex-end}
@@ -44,20 +43,24 @@ h2{margin:0 0 8px;font-size:20px}ul{margin:0;padding-left:20px}li{margin:4px 0}.
 #demo{display:flex;align-items:center;justify-content:center;gap:8px;font-size:22px;margin:0 0 10px}#demo svg{width:min(76px,20vw);height:auto;overflow:visible}
 textarea{width:100%;font:14px/1.4 inherit;border-radius:8px;padding:8px;background:#10181d;color:inherit;border:1px solid #ffffff30;user-select:text;-webkit-user-select:text}
 @media (max-width:620px){header button:not(#bZur):not(#bNeu) span{display:none}header button{min-width:44px;padding:0 10px}#sagt{flex-basis:100%;min-height:40px;font-size:14px}#knoepfe{width:100%}#knoepfe button{flex:1;padding:0 6px}}
-@media (max-height:420px){main{flex-direction:row;gap:18px}footer{flex-wrap:nowrap}#sagt{flex-basis:auto;font-size:14px;flex-grow:1}#blaetter{gap:12px}h1{font-size:16px;display:inline}#tag{margin-left:6px}header button{min-height:38px}.roll{padding-top:10px}#dHilf{width:min(680px,calc(100vw - 24px))}#dHilf .roll{display:grid;grid-template-columns:auto 1fr;gap:0 20px}#dHilf h2{grid-column:1/3}.dreh{min-height:36px}#dKal{--tk-h:26px}#dKal .roll{padding-bottom:0}#dKal .tk-k{margin:0}#dKal .tk-k button{min-height:34px}#dKal .fuss button{min-height:36px}#dHilf li{margin:2px 0;font-size:14px;line-height:1.3}#dHilf h2{margin:0;font-size:17px}#dHilf .fuss button{min-height:38px}.tk-g{gap:2px!important}.fuss{padding:4px 18px 8px}#dKal .leise{display:none}.tk-g button{aspect-ratio:auto!important;height:26px}}
-.fall{animation:fall .34s cubic-bezier(.3,.1,.4,1.25) backwards;animation-delay:calc(var(--i)*.26s)}
+@media (max-height:420px){main{flex-direction:row;gap:18px}footer{flex-wrap:nowrap}#sagt{flex-basis:auto;font-size:14px;flex-grow:1}#blaetter{gap:12px}h1{font-size:16px;display:inline}#tag{margin-left:6px}header button{min-height:38px}.roll{padding-top:10px}#dHilf{width:min(680px,calc(100vw - 24px))}#dHilf .roll{display:grid;grid-template-columns:auto 1fr;gap:0 20px}#dHilf h2{grid-column:1/3}.auf{min-height:36px}#dKal{--tk-h:26px}#dKal .roll{padding-bottom:0}#dKal .tk-k{margin:0}#dKal .tk-k button{min-height:34px}#dKal .fuss button{min-height:36px}#dHilf li{margin:2px 0;font-size:14px;line-height:1.3}#dHilf h2{margin:0;font-size:17px}#dHilf .fuss button{min-height:38px}.tk-g{gap:2px!important}.fuss{padding:4px 18px 8px}#dKal .leise{display:none}.tk-g button{aspect-ratio:auto!important;height:26px}}
+.fall{animation:fall .34s cubic-bezier(.3,.1,.4,1.25) backwards;}
 @keyframes fall{from{transform:translateY(-34px) scale(1.06);opacity:0}}
-.warte{visibility:hidden}
 @media (prefers-reduced-motion:reduce){.fall{animation:none}}
+.blech,#pStk{cursor:grab;touch-action:none}.fertig .blech,.fertig #pStk,#pStk:has(.leer){cursor:default}.blech.frei{border-style:dashed;background:none;cursor:default;pointer-events:none}.auf.frei{visibility:hidden}
+.blech i{position:absolute;right:3px;top:2px;font:14px/18px sans-serif;width:18px;border-radius:9px;background:#22313acc;color:var(--text);pointer-events:none}
+#pStk.ziel{box-shadow:inset 0 2px 10px #000a,0 0 0 3px var(--akzent)}body.zieht,body.zieht *{cursor:grabbing!important}
+.fertig #pStk{box-shadow:0 0 0 3px var(--akzent)}.fertig #pStk.neu svg{animation:druck .5s ease-out}@keyframes druck{30%{transform:scale(.93)}60%{transform:scale(1.03)}}
+@media (prefers-reduced-motion:reduce){.fertig #pStk.neu svg{animation:none}}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><filter id="fSch" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="2.2" stdDeviation="1.6" flood-color="#000" flood-opacity=".6"/></filter></defs></svg>
 <div id="app">
 <header><button type="button" id="bZur" hidden>← Zurück</button><div id="kopf"><h1>Rätsel des Tages</h1><span id="tag"></span></div><button type="button" id="bNeu" hidden>Neues Rätsel ist da</button><button type="button" id="bKal"><i aria-hidden="true">📅</i><span>Kalender</span></button><button type="button" id="bHilf" aria-label="So geht’s"><i aria-hidden="true">?</i><span>So geht’s</span></button></header>
 <main>
-<section id="blaetter"><figure id="vor"><figcaption>Vorlage</figcaption><div class="blatt plan" id="pVor"></div></figure><figure id="stk"><figcaption id="tStk">Dein Stück</figcaption><div class="blatt bett" id="pStk"></div></figure></section>
-<section id="reihe" aria-label="Bleche, oben zuerst"></section>
+<section id="blaetter"><figure id="vor"><figcaption>Vorlage</figcaption><div class="blatt plan" id="pVor"></div></figure><figure id="stk"><figcaption id="tStk">Dein Stapel</figcaption><div class="blatt bett" id="pStk"></div></figure></section>
+<section id="reihe" aria-label="Bleche"></section>
 </main>
-<footer><p id="sagt" role="status"></p><div id="knoepfe"><button type="button" id="bTipp">Tipp</button><button type="button" id="bSehen" aria-pressed="false">Vorschau</button><button type="button" id="bPress" class="haupt">Pressen</button></div></footer>
+<footer><p id="sagt" role="status"></p><div id="knoepfe"><button type="button" id="bTipp">Tipp</button><button type="button" id="bRunter">Oberstes runter</button><button type="button" id="bTeil" class="haupt" hidden>Ergebnis verschicken</button></div></footer>
 </div>
 <dialog id="dHilf"><div class="roll"><h2>Schicht für Schicht</h2><div id="demo" aria-hidden="true"></div><ul id="regeln"></ul></div><div class="fuss"><button type="button" class="haupt" data-zu>Los geht’s</button></div></dialog>
 <dialog id="dKal"><div class="roll"><div id="kal"></div><p class="leise">Ausgelassen? Macht nichts. Jeder Tag bleibt hier offen.</p></div><div class="fuss"><button type="button" data-zu>Schließen</button></div></dialog>
@@ -235,8 +238,8 @@ window.SCHICHTBILD = (() => {
     blech: b => huelle(gitter + lage(b)),
     // Die Vorlage ist flach gezeichnet: Schatten würden verraten, was oben liegt
     flach: (b, extra = '') => huelle(gitter + form(b, f => FARBE[f][0]) + praegung(b) + extra),
-    stapel: (l, extra = '', auf = false) => huelle(gitter + l.slice().reverse().map((b, i) => lage(b, auf ? ` class="fall" style="--i:${i}"` : '')).join('') + extra),
-    felder: (l, art) => `<g class="${art}">` + l.map(i => { const x = i % S * Z, y = (i / S | 0) * Z, k = `M${x + 4} ${y + 16}L${x + 16} ${y + 4}`; return art === 'fehl' ? `<path class="u" d="${k}"/><path d="${k}"/>` : `<rect x="${x + 1.5}" y="${y + 1.5}" width="17" height="17" rx="4"/>` }).join('') + '</g>',
+    stapel: (l, auf = false) => huelle(gitter + l.slice().reverse().map((b, i) => lage(b, auf && i === l.length - 1 ? ' class="fall"' : '')).join('')),
+    felder: (l, art) => `<g class="${art}">` + l.map(i => { const x = i % S * Z, y = (i / S | 0) * Z; return `<rect x="${x + 1.5}" y="${y + 1.5}" width="17" height="17" rx="4"/>` }).join('') + '</g>',
   };
 })();
 </script>
@@ -246,10 +249,10 @@ window.SCHICHTBILD = (() => {
   'use strict';
   const $ = i => document.getElementById(i), B = SCHICHTBILD, M = SCHICHT, KEY = 'sek1-tagesraetsel', START = M.START;
   const ruhig = matchMedia('(prefers-reduced-motion:reduce)').matches;
-  // ---------- Spielstand: { v, hilfe, tage: { 'JJJJ-MM-TT': { f: gelöst, n: Pressungen, a: [Treffer je Pressung], l: Lage, r: Drehung, t: Tippstufe, v: Vorschau benutzt, b: fertiges Bild } } }
+  // ---------- Spielstand: { v, hilfe, tage: { 'JJJJ-MM-TT': { f: gelöst, n: Pressungen, a: [Treffer je Pressung], l: Lage, r: Drehung, t: Tippstufe, v: Vorschau (nur Fassung 1), b: fertiges Bild, s: Stapel von unten, g: Griffe } } }
   const lies = () => { try { const o = JSON.parse(localStorage.getItem(KEY)); if (o && o.tage && typeof o.tage === 'object' && !Array.isArray(o.tage)) return o } catch (e) { } return { v: 1, tage: {} } };
   let mem = lies();
-  function sichere() { const o = lies(); if (mem.hilfe) o.hilfe = 1; if (Z.n || Z.f || Z.bewegt || Z.t) { const { bewegt, ...z } = Z; o.tage[d] = z } mem = { ...o, tage: { ...mem.tage, ...o.tage } }; try { localStorage.setItem(KEY, JSON.stringify(mem)) } catch (e) { } }
+  function sichere() { const o = lies(); if (mem.hilfe) o.hilfe = mem.hilfe; if (Z.n || Z.f || Z.bewegt || Z.t) { const { bewegt, ...z } = Z; o.tage[d] = z } mem = { ...o, tage: { ...mem.tage, ...o.tage } }; try { localStorage.setItem(KEY, JSON.stringify(mem)) } catch (e) { } }
   const gut = (z, R) => z && Array.isArray(z.l) && z.l.length === R.bleche.length && R.bleche.every((_, i) => z.l.includes(i)) && Array.isArray(z.r) && z.r.length === R.bleche.length && z.r.every(x => x >= 0 && x < 4);
 
   // ---------- Herr Kowalski, Metallwerkstatt
@@ -258,108 +261,124 @@ window.SCHICHTBILD = (() => {
     ['Montag. Vier Bleche, nichts zu drehen. Zum Wachwerden.', 'Wir fangen klein an. Vier Bleche, oben zuerst.', 'Montag ist Montag. Vier Bleche, mehr verlangt keiner.'],
     ['Fünf Bleche, und jemand hat sie durcheinandergebracht. War natürlich keiner.', 'Fünf Stück heute. Zwei sind gleich lackiert, die Farbe ging aus.', 'Dienstag. Fünf Bleche, zwei davon in derselben Farbe.'],
     ['Heute liegen die Bleche auch noch verdreht. Nur vier, keine Panik.', 'Mittwoch. Vier Bleche, aber dreh sie dir erst zurecht.', 'Vier Bleche, vier Richtungen. Wer dreht, gewinnt.'],
-    ['Fünf Bleche, alle verdreht. Schau genau hin, bevor du presst.', 'Donnerstag. Fünf Bleche, und keins liegt, wie es soll.', 'Fünf Stück, drehbar. Die Vorlage hängt an der Presse.'],
+    ['Fünf Bleche, alle verdreht. Schau genau hin, bevor du stapelst.', 'Donnerstag. Fünf Bleche, und keins liegt, wie es soll.', 'Fünf Stück, drehbar. Die Vorlage hängt an der Presse.'],
     ['Freitag. Ein Blech ist Ausschuss und bleibt übrig. Fragt sich nur, welches.', 'Sechs Bleche, fünf brauchst du. Das sechste kommt in die Tonne.', 'Kurz vor Feierabend: eins zu viel im Stapel. Sortier es aus.'],
     ['Samstag. Drei Farben, fünf Bleche, alles verdreht. Selbst schuld, wenn du hier bist.', 'Wochenendschicht. Die Farben helfen dir heute wenig.', 'Drei Farben für fünf Bleche. Sparen kann der Einkauf.'],
   ];
-  const FAST = ['Knapp daneben ist auch ein Stück. Nur nicht dieses.', 'Fast. Das merkt der Kunde aber.', 'Ganz nah dran.'], WEIT = ['Kunst. Bestellt war aber die Vorlage.', 'Das heben wir für den Tag der offenen Tür auf.', 'Interessant. Noch mal.'], MITTE = ['Da wird was draus. Noch nicht heute, aber gleich.', 'Halb richtig. Die andere Hälfte schaffst du auch noch.', 'Der Anfang stimmt. Oder das Ende.'];
-  const LOB = [['Auf Anhieb. Willst du hier anfangen?', 'Erste Pressung, sitzt. Zeig das mal den anderen.', 'Beim ersten Mal. Ich sage nichts mehr.'], ['Sauber gepresst.', 'So muss das aussehen.', 'Passt, wackelt nicht, hat keine Luft.'], ['Dranbleiben zahlt sich aus. Sauberes Stück.', 'Material war genug da. Das Stück ist gut.', 'Am Ende zählt, was aus der Presse kommt.']];
+  const LOB = [['Kein Griff zu viel. Willst du hier anfangen?', 'Jeder Griff saß. Zeig das mal den anderen.', 'Ohne Umweg. Ich sage nichts mehr.'], ['Sauber gestapelt.', 'So muss das aussehen.', 'Passt, wackelt nicht, hat keine Luft.'], ['Dranbleiben zahlt sich aus. Sauberes Stück.', 'Zeit war genug da. Das Stück ist gut.', 'Am Ende zählt, was auf dem Tisch liegt.']];
   const ausw = (l, s) => l[TAG.zufall(s)(l.length)];
 
-  // ---------- Zustand
-  let d, R, Z, wahl = -1, sperre = false, letzte = null;   // letzte: { l: Bleche oben zuerst, falsch: [Felder] } der letzten Pressung
-  const fertig = () => !!Z.f, blech = p => M.drehe(R.bleche[p], Z.r[p]), stapel = () => Z.l.slice(0, R.k).map(blech), lageText = () => Z.l.slice(0, R.k).map(p => p + ':' + Z.r[p]).join(' ');
-  let gepresst = '';
+  // ---------- Zustand. Z.s = Stapel von unten nach oben (Nummern der Bleche), Z.g = Griffe: jedes Auflegen und jedes Drehen im Stapel
+  let d, R, Z;
+  const fertig = () => !!Z.f, blech = p => M.drehe(R.bleche[p], Z.r[p]), vonOben = () => Z.s.slice().reverse(), bilder = l => l.map(blech);
+  const gutS = s => Array.isArray(s) && s.length <= R.k && new Set(s).size === s.length && s.every(p => R.bleche[p]);
   function oeffne(tag) {
     d = tag; R = M.raetsel(d); const alt = lies().tage[d]; mem = lies();
     Z = gut(alt, R) ? { f: 0, n: 0, a: [], t: 0, v: 0, ...alt, l: alt.l.slice(), r: alt.r.slice() } : { f: 0, n: 0, a: [], t: 0, v: 0, l: R.lage.slice(), r: R.dreh.slice() };
-    if (alt && alt.f && !Z.f) Z.f = 1;
-    if (Z.f) { Z.l = [...R.loesung, ...R.bleche.map((_, i) => i).filter(i => !R.loesung.includes(i))]; Z.r = Z.r.map(() => 0) }
-    wahl = -1; sperre = false; letzte = null; gepresst = ''; sehen = false;
-    $('tag').textContent = TAG.lang(d) ; $('bSehen').setAttribute('aria-pressed', 'false');
-    if (d === TAG.heute()) $('bNeu').hidden = true;
+    if (alt && alt.f) Z.f = 1;
+    // Stände aus Fassung 1 (Reihenfolge sortieren, dann pressen) haben kein s: Gelöste bleiben gelöst, angefangene beginnen mit leerem Tisch
+    if (Z.f && (!gutS(Z.s) || !Z.s.length)) { Z.s = R.loesung.slice().reverse(); Z.r = Z.r.map(() => 0) } else Z.s = gutS(Z.s) ? Z.s.slice() : [];
+    Z.g = Z.g > 0 ? Z.g | 0 : 0;
+    $('tag').textContent = TAG.lang(d); if (d === TAG.heute()) $('bNeu').hidden = true;
     sagt(Z.f ? ende() : ausw(TAGE[TAG.wtag(d)], 'spruch ' + d) + (bunt() ? ' Zwei Bleche haben zwei Farben.' : ''), 1); male();
   }
   const sagt = (t, wer) => { $('sagt').innerHTML = '<span></span>'; $('sagt').firstChild.textContent = t; if (wer) $('sagt').firstChild.insertAdjacentHTML('afterbegin', '<b>Herr Kowalski:</b> ') };
-  let sehen = false;
-  const bunt = () => R.bleche.some(b => new Set(b.filter(Boolean)).size > 1);
+  const bunt = () => R.bleche.some(b => new Set(b.filter(Boolean)).size > 1), griffe = n => n + (n === 1 ? ' Griff' : ' Griffe');
 
   // ---------- Bild
-  const ort = i => i >= R.k ? 'Ausschuss' : i === 0 ? 'oben' : i === R.k - 1 ? 'unten' : String(i + 1);
-  function male(zeig) {
+  function male(zeig, fall) {
     document.body.classList.toggle('fertig', fertig());
     $('pVor').innerHTML = B.flach(R.vorlage, zeig ? B.felder(zeig, 'zeig') : '');
-    maleStueck();
-    $('reihe').innerHTML = Z.l.map((p, i) => `<div class="platz${i >= R.k ? ' aus' : ''}"><span>${ort(i)}</span><button type="button" class="blech${i === wahl ? ' an' : ''}" data-i="${i}" aria-pressed="${i === wahl}" aria-label="Blech auf Platz ${ort(i)}">${B.blech(blech(p))}</button>${R.drehbar ? `<button type="button" class="dreh" data-d="${i}" aria-label="Blech auf Platz ${ort(i)} drehen">⟳</button>` : ''}</div>`).join('');
-    $('bPress').textContent = fertig() ? 'Ergebnis verschicken' : 'Pressen'; passe();
+    maleStapel(-1, fall);
+    if (fertig()) {
+      const o = vonOben(), rest = R.bleche.map((_, i) => i).filter(i => !o.includes(i));
+      $('reihe').innerHTML = [...o, ...rest].map((p, i) => `<div class="platz${i >= o.length ? ' aus' : ''}"><span>${i >= o.length ? 'Ausschuss' : i === 0 ? 'oben' : i === o.length - 1 ? 'unten' : i + 1}</span><div class="blech">${B.blech(blech(p))}</div></div>`).join('');
+    } else $('reihe').innerHTML = R.lage.map((p, i) => { const weg = Z.s.includes(p); return `<div class="platz"><button type="button" class="blech${weg ? ' frei' : ''}" data-p="${p}"${weg ? ' disabled' : ''} aria-label="Blech ${i + 1}${R.drehbar ? ' drehen' : ' auflegen'}">${weg ? '' : B.blech(blech(p)) + (R.drehbar ? '<i>⟳</i>' : '')}</button><button type="button" class="auf${weg ? ' frei' : ''}" data-auf="${p}" title="Auflegen" aria-label="Blech ${i + 1} auflegen">↑</button></div>` }).join('');
+    $('bTeil').hidden = !fertig(); $('bRunter').disabled = !Z.s.length; passe();
   }
-  function maleStueck(auf) {
-    const e = $('pStk'), t = $('tStk');
-    if (fertig()) { t.textContent = Z.n > 1 ? Z.n + ' Pressungen' : Z.v ? '1 Pressung' : 'Auf Anhieb'; e.innerHTML = B.stapel(stapel(), '', auf) }
-    else if (sehen) { t.textContent = 'Vorschau'; e.innerHTML = B.stapel(stapel()) }
-    else if (letzte) { t.textContent = 'Gepresst: ' + (25 - letzte.falsch.length) + ' von 25'; e.innerHTML = B.stapel(letzte.l, auf ? '' : B.felder(letzte.falsch, 'fehl'), auf) }
-    else { t.textContent = 'Dein Stück'; e.innerHTML = '<div class="leer">Noch nichts<br>gepresst</div>' }
+  function maleStapel(ohne, fall) {
+    const l = vonOben().filter(p => p !== ohne);
+    $('tStk').textContent = Z.g ? 'Dein Stapel: ' + griffe(Z.g) : Z.f && Z.n ? 'Dein Stapel: ' + Z.n + (Z.n > 1 ? ' Pressungen' : ' Pressung') : 'Dein Stapel';
+    $('pStk').innerHTML = l.length ? B.stapel(bilder(l), fall) : '<div class="leer">Zieh ein Blech<br>hierher</div>';
   }
   // Größen so wählen, dass alles ohne Scrollen passt
   function passe() {
-    const m = document.querySelector('main'), W = m.clientWidth, H = m.clientHeight, n = R.bleche.length, flach = innerHeight <= 420, neben = 22 + (R.drehbar && !fertig() ? flach ? 40 : 44 : 0); let blatt, bl;
+    const m = document.querySelector('main'), W = m.clientWidth, H = m.clientHeight, n = R.bleche.length, flach = innerHeight <= 420, neben = fertig() ? 22 : flach ? 40 : 48; let blatt, bl;
     if (flach) { blatt = Math.min(H - 26, W * .235); bl = Math.min(110, (W - 2 * blatt - 32) / n - 6, H - neben - 6) }
     else { bl = Math.min(190, (W - (n - 1) * 6) / n, (H - 34 - neben) * .36); blatt = Math.min(460, (W - Math.min(44, Math.max(10, innerWidth * .03))) / 2, H - 46 - neben - bl) }
     document.documentElement.style.setProperty('--blatt', Math.floor(blatt) + 'px'); document.documentElement.style.setProperty('--bl', Math.floor(bl) + 'px');
   }
-  addEventListener('resize', () => R && passe());
+  addEventListener('resize', () => { if (R) passe() });
 
-  // ---------- Bleche tauschen und drehen
-  function geaendert() { Z.bewegt = 1; sichere(); male(); sagt('') }
-  function tausche(a, b) { if (a === b || sperre || fertig()) return; [Z.l[a], Z.l[b]] = [Z.l[b], Z.l[a]]; wahl = -1; geaendert(); const k = document.querySelector(`[data-i="${b}"]`); if (k) k.focus({ preventScroll: true }) }
-  function tippe(i) { if (sperre || fertig()) return; if (wahl < 0) { wahl = i; male(); document.querySelector(`[data-i="${i}"]`).focus({ preventScroll: true }) } else if (wahl === i) { wahl = -1; male(); document.querySelector(`[data-i="${i}"]`).focus({ preventScroll: true }) } else tausche(wahl, i) }
-  function drehe(i) {
-    if (sperre || fertig()) return; const p = Z.l[i]; Z.r[p] = (Z.r[p] + 1) % 4; geaendert();
-    const s = document.querySelector(`[data-i="${i}"] svg`); if (s.animate && !ruhig) s.animate([{ transform: 'rotate(-90deg)' }, { transform: 'none' }], { duration: 170, easing: 'ease-out' });
-    document.querySelector(`[data-d="${i}"]`).focus({ preventScroll: true });
+  // ---------- Auflegen, abnehmen, drehen. Was zuletzt kommt, liegt oben: Gesucht wird von oben, gebaut von unten. Darum muss man auch bei offenem Stapel vorausdenken.
+  const voll = () => sagt(['', '', '', '', 'Vier', 'Fünf'][R.k] + ' Bleche reichen, eins ist Ausschuss. Nimm erst eins runter.');
+  function geaendert(fall) {
+    Z.bewegt = 1; const passt = M.presse(bilder(vonOben())).bild.every((f, i) => f === R.vorlage[i]);
+    if (passt) { Z.f = 1; Z.b = R.vorlage.join('') }
+    sichere(); male(null, fall); sagt(passt ? ende() : '', passt); $('pStk').classList.toggle('neu', passt);
+    if (passt) { melde('fertig'); $('bTeil').focus({ preventScroll: true }) }
   }
-  let zug = null, geschluckt = false;
-  $('reihe').addEventListener('click', e => { const k = e.target.closest('button'); if (!k) return; if (geschluckt) { geschluckt = false; return } if (k.dataset.d) drehe(+k.dataset.d); else if (k.dataset.i) tippe(+k.dataset.i) });
-  $('reihe').addEventListener('pointerdown', e => { geschluckt = false; const k = e.target.closest('.blech'); if (!k || sperre || fertig() || e.button) return; zug = { i: +k.dataset.i, x: e.clientX, y: e.clientY, id: e.pointerId, k } });
+  function lege(p, fall) {
+    if (fertig()) return; const da = Z.s.indexOf(p);
+    if (da < 0 && Z.s.length >= R.k) { male(); return voll() }
+    if (da >= 0 && da === Z.s.length - 1) return male();     // lag schon oben
+    if (da >= 0) Z.s.splice(da, 1); Z.s.push(p); Z.g++; geaendert(fall);
+  }
+  function nimm(p) { if (fertig()) return; Z.s = Z.s.filter(x => x !== p); geaendert() }
+  function drehe(p) {
+    if (fertig()) return; if (!R.drehbar) return sagt('Heute wird nicht gedreht. Alle Bleche liegen schon richtig herum.');
+    const drauf = Z.s.includes(p); Z.r[p] = (Z.r[p] + 1) % 4; if (drauf) Z.g++; geaendert(); if (drauf || fertig()) return;
+    const k = document.querySelector(`[data-p="${p}"]`), s = k.querySelector('svg'); if (s.animate && !ruhig) s.animate([{ transform: 'rotate(-90deg)' }, { transform: 'none' }], { duration: 170, easing: 'ease-out' }); k.focus({ preventScroll: true });
+  }
+  // Welches Blech ist an dieser Stelle des Stapels zu sehen?
+  function getroffen(e) {
+    const r = $('pStk').getBoundingClientRect(), f = (v, a, w) => Math.floor(((v - a) / w * 106 - 3) / 20), x = f(e.clientX, r.left, r.width), y = f(e.clientY, r.top, r.height);
+    if (x < 0 || x > 4 || y < 0 || y > 4) return -1; const o = vonOben().find(p => blech(p)[y * 5 + x]); return o === undefined ? -1 : o;
+  }
+  const ueber = e => { const r = $('pStk').getBoundingClientRect(); return e.clientX > r.left - 12 && e.clientX < r.right + 12 && e.clientY > r.top - 12 && e.clientY < r.bottom + 12 };
+  let zug = null, geschluckt = 0;
+  function tippe(k) { if (k.dataset.auf) { const p = +k.dataset.auf; lege(p, true); if (!fertig()) { const n = document.querySelector('.auf:not(.frei)'); if (n) n.focus({ preventScroll: true }) } } else if (R.drehbar) drehe(+k.dataset.p); else lege(+k.dataset.p, true) }
+  // Finger und Maus wirken schon beim Loslassen (lasse), denn nach einem Wisch lässt der Browser manchmal einen Klick aus. Hier kommen Tastatur und Vorlesehilfen an.
+  $('reihe').addEventListener('click', e => { const k = e.target.closest('button'); if (k && Date.now() >= geschluckt) tippe(k) });
+  function fasse(e, p, stapel, k) { if (zug || p < 0 || fertig() || e.button) return; zug = { p, stapel, k, fest: k && k.dataset.auf, x: e.clientX, y: e.clientY, id: e.pointerId } }
+  $('reihe').addEventListener('pointerdown', e => { const k = e.target.closest('button'); if (k && !k.disabled) fasse(e, +(k.dataset.auf || k.dataset.p), false, k) });
+  $('pStk').addEventListener('pointerdown', e => fasse(e, getroffen(e), true));
   addEventListener('pointermove', e => {
     if (!zug || e.pointerId !== zug.id) return;
-    if (!zug.f) { if (Math.hypot(e.clientX - zug.x, e.clientY - zug.y) < 8) return; const r = zug.k.getBoundingClientRect(); zug.f = document.createElement('div'); zug.f.id = 'flug'; zug.f.style.width = zug.f.style.height = r.width + 'px'; zug.f.innerHTML = zug.k.innerHTML; zug.dx = zug.x - r.left; zug.dy = zug.y - r.top; document.body.append(zug.f); zug.k.classList.add('weg') }
-    zug.f.style.transform = `translate(${e.clientX - zug.dx}px,${e.clientY - zug.dy}px)`;
-    const z = unter(e); document.querySelectorAll('.ziel').forEach(x => x.classList.remove('ziel')); if (z && z !== zug.k) z.classList.add('ziel');
+    if (!zug.f) {
+      if (Math.hypot(e.clientX - zug.x, e.clientY - zug.y) < 8) return; if (zug.fest) { zug = null; return }
+      // Das Blech wird in der Hand so groß wie auf dem Stapel, der Griffpunkt bleibt unter dem Finger
+      const k = zug.stapel ? $('pStk') : document.querySelector(`[data-p="${zug.p}"]`), r = k.getBoundingClientRect(), gross = $('pStk').clientWidth;
+      zug.dx = (zug.x - r.left) / r.width * gross; zug.dy = (zug.y - r.top) / r.height * gross;
+      zug.f = document.createElement('div'); zug.f.id = 'flug'; zug.f.style.width = zug.f.style.height = gross + 'px'; zug.f.innerHTML = B.stapel([blech(zug.p)]).replace(/<circle[^>]*#ffffff40"\/>/g, ''); document.body.append(zug.f); document.body.classList.add('zieht');
+      if (zug.stapel) maleStapel(zug.p); else k.classList.add('weg');
+    }
+    zug.f.style.transform = `translate(${e.clientX - zug.dx}px,${e.clientY - zug.dy}px)`; $('pStk').classList.toggle('ziel', ueber(e));
   });
-  const unter = e => { const p = document.elementFromPoint(e.clientX, e.clientY), q = p && p.closest('.platz'); return q && q.querySelector('.blech') };
-  const lasse = e => { if (!zug || e.pointerId !== zug.id) return; const z = zug; zug = null; if (!z.f) return; geschluckt = true; setTimeout(() => { geschluckt = false }, 50); z.f.remove(); const o = e.type === 'pointerup' && unter(e); if (o && o !== z.k) tausche(z.i, +o.dataset.i); else male() };
+  function lasse(e) {
+    if (!zug || e.pointerId !== zug.id) return; const z = zug; zug = null; $('pStk').classList.remove('ziel');
+    if (!z.f) { if (e.type !== 'pointerup') return; geschluckt = Date.now() + 400; return setTimeout(() => { if (z.stapel) drehe(z.p); else tippe(z.k) }, 0) }
+    geschluckt = Date.now() + 400; z.f.remove(); document.body.classList.remove('zieht');
+    const drin = e.type === 'pointerup' && ueber(e), raus = e.type === 'pointerup' && !drin && z.stapel;
+    setTimeout(() => { if (drin) lege(z.p); else if (raus) nimm(z.p); else male() }, 0);   // erst nach touchend: Verschwindet das Blech vorher, verschluckt der Browser den nächsten Tipp
+  }
   addEventListener('pointerup', lasse); addEventListener('pointercancel', lasse);
 
-  // ---------- Pressen
-  function presse() {
-    if (sperre) return; if (fertig()) return verschicke();
-    if (lageText() === gepresst) return sagt('So lag es eben schon. Tausch erst etwas.');
-    const l = stapel(), { bild } = M.presse(l), falsch = []; bild.forEach((f, i) => { if (f !== R.vorlage[i]) falsch.push(i) });
-    gepresst = lageText(); Z.n++; Z.a.push(25 - falsch.length); wahl = -1; letzte = { l, falsch }; if (!falsch.length) { Z.f = 1; Z.b = R.vorlage.join('') } sichere();
-    // Erst fallen die Bleche der Reihe nach in die Presse, dann kommt das Urteil
-    const f0 = Z.f, tag = d; Z.f = 0; const s0 = sehen; sehen = false; male(); maleStueck(true); $('tStk').textContent = 'Presse läuft'; sagt(''); sperre = true; $('bPress').disabled = true; Z.f = f0;
-    setTimeout(() => {
-      $('bPress').disabled = false; if (d !== tag) return; sperre = false; sehen = s0 && !Z.f; male(); if (Z.f) { sagt(ende(), 1); melde('fertig') } else { sehen = false; maleStueck(); $('bSehen').setAttribute('aria-pressed', 'false'); const t = 25 - falsch.length; sagt(ausw(t >= 21 ? FAST : t >= 13 ? MITTE : WEIT, d + Z.n) + ' Durchgestrichen ist, was nicht passt.', 1) }
-      $('bPress').focus({ preventScroll: true });
-    }, ruhig ? 60 : 260 * R.k + 350);
-  }
-  const ende = () => 'Schicht im Schacht. ' + ausw(LOB[Z.n < 2 && !Z.v ? 0 : Z.n < 5 ? 1 : 2], 'lob ' + d) + (d === TAG.heute() ? ' Morgen liegt etwas Neues an der Presse.' : '');
+  const ende = () => 'Schicht im Schacht. ' + ausw(LOB[Z.g ? Z.g <= R.k ? 0 : Z.g <= 2 * R.k ? 1 : 2 : 1], 'lob ' + d) + (d === TAG.heute() ? ' Morgen liegt etwas Neues an der Presse.' : '');
 
   // ---------- Tipps: erst das Vorgehen, dann wie weit es stimmt, dann wo man hinschauen muss. Nie, welches Blech es ist.
   function tipp() {
-    if (sperre || fertig()) return; Z.t = Math.min(3, Z.t + 1); sichere();
-    let gut = 0; while (gut < R.k && Z.l[gut] === R.loesung[gut] && Z.r[Z.l[gut]] === 0) gut++;
-    if (Z.t === 1) return sagt('Fang oben an: Ein Blech ist auf der Vorlage ganz zu sehen, kein Feld ist verdeckt. ' + (R.drehbar ? 'Vielleicht musst du es erst drehen.' : 'Danach suchst du das nächste.') + (R.k < R.bleche.length ? ' Was nirgends passt, ist Ausschuss.' : ''));
-    if (gut === R.k) return sagt('Sieht gut aus. Drück auf Pressen.');
-    const text = gut === 0 ? 'Das oberste Blech stimmt noch nicht.' : gut === 1 ? 'Das oberste Blech stimmt, das zweite noch nicht.' : `Die obersten ${gut} Bleche stimmen, das nächste noch nicht.`;
-    if (Z.t === 2) return sagt(text);
-    const wer = M.presse(R.loesung.map(p => R.bleche[p])).wer, l = []; wer.forEach((w, i) => { if (w === gut) l.push(i) });
-    male(l); sagt(text + ' Auf der Vorlage ist markiert, was von ihm zu sehen sein muss.');
+    if (fertig()) return; Z.t = Math.min(3, Z.t + 1); sichere(); const soll = R.loesung.slice().reverse();
+    let gut = 0; while (gut < Z.s.length && Z.s[gut] === soll[gut] && Z.r[Z.s[gut]] === 0) gut++;
+    if (Z.t === 1) return sagt('Denk von oben: Ein Blech ist auf der Vorlage ganz zu sehen' + (R.drehbar ? ', vielleicht gedreht' : '') + '. Das kommt als letztes drauf.' + (R.k < R.bleche.length ? ' Was nirgends passt, ist Ausschuss.' : ''));
+    const zahl = ['', 'Das unterste Blech liegt', 'Die unteren zwei Bleche liegen', 'Die unteren drei Bleche liegen', 'Die unteren vier Bleche liegen'][gut] + ' richtig', text = !Z.s.length ? 'Unten liegt das Blech, das beim Suchen von oben als letztes übrig bleibt.' : gut === Z.s.length ? zahl + '. Weiter so.' : gut ? zahl + ', das darüber nicht.' : 'Das unterste Blech stimmt noch nicht.';
+    if (Z.t === 2 && Z.s.length) return sagt(text);
+    const wer = M.presse(R.loesung.map(p => R.bleche[p])).wer, l = []; wer.forEach((w, i) => { if (w === R.k - 1 - gut) l.push(i) });
+    male(l); sagt((Z.s.length ? text + ' ' : '') + `Markiert ist auf der Vorlage, was vom ${['untersten', 'zweiten', 'dritten', 'vierten', 'obersten'][gut === R.k - 1 ? 4 : gut]} Blech zu sehen bleibt.`);
   }
 
   // ---------- Ergebnis verschicken, ohne Lösung
-  const ergebnis = () => `Schichtwechsel: Rätsel des Tages, ${TAG.kurz(d)}\n` + Z.a.slice(-6).map((t, i, l) => { const nr = Z.a.length - l.length + i + 1, voll = t === 25 ? 5 : Math.min(4, t / 5 | 0); return `${nr}. Pressung ${'▰'.repeat(voll)}${'▱'.repeat(5 - voll)} ${t === 25 ? 'passt' : t + ' von 25'}` }).join('\n') + (Z.v ? '\nMit Vorschau' : '') + `\n${TAG.link('tagesraetsel', d)}`;
+  const ergebnis = () => `Schichtwechsel: Rätsel des Tages, ${TAG.kurz(d)}\n${Z.g ? 'Gelöst mit ' + Z.g + ' Griffen.' + (Z.g <= R.k ? ' Weniger geht nicht.' : ' ' + R.k + ' wären drin.') : 'Gelöst.'}\n${TAG.link('tagesraetsel', d)}`;
   async function verschicke() {
     const w = await TAG.teile(ergebnis());
     if (w === 'kopiert') sagt('Kopiert. Jetzt einfügen, wo du magst. Die Lösung steht nicht drin.'); else if (w === 'geteilt') sagt('Ist raus. Die Lösung steht nicht drin.');
@@ -373,22 +392,21 @@ window.SCHICHTBILD = (() => {
   function hilfe() {
     const a = [0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 1, 0, 1, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0], b = [0, 0, 3, 0, 0, 0, 0, 3, 0, 0, 3, 3, 3, 3, 3, 0, 0, 3, 0, 0, 0, 0, 3, 0, 0];
     $('demo').innerHTML = B.blech(a) + '<span>auf</span>' + B.blech(b) + '<span>=</span>' + B.stapel([a, b]);
-    $('regeln').innerHTML = ['Stapel die Bleche so, dass von oben genau die Vorlage zu sehen ist.', 'Tipp zwei Bleche an, dann tauschen sie den Platz. Ziehen geht auch.', R.drehbar && '⟳ dreht ein Blech.', bunt() && 'Ein Blech kann auch zwei Farben haben.', R.k < R.bleche.length && 'Ein Blech bleibt übrig, es kommt auf „Ausschuss“.', 'Sieht gut aus? Dann pressen. Danebenliegen kostet nichts.', '„Vorschau“ zeigt dir den Stapel schon vorher.'].filter(Boolean).map(t => `<li>${t}</li>`).join('');
+    $('regeln').innerHTML = ['Zieh die Bleche ins schwarze Feld, bis der Stapel genau wie die Vorlage aussieht.', 'Das letzte Blech liegt immer oben. Falsch? Zieh es wieder heraus.', R.drehbar && 'Antippen dreht ein Blech.', bunt() && 'Ein Blech kann auch zwei Farben haben.', R.k < R.bleche.length && 'Ein Blech bleibt übrig, das ist Ausschuss.', 'Gezählt werden deine Griffe. ' + ['', '', '', '', 'Vier', 'Fünf'][R.k] + ' reichen.'].filter(Boolean).map(t => `<li>${t}</li>`).join('');
     $('dHilf').showModal();
   }
   function kalender() {
     mem = lies();
-    TAG.kalender($('kal'), { start: START, tag: d, stand: t => { const z = mem.tage[t]; return z ? z.f ? 'fertig' : 'offen' : '' }, bild: t => { const b = (mem.tage[t] || {}).b; return /^[0-5]{25}$/.test(b || '') ? B.flach([...b].map(Number)) : '' }, waehle: t => { $('dKal').close(); if (!sperre && t !== d) oeffne(t) } });
+    TAG.kalender($('kal'), { start: START, tag: d, stand: t => { const z = mem.tage[t]; return z ? z.f ? 'fertig' : 'offen' : '' }, bild: t => { const b = (mem.tage[t] || {}).b; return /^[0-5]{25}$/.test(b || '') ? B.flach([...b].map(Number)) : '' }, waehle: t => { $('dKal').close(); if (t !== d) oeffne(t) } });
     $('dKal').showModal();
   }
-  $('bPress').onclick = presse; $('bTipp').onclick = tipp; $('bHilf').onclick = hilfe; $('bKal').onclick = kalender;
-  $('bSehen').onclick = () => { if (sperre || fertig()) return; sehen = !sehen; if (sehen) Z.v = 1; $('bSehen').setAttribute('aria-pressed', sehen); sichere(); maleStueck() };
-  $('bNeu').onclick = () => { if (!sperre) oeffne(TAG.heute()) };
+  $('bTeil').onclick = verschicke; $('bRunter').onclick = () => { if (Z.s.length) nimm(Z.s[Z.s.length - 1]) }; $('bTipp').onclick = tipp; $('bHilf').onclick = hilfe; $('bKal').onclick = kalender;
+  $('bNeu').onclick = () => { oeffne(TAG.heute()) };
   $('bZur').onclick = () => melde('zurueck'); try { $('bZur').hidden = !(parent !== window && parent.SCHULE) } catch (e) { }
   TAG.beiWechsel(() => { $('bNeu').hidden = false });
 
   oeffne(TAG.ausAdresse(START) || TAG.heute());
-  if (!mem.hilfe) { hilfe(); mem.hilfe = 1; $('dHilf').addEventListener('close', () => sichere(), { once: true }) }
+  if (mem.hilfe !== 2) { hilfe(); mem.hilfe = 2; $('dHilf').addEventListener('close', () => sichere(), { once: true }) }
   if (document.fonts) document.fonts.ready.then(passe);
   window.TAGESRAETSEL = { get R() { return R }, get Z() { return Z }, oeffne, ergebnis };   // für Prüfungen
 })();
