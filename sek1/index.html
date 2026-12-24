@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Schichtwechsel · Beta-Test-Studio</title>
-<meta name="description" content="Schichtwechsel, Mathe-Spiele zum Antesten: kurze Spiele, Aufbauspiele, Rätsel, Missionen und das Schulgelände in 3D. Läuft im Browser, ohne Anmeldung.">
+<meta name="description" content="Schichtwechsel, Mathe-Spiele zum Antesten: kurze Spiele, Denkspiele wie Go, Aufbauspiele, Rätsel, Missionen und das Schulgelände in 3D. Läuft im Browser, ohne Anmeldung.">
 <style>
 :root{--bg:#0f1a22;--card:#182731;--rand:#2b3f4d;--text:#eef3f6;--leise:#a9bac6;--akzent:#ffb84d}
 *{box-sizing:border-box}
@@ -87,7 +87,7 @@ footer a{color:inherit}
 <figure><img src="qr/querpass.png" alt="QR-Code Querpass"><figcaption>Querpass</figcaption></figure>
 </div>
 </details>
-<footer>Stand 23.12.2026. Die Geschichten in den Spielen stammen aus verschiedenen Entwürfen und passen noch nicht überall zusammen. Die Spiele senden keine Daten, der Spielstand bleibt in diesem Browser auf diesem Gerät, außer du speicherst ihn oben als Datei. <a href="../">Zum Werkstatt-Trainer</a></footer>
+<footer>Stand 24.12.2026. Die Geschichten in den Spielen stammen aus verschiedenen Entwürfen und passen noch nicht überall zusammen. Die Spiele senden keine Daten, der Spielstand bleibt in diesem Browser auf diesem Gerät, außer du speicherst ihn oben als Datei. <a href="../">Zum Werkstatt-Trainer</a></footer>
 </main>
 <script>
 // Immer frisch laden: Mit einer alten Liste aus dem Zwischenspeicher fehlen neue Spiele
@@ -102,7 +102,7 @@ const sichtbar = g => STUDIO.spiele.filter(s => s.gruppe === g.id && (alle || !s
 const karte = s => `<a class="karte" href="spiel.html?s=${s.id}"><img src="studio/bild/${s.id}.jpg" alt="" width="640" height="360" loading="lazy">
 <div class="t"><h3>${s.name}</h3><p>${s.satz}</p><div class="thema">Thema: ${s.thema}</div>${s.tipp ? `<div class="tipp">${s.tipp}</div>` : ''}
 <div class="marken">${s.versteckt ? '<span class="vorschau">für Lernende versteckt</span>' : ''}${s.vorschau ? '<span class="vorschau">Vorschau, noch in Arbeit</span>' : ''}<span${s.tasten ? ' class="tasten">' + (s.geraet || 'nur mit Tastatur') : '>PC, Tablet und Handy'}</span></div></div></a>`;
-document.getElementById('sprung').innerHTML = STUDIO.gruppen.filter(g => sichtbar(g).length).map(g => `<a href="#${g.id}">${g.name}</a>`).join('') + '<a href="#schule">Schulgelände</a>';
+document.getElementById('sprung').innerHTML = STUDIO.gruppen.filter(g => sichtbar(g).length).map(g => `<a href="#${g.id}">${g.zeichen ? g.zeichen + ' ' : ''}${g.name}</a>`).join('') + '<a href="#schule">Schulgelände</a>';
 document.getElementById('gruppen').innerHTML = STUDIO.gruppen.map(g => { const l = sichtbar(g); return `<section id="${g.id}"><h2>${g.name}</h2><p>${l.length ? g.satz : g.leer || ''}</p><div class="raster">${l.map(karte).join('')}</div></section>` }).join('');
 document.getElementById('schule').innerHTML = karte(STUDIO.spiele.find(s => s.id === 'schule'));
 </script>

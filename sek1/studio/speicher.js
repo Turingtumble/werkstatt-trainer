@@ -25,6 +25,7 @@ window.SEK1_SPEICHER = (() => {
     ['drehmaschine', 'Die Drehmaschine rattert', ['sek1-drehmaschine']],
     ['rampe', 'Die Rampe für den Bus', ['sek1-rampe']],
     ['wurfmaschine', 'Die Schokokuss-Maschine', ['sek1-wurfmaschine']],
+    ['go', 'Go', ['sek1-go']],
     ['gang', 'Der endlose Gang', ['endloser-gang-v1']],
     ['escape', 'Escape', ['boxengasse-escape-v1']],
     ['galton', 'Galtonberg', ['kette-m-v2', 'kette-m-v2-oberstufe']],

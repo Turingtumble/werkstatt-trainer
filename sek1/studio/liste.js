@@ -9,6 +9,7 @@
 //      Das Spiel liest die Ziele aus parent.SEK1_ZIELE, die Mission den Rückweg aus parent.SEK1_HEIM (beides in ../spiel.html).
 // rueckreise: Bild und Text, wenn man von einem Ausflug hierher zurückkommt (sonst reise).
 // ruck: Aufschrift für den Rückweg zu diesem Eintrag. reise: Bild und Text, während die Reise dorthin lädt.
+// Gruppe spielecke: Spiele ohne Matheaufgaben (Schach, Zauberwürfel, Go), Datei studio/<Kennung>.html, Spielstand sek1-<Kennung>. zeichen: Bild vor dem Namen in der Sprungleiste.
 // kann: Mathe-Themen für den Filter auf der Startseite: Kennung der Stufe (STUFE_ID im Schulgelände) → was genau man hier damit macht ('' = darum geht es im Spiel).
 //      Die Aufträge der Blockwelt kommen von selbst aus dem Schulgelände. Weitere Inhalte: inhalte.js.
 // draussen: Reiseziele auf einer anderen Webseite, ohne Kachel in der Übersicht und ohne Datei hier. adresse wird genau so geöffnet, ohne Zusatz.
@@ -16,6 +17,7 @@
 window.STUDIO = {
   gruppen: [
     { id: 'sofort', name: 'Sofort losspielen', satz: 'In etwa 10 Minuten angezockt. Gerechnet wird erst später oder nebenbei.' },
+    { id: 'spielecke', name: 'Spielecke', zeichen: '♟', satz: 'Nur eine Runde. Hier wird nicht gerechnet, versprochen.' },
     { id: 'aufbau', name: 'Aufbauspiele', satz: 'Hier brauchst du Zeit zum Reinkommen, etwa eine Stunde.' },
     { id: 'raetsel', name: 'Rätsel', satz: 'Genau hinsehen, nachrechnen, entscheiden.' },
     { id: 'missionen', name: 'Missionen', satz: 'Du bist unterwegs und hast einen Auftrag.', leer: 'Die ersten Missionen sind noch in Arbeit und kommen später dazu.' },
@@ -26,6 +28,8 @@ window.STUDIO = {
     { id: 'block', gruppe: 'aufbau', name: 'Blockwelt', thema: 'Bauen und Messen', satz: 'Eine Welt aus Würfeln zum Abbauen und Bauen. In den Missionen wird genau das gebaut, was du ausrechnest.', datei: 'studio/block.html' },
     { id: 'mondsprung', gruppe: 'sofort', name: 'Mondsprung', thema: 'Brüche, ab Abschnitt 4', kann: { brueche: 'Bruchteil einer Strecke, ab Abschnitt 4' }, satz: 'Jump’n’Run im Takt der Musik, mit einem Sechstel der Schwerkraft.', datei: 'mondsprung.html', menue: true, pause: { knopf: '#btnPause', weiter: '#btnResume', ausser: '.layer:not(.hidden)' }, tipp: 'Wartet auch im großen Krater der Mission „Gestrandet auf dem Mond“.' },
     { id: 'querpass', gruppe: 'sofort', name: 'Querpass', thema: 'Winkel, Verhältnisse und Prozente, in der Werkstatt', kann: { winkel: 'Abprallen an der Bande', verhaeltnis: 'Getriebe in der Werkstatt', prozent: 'Akku in der Werkstatt', koordinaten: 'Roboter programmieren', dreisatz: 'Weg und Zeit beim Schuss' }, satz: 'Roboterfußball in der Sporthalle: Liga, Pokal, Training oder zu zweit an einem Gerät. Dein Roboter kann auch seitwärts fahren.', datei: 'querpass.html', tipp: 'Zu zweit geht nur mit Tastatur oder zwei Gamepads.', pause: { knopf: '#bPause', weiter: '#bWeiter', ausser: '.ov:not(.hide)' }, vorschau: true },
+
+    { id: 'go', gruppe: 'spielecke', name: 'Go', thema: 'Brettspiel für zwischendurch', kann: { denken: '' }, satz: 'In fünf Minuten gelernt. Verlieren geht noch schneller. Vier Gegner warten, vom Pausenbrot bis zur Klausurphase.', datei: 'studio/go.html', tipp: 'Geht auch zu zweit an einem Gerät.', vorschau: true },
 
     { id: 'gang', gruppe: 'raetsel', name: 'Der endlose Gang', thema: 'Fehler finden, quer durch die Mathematik', kann: { brueche: 'Plakat in Stufe 1', groessen: 'Plakat in Stufe 1', flaeche: 'Plakat in Stufe 1', prozent: 'Plakat in Stufe 2', dreisatz: 'Plakat in Stufe 2', tabelle: 'Plakat in Stufe 2', gleichung: 'Plakat in Stufe 2', thales: 'Winkelsumme, Plakat in Stufe 2', massstab: 'Plakat in Stufe 2', linfkt: 'Plakat in Stufe 3', pythagoras: 'Plakat in Stufe 3', potenzen: 'Plakat in Stufe 3', zinsen: 'Plakat in Stufe 3', laplace: 'Plakat in Stufe 3', kreis: 'Plakat in Stufe 3' }, satz: 'Ein Gang ohne Ende mit sechs Plakaten. Steckt in einem ein Fehler, drehst du um. Sonst gehst du weiter.', datei: 'studio/gang.html', menue: { ruf: '__EG', ausser: '[data-s]' }, tipp: 'Startet hell und freundlich. Ein Knopf wechselt jederzeit auf spannend und zurück.' },
     { id: 'escape', gruppe: 'ueben', name: 'Boxengassen-Escape', thema: 'Zuordnungen', kann: { dreisatz: '', tabelle: 'Zuordnungen im Diagramm erkennen' }, satz: 'Acht Stationen, acht Buchstaben, ein Passwort. Die Uhr läuft, und jeder Fehler kostet zehn Sekunden.', datei: 'studio/escape.html' },
