@@ -113,10 +113,25 @@ footer{color:var(--mut);font-size:13px;text-align:center;padding:10px 16px 28px}
 .lt .co{color:#6b4423}.dk .co{color:#f3ddb6}.co{z-index:1;font-weight:600}
 .b3{background:radial-gradient(circle at 50% 30%,#453529,#1a120d)}
 #ecke[hidden]{display:none}.nurgross{display:none}
+/* mögliche Felder, Schach, Umwandlung */
+.sq.ziel::after{content:"";position:absolute;width:30%;height:30%;border-radius:50%;background:rgba(20,70,190,.6)}.sq.ziel.voll::after{width:92%;height:92%;background:none;border:.5cqw solid rgba(20,70,190,.7);box-sizing:border-box}
+.sq.schach::before{content:"";position:absolute;inset:0;background:radial-gradient(circle,rgba(217,30,20,.95) 20%,rgba(217,30,20,.15) 75%)}
+.umw{position:absolute;inset:0;margin:auto;width:min(92%,420px);height:max-content;z-index:5;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center;box-shadow:0 8px 40px rgba(0,0,0,.45)}.umw>div{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}.umw button{aspect-ratio:1;padding:4px}.umw .fig{display:block;width:100%;height:100%}
+/* Partie und Stellung des Tages */
+[hidden]{display:none!important}
+#paNeu .keys{display:block;margin:0 0 4px}#paPc .chips{margin-bottom:10px}
+#paBeute>div{display:flex;align-items:center;min-height:34px;font-size:14px;color:var(--mut)}#paBeute b{width:5.2em;font-weight:600}#paBeute .fig{width:30px;height:30px;margin-right:-8px}#paBeute i{font-style:normal;font-weight:700;margin-left:16px;color:var(--ink)}
+#paAuto{display:flex;gap:10px;align-items:center;font-size:15px;color:var(--mut);cursor:pointer}#paAuto input{width:22px;height:22px;flex:none;accent-color:var(--wal)}
+#paListe{margin:0;padding:8px 12px 8px 3.2em;max-height:11.5em;overflow:auto;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:15px;line-height:1.8}#paListe:empty{display:none}#paListe li>span{display:inline-block;width:6em}
+#heKal{max-width:420px;--akzent:light-dark(#9a5a1c,#e0a860);--tk-h:46px}#heKal .tk-g button,#heKal .tk-k button{border-color:var(--line);background:var(--card);min-height:0}#heKal .tk-k button{min-height:36px;padding:2px 10px}#heKal .tk-g .heute{border-color:var(--akzent)}#heKal .tk-g .hier{background:var(--line)}
+#heText{width:100%;font:inherit;font-size:14px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px}
 /* Handy: erst das Brett, dann die Auswahl */
 @media(max-width:820px){
 #v-aufgaben.on,#v-eroeffnungen.on{display:flex;flex-direction:column}#v-aufgaben>.panel,#lineChips{order:2;margin:20px 0 0!important}#v-aufgaben>.sub,#v-eroeffnungen>.sub{margin-bottom:10px;font-size:14px}
-main{padding-top:12px}
+main{padding-top:10px}
+/* knapper Kopf, damit Brett und Aufgabe zusammen ins Bild passen; vor der Partie steht die Auswahl oben */
+header.top{padding:6px 16px;gap:2px 14px}header.top h1{font-size:17px}#v-partie>.sub,#v-heute>.sub{display:none}.view>h2{font-size:23px;margin-bottom:8px}
+#v-partie .duo{display:flex;flex-direction:column;gap:14px;align-items:stretch}#v-partie .duo>.panel:has(#paNeu:not([hidden])){order:-1}#v-heute .duo,#v-aufgaben .duo,#v-eroeffnungen .duo{gap:8px}
 }
 /* großer Bildschirm: links alles zum Lesen und Drücken, rechts das Brett so groß wie möglich */
 @media(min-width:821px){
@@ -129,7 +144,7 @@ footer,.lnav,.lsec>h3{display:none}
 .hero,.duo,#lessons,.lsec,.lcard.an,.lcard.an>div{display:contents}
 .lcard:not(.an){display:none}
 .view>*,.hero>*,.duo>*,.lcard>div>*{grid-column:1;max-width:900px;width:100%}
-#heroBoard,#lineBoard,#pzBoard,#checkBoard,.lcard .bslot{grid-column:2;grid-row:1/20;max-width:none;position:sticky;top:12px}
+#heroBoard,#paBoard,#heBoard,#lineBoard,#pzBoard,#checkBoard,.lcard .bslot{grid-column:2;grid-row:1/20;max-width:none;position:sticky;top:12px}
 /* Brett und Knopf nebeneinander, in 3D nutzt das Bild die ganze Spalte */
 .bhost,.m-touch .bhost{max-width:none;margin:0;display:flex;gap:10px;justify-content:flex-end;align-items:flex-start}
 .bwrap{width:var(--brett);height:var(--brett);flex:none}.bwrap.is3d{flex:1 1 0;width:auto;aspect-ratio:auto}
@@ -140,12 +155,13 @@ h2,.hero h2{font-size:clamp(24px,2.5vw,46px);margin-bottom:6px}
 .panel,.m-touch .panel{gap:12px}
 .fb{min-height:4.7em}
 /* Start */
-.hero>div:first-child{align-self:start}.tiles,.howto{grid-template-columns:repeat(2,minmax(0,1fr))}.howto{margin-top:18px}
+.hero>div:first-child{align-self:start}.tiles,.howto{grid-template-columns:repeat(2,minmax(0,1fr))}.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}.howto{margin-top:18px}
 /* Lernen: Liste aller Bretter, darunter das gewählte */
 #lliste{margin-bottom:12px}#lliste .chips{margin-bottom:8px}#lliste b{flex:0 0 100%;font-size:14px;color:var(--mut)}
 .chips button{min-height:34px;padding:2px 12px}.m-touch .chips button{min-height:40px}
 .view>*{order:0}.lcard>div:last-child>*{order:1}.lcard>div>.row{order:2}.lcard>div>.dots{order:3!important}#lliste{order:4;margin-top:18px;padding-top:12px;border-top:1px solid var(--line)}
 /* Aufgaben */
+.panel>.panel{max-width:none}
 #v-aufgaben>.panel{gap:8px;margin-bottom:14px!important}
 /* Checkliste */
 .check{grid-template-columns:minmax(0,1fr);gap:6px;margin-bottom:14px}.check li{display:grid;grid-template-columns:7em minmax(0,1fr);align-items:baseline;padding:8px 16px}.two{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
@@ -174,12 +190,12 @@ h3{font-size:25px}.goal{font-size:22px}.fb,.cap{font-size:20px}.row>button,#pzOp
 }
 </style></head><body>
 <header class="top"><button id="ecke" hidden>← Spielecke</button><h1>Schach-Trainer</h1>
-<nav class="tabs" aria-label="Bereiche"><a href="#start">Start</a><a href="#lernen">Lernen</a><a href="#eroeffnungen">Eröffnungen</a><a href="#aufgaben">Aufgaben</a><a href="#checkliste">Checkliste</a></nav></header>
+<nav class="tabs" aria-label="Bereiche"><a href="#start">Start</a><a href="#partie">Partie</a><a href="#heute">Heute</a><a href="#lernen">Lernen</a><a href="#eroeffnungen">Eröffnungen</a><a href="#aufgaben">Aufgaben</a><a href="#checkliste">Checkliste</a></nav></header>
 <main>
 <section class="view" id="v-start">
  <div class="hero">
   <div><h2>Besser spielen mit einem festen Plan</h2>
-  <p class="sub">Mit Weiß das London-System, mit Schwarz Slawisch und Caro-Kann, dazu Taktikaufgaben und eine Checkliste für jeden Zug. Alle Stellungen sind mit einer Schach-Engine geprüft.</p>
+  <p class="sub">Spiel zu zweit oder gegen den Computer, knack die Stellung des Tages oder hol dir einen Plan: mit Weiß das London-System, mit Schwarz Slawisch und Caro-Kann. Neu hier? Die Regeln stehen unter „Lernen“.</p>
   <div class="tiles" id="tiles"></div></div>
   <div id="heroBoard"></div>
  </div>
@@ -190,9 +206,39 @@ h3{font-size:25px}.goal{font-size:22px}.fb,.cap{font-size:20px}.row>button,#pzOp
   <li><b>Fortschritt:</b> wird nur in diesem Browser gespeichert, nicht im Internet.</li>
  </ul>
 </section>
+<section class="view" id="v-partie">
+ <h2>Partie</h2><p class="sub">Zu zweit an einem Gerät oder gegen den Computer. Alle Regeln gelten, das Spiel passt auf.</p>
+ <div class="duo"><div id="paBoard"></div>
+  <div class="panel">
+   <div id="paNeu" class="panel">
+    <div><span class="keys">Wer spielt?</span><div class="chips" id="paArt"></div></div>
+    <div id="paPc"><span class="keys">Der Computer spielt</span><div class="chips" id="paStufe"></div><span class="keys">Du spielst</span><div class="chips" id="paFarbe"></div></div>
+    <div class="row"><button id="paLos" class="pri">Partie starten</button><button id="paDoch" hidden>Doch weiterspielen</button></div>
+   </div>
+   <div id="paSpiel" class="panel">
+    <div class="meta"><h3 id="paDran" aria-live="polite"></h3><span class="tag" id="paWer"></span></div>
+    <p class="fb" id="paFb" aria-live="polite"></p>
+    <div id="paBeute"><div></div><div></div></div>
+    <div class="row"><button id="paZurueck">Zug zurück</button><button id="paDreh">Brett drehen</button><button id="paEnde">Neue Partie</button></div>
+    <label id="paAuto"><input type="checkbox"> Brett nach jedem Zug drehen, für zwei, die sich gegenübersitzen</label>
+    <ol id="paListe" aria-label="Züge der Partie"></ol>
+   </div>
+  </div></div>
+</section>
+<section class="view" id="v-heute">
+ <h2>Stellung des Tages</h2><p class="sub">Jeden Tag eine neue, für alle dieselbe. Es gibt genau einen richtigen ersten Zug.</p>
+ <div class="duo"><div id="heBoard"></div>
+  <div class="panel"><div class="meta"><h3 id="heTag"></h3><span class="tag" id="heArt"></span></div>
+   <p class="goal" id="heZiel"></p><p class="fb" id="heFb" aria-live="polite"></p>
+   <div class="row"><button id="heTipp">Tipp</button><button id="heNeu">Von vorn</button><button id="heTeil" class="pri" hidden>Ergebnis verschicken</button></div>
+   <textarea id="heText" readonly hidden rows="4" aria-label="Text zum Kopieren"></textarea>
+   <button id="heWechsel" hidden>Neue Stellung ist da</button>
+   <div id="heKal"></div>
+  </div></div>
+</section>
 <section class="view" id="v-lernen">
  <h2>Lernen</h2><p class="sub">Jedes Brett lässt sich Zug für Zug durchklicken oder abspielen. Bei Schwarz ist das Brett gedreht, deine Figuren stehen unten.</p>
- <div class="lnav"><a href="#lernen" data-jump="w">Mit Weiß: London</a><a href="#lernen" data-jump="b">Mit Schwarz: Slawisch, Caro-Kann</a><a href="#lernen" data-jump="c">Vor jedem Zug</a></div>
+ <div class="lnav"><a href="#lernen" data-jump="r">Die Regeln</a><a href="#lernen" data-jump="w">Mit Weiß: London</a><a href="#lernen" data-jump="b">Mit Schwarz: Slawisch, Caro-Kann</a><a href="#lernen" data-jump="c">Vor jedem Zug</a></div>
  <div id="lliste" class="nurgross"></div><div id="lessons"></div>
 </section>
 <section class="view" id="v-eroeffnungen">
@@ -1469,6 +1515,8 @@ vec3 maserung(vec3 p){
   const pos=q=>{let f=F.indexOf(q[0]),r=+q[1]-1;return [B+f*Q,B+(7-r)*Q];};
   for(const q of st.hl){const [x,y]=pos(q);c.fillStyle='rgba(176,206,40,.55)';c.fillRect(x,y,Q,Q);}
   if(st.sel){const [x,y]=pos(st.sel);c.fillStyle='rgba(47,111,219,.28)';c.fillRect(x,y,Q,Q);c.strokeStyle='#2f6fdb';c.lineWidth=18;c.strokeRect(x+9,y+9,Q-18,Q-18);}
+  if(st.s){const [x,y]=pos(st.s),g=c.createRadialGradient(x+Q/2,y+Q/2,Q*.2,x+Q/2,y+Q/2,Q*.62);g.addColorStop(0,'rgba(217,30,20,.95)');g.addColorStop(1,'rgba(217,30,20,.15)');c.fillStyle=g;c.fillRect(x,y,Q,Q);}
+  if(st.z.length){const da=parse(st.f);for(const q of st.z){const [x,y]=pos(q);c.beginPath();c.strokeStyle=c.fillStyle='rgba(20,70,190,.62)';c.lineWidth=15;if(da[q]){c.arc(x+Q/2,y+Q/2,Q*.455,0,7);c.stroke();}else{c.arc(x+Q/2,y+Q/2,Q*.15,0,7);c.fill();}}}
   c.fillStyle='#ecd3a4';c.font='600 74px Lexend, sans-serif';c.textAlign='center';c.textBaseline='middle';
   const txt=(t,xx,yy,rot)=>{c.save();c.translate(xx,yy);c.rotate(rot);c.fillText(t,0,4);c.restore();},R=B*.46;
   for(let i=0;i<8;i++){const x=B+i*Q+Q/2,y=B+(7-i)*Q+Q/2;txt(F[i],x,S-R,0);txt(F[i],x,R,Math.PI);txt(String(i+1),R,y,0);txt(String(i+1),S-R,y,Math.PI);}
@@ -1480,6 +1528,7 @@ vec3 maserung(vec3 p){
   this.tex.needsUpdate=true;},
  // Figuren bleiben dieselben Holzstücke: Was sich nicht bewegt, bleibt stehen, was zieht, gleitet
  update(b,animate){if(!this.inited)return;const st=b.st;this.drawTop(st);this.animEnde();
+  if(this.seite!==b.flip){this.seite=b.flip;this.wende(animate);}
   const neu=parse(st.f),alt=this.figs,figs={},fehlt=[];
   for(const q in neu){if(alt[q]&&alt[q].userData.ch===neu[q]){figs[q]=alt[q];delete alt[q];}else fehlt.push(q);}
   const zieht=animate&&!reduce&&st.hl.length===2,anim=[];
@@ -1492,9 +1541,11 @@ vec3 maserung(vec3 p){
   if(anim.length)this.anim={l:anim,weg,t0:performance.now()};else weg.forEach(m=>this.pieces.remove(m));
   for(const q in figs)figs[q].userData.q=q;this.figs=figs;this.dirty=this.schatten=true;},
  animEnde(){const a=this.anim;if(!a)return;for(const f of a.l)f.m.position.set(f.tx,0,f.tz);a.weg.forEach(m=>this.pieces.remove(m));this.anim=null;this.dirty=this.schatten=true;},
+ // andere Seite am Zug: das Brett dreht sich einmal herum
+ wende(weich){const p=this.cam.position,w=Math.atan2(p.x,p.z);if(weich&&!reduce)this.dreher={w,t0:performance.now()+260};else{const r=Math.hypot(p.x,p.z);p.x=Math.sin(w+Math.PI)*r;p.z=Math.cos(w+Math.PI)*r;this.ctrl.update();}this.dirty=true;},
  camHome(top){const s=this.board&&this.board.flip?-1:1;if(top){this.cam.position.set(0,16.4,.01*s);}else this.cam.position.set(0,11.6,10.3*s);this.ctrl.target.set(0,0,0);this.ctrl.update();this.dirty=true;},
  attach(b){if(!this.init())return false;if(this.board&&this.board!==b)this.board.set3d(false,true);
-  this.board=b;b.slot.appendChild(this.r.domElement);this.ro.disconnect();this.ro.observe(b.slot);this.camHome();this.update(b,false);this.resize();
+  this.board=b;b.slot.appendChild(this.r.domElement);this.ro.disconnect();this.ro.observe(b.slot);this.seite=b.flip;this.dreher=null;this.camHome();this.update(b,false);this.resize();
   if(!this.running){this.running=true;this.raf=requestAnimationFrame(this.loop);}return true;},
  detach(b){if(this.board!==b)return;this.board=null;this.running=false;cancelAnimationFrame(this.raf);this.ro.disconnect();if(this.r.domElement.parentNode)this.r.domElement.remove();},
  resize(){if(!this.board)return;const w=this.board.slot.clientWidth,h=this.board.slot.clientHeight;if(!w||!h)return;this.r.setSize(w,h,false);this.cam.aspect=this.sicht.aspect=w/h;this.cam.updateProjectionMatrix();this.sicht.updateProjectionMatrix();this.bild();},
@@ -1507,6 +1558,7 @@ vec3 maserung(vec3 p){
  loop(){if(!this.running)return;const a=this.anim;
   if(a){const k=Math.min(1,(performance.now()-a.t0)/380),e=k<.5?2*k*k:1-(-2*k+2)**2/2;
    if(k>=1)this.animEnde();else{for(const f of a.l)f.m.position.set(f.fx+(f.tx-f.fx)*e,Math.sin(k*Math.PI)*.45,f.fz+(f.tz-f.fz)*e);this.dirty=this.schatten=true;}}
+  if(this.dreher){const d=this.dreher,k=Math.max(0,Math.min(1,(performance.now()-d.t0)/750)),e=k*k*(3-2*k),p=this.cam.position,r=Math.hypot(p.x,p.z);p.x=Math.sin(d.w+Math.PI*e)*r;p.z=Math.cos(d.w+Math.PI*e)*r;this.dirty=true;if(k>=1)this.dreher=null;}
   this.ctrl.update();if(this.dirty)this.bild();this.raf=requestAnimationFrame(this.loop);},
  tap(e){const b=this.board;if(!b||!b.onSquare)return;const rc=this.r.domElement.getBoundingClientRect();
   const v=new THREE.Vector2(((e.clientX-rc.left)/rc.width)*2-1,-((e.clientY-rc.top)/rc.height)*2+1);this.sicht.updateMatrixWorld();this.ray.setFromCamera(v,this.sicht);
@@ -1517,7 +1569,7 @@ vec3 maserung(vec3 p){
 // ---------- Board ----------
 let current3d=null;
 class Board{
- constructor(host,o={}){this.flip=!!o.flip;this.onSquare=o.onSquare||null;this.is3d=false;this.st={f:'8/8/8/8/8/8/8/8',hl:[],a:[],sel:null};
+ constructor(host,o={}){this.flip=!!o.flip;this.onSquare=o.onSquare||null;this.is3d=false;this.st={f:'8/8/8/8/8/8/8/8',hl:[],a:[],sel:null,z:[],s:null};
   host.innerHTML='<div class="bhost"><div class="bwrap"><div class="b2"></div><svg viewBox="0 0 8 8" aria-hidden="true"></svg><div class="b3"><span class="b3tip"></span><div class="b3bar"><button data-k="home">Ansicht</button><button data-k="top">Von oben</button></div></div></div><div class="btool"><span class="who"></span><button class="t3" aria-pressed="false">3D</button></div></div>';
   this.root=host.querySelector('.bhost');this.wrap=host.querySelector('.bwrap');this.grid=host.querySelector('.b2');this.svg=host.querySelector('svg');this.slot=host.querySelector('.b3');this.btn=host.querySelector('.t3');this.who=host.querySelector('.who');
   this.slot.querySelector('.b3tip').textContent=MODE==='touch'?'Ein Finger dreht, zwei Finger zoomen':'Ziehen dreht, Mausrad zoomt';
@@ -1527,7 +1579,7 @@ class Board{
   this.slot.querySelector('[data-k=top]').onclick=()=>V3.camHome(true);
   this.ui=o.ui!==false;if(!this.ui)host.querySelector('.btool').style.display='none';}
  msg(t){this.who.textContent=t;}
- set(st,animate){this.st=Object.assign({hl:[],a:[],sel:null},st);this.render(animate);}
+ set(st,animate){this.st=Object.assign({hl:[],a:[],sel:null,z:[],s:null},st);this.render(animate);}
  set3d(on,quiet){if(on){if(!V3.ok||!V3.attach(this)){this.msg('3D wird von diesem Browser nicht unterstützt.');return;}current3d=this;}
   else{V3.detach(this);if(current3d===this)current3d=null;}
   this.is3d=on;this.wrap.classList.toggle('is3d',on);this.btn.setAttribute('aria-pressed',on);this.btn.textContent=on?'2D':'3D';this.render();}
@@ -1537,8 +1589,9 @@ class Board{
    let inn=p?'<span class="fig f'+(p===p.toUpperCase()?'w':'b')+p.toLowerCase()+'" role="img" aria-label="'+NAME[p.toLowerCase()]+(p===p.toUpperCase()?' weiß':' schwarz')+'"></span>':'';
    if(ci===0)inn+='<span class="co" style="top:3%;left:5%">'+r+'</span>';
    if(ri===7)inn+='<span class="co" style="bottom:3%;right:6%">'+F[c]+'</span>';
-   h+='<div class="sq '+(light?'lt':'dk')+(this.st.hl.includes(q)?' hl':'')+(this.st.sel===q?' sel':'')+'" style="background-position:'+(c*37+r*13)%100+'% '+(c*53+r*29)%100+'%" data-q="'+q+'">'+inn+'</div>';}
+   h+='<div class="sq '+(light?'lt':'dk')+(this.st.hl.includes(q)?' hl':'')+(this.st.sel===q?' sel':'')+(this.st.z.includes(q)?p?' ziel voll':' ziel':'')+(this.st.s===q?' schach':'')+'" style="background-position:'+(c*37+r*13)%100+'% '+(c*53+r*29)%100+'%" data-q="'+q+'">'+inn+'</div>';}
   this.grid.innerHTML=h;
+  if(animate&&!reduce&&this.st.hl.length===2){const [v,n]=this.st.hl.map(q=>this.grid.querySelector('[data-q="'+q+'"]')),e=n.querySelector('.fig');if(e&&e.animate){n.style.zIndex=2;e.animate([{transform:'translate('+(v.offsetLeft-n.offsetLeft)+'px,'+(v.offsetTop-n.offsetTop)+'px)'},{transform:'none'}],{duration:260,easing:'ease-in-out'});}}
   const xy=q=>{const f=F.indexOf(q[0]),r=+q[1];return fl?[7-f+.5,r-1+.5]:[f+.5,8-r+.5];};
   let d='<defs>';for(const k in COL)d+='<marker id="m'+k+'" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="3.2" markerHeight="3.2" orient="auto"><path d="M0 0L10 5L0 10z" fill="'+COL[k]+'"/></marker>';d+='</defs>';
   for(const [a,b,k] of this.st.a){const [x1,y1]=xy(a),[x2,y2]=xy(b),dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy);
@@ -1548,9 +1601,10 @@ class Board{
 // ---------- Interactive puzzle/line engine ----------
 function mine(p,side){return side==='w'?p===p.toUpperCase():p===p.toLowerCase();}
 // ---------- LESSONS ----------
-const SECS={w:'Mit Weiß: das London-System',b:'Mit Schwarz: Slawisch und Caro-Kann',c:'Vor jedem Zug: Beispiele'};
+const SECS={r:'Neu hier? Die Regeln',w:'Mit Weiß: das London-System',b:'Mit Schwarz: Slawisch und Caro-Kann',c:'Vor jedem Zug: Beispiele'};
+DATA.lessons.unshift(...[{"id":"r-start","sec":"r","t":"Aufbau und Ziel","l":"Zwei Seiten, je 16 Figuren, Weiß fängt an.","s":"w","fr":[{"f":"rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR","hl":["h1"],"a":[],"c":"So liegt das Brett richtig: Unten rechts ist ein helles Feld. Dann ziehen Weiß und Schwarz immer abwechselnd."},{"f":"rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR","hl":["d1","d8"],"a":[],"c":"Die Dame steht am Anfang auf ihrer Farbe: weiße Dame auf hell, schwarze Dame auf dunkel. Daneben steht der König."},{"f":"4k3/8/8/8/8/8/8/R3K2R","hl":["e8"],"a":[["h1","h8","r"]],"c":"Ziel ist der gegnerische König. Greifst du ihn an, ist das Schach. Kommt er nicht mehr weg, ist es Matt und die Partie vorbei."}]},{"id":"r-bauer","sec":"r","t":"Der Bauer","l":"Geht geradeaus, schlägt schräg, dreht nie um.","s":"w","fr":[{"f":"4k3/8/8/8/8/8/4P3/4K3","hl":["e2"],"a":[["e2","e4","g"]],"c":"Ein Feld nach vorn. Vom Startfeld aus dürfen es auch zwei sein."},{"f":"4k3/8/8/3p1p2/4P3/8/8/4K3","hl":["e4"],"a":[["e4","d5","g"],["e4","f5","g"]],"c":"Schlagen kann er nur schräg nach vorn. Steht etwas direkt vor ihm, kommt er nicht vorbei."},{"f":"8/4P3/8/8/8/8/k7/4K3","hl":["e7"],"a":[["e7","e8","b"]],"c":"Kommt er ganz drüben an, wird er zu einer neuen Figur deiner Wahl, fast immer zur Dame."},{"f":"4k3/8/8/3pP3/8/8/8/4K3","hl":["d7","d5"],"a":[["e5","d6","g"]],"c":"Sonderfall en passant: Zieht ein Bauer mit dem Doppelschritt neben deinen, darfst du ihn schlagen, als wäre er nur ein Feld gegangen. Aber nur sofort."}]},{"id":"r-linien","sec":"r","t":"Turm, Läufer und Dame","l":"Die drei Figuren mit freier Fahrt.","s":"w","fr":[{"f":"4k3/8/8/8/3R4/8/8/4K3","hl":["d4"],"a":[["d4","d8","g"],["d4","h4","g"],["d4","d1","g"],["d4","a4","g"]],"c":"Der Turm zieht gerade, so weit frei ist. Springen kann er nicht."},{"f":"4k3/8/8/8/3B4/8/8/4K3","hl":["d4"],"a":[["d4","h8","g"],["d4","a7","g"],["d4","g1","g"],["d4","a1","g"]],"c":"Der Läufer zieht schräg. Er bleibt die ganze Partie auf seiner Feldfarbe."},{"f":"4k3/8/8/8/3Q4/8/8/4K3","hl":["d4"],"a":[["d4","d8","g"],["d4","h4","g"],["d4","h8","g"],["d4","a7","g"],["d4","a4","g"],["d4","a1","g"],["d4","d1","g"],["d4","g1","g"]],"c":"Die Dame kann beides und ist damit die stärkste Figur. Pass auf sie auf."}]},{"id":"r-springer","sec":"r","t":"Der Springer","l":"Der Einzige, der über andere hinwegdarf.","s":"w","fr":[{"f":"4k3/8/8/8/3N4/8/8/4K3","hl":["d4"],"a":[["d4","e6","g"],["d4","f5","g"],["d4","f3","g"],["d4","e2","g"],["d4","c2","g"],["d4","b3","g"],["d4","b5","g"],["d4","c6","g"]],"c":"Zwei Felder geradeaus und eins zur Seite. Er landet immer auf der anderen Feldfarbe."},{"f":"rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR","hl":["g1"],"a":[["g1","f3","b"],["g1","h3","b"]],"c":"Figuren im Weg stören ihn nicht. Deshalb kann er schon im ersten Zug heraus."}]},{"id":"r-koenig","sec":"r","t":"König, Schach und Matt","l":"Langsam, aber alles dreht sich um ihn.","s":"w","fr":[{"f":"4k3/8/8/8/3K4/8/8/8","hl":["d4"],"a":[["d4","d5","g"],["d4","e5","g"],["d4","e4","g"],["d4","e3","g"],["d4","d3","g"],["d4","c3","g"],["d4","c4","g"],["d4","c5","g"]],"c":"Der König geht ein Feld in jede Richtung, aber nie auf ein Feld, das der Gegner angreift."},{"f":"4k3/8/8/8/8/2n5/4R3/4K3","hl":["e8"],"a":[["e2","e8","r"]],"c":"Schach! Drei Auswege gibt es: weggehen, den Angreifer schlagen oder etwas dazwischenstellen."},{"f":"R5k1/5ppp/8/8/8/8/8/4K3","hl":["a8","g8"],"a":[["a8","g8","r"]],"c":"Matt: Der König steht im Schach und keiner der drei Auswege geht. Hier sperren ihn die eigenen Bauern ein."}]},{"id":"r-rochade","sec":"r","t":"Die Rochade","l":"Der einzige Zug mit zwei Figuren auf einmal.","s":"w","fr":[{"f":"4k3/8/8/8/8/8/5PPP/4K2R","hl":["e1","h1"],"a":[["e1","g1","g"]],"c":"Der König geht zwei Felder auf den Turm zu. Hier im Spiel tippst du den König an und dann sein Zielfeld."},{"f":"4k3/8/8/8/8/8/5PPP/5RK1","hl":["g1","f1"],"a":[["h1","f1","b"]],"c":"Der Turm springt auf die andere Seite. Der König steht sicher, der Turm ist im Spiel."},{"f":"4kr2/8/8/8/8/8/6PP/4K2R","hl":["f1"],"a":[["f8","f1","r"]],"c":"Verboten ist sie, wenn König oder Turm schon gezogen haben, etwas dazwischensteht, der König im Schach steht oder über ein angegriffenes Feld müsste."}]},{"id":"r-remis","sec":"r","t":"Wenn niemand gewinnt","l":"Unentschieden heißt beim Schach Remis.","s":"w","fr":[{"f":"7k/5Q2/6K1/8/8/8/8/8","hl":["h8"],"a":[],"c":"Patt: Schwarz ist am Zug, steht nicht im Schach, kann aber nichts mehr ziehen. Remis, obwohl Weiß haushoch vorn liegt."},{"f":"4k3/8/8/8/8/8/8/3BK3","hl":[],"a":[],"c":"Remis ist es auch, wenn beide zu wenig Figuren zum Mattsetzen haben, dieselbe Stellung dreimal da war oder 50 Züge lang weder geschlagen noch ein Bauer gezogen wurde."}]}]);
 const lessonsEl=$('#lessons');const lessonBoards=[],lkarten=[];
-['w','b','c'].forEach(sec=>{const box=document.createElement('div');box.className='lsec';box.id='sec-'+sec;box.innerHTML='<h3></h3>';box.querySelector('h3').textContent=SECS[sec];lessonsEl.appendChild(box);
+['r','w','b','c'].forEach(sec=>{const box=document.createElement('div');box.className='lsec';box.id='sec-'+sec;box.innerHTML='<h3></h3>';box.querySelector('h3').textContent=SECS[sec];lessonsEl.appendChild(box);
  DATA.lessons.filter(c=>c.sec===sec).forEach(c=>{const el=document.createElement('article');el.className='lcard';
   el.innerHTML='<div><div class="bslot"></div><div class="row" style="margin-top:8px"><button class="pv">◀ Zurück</button><button class="pl">Abspielen</button><button class="nx">Weiter ▶</button></div></div><div><h3></h3><p class="lead"></p><p class="cap" aria-live="polite"></p><div class="dots"></div></div>';
   el.querySelector('h3').textContent=c.t;el.querySelector('.lead').textContent=c.l;box.appendChild(el);
@@ -1637,10 +1691,254 @@ const heroCard=DATA.lessons.find(c=>c.id==='angriff');let hk=0;
 function heroStep(){const fr=heroCard.fr[hk];hero.set({f:fr.f,hl:fr.hl,a:fr.a},true);hk=(hk+1)%heroCard.fr.length;}
 heroStep();setInterval(()=>{if(ort==='start')heroStep();},reduce?5000:3200);
 function tiles(){const n=PZ.filter(p=>store.pz[p.id]===1).length,l=Object.keys(store.ln).length;
- const T=[['#lernen','Lernen',DATA.lessons.length+' Bretter zum Durchklicken',null],['#eroeffnungen','Eröffnungen',l+' von '+LN.length+' Linien geübt',l/LN.length],['#aufgaben','Aufgaben',n+' von '+PZ.length+' gelöst',n/PZ.length],['#checkliste','Checkliste','Die fünf Fragen vor jedem Zug',null]];
+ const T=[['#partie','Partie',PA.stand(),null],['#heute','Stellung des Tages',HE.heute(),null],['#lernen','Lernen',DATA.lessons.length+' Bretter zum Durchklicken',null],['#eroeffnungen','Eröffnungen',l+' von '+LN.length+' Linien geübt',l/LN.length],['#aufgaben','Aufgaben',n+' von '+PZ.length+' gelöst',n/PZ.length],['#checkliste','Checkliste','Die fünf Fragen vor jedem Zug',null]];
  $('#tiles').innerHTML=T.map(t=>'<a class="tile" href="'+t[0]+'"><b>'+t[1]+'</b><span>'+t[2]+'</span>'+(t[3]!==null?'<div class="bar"><i style="width:'+Math.round(100*t[3])+'%"></i></div>':'')+'</a>').join('');}
+// ================= TAG 1.0 · Tageswechsel, Nachholen, Ergebnis verschicken =================
+// Gemeinsamer Baustein für Rätsel des Tages, Schach und Viererlei (Hannes 24.12.2026). Ohne Netz, ohne Konto. Anleitung: LIESMICH.md daneben.
+// Ein Tag ist immer der Text 'JJJJ-MM-TT' und gilt nach der Uhr in Deutschland, egal wo das Gerät steht.
+window.TAG = (() => {
+  'use strict';
+  const TAGE = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'], MONATE = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
+  const zwei = n => String(n).padStart(2, '0'), text = z => { const d = new Date(z); return d.getUTCFullYear() + '-' + zwei(d.getUTCMonth() + 1) + '-' + zwei(d.getUTCDate()) };
+  const zahl = d => Date.UTC(+d.slice(0, 4), d.slice(5, 7) - 1, +d.slice(8, 10));
+  let uhr = null; try { uhr = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Berlin', year: 'numeric', month: '2-digit', day: '2-digit' }) } catch (e) { }
+  // Der heutige Tag in Deutschland. jetzt: nur für Prüfungen
+  function heute(jetzt = Date.now()) {
+    if (uhr && uhr.formatToParts) { const t = {}; for (const p of uhr.formatToParts(jetzt)) t[p.type] = p.value; return t.year + '-' + t.month + '-' + t.day }
+    const d = new Date(jetzt); return d.getFullYear() + '-' + zwei(d.getMonth() + 1) + '-' + zwei(d.getDate());
+  }
+  const echt = d => /^\d{4}-\d\d-\d\d$/.test(d || '') && text(zahl(d)) === d;
+  const plus = (d, n) => text(zahl(d) + n * 864e5), abstand = (von, bis) => Math.round((zahl(bis) - zahl(von)) / 864e5);
+  const wtag = d => new Date(zahl(d)).getUTCDay(), wochentag = d => TAGE[wtag(d)];                    // 0 = Sonntag
+  const kurz = d => wochentag(d).slice(0, 2) + ', ' + +d.slice(8) + '.' + +d.slice(5, 7) + '.', lang = d => wochentag(d) + ', ' + +d.slice(8) + '. ' + MONATE[d.slice(5, 7) - 1];
+  // Zufall, der auf jedem Gerät gleich ausfällt (nur ganze Zahlen). r = zufall('go 2026-12-24'); r(6) → 0 bis 5
+  function zufall(saat) {
+    let a = 2166136261; for (const z of String(saat)) a = Math.imul(a ^ z.charCodeAt(0), 16777619) >>> 0;
+    return n => { a = a + 0x6D2B79F5 >>> 0; let t = Math.imul(a ^ a >>> 15, a | 1); t = t + Math.imul(t ^ t >>> 7, t | 61) ^ t; return ((t ^ t >>> 14) >>> 0) % n };
+  }
+  // Welcher Tag steht im Link? spiel.html?s=<Spiel>&tag=2026-12-24 oder #tag=2026-12-24, „&tag“ oder „#tag“ allein = heute. Sonst ''. Die Zukunft bleibt zu.
+  function ausAdresse(start) {
+    const orte = [location]; try { if (parent !== window && /\/spiel\.html$/.test(parent.location.pathname)) orte.push(parent.location) } catch (e) { }
+    for (const o of orte) for (const t of [o.hash.slice(1), o.search.slice(1)]) for (const x of t.split('&')) {
+      const m = /^tag(?:=(.*))?$/.exec(x); if (!m) continue;
+      const h = heute(); return echt(m[1]) && m[1] <= h && (!start || m[1] >= start) ? m[1] : h;
+    }
+    return '';
+  }
+  const link = (spiel, d) => 'https://turingtumble.github.io/werkstatt-trainer/sek1/spiel.html?s=' + spiel + '&tag=' + d;
+  // Ruft tun(neuerTag) nach Mitternacht, auch wenn das Gerät geschlafen hat. Bitte nur ein Angebot zeigen, nie eine laufende Stellung wegnehmen.
+  function beiWechsel(tun) {
+    let alt = heute(); const schau = () => { const n = heute(); if (n !== alt) { alt = n; tun(n) } };
+    setInterval(schau, 30000); document.addEventListener('visibilitychange', schau); addEventListener('focus', schau);
+  }
+  // Verschickt einen Text: am Handy das Teilen-Menü, sonst Zwischenablage. Ergebnis: 'geteilt', 'kopiert', 'abgebrochen' oder 'nein' (dann den Text zum Markieren zeigen)
+  async function teile(t) {
+    if (navigator.share && matchMedia('(pointer:coarse)').matches) try { await navigator.share({ text: t }); return 'geteilt' } catch (e) { if (e.name === 'AbortError') return 'abgebrochen' }
+    try { await navigator.clipboard.writeText(t); return 'kopiert' } catch (e) { }
+    const f = document.createElement('textarea'), vorher = document.activeElement; f.value = t; f.style.cssText = 'position:fixed;top:0;left:0;width:2em;height:2em;opacity:0;font-size:16px'; (document.querySelector('dialog[open]') || document.body).append(f); f.select();
+    let ok = false; try { ok = document.execCommand('copy') } catch (e) { } f.remove(); if (vorher && vorher.focus) vorher.focus(); return ok ? 'kopiert' : 'nein';
+  }
+  // ---------- Kalender zum Nachholen. o = { start, tag, stand: d => '' | 'offen' | 'fertig', bild: d => HTML oder '', waehle: d => … }
+  // Zählt absichtlich keine Serie: Ausgelassene Tage sehen aus wie jeder andere offene Tag.
+  function kalender(wirt, o) {
+    if (!document.getElementById('tagStil')) {
+      const s = document.createElement('style'); s.id = 'tagStil';
+      s.textContent = `.tk{--tk-a:var(--akzent,#ffb84d);display:block;user-select:none;-webkit-user-select:none}.tk-k{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px;font-weight:700}
+.tk-k button{min-width:44px;min-height:40px}.tk-k button:disabled{opacity:.3}.tk-g{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.tk-g>span{text-align:center;font-size:12px;line-height:16px;opacity:.7}
+.tk-g button,.tk-k button{border:1px solid #ffffff2e;border-radius:8px;background:#ffffff12;color:inherit;font:inherit;cursor:pointer}.tk-g button{position:relative;min-height:0;aspect-ratio:1;min-width:0;max-height:var(--tk-h,64px);width:100%;padding:0;overflow:hidden;font-size:15px;font-weight:600}
+.tk-g button:hover:enabled,.tk-k button:hover:enabled{border-color:var(--tk-a)}.tk button:focus-visible{outline:2px solid var(--tk-a);outline-offset:1px}.tk-g button:disabled{opacity:.28;cursor:default;background:none}
+.tk-g .heute{border:2px solid var(--tk-a)}.tk-g .hier{background:#ffffff30}.tk-g .angefangen::after{content:"";position:absolute;left:50%;bottom:4px;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:var(--tk-a)}
+.tk-g .fertig{color:var(--tk-a)}.tk-g .fertig:not(.mitbild)::after{content:"✓";position:absolute;right:4px;bottom:1px;font-size:12px}.tk-g .mitbild svg,.tk-g .mitbild img{position:absolute;inset:0;margin:auto;height:100%;width:100%}.tk-g .mitbild b{position:absolute;left:2px;top:2px;padding:0 4px;border-radius:5px;background:#0009;color:#fff;font-size:11px}`;
+      document.head.append(s);
+    }
+    const h = heute(), start = o.start; let m = (o.tag || h).slice(0, 7);
+    const schiebe = n => { const z = new Date(Date.UTC(+m.slice(0, 4), m.slice(5) - 1 + n, 1)); return text(+z).slice(0, 7) };
+    (function zeichne(fokus) {
+      const erster = m + '-01', leer = (wtag(erster) + 6) % 7, tage = abstand(erster, schiebe(1) + '-01');
+      wirt.innerHTML = `<div class="tk"><div class="tk-k"><button type="button" data-n="-1" aria-label="Monat davor"${m <= start.slice(0, 7) ? ' disabled' : ''}>◀</button><span aria-live="polite">${MONATE[m.slice(5) - 1]} ${m.slice(0, 4)}</span><button type="button" data-n="1" aria-label="Monat danach"${m >= h.slice(0, 7) ? ' disabled' : ''}>▶</button></div><div class="tk-g">${['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'].map(t => `<span>${t}</span>`).join('')}${'<i></i>'.repeat(leer)}${Array.from({ length: tage }, (_, i) => {
+        const d = m + '-' + zwei(i + 1), zu = d > h || d < start, s = zu ? '' : o.stand(d) || '', b = s === 'fertig' && o.bild ? o.bild(d) || '' : '';
+        return `<button type="button" data-d="${d}"${zu ? ' disabled' : ''} class="${d === h ? 'heute ' : ''}${d === o.tag ? 'hier ' : ''}${s === 'fertig' ? 'fertig ' : s === 'offen' ? 'angefangen ' : ''}${b ? 'mitbild' : ''}" aria-label="${lang(d)}${d === h ? ', heute' : ''}${s === 'fertig' ? ', gelöst' : s === 'offen' ? ', angefangen' : ''}">${b}${b ? `<b>${i + 1}</b>` : i + 1}</button>`;
+      }).join('')}</div></div>`;
+      wirt.querySelectorAll('[data-n]').forEach(k => { k.onclick = () => { m = schiebe(+k.dataset.n); zeichne(k.dataset.n) } });
+      wirt.querySelectorAll('[data-d]').forEach(k => { k.onclick = () => o.waehle(k.dataset.d) });
+      if (fokus) { const k = wirt.querySelector(`[data-n="${fokus}"]:enabled`) || wirt.querySelector('[data-n]:enabled'); if (k) k.focus() }
+    })();
+  }
+  return { heute, plus, abstand, wtag, wochentag, kurz, lang, zufall, ausAdresse, link, beiWechsel, teile, kalender, echt };
+})();
+
+// ---------- Schachregeln, Computergegner und Mattsuche. Ohne Seite, läuft auch in einem Worker und in node. ----------
+// Brett: 0x88, Weiß positiv: 1 Bauer, 2 Springer, 3 Läufer, 4 Turm, 5 Dame, 6 König. Züge: { v, n, p?: Umwandlung }
+function schachregeln(){
+ const ART=' pnbrqk',DEU={2:'S',3:'L',4:'T',5:'D',6:'K'};
+ const SPR=[31,33,14,18,-31,-33,-14,-18],DIA=[15,17,-15,-17],GER=[1,-1,16,-16],ALLE=DIA.concat(GER);
+ const feld=q=>q.charCodeAt(0)-97+16*(q.charCodeAt(1)-49),name=i=>String.fromCharCode(97+(i&7),49+(i>>4));
+ function lade(fen){const [f,w='w',c='-',e='-',h='0',n='1']=fen.split(' '),s={b:new Int8Array(128),w:w==='w'?1:-1,c:0,e:e==='-'?-1:feld(e),h:+h,n:+n,k:{}};
+  f.split('/').forEach((z,r)=>{let x=0;for(const t of z){if(t>='1'&&t<='8')x+=+t;else{const a=ART.indexOf(t.toLowerCase());s.b[(7-r)*16+x]=t===t.toLowerCase()?-a:a;x++;}}});
+  for(const [t,v] of [['K',1],['Q',2],['k',4],['q',8]])if(c.includes(t))s.c|=v;
+  for(let i=0;i<128;i++)if(!(i&136)&&Math.abs(s.b[i])===6)s.k[s.b[i]>0?1:-1]=i;return s;}
+ function brettFen(s){let o='';for(let r=7;r>=0;r--){let l=0;for(let x=0;x<8;x++){const p=s.b[r*16+x];if(!p)l++;else{if(l)o+=l;l=0;const t=ART[Math.abs(p)];o+=p>0?t.toUpperCase():t;}}if(l)o+=l;if(r)o+='/';}return o;}
+ function fen(s){const c=(s.c&1?'K':'')+(s.c&2?'Q':'')+(s.c&4?'k':'')+(s.c&8?'q':'');return brettFen(s)+' '+(s.w>0?'w':'b')+' '+(c||'-')+' '+(s.e<0?'-':name(s.e))+' '+s.h+' '+s.n;}
+ function bedroht(s,i,von){const b=s.b;
+  for(const d of [15,17]){const j=i-von*d;if(!(j&136)&&b[j]===von)return true;}
+  for(const d of SPR){const j=i+d;if(!(j&136)&&b[j]===2*von)return true;}
+  for(const d of ALLE){const j=i+d;if(!(j&136)&&b[j]===6*von)return true;}
+  for(const d of DIA){let j=i+d;while(!(j&136)){const p=b[j];if(p){if(p===3*von||p===5*von)return true;break;}j+=d;}}
+  for(const d of GER){let j=i+d;while(!(j&136)){const p=b[j];if(p){if(p===4*von||p===5*von)return true;break;}j+=d;}}return false;}
+ const imSchach=(s,w=s.w)=>bedroht(s,s.k[w],-w);
+ function roh(s,schlag){const b=s.b,w=s.w,z=[];const auf=(v,n)=>{if(n>>4===(w>0?7:0))for(const p of [5,2,4,3])z.push({v,n,p});else z.push({v,n});};
+  for(let i=0;i<128;i++){if(i&136){i+=7;continue;}const p=b[i]*w;if(p<=0)continue;
+   if(p===1){const g=i+16*w;if(!(g&136)&&!b[g]&&(!schlag||g>>4===(w>0?7:0))){auf(i,g);const d=g+16*w;if(!schlag&&i>>4===(w>0?1:6)&&!b[d])z.push({v:i,n:d});}
+    for(const d of [15*w,17*w]){const j=i+d;if(j&136)continue;if(b[j]*w<0)auf(i,j);else if(j===s.e)z.push({v:i,n:j,ep:1});}}
+   else if(p===2||p===6){for(const d of p===2?SPR:ALLE){const j=i+d;if(!(j&136)&&(schlag?b[j]*w<0:b[j]*w<=0))z.push({v:i,n:j});}
+    if(p===6&&!schlag){const r=w>0?0:112,k=w>0?1:4,q=w>0?2:8;if(i===r+4&&s.c&(k|q)&&!bedroht(s,i,-w)){
+     if(s.c&k&&!b[r+5]&&!b[r+6]&&b[r+7]===4*w&&!bedroht(s,r+5,-w))z.push({v:i,n:r+6,ro:1});
+     if(s.c&q&&!b[r+3]&&!b[r+2]&&!b[r+1]&&b[r]===4*w&&!bedroht(s,r+3,-w))z.push({v:i,n:r+2,ro:2});}}}
+   else for(const d of p===3?DIA:p===4?GER:ALLE){let j=i+d;while(!(j&136)){const x=b[j]*w;if(x>0)break;if(x<0||!schlag)z.push({v:i,n:j});if(x)break;j+=d;}}}
+  return z;}
+ const RECHT=i=>i===4?3:i===0?2:i===7?1:i===116?12:i===112?8:i===119?4:0;
+ function zieh(s,m){const b=s.b,w=s.w,p=b[m.v],u={x:b[m.n],c:s.c,e:s.e,h:s.h};b[m.n]=m.p?m.p*w:p;b[m.v]=0;
+  if(m.ep){u.x=0;b[m.n-16*w]=0;}
+  if(m.ro){const r=w>0?0:112;if(m.ro===1){b[r+5]=b[r+7];b[r+7]=0;}else{b[r+3]=b[r];b[r]=0;}}
+  if(p===6*w)s.k[w]=m.n;s.c&=~(RECHT(m.v)|RECHT(m.n));
+  s.e=-1;if(p===w&&Math.abs(m.n-m.v)===32)s.e=m.v+16*w;
+  s.h=p===w||u.x?0:s.h+1;if(w<0)s.n++;s.w=-w;return u;}
+ function zurueck(s,m,u){const b=s.b,w=s.w=-s.w;b[m.v]=m.p?w:b[m.n];b[m.n]=u.x;if(m.ep)b[m.n-16*w]=-w;
+  if(m.ro){const r=w>0?0:112;if(m.ro===1){b[r+7]=b[r+5];b[r+5]=0;}else{b[r]=b[r+3];b[r+3]=0;}}
+  if(b[m.v]===6*w)s.k[w]=m.v;s.c=u.c;s.e=u.e;s.h=u.h;if(w<0)s.n--;}
+ function zuege(s){const o=[];for(const m of roh(s)){const u=zieh(s,m);if(!bedroht(s,s.k[-s.w],s.w))o.push(m);zurueck(s,m,u);}return o;}
+ const uci=m=>name(m.v)+name(m.n)+(m.p?ART[m.p]:'');
+ const finde=(s,u)=>zuege(s).find(m=>uci(m)===u||uci(m)===u+'q');
+ // Schreibweise wie in deutschen Schachbüchern: Sf3, exd5, O-O, e8D#
+ function sagt(s,m){const p=Math.abs(s.b[m.v]),x=s.b[m.n]||m.ep;let t;
+  if(m.ro)t=m.ro===1?'O-O':'O-O-O';
+  else if(p===1)t=(x?name(m.v)[0]+'x':'')+name(m.n)+(m.p?DEU[m.p]:'');
+  else{const g=zuege(s).filter(a=>a.n===m.n&&a.v!==m.v&&s.b[a.v]===s.b[m.v]);let k='';if(g.length){const l=name(m.v);k=!g.some(a=>name(a.v)[0]===l[0])?l[0]:!g.some(a=>name(a.v)[1]===l[1])?l[1]:l;}t=DEU[p]+k+(x?'x':'')+name(m.n);}
+  const u=zieh(s,m);if(imSchach(s))t+=zuege(s).length?'+':'#';zurueck(s,m,u);return t;}
+ // Schlüssel für „dreimal dieselbe Stellung“: en passant zählt nur, wenn wirklich geschlagen werden kann
+ function stellung(s){const e=s.e>=0&&zuege(s).some(m=>m.ep)?name(s.e):'-';return brettFen(s)+s.w+s.c+e;}
+ function zuWenig(s){const l=[];for(let i=0;i<128;i++){if(i&136){i+=7;continue;}const p=Math.abs(s.b[i]);if(!p||p===6)continue;if(p===1||p>3)return false;l.push([p,((i&7)+(i>>4))&1]);}
+  return l.length<2||l.every(x=>x[0]===3&&x[1]===l[0][1]);}
+ // Ende der Partie: '' läuft, sonst Grund. wiederholt: wie oft die Stellung schon da war
+ function ende(s,wiederholt){if(!zuege(s).length)return imSchach(s)?'matt':'patt';if(zuWenig(s))return 'material';if(s.h>=100)return 'fuenfzig';if(wiederholt>=3)return 'dreimal';return '';}
+ // ---------- Computergegner ----------
+ const WERT=[0,100,320,330,500,900,0];
+ const mitte=i=>3.5-Math.max(Math.abs((i&7)-3.5),Math.abs((i>>4)-3.5)); // 0 Rand bis 3 Zentrum
+ function platz(p,i,w,spaet){const r=w>0?i>>4:7-(i>>4),l=i&7,m=mitte(i);
+  if(p===1)return spaet?r*r*2.2:(r-1)*4+(l>1&&l<6?(r===3?22:r===4?26:r===2?6:0):r===2?-2:0)-(r===1&&(l===3||l===4)?18:0);
+  if(p===2)return m*14-30-(r===0?12:0);if(p===3)return m*8-10-(r===0?12:0);if(p===4)return (r===6?22:0)+(r===0&&(l===3||l===4)?8:0);if(p===5)return spaet?m*6:m*2-(r>2?6:0);
+  return spaet?m*14-20:(r===0?(l===6||l===2?34:l===7||l===1?22:0):-26*r)-(l>2&&l<5&&r===0?4:0);}
+ function wert(s){let a=0,off=0;const b=s.b;for(let i=0;i<128;i++){if(i&136){i+=7;continue;}const p=Math.abs(b[i]);if(p>1&&p<6)off+=WERT[p];}
+  const spaet=off<2700;let lw=0,ls=0;for(let i=0;i<128;i++){if(i&136){i+=7;continue;}const p=b[i];if(!p)continue;const w=p>0?1:-1,t=Math.abs(p);a+=w*(WERT[t]+platz(t,i,w,spaet));if(t===3)w>0?lw++:ls++;}
+  if(lw>1)a+=30;if(ls>1)a-=30;
+  if(spaet&&Math.abs(a)>300){const w=a>0?1:-1,k=s.k[-w],o=s.k[w];a+=w*((3-mitte(k))*18-4*(Math.abs((k&7)-(o&7))+Math.abs((k>>4)-(o>>4))));} // den König an den Rand treiben
+  return a*s.w;}
+ let halt=0,knoten=0;const jetzt=()=>Date.now();
+ function ordne(s,l,erst){const b=s.b;for(const m of l)m.o=(erst&&m.v===erst.v&&m.n===erst.n&&m.p===erst.p?1e6:0)+(b[m.n]?1000+WERT[Math.abs(b[m.n])]*10-WERT[Math.abs(b[m.v])]:0)+(m.p||0)*150+mitte(m.n);return l.sort((x,y)=>y.o-x.o);}
+ function ruhe(s,a,b,t){if((++knoten&1023)===0&&jetzt()>halt)throw 0;const w=wert(s);if(w>=b)return b;if(w>a)a=w;if(t<=0)return a;
+  for(const m of ordne(s,roh(s,true))){const u=zieh(s,m);let v=-1e9;if(!bedroht(s,s.k[-s.w],s.w))v=-ruhe(s,-b,-a,t-1);zurueck(s,m,u);if(v>=b)return b;if(v>a)a=v;}return a;}
+ function such(s,t,a,b,p){if((++knoten&1023)===0&&jetzt()>halt)throw 0;const sch=imSchach(s);if(sch&&p<12)t++;if(t<=0)return ruhe(s,a,b,8);if(s.h>=100)return 0;
+  let gab=false;for(const m of ordne(s,roh(s))){const u=zieh(s,m);let v=null;if(!bedroht(s,s.k[-s.w],s.w)){gab=true;v=-such(s,t-1,-b,-a,p+1);}zurueck(s,m,u);if(v===null)continue;if(v>=b)return b;if(v>a)a=v;}
+  return gab?a:sch?-30000+p:0;}
+ // stufe 1 locker, 2 mittel, 3 stark. schon: Stellungen, die es in der Partie gab (Schlüssel -> Anzahl)
+ function denke(s,stufe,schon={},zeit=900){const l=zuege(s);if(!l.length)return null;const tief=[0,1,2,7][stufe],streu=[0,95,28,0][stufe];halt=jetzt()+(stufe===3?zeit:4000);knoten=0;
+  const wurzel=(t,erst)=>{const o=[];let a=-1e9;for(const m of ordne(s,l.slice(),erst)){const u=zieh(s,m);let v;try{const w=schon[stellung(s)]||0;v=-such(s,t-1,-1e9,stufe===3?-a:1e9,1);if(w&&v>-30)v=v>150?v-120*w:0;}finally{zurueck(s,m,u);}o.push({m,v});if(v>a)a=v;}return o.sort((x,y)=>y.v-x.v);};
+  let best=null;
+  if(stufe<3){best=wurzel(tief);if(best[0].v>29000&&stufe===2)return best[0].m;for(const x of best)x.v+=(Math.random()+Math.random()-1)*streu*2;best.sort((x,y)=>y.v-x.v);
+   if(stufe===1&&best.length>4&&Math.random()<.16)return best[1+Math.floor(Math.random()*3)].m;return best[0].m;}
+  const ab=lade(fen(s));let erst=null;try{for(let t=1;t<=tief;t++){const o=wurzel(t,erst);best=o;erst=o[0].m;if(o[0].v>29000)break;}}catch(e){if(e!==0)throw e;Object.assign(s,ab);}
+  return best?finde(s,uci(best[0].m)):l[0];}
+ // ---------- Mattsuche für die Stellung des Tages ----------
+ function mattzuege(s,n,alle){const o=[],l=zuege(s);for(const m of l){const u=zieh(s,m);m.sch=imSchach(s);zurueck(s,m,u);}l.sort((a,b)=>b.sch-a.sch);
+  for(const m of l){if(n===1&&!m.sch)break;const u=zieh(s,m);const ok=mussMatt(s,n-1);zurueck(s,m,u);if(ok){o.push(m);if(!alle)break;}}return o;}
+ // Seite am Zug wird in höchstens n weiteren Zügen des anderen matt, egal was sie spielt
+ function mussMatt(s,n){const l=zuege(s);if(!l.length)return imSchach(s);if(n<=0)return false;for(const m of l){const u=zieh(s,m);const ok=mattzuege(s,n).length>0;zurueck(s,m,u);if(!ok)return false;}return true;}
+ // Antwort des Gegners in der Tagesstellung: lange durchhalten; gibt es eine Rettung, dann die
+ function wehrt(s,n){let best=null;for(const m of zuege(s)){const x=s.b[m.n]?1:0;const u=zieh(s,m);let d=n+1;for(let i=1;i<=n;i++)if(mattzuege(s,i).length){d=i;break;}zurueck(s,m,u);const w=d*10+x;if(!best||w>best.w)best={m,w,rettung:d>n};}return best;}
+ return {lade,fen,brettFen,zuege,zieh,zurueck,uci,finde,sagt,stellung,ende,imSchach,denke,mattzuege,mussMatt,wehrt,name,feld,wert};
+}
+// ---------- PARTIE: zu zweit an einem Gerät oder gegen den Computer ----------
+const SR=schachregeln();
+const STUFEN=[[1,'locker'],[2,'mittel'],[3,'stark']];
+const GRUND={matt:'Schachmatt!',patt:'Patt, also Remis.',material:'Remis. Mit so wenig Figuren kann niemand mehr mattsetzen.',fuenfzig:'Remis nach 50 Zügen ohne Schlagen und ohne Bauernzug.',dreimal:'Remis, dieselbe Stellung war dreimal da.'};
+const bildF=(w,p)=>'<span class="fig f'+(w>0?'w':'b')+' pnbrqk'[p]+'"></span>';
+// Rechnet in einem eigenen Faden, damit das Brett flüssig bleibt; geht das nicht, dann eben hier
+const denker=(()=>{let w=null,nr=0;const offen={};
+ try{w=new Worker(URL.createObjectURL(new Blob(['const S=('+schachregeln+')();onmessage=e=>{const [n,f,st,sch]=e.data,s=S.lade(f),m=S.denke(s,st,sch);postMessage([n,m&&S.uci(m)]);};'],{type:'text/javascript'})));
+  w.onmessage=e=>{const f=offen[e.data[0]];delete offen[e.data[0]];if(f)f(e.data[1]);};w.onerror=()=>{w=null;for(const k in offen){const f=offen[k];delete offen[k];f(null);}};}catch(e){w=null;}
+ return (f,st,sch)=>new Promise(gut=>{const hier=()=>setTimeout(()=>{const s=SR.lade(f),m=SR.denke(s,st,sch);gut(m&&SR.uci(m));},30);if(!w)return hier();const n=++nr;offen[n]=u=>u?gut(u):hier();w.postMessage([n,f,st,sch]);});})();
+const PA=(()=>{const START='rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+ let k=Object.assign({art:'zwei',stufe:1,farbe:'w',ich:'w',auto:0,z:null},store.partie),s=SR.lade(START),lauf=[],da={},sel=null,ziele=[],aus='',denkt=0,wahl=!k.z,umw=null;
+ const bd=new Board($('#paBoard'),{onSquare:q=>tipp(q)});
+ const merke=()=>{store.partie=k;save();};
+ const amZug=()=>s.w>0?'w':'b',pcDran=()=>k.art==='pc'&&!aus&&amZug()!==k.ich;
+ function neuRechnen(){s=SR.lade(START);lauf=[];da={[SR.stellung(s)]:1};for(const u of k.z||[]){const m=SR.finde(s,u);if(!m)break;zieh(m);}aus=lauf.length?SR.ende(s,da[SR.stellung(s)]):'';}
+ function zieh(m){const t=SR.sagt(s,m),x=m.ep?1:Math.abs(s.b[m.n]);lauf.push({u:SR.uci(m),t,x,w:s.w});SR.zieh(s,m);const c=SR.stellung(s);da[c]=(da[c]||0)+1;}
+ function blick(){if(k.art==='pc')return k.ich==='b';return k.auto&&!aus?s.w<0:!!k.dreh;}
+ function male(anim){const l=lauf[lauf.length-1];bd.flip=blick();bd.set({f:SR.brettFen(s),hl:l?[l.u.slice(0,2),l.u.slice(2,4)]:[],sel,z:ziele.map(m=>SR.name(m.n)),s:!wahl&&SR.imSchach(s)?SR.name(s.k[s.w]):null},anim);
+  $('#paNeu').hidden=!wahl;$('#paSpiel').hidden=wahl;$('#paPc').hidden=k.art!=='pc';$('#paDoch').hidden=!(k.z&&k.z.length);
+  $('#paWer').textContent=k.art==='pc'?'Computer: '+STUFEN[k.stufe-1][1]:'Zu zweit';
+  const wer=s.w>0?'Weiß':'Schwarz';
+  $('#paDran').textContent=aus?(aus==='matt'?(k.art==='pc'?(amZug()===k.ich?'Der Computer gewinnt':'Du gewinnst!'):(s.w>0?'Schwarz':'Weiß')+' gewinnt!'):'Unentschieden'):k.art==='pc'?(pcDran()?'Der Computer überlegt …':'Du bist am Zug'):wer+' ist am Zug';
+  $('#paAuto').hidden=k.art==='pc';$('#paAuto input').checked=!!k.auto;$('#paDreh').hidden=k.art==='pc'||!!k.auto;$('#paZurueck').disabled=!lauf.length||(k.art==='pc'&&!lauf.some(z=>(z.w>0?'w':'b')===k.ich));
+  const punkte=[0,1,3,3,5,9],b=[1,-1].map(w=>lauf.filter(z=>z.w===w&&z.x).map(z=>z.x).sort((a,c)=>c-a)),vor=[...s.b].reduce((a,p,i)=>i&136?a:a+Math.sign(p)*(punkte[Math.abs(p)]||0),0);
+  [...$('#paBeute').children].forEach((e,i)=>{const w=i?-1:1;e.innerHTML='<b>'+(i?'Schwarz':'Weiß')+'</b>'+b[i].map(p=>bildF(-w,p)).join('')+(vor*w>0?'<i>+'+vor*w+'</i>':'');});
+  const li=$('#paListe');li.innerHTML='';for(let i=0;i<lauf.length;i+=2){const e=document.createElement('li');e.innerHTML='<span></span><span></span>';e.children[0].textContent=lauf[i].t;if(lauf[i+1])e.children[1].textContent=lauf[i+1].t;li.appendChild(e);}li.scrollTop=li.scrollHeight;}
+ function sag(t,a){const f=$('#paFb');f.textContent=t;f.className='fb'+(a?' '+a:'');}
+ function lage(){if(aus)sag(GRUND[aus]+(aus==='matt'?' Der König kommt nicht mehr weg.':''),aus==='matt'?'ok':'');else if(SR.imSchach(s))sag(pcDran()?'Du gibst Schach.':'Schach! Der König muss in Sicherheit.','err');else if(!lauf.length)sag(pcDran()?'':'Tippe eine Figur an, dann das Zielfeld.');else{const l=lauf[lauf.length-1];sag('Zuletzt: '+(l.w>0?'Weiß ':'Schwarz ')+l.t);}}
+ function mach(m){umwWeg();zieh(m);sel=null;ziele=[];k.z=lauf.map(z=>z.u);aus=SR.ende(s,da[SR.stellung(s)]);merke();male(true);lage();if(pcDran())pc();}
+ async function pc(){const n=++denkt,t0=Date.now(),u=await denker(SR.fen(s),k.stufe,da);await new Promise(r=>setTimeout(r,Math.max(0,650-(Date.now()-t0))));if(n!==denkt||!pcDran()||wahl)return;const m=SR.finde(s,u);if(m)mach(m);}
+ function umwWeg(){if(umw){umw.remove();umw=null;}}
+ function umwandeln(l){umwWeg();umw=document.createElement('div');umw.className='umw';umw.setAttribute('role','dialog');umw.setAttribute('aria-label','Welche Figur soll der Bauer werden?');umw.innerHTML='<b>Der Bauer wird zu …</b><div></div>';
+  for(const m of l){const e=document.createElement('button');e.innerHTML=bildF(s.w,m.p);e.setAttribute('aria-label',NAME[' pnbrqk'[m.p]]);e.onclick=()=>mach(m);umw.lastChild.appendChild(e);}bd.wrap.appendChild(umw);umw.querySelector('button').focus();}
+ function tipp(q){if(wahl||aus||pcDran())return;umwWeg();const i=SR.feld(q),l=ziele.filter(m=>m.n===i);
+  if(sel&&l.length){if(l.length>1)umwandeln(l);else mach(l[0]);return;}
+  if(s.b[i]*s.w>0&&sel!==q){sel=q;ziele=SR.zuege(s).filter(m=>m.v===i);male();if(!ziele.length)sag(SR.imSchach(s)?'Diese Figur kann das Schach nicht abwehren.':'Diese Figur kann gerade nicht ziehen.');else lage();return;}
+  if(sel&&!(s.b[i]*s.w>0))sag('Dahin darf diese Figur nicht.');sel=null;ziele=[];male();}
+ const wahlen=()=>{chips($('#paArt'),[['zwei','Zu zweit an diesem Gerät'],['pc','Gegen den Computer']],k.art,v=>{k.art=v;wahlen();male();});chips($('#paStufe'),STUFEN.map(x=>[''+x[0],x[1]]),''+k.stufe,v=>{k.stufe=+v;wahlen();});chips($('#paFarbe'),[['w','Weiß'],['b','Schwarz'],['?','Zufall']],k.farbe,v=>{k.farbe=v;wahlen();});};
+ let vorher=null;
+ $('#paLos').onclick=()=>{denkt++;k.ich=k.farbe==='?'?(Math.random()<.5?'w':'b'):k.farbe;k.z=[];k.dreh=0;wahl=false;vorher=null;sel=null;ziele=[];neuRechnen();merke();male();lage();if(pcDran())pc();};
+ $('#paEnde').onclick=()=>{vorher=Object.assign({},k);wahl=true;denkt++;sel=null;ziele=[];umwWeg();wahlen();male();};
+ $('#paDoch').onclick=()=>{if(vorher)Object.assign(k,vorher);vorher=null;wahl=false;male();lage();if(pcDran())pc();};
+ $('#paZurueck').onclick=()=>{denkt++;umwWeg();const ich=k.ich==='w'?1:-1;let n=1;if(k.art==='pc')while(n<lauf.length&&lauf[lauf.length-n].w!==ich)n++;k.z=lauf.slice(0,-n).map(z=>z.u);sel=null;ziele=[];neuRechnen();merke();male();lage();if(pcDran())pc();};
+ $('#paDreh').onclick=()=>{k.dreh=k.dreh?0:1;merke();male();};
+ $('#paAuto input').onchange=e=>{k.auto=+e.target.checked;merke();male();};
+ wahlen();neuRechnen();if(wahl)sag('');else lage();male();if(!wahl&&pcDran())pc();
+ return {bd,stand:()=>k.z&&k.z.length&&!aus?'Partie läuft, '+Math.ceil(lauf.length/2)+'. Zug':'Zu zweit oder gegen den Computer'};})();
+// ---------- STELLUNG DES TAGES ----------
+const VORRAT=[["1rb2k2/3p2bB/4p3/Q7/2Np1q2/1P1P4/P3K2P/R2R2r1 b - - 6 29","g1g2",2],["r3r2k/7P/p3b3/1p2N3/5p1Q/4N1R1/4q3/3R2K1 w - - 0 45","h4f6",2],["6kb/7p/4p1pP/3pP3/1n1P1B2/2Q1PB2/2R1K3/rq6 b - - 1 45","b1f1",2],["1k3r2/2p3pp/BpP5/p3r3/6bP/4q3/PPP5/RK5R b - - 1 26","e3e1",2],["8/7k/4R1p1/2p1B2p/p1Pb3N/P1nB4/1r3P2/6K1 w - - 10 66","e6e7",3],["1q2k3/8/p3p3/2r1np2/6p1/4P1NP/3K1P1R/1R6 b - - 3 40","b8b1",3],["3q1k2/1bp5/rpn1p1Q1/pN4N1/P1pP1P2/4P1P1/1P6/R3K3 w Q - 4 28","g6f7",1],["2krr3/pp4p1/3b1p2/2p2b1p/P2p4/Q2n4/1P1P3P/RN1K4 b - - 5 27","d3f2",2],["6k1/8/2P3p1/pp6/4p2P/1Pn5/P4q2/R6K b - - 0 38","c3e2",2],["1k2r3/p6p/8/1P3p1P/2qpP3/Pr3P2/3K4/R2QR3 b - - 5 43","b3b2",2],["8/1p4k1/3p4/4b1p1/1pP1P1b1/8/4n1BR/7K b - - 3 50","e2g3",2],["8/7p/1Bp2k2/3p4/1P6/P4q2/2n2P1K/8 b - - 11 46","c2e1",3],["1k6/p1b5/Qp5p/3p1p2/P2P1PbP/3P2r1/3N2r1/2R2K2 b - - 2 34","g2g1",3],["6kb/7p/4p1pP/3pP3/1n1P1B2/2Q1PB2/2RK4/r4q2 b - - 3 46","f1e1",1],["5r2/pp3p1k/q4B2/4PnP1/2P5/1rNB4/P2Q2R1/2K5 w - - 0 32","g2h2",2],["r3r1kb/8/1p4P1/p1pp2qQ/P7/2P1P3/1P1N1P2/R4K2 w - - 0 29","h5h7",2],["3R1b1r/q1k3p1/r6p/p1p2B2/P1p1QP1P/8/1P3K2/n1Bb4 w - - 10 36","d8c8",2],["1k2r3/2p3pp/bpq4n/5p1N/P7/Pr3P2/1B4BP/1K5R b - - 1 31","c6c3",2],["7k/p3r3/p6p/2p1P3/2P1p1P1/2KP2NP/q3B3/4R3 b - - 6 45","e7b7",3],["4B3/6bk/4Np1p/7P/2n1P3/8/3p4/1R4K1 w - - 1 49","e8g6",3],["rn1q1b1r/p1pp2p1/b3p3/1pk3Bp/4Q3/2N4B/PPP2P1P/3RK1NR w K - 4 15","g5e3",1],["8/6P1/4pN2/k4p2/3p1P2/4q3/p7/5K1R b - - 5 78","e3d2",2],["r4bN1/7k/1rp4N/4P3/p4P2/q7/6QK/3R4 w - - 1 63","g8f6",2],["7R/2R5/4p1k1/3pP3/3P2P1/1N3K2/8/2q5 w - - 2 65","b3c1",2],["6k1/8/1p6/p4p1p/n1P2P1P/8/4rn2/K7 b - - 0 43","a4c3",2],["5r2/2p3k1/1p6/p3p1p1/N1P5/1P1n4/P6P/4n1K1 b - - 3 44","f8f2",3],["8/1p4r1/8/pRp1kp2/P1Pp4/1P6/4K3/2r5 b - - 19 61","e5e4",3],["6kr/3N3p/3qp3/pbp3p1/3PK1P1/1B3P2/P4Q1P/1NR5 b - - 0 35","d6f4",1],["8/2p3pp/2n5/p2k4/8/pPK5/1r6/8 b - - 1 43","c6e5",2],["1rqk1br1/p1nb1p2/1p6/2p1BP1p/P1Pp3P/1P1P2P1/3NQ3/R3KB1R w KQ - 1 20","e5f6",2],["8/3B2pk/1p2p3/p2p3p/P6P/1PB3P1/4rr2/1RK5 b - - 1 34","f2f1",2],["3r2k1/3rp1b1/1q2p1Q1/p2pP1P1/P2P4/2P1B3/8/3R2KR w - - 1 40","d1f1",2],["2k4r/1pr4p/5q1n/1B1Ppn2/PPN5/2P2K2/3Q1PP1/1R4R1 b - - 0 37","f5d4",3],["3rk3/8/1p1p1pr1/p1pNn3/P1P1P3/RP1P3K/2R5/8 b - - 8 48","e8f7",3],["4k2r/4b1p1/1R2Kp1p/B7/6P1/1P1q1P1P/5P2/R7 b k - 4 40","d3d7",1],["4k2r/p5p1/6np/2bPNp1Q/P3pP2/6K1/1P4P1/R1B3q1 b k - 9 34","c5f2",2],["1QB5/2p3pr/1pk5/3Np2p/7P/bP1P1qP1/P2R3R/1K6 b - - 0 33","f3f1",2],["r1r5/p7/N1k1Pp1p/2b3p1/4P1P1/P3B2P/8/1RR3K1 w - - 1 34","e3c5",2],["q2k1b1r/pr1npQp1/8/2p3Np/8/8/PPPP1P1P/R1B1K2R w KQ - 1 15","g5e6",2],["1R6/2p5/2k5/1p3n2/1P1p4/8/3r1r2/2K5 b - - 1 52","f5e3",3],["1n5k/R7/3p3B/3B4/4p3/1PK3P1/P1P2P2/8 w - - 0 34","h6g5",3],["2k5/4n1r1/2n2p1p/2Q1p2q/P1p1P3/2P5/NP3Rb1/3R2K1 b - - 1 37","h5h1",1],["8/2k5/bp1bP3/p1pP3P/5p2/8/PR1Q3K/5q2 b - - 3 50","f4f3",2],["1q2k3/8/p3p3/5p2/6p1/3KPnNP/2r2P1R/1R6 b - - 7 42","b8c8",2],["1r1k2nr/pqp1p2p/1p3pp1/1Q1P4/5N1P/2N5/PPP3P1/2KR3R w - - 1 17","f4e6",2],["5k1r/4nBp1/2b3P1/1p3p1p/r6P/P1PQ1N1n/8/5K2 w - - 3 38","d3d8",2],["3r4/6p1/1k2p3/3pPpNP/3P1P2/4K1PR/1r6/8 b - - 4 43","d8a8",3],["8/4B2k/8/1p3r2/1Pp2b2/P7/2K3p1/8 b - - 3 55","g2g1q",3],["rq4k1/2p1p3/1p3n1Q/3p1B2/pn1PP3/2N5/PPP5/R2K4 w - - 1 32","f5e6",1],["r7/5k2/p7/3p1PpP/4qP2/2P5/1pRK4/8 b - - 2 43","b2b1q",2],["4k1N1/p1p1P3/P7/1P1PK2P/8/8/8/8 w - - 1 64","e5e6",2],["2rr2k1/2p1bpp1/2Q5/p6p/4n2P/P3P1P1/1P1P1q2/1RBK2R1 b - - 1 21","d8d2",2],["rnbQ1b2/3p1p1r/2p1p2p/p1k3p1/2P5/2N5/PP3PPP/2KR1B1R w - - 4 18","a2a3",2],["3Qb2r/k7/1p2B3/p1p2P2/2P5/1PK1B2q/P7/8 w - - 4 35","d8c7",3],["8/3n4/1p2k1n1/2pR4/2Pp1r2/R2P4/1r6/4K3 b - - 7 63","f4h4",3],["1B3k1r/8/4p1Q1/2p2p2/4qP2/P7/2P3PP/5K1R w - - 3 40","b8d6",1],["6k1/8/6p1/4n2p/P6P/6P1/2p2r2/3n3K b - - 4 42","e5f3",2],["3rkb1r/2Q1p2p/8/3p1qp1/pB1P4/P1N2P2/2P4P/4RK2 w k - 0 29","e1e7",2],["r6k/1p1R4/p5R1/2p1P3/P1n2P1p/5N1P/1P4P1/2K5 w - - 4 35","f3g5",2],["2kr2r1/1bpq3p/4p3/p5p1/3p2Pb/NP2B2B/1RPKP3/Q7 b - - 1 29","d4e3",2],["1q1r3k/1r3p1P/3p4/p1pPpP2/P3P1NQ/3P2P1/3R4/2K5 w - - 7 68","h4f6",3],["6k1/4p3/2p1b2p/1B1pP2P/p4qp1/P7/6K1/8 b - - 1 40","g4g3",3],["rn2q2r/3n3p/1pP3pb/8/2B1k2P/B3P3/PQ4P1/RN3RK1 w - - 4 28","b2d4",1],["2k4r/1pr4p/7n/1n1Pp3/PPN2q2/2P4K/2Q2PP1/1R4R1 b - - 3 40","f4g4",2],["1rbbQ3/6kp/1r2P3/pp1p4/1q1N1PPp/5N2/2R1R3/6K1 w - - 10 46","d4f5",2],["rn3rBk/pb6/1p2p1Q1/2p3p1/7q/5PP1/PPP1N3/1R3K1R w - - 6 26","h1h4",2],["6r1/1p6/1N3Q2/pB4pk/P7/5NPq/1Pn4P/6KR w - - 1 37","b5e8",2],["1k1r4/p7/Pp1p4/1Q1P3p/1p1rP1pP/2b3P1/6BK/8 w - - 0 43","b5c6",3],["r6k/1R6/4p3/3p1p2/2PP1n2/5BP1/5P2/5K2 b - - 0 50","a8a1",3],["5k2/8/4R3/3p1p1P/2nP1P2/2p1P2Q/1q6/3K4 b - - 2 56","b2d2",1],["7k/p6p/8/3p4/PP2p3/2P3N1/3r1qPP/RK5Q b - b3 0 36","d2b2",2],["k6r/3R2p1/1q1Q4/2p2P1p/p4P1P/P5P1/1P6/6K1 w - - 0 53","d6b6",2],["k3b2r/2Q5/1p2B3/p1p2P2/2P5/1PK1B2q/P7/8 w - - 6 36","e6d5",2],["rnb2rk1/1q4p1/2pbp3/p4p1p/2PP1P2/3BQNP1/P2B3P/2KR3R b - - 2 19","d6a3",2],["4R3/1r2PB1k/7P/p7/P5P1/3P4/8/K6R w - - 1 57","e8h8",3],["5k1B/8/8/4Pb1p/7P/1p4P1/4r3/7K b - - 1 73","b3b2",3],["6r1/2k1P3/pp2r2p/3p3P/3P1R2/RP5q/2P2K2/3Q4 b - - 2 32","h3g2",1],["2k5/p7/2p3p1/2bbB1P1/5P2/2P3KP/r7/1R6 b - - 0 37","a2g2",2],["1k6/p1b5/Qp5p/3p1p2/P2P1PbP/3P2r1/3N1K2/2R3r1 b - - 4 35","g3g2",2],["8/1R6/2pb1p2/k2p1r2/P2B3P/3K4/1P4P1/R7 w - - 7 43","b2b4",2],["1kr5/1p2n3/p2p2p1/3Ppp2/4P3/3Pb1P1/P1r3BP/RK2R3 b - - 5 33","e3d4",2],["5k2/5p2/3N4/2p1p3/2P1P1pq/P1RP3p/2B2n2/6K1 b - - 19 54","f2h1",3],["5k2/5p2/b4Pq1/7p/1pP5/1P6/1B5K/8 b - - 1 52","a6b7",3],["3k1r2/p2b3R/2n3pp/4p3/2B5/PPP3P1/3P2KP/R1B1q3 b - - 4 29","f8f2",1],["r1b3Q1/1pp4R/p2b1kp1/3q1p2/4pP2/3nP1P1/3PK3/6N1 w - - 5 37","g8g7",2],["rn2kb1r/p2pp1pp/b1p2pq1/1B6/2N5/4RN1P/PP1B1PP1/3QK2R w Kkq - 2 19","c4d6",2],["1Qnk1rq1/p4p2/Pp6/2p2B2/P1P3P1/8/8/RK6 w - - 5 46","b8b7",2],["rn1r3k/1qp2Qpp/2n5/1pP1N1N1/p6P/P3P3/1BP2PP1/1R3K1R w - - 1 19","e5g6",2],["8/6pk/1R1n4/p3pP2/P3P2P/RP6/4r1r1/5K2 b - - 4 41","d6e4",3],["8/p7/8/1P4p1/P3k3/r6p/8/4K3 b - - 1 60","a3a2",3],["2r2k2/8/1Q2p2r/p1pP1p2/P5p1/1PP2q2/8/1RR3K1 b - - 3 37","h6h1",1],["6kr/R7/6p1/P4pPp/5P2/7r/1R5K/8 w - - 2 33","h2h3",2],["3q1b1r/r3kppp/1p1p4/pBp1p3/4PPnP/2N1B2N/PP4P1/3RK2R w K - 4 15","c3d5",2],["5rk1/1p5p/rp1p2p1/8/3n1pQP/P1NP4/KPq4P/R4B1R b - - 4 28","a6a3",2],["6k1/p1p3bp/2n3p1/5p2/p4P1P/RnPb2P1/KP4rN/7R b - - 5 34","c6b4",2],["8/2k5/bp1bP3/p1pP3P/2q2p2/8/PR1Q2K1/8 b - - 1 49","c4f1",3],["1k1r3r/p3n3/3p4/2pP2Pp/1pP4P/1b2pB2/8/2qQK2R b - - 3 34","b3d1",3],["r4rk1/7p/1pn1p2n/p2p1p1P/1pP5/3PKR2/PB1Q3q/RN1B4 b - - 0 24","h6g4",1],["8/6pk/1R6/p3pP2/P3n2P/1P6/4rr2/R5K1 b - - 1 43","f2g2",2],["2B1Qb1r/1pk5/5pp1/2p4p/rqN3PP/1p1P4/4RP2/2BK4 w - - 2 30","c1f4",2],["8/2b1B2k/8/1p3r2/1Pp5/P7/6p1/2K5 b - - 1 54","f5f2",2],["1k4nr/r1p1b2p/1q6/1Q1Bp2P/8/4P3/P2B1PP1/R3K2R w KQ - 3 23","b5e8",2],["8/B7/4P3/1P5p/k6P/1R6/2P3P1/5K2 w - - 0 53","a7c5",3],["3r4/2R5/6k1/P2pPpP1/PB1b1P2/3B4/2P3P1/5K2 w - - 2 36","g2g4",3],["3rr3/P5R1/2kp1n2/4p3/P6p/N2Q3P/7K/q7 w - - 4 42","d3b5",1],["2kr4/3r4/1Qn5/2P1pN2/p7/5P2/4B3/B3K3 w - - 5 45","e2a6",2],["kr6/2b5/8/7b/2p3n1/2n1N2p/2BR1P2/2K1R3 b - - 1 75","c3a2",2],["r2Q4/pk6/1p5p/1Pp5/q4PP1/P2Br3/7P/3RR1K1 w - - 2 34","d3e4",2],["8/p7/1p3k1P/1P6/K4PP1/2r1p3/3rB3/4R2R b - - 0 55","d2d4",2],["8/2p5/2n2B2/4p3/2k4p/4Pp1P/p6K/8 b - - 1 60","a2a1q",3],["r1r3k1/6p1/2b1p3/RppqP3/3p1P2/1P1N3P/1BPPR3/Q5K1 b - - 2 31","d5h1",3],["2r1k2r/2p3pp/R7/5Q1P/1bPp4/1P2qP2/6P1/3K1BNR b k - 1 22","e3d2",1],["8/1k6/1p4p1/p1p3P1/P1P3P1/2K1p3/3r1p1p/8 b - - 1 70","f2f1q",2],["6k1/3r4/8/1p1pp3/2pb1pP1/2n4r/4B3/2R1RK2 b - - 3 47","h3g3",2],["5k2/1q6/4R3/3p1p1P/2nP1P2/2p1P2Q/8/2K5 b - - 0 55","b7b2",2],["7k/1b1n3p/2p1Q3/p2p4/3P4/q1N1P3/5rBP/3K2R1 b - - 2 42","a3a1",2],["rn5r/pb4pp/1p4k1/2p2p2/2PPpP2/PP4P1/RB2N2q/3Q1KR1 b - - 1 20","e4e3",3],["r3r1k1/8/1p3bPR/p1pp2qQ/P7/2P1P3/1P1N1P2/R4K2 w - - 0 28","h6h8",3],["1rk1r3/p4pb1/3p3p/1NpPpP2/2P1P1n1/3Q2N1/Pq4P1/3KR1R1 b - - 1 40","g4f2",1],["r4r1n/1b4k1/5p2/p1pn2p1/Pp2B1N1/1P3P2/8/BN2K2R w - - 1 56","h1h7",2],["8/R4P2/5r2/8/p2n4/P2k4/8/4K3 b - - 6 52","d4c2",2],["4k2r/rpp2ppp/p3P3/8/6nn/NP3P2/q3PP2/3QKB2 w k - 0 19","d1d7",2],["r1b4k/1p4pp/2qp4/2p1Q3/p6P/2Pp2P1/P1P5/R3R1K1 w - - 0 29","e5e8",2],["4k3/5p2/1p6/1r3p1p/2p4P/2P1pNP1/q1n1K3/2QR2R1 b - - 1 50","c2d4",3],["r6k/1b3Q2/p7/3Pp1P1/2P2n2/P7/1P4B1/5RK1 w - - 1 47","f1f4",3],["r5kr/1R6/n1N2R2/2p2B1p/2P5/bP6/6P1/3K4 w - - 2 40","f5e6",1],["3Q4/rk6/7p/p2N1p2/3nq3/6B1/5P1K/8 w - - 11 59","d8c7",2],["6k1/q4bb1/3pn1pp/1p1p1p2/1P1PpP2/2B3P1/r1PQP2N/2KR1B2 b - - 1 37","a2a1",2],["5k1r/7p/p7/2p2P2/Q1Bq1b1P/8/4K1P1/5R2 b - - 6 38","d4e3",2],["2r2n1k/p2rQB2/qp2p3/3pPp2/P6P/2N5/2PB1P2/2R1K3 w - - 1 37","e7f6",2],["N2R1b1r/1k5p/8/1B1p2p1/1Rp5/2P1P1P1/PB5P/6K1 w - - 2 37","b5c6",3],["3k4/2p5/1p5b/p1P3pb/P2P4/1P4q1/8/B4K2 b - - 1 45","h5f3",3],["5k1r/7p/p7/2p2P2/Q1B2b1P/4q3/6P1/3K1R2 b - - 8 39","e3d2",1],["1r1q2k1/p1p3p1/bpnp4/2bNp3/2P1PP2/1P1P3B/P2B3Q/2R1K3 w - - 3 23","h3e6",2],["8/8/5k2/p4p1p/Pp2pP1K/1P2P1P1/3rNR2/4r3 b - - 30 58","e1h1",2],["1k6/p2r4/PpQp4/3P3p/1p1rP1pP/2b3P1/6BK/8 w - - 2 44","c6d7",2],["6nr/1R4p1/2R5/1P1kpn1p/1r6/6P1/3NKP1P/8 w - - 3 33","b7d7",2],["qk3r1r/2p1b3/1pP1B3/1R2PP1p/2P5/pQ2B3/P6P/6K1 w - - 11 44","b5b6",3],["5r2/3P2k1/6N1/P3P1P1/P1BK4/8/8/8 w - - 0 63","g6f8",3],["4kb1Q/2p1pp2/2P1p2B/3nP3/8/1r1q4/5P2/nN2K2R b - - 37 59","a1c2",1],["r3r1k1/1p5p/p1pP1p1Q/q4P2/P1P1p3/2Nn3R/3P1P2/3R1K2 w - - 6 31","h3g3",2],["2k5/1p5p/6rb/p4p2/Pp1nrpnR/8/1P1K4/R1B5 b - - 3 38","g4f2",2],["8/2r3kp/4R1p1/8/P3p3/4P3/2r3PP/3K1B1R b - - 18 40","c2c1",2],["2r2k2/8/1Q2p2r/p1pP1p2/P5p1/1PP1q3/6K1/1RR5 b - - 1 36","e3f3",2],["R7/4p1k1/p3n3/5K2/1P3p2/P4P2/4r2r/8 b - - 9 43","h2g2",3],["3k4/6p1/8/4bP2/P2N2Pp/3p3r/1K6/2r5 b - - 0 51","d3d2",3],["1Q4nr/3k1p1p/6n1/2pp1q2/8/2P5/PP2B1PP/RNK1R3 w - - 3 33","e2b5",1],["r1b5/p7/1p3n2/5P1p/k2Np2P/1R6/P1R3P1/6K1 w - - 12 44","c2c4",2],["rn3rk1/1pp1p1bp/5q1p/3pN3/3P2Q1/2p3R1/P1P1P2P/3K1BR1 b - - 10 18","f6f1",2],["3k3r/1B4bp/3p3q/1Np1R3/2P5/1p2P2P/rP3PQ1/1K1R4 w - - 1 28","g2g5",2],["6k1/6p1/2p5/3br3/1P1p1r2/P1n3KR/2P5/2R5 b - - 3 42","c3e2",2],["2k5/p4Q2/P1p5/2P2p2/7p/P6P/r7/2R4K w - - 16 53","c1d1",3],["8/1k6/1pn1p3/p1p1p2b/P1P2Pp1/1PK1P3/1B4r1/6N1 b - - 1 32","c6b4",3],["r3r3/7k/p3bQ2/1p2N3/5p2/4N1R1/4q3/3R2K1 w - - 0 46","f6g7",1],["8/1qk5/6p1/8/6nP/r2N2PK/4P3/8 b - - 5 53","g4e3",2],["8/8/3p3p/p1kN1P2/Q2bP3/7N/8/7K w - - 0 46","h3f4",2],["3kr2r/2R2pb1/5p1p/p3nP2/4P1PP/Bq1P4/4B3/2Q2K1R w - - 1 35","c7c8",2],["4kbr1/1p2ppp1/p6p/4P2n/Pq2BP2/1P3Q1N/7P/3R1K1R w - - 5 26","e4c6",2],["r3k3/pp3R2/8/3B2R1/2p2P2/2P1P2q/2PQ4/5K2 w - - 5 39","d2g2",3],["3r4/1pk4r/5p2/p7/P4P2/1R3R1p/2Kp3N/8 b - - 0 43","d2d1q",3],["4rk2/1q2b3/3p2Q1/Pp5p/1B1NRP1P/8/P1P3P1/6K1 w - - 1 44","d4e6",1],["4k2r/p4p1p/3bq3/1P3n2/1Q6/3pPn1P/5P2/RNB2K1b b k - 0 31","f5d4",2],["7r/7p/5kp1/5p2/6r1/R1P2K2/P3P3/RN2b3 b - - 24 41","g4g3",2],["6k1/6p1/4r3/1p3p1p/3Pn2P/P7/5rPR/N2K4 b - - 1 42","e4c3",2],["8/8/p1p2k2/P4p2/4p2p/1N1rb3/4K1p1/8 b - - 1 50","g2g1q",2],["1k6/2R5/1P3N1P/5P2/4B3/P6p/5KrP/8 w - - 11 71","e4g2",3],["7k/5p2/2bb1p2/1ppNpP1p/p1P1P3/Pr3P1P/RP2K3/6R1 w - b6 0 27","d5f6",3],["2q3kr/4Q2p/5p1b/3Pp1pB/6P1/1R6/r3bP1P/3R2K1 w - - 1 32","e7f7",1],["7k/5p2/2bb1N2/1pp1pP1p/p1P1P3/P4P1P/Rr2K3/6R1 w - - 0 28","a2b2",2],["6k1/p5r1/1p1N4/1Pp5/P1P2P1b/4B3/6pK/2N1n3 b - - 0 54","e1f3",2],["1N6/p1n3r1/1p1kp1pn/b7/3PP2P/8/1B6/RK4R1 w - - 0 37","b2a3",2],["r3krQ1/pq2p3/2p1b3/2n1P1N1/4BB2/n7/7P/2KR3R w q - 7 26","e4g6",2],["5r1k/6R1/1R1p4/3P4/3B1P1p/P7/2b3PP/6K1 w - - 7 37","b6b7",3],["k7/2P1n3/5p2/K2p1P1B/p5P1/P7/4p3/1R6 w - - 0 58","a5a6",3],["r2Q4/pk6/1p5p/1Pp5/q3rPP1/P7/7P/3RR1K1 w - - 0 35","d1d7",1],["1n5k/pr3p2/5p2/PP5P/6Q1/2P5/N7/3R1K2 w - - 3 47","h5h6",2],["2rkqb1R/7Q/p2p4/2pP1Rp1/P1p1p3/2N1P3/1P4P1/2K5 w - g6 0 31","f5f8",2],["3rkbr1/p3p1p1/n7/1pq1N1P1/1p2P1Q1/2PR4/PB3P1P/2K2R2 w - - 8 26","d3d8",2],["qr6/rppbn3/6p1/p2B1k2/P1P2PNP/5QP1/2P5/3R1RK1 w - - 5 29","g4h6",2],["r3k1r1/6p1/p2p4/2pNpPqp/P2n3b/3P1P1P/1P1P2P1/1RBN1KR1 b q - 2 22","g5g3",3],["3k1br1/2p1p1p1/4Qn2/2PpN2p/3PbP2/4B2P/r3P3/2R1R1K1 w - h6 0 29","e5c6",3],["rq5r/pppk4/3p1Q2/3P2Bp/bP1N4/P2B4/2P4P/5K1R w - - 1 24","f6e6",1]];
+const HE=(()=>{const START='2026-12-01';let tag='',v=null,s=null,rest=0,sel=null,ziele=[],hl=[],zu=false,fertig=false,tippNr=0,falsch=false,uhr=0;
+ const bd=new Board($('#heBoard'),{onSquare:q=>tipp(q)});
+ const akte=()=>(store.tage=store.tage||{})[tag]||{f:0,n:0};
+ const sag=(t,a)=>{const f=$('#heFb');f.textContent=t;f.className='fb'+(a?' '+a:'');};
+ const von=d=>{const n=VORRAT.length,i=TAG.abstand(START,d);const [f,z,m]=VORRAT[((i%n)+n)%n];return {f,z,n:m};};
+ const male=anim=>bd.set({f:SR.brettFen(s),hl,sel,z:ziele.map(m=>SR.name(m.n)),s:SR.imSchach(s)?SR.name(s.k[s.w]):null},anim);
+ function kopf(){$('#heTag').textContent=TAG.lang(tag);$('#heArt').textContent=akte().f?'✓ gelöst':'Matt in '+v.n;$('#heTeil').hidden=!akte().f;$('#heText').hidden=true;
+  TAG.kalender($('#heKal'),{start:START,tag,stand:d=>{const a=(store.tage||{})[d];return a?a.f?'fertig':'offen':'';},waehle:lade});}
+ function lade(d){clearTimeout(uhr);tag=d;v=von(d);tippNr=0;neu();}
+ function neu(){clearTimeout(uhr);s=SR.lade(v.f);rest=v.n;sel=null;ziele=[];hl=[];zu=fertig=falsch=false;bd.flip=s.w<0;const w=s.w>0?'Weiß':'Schwarz';
+  $('#heZiel').textContent=w+' am Zug. Matt in '+(v.n===1?'einem Zug.':v.n===2?'zwei Zügen.':'drei Zügen.');sag('Tippe eine '+(s.w>0?'weiße':'schwarze')+' Figur an, dann das Zielfeld.');kopf();male();}
+ function buche(f){const a=akte();if(a.f)return;store.tage[tag]={f,n:a.n+1};save();tiles();}
+ function tipp(q){if(zu||fertig)return;if(falsch){neu();return;}const i=SR.feld(q),l=ziele.filter(m=>m.n===i);
+  if(sel&&l.length){const m=l.find(x=>SR.uci(x)===v.z)||l.find(x=>x.p===5)||l[0];zug(m);return;}
+  if(s.b[i]*s.w>0&&sel!==q){sel=q;ziele=SR.zuege(s).filter(m=>m.v===i);if(!ziele.length)sag('Diese Figur kann gerade nicht ziehen.');}else{sel=null;ziele=[];}male();}
+ function zug(m){const t=SR.sagt(s,m);sel=null;ziele=[];hl=[SR.name(m.v),SR.name(m.n)];SR.zieh(s,m);rest--;male(true);zu=true;
+  const nichts=!SR.zuege(s).length;
+  if(nichts&&SR.imSchach(s)){fertig=true;zu=false;const alt=akte().f;buche(1);kopf();sag('Matt! '+t+(alt?'':' '+(akte().n===1?'Gleich im ersten Versuch.':'Gelöst im '+akte().n+'. Versuch.')),'ok');return;}
+  if(nichts){falsch=true;zu=false;buche(0);kopf();sag(t+' setzt patt. Das ist Remis und kein Matt. Tippe aufs Brett für einen neuen Versuch.','err');return;}
+  const d=tag;uhr=setTimeout(()=>{if(d!==tag)return;const a=SR.wehrt(s,rest);const at=SR.sagt(s,a.m);hl=[SR.name(a.m.v),SR.name(a.m.n)];SR.zieh(s,a.m);male(true);zu=false;
+   if(rest>0&&!a.rettung){sag('Gut! Auf '+t+' folgt '+at+'. Und jetzt?','ok');return;}
+   falsch=true;buche(0);kopf();sag('Nach '+t+' rettet sich '+(s.w>0?'Schwarz':'Weiß')+' mit '+at+'. Tippe aufs Brett für einen neuen Versuch.','err');},700);}
+ $('#heTipp').onclick=()=>{if(zu||fertig)return;if(falsch)neu();const g=rest?SR.mattzuege(s,rest)[0]:null;if(!g)return;const u=SR.zieh(s,g),sch=SR.imSchach(s);SR.zurueck(s,g,u);const n=NAME[' pnbrqk'[Math.abs(s.b[g.v])]];
+  const T=[sch?'Such nach einem Schachgebot.':'Der richtige Zug gibt noch gar kein Schach. Er nimmt dem König Felder weg.',n==='Dame'?'Es zieht die Dame.':'Es zieht der '+n+'.',n==='König'?'Der König selbst macht den Weg frei.':'Es ist die Figur auf '+SR.name(g.v)+'.'];sag('Tipp '+(tippNr+1)+' von 3: '+T[tippNr]);if(tippNr<2)tippNr++;};
+ $('#heNeu').onclick=()=>neu();
+ $('#heTeil').onclick=async()=>{const n=akte().n,t='Schichtwechsel: Schach, Stellung vom '+TAG.kurz(tag)+'\nMatt in '+v.n+', '+(n===1?'gleich im ersten Versuch gelöst.':'im '+n+'. Versuch gelöst.')+'\n'+TAG.link('schach',tag),r=await TAG.teile(t);
+  if(r==='kopiert')sag('Kopiert. Jetzt einfach irgendwo einfügen.','ok');else if(r==='nein'){const f=$('#heText');f.value=t;f.hidden=false;f.focus();f.select();}};
+ $('#heWechsel').onclick=()=>{$('#heWechsel').hidden=true;lade(TAG.heute());};
+ TAG.beiWechsel(d=>{if(tag!==d)$('#heWechsel').hidden=false;kopf();tiles();});
+ return {lade,bd,heute:()=>{const a=(store.tage||{})[TAG.heute()];return a&&a.f?'Heute schon gelöst':'Matt in '+von(TAG.heute()).n+', für alle dieselbe';}};})();
 // ---------- ROUTING ----------
-const VIEWS=['start','lernen','eroeffnungen','aufgaben','checkliste'];
+const VIEWS=['start','partie','heute','lernen','eroeffnungen','aufgaben','checkliste'];
 function route(){let h=ort;if(!VIEWS.includes(h))h='start';
  if(current3d&&!document.querySelector('#v-'+h).contains(current3d.root))current3d.set3d(false);
  VIEWS.forEach(v=>$('#v-'+v).classList.toggle('on',v===h));document.querySelectorAll('nav.tabs a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+h));}
@@ -1650,6 +1948,6 @@ document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea,sele
   else if(h==='lernen'&&matchMedia('(min-width:821px)').matches){const a=lkarten.find(x=>x.el.classList.contains('an')).el;if(e.key==='ArrowRight')a.querySelector('.nx').click();else if(e.key==='ArrowLeft')a.querySelector('.pv').click();}
   else if(h==='eroeffnungen'&&k==='d')lineBoard.set3d(!lineBoard.is3d);});
 try{if(parent!==window&&parent.SCHULE){$('#ecke').hidden=false;$('#ecke').onclick=()=>parent.postMessage({schach:1,typ:'zurueck'},'*');}}catch(e){}
-filters();buildList(0);lineStart(0);lineProg();score();tiles();route();
+filters();buildList(0);lineStart(0);lineProg();score();tiles();{const d=TAG.ausAdresse('2026-12-01');HE.lade(d||TAG.heute());if(d)ort='heute';}route();
 }
 </script></body></html>

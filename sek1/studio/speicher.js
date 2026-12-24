@@ -11,6 +11,7 @@ window.SEK1_SPEICHER = (() => {
     ['formel', 'Formel m', ['formel-m-v1', 'formel-m-telemetrie-v1']],
     ['block', 'Blockwelt', ['blockwelt6-index', /^blockwelt6-p-[a-z0-9]+$/]],
     ['mondsprung', 'Mondsprung', ['mondsprung-proto-v1', 'mondsprung-belohnungen']],
+    ['nachtschicht', 'Nachtschicht', ['sek1-nachtschicht']],
     ['querpass', 'Querpass', ['sek1-querpass']],
     ['mond', 'Gestrandet auf dem Mond', ['sek1-mond-mission-v1', 'sek1-mondstation']],
     ['chester', 'Chester', ['sek1-chester-v1']],
