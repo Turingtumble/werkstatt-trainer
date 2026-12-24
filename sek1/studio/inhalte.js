@@ -10,6 +10,7 @@ window.INHALTE = {
     umstellen: { name: 'Formeln umstellen', fuer: ['tm', 'os'], worte: 'Formel umstellen umformen auflösen nach einer Größe Drehzahl Schnittgeschwindigkeit Tabellenbuch' },
     ableitung: { name: 'Ableitung und Integral', fuer: ['os'], worte: 'Ableiten Differentialrechnung Differenzialrechnung Integralrechnung Stammfunktion Steigung im Punkt momentane Änderungsrate Hauptsatz Tangente' },
     binomial: { name: 'Binomialverteilung', fuer: ['os'], worte: 'Bernoulli Bernoulli-Kette Erwartungswert n über k Binomialkoeffizient Stochastik Wahrscheinlichkeit' },
+    denken: { name: 'Muster erkennen und vorausdenken', fuer: ['gl', 'tm', 'os'], worte: 'Spielecke Brettspiel Denkspiel Strategie Logik Knobeln Gehirntraining' },
     vektoren: { name: 'Vektoren, Geraden und Ebenen', fuer: ['os'], worte: 'Vektor Vektorrechnung lineare Algebra analytische Geometrie Schnittgerade Ebene Skalarprodukt Ortsvektor' },
   },
   liste: [
