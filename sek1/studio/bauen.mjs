@@ -61,7 +61,6 @@ const LADER = /<script>\(function \(\) \{ var w = window, q = null;(?:(?!<\/scri
 const ERSETZEN = [
   ['gang', 'const PC = true;', `const PC = !${TOUCH};`],
   ['block', 'const TOUCH=false;', `const TOUCH=${TOUCH};`],
-  ['galton', 'window.KM_PC=true;', `window.KM_PC=!${TOUCH};`],
   // Die Tastaturzeile lag am Handy unter den Knöpfen für Lenken und Gas
   ['formel', '#kh{position:absolute;', '@media (pointer:coarse){#kh{display:none}}#kh{position:absolute;'],
   // Ein Querverweis auf claude.ai verlangt eine Anmeldung, im Studio liegt das Spiel nebenan
@@ -72,6 +71,8 @@ const ERSETZEN = [
 // [Spiel]: Prüfsumme der herausgelösten Fassung, auf der die neuere beruht. Ändert sie sich, muss jemand entscheiden:
 // Steckt der neue Stand jetzt im Hauptspiel, die Zeile löschen. Sonst die neuere Fassung auf die neue Vorlage übertragen und die Prüfsumme anpassen.
 const VORAUS = {
+  block: '59dd105941d1303c', // ruhige Schatten (Hannes 23.12.), kommt mit Schulgelände 2.14
+  gang: 'd9330e38d0453a8a', // freundlich als Voreinstellung (Hannes 23.12.), kommt mit Schulgelände 2.14
 };
 
 // Seit dem 22.12.2026 nicht mehr im Studio. Im Hauptspiel können sie noch stecken, eine eigene Seite bekommen sie nicht.

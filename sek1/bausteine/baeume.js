@@ -1,4 +1,4 @@
-// ================= Bäume: gemeinsamer Baustein für Schichtwechsel (Schulgelände) und Factory Sim, Fassung 1.1 =================
+// ================= Bäume: gemeinsamer Baustein für Schichtwechsel (Schulgelände) und Factory Sim, Fassung 1.2 =================
 // Laubbäume und Fichte als echte Geometrie: Stamm mit Wurzelansatz und Rinde, Äste, unregelmäßige Krone aus Laubballen, darauf einzelne Blätter.
 // Kein durchscheinendes Blattbild (alphaTest): Darum zeichnen Tuschelinien nur den Umriss, nichts flimmert, und Kantenglättung wirkt auch auf Blätter.
 // Läuft mit three r128 und r187. Keine Abhängigkeiten, THREE wird übergeben. Farben, Farbraum und Arten sind einstellbar.
@@ -9,6 +9,7 @@
 //   Optionen hell / hellHolz: Helligkeit von Laub und Rinde passend zum Licht des Spiels (1 = unverändert)
 //                                                             // Falle in r128: Netze derselben Art entweder alle mit instanceColor oder alle ohne, sonst stürzt three ab
 //   B.wind(sekunden)                                          // jedes Bild rufen; ohne Aufruf stehen die Bäume still. Option wind: 0 schaltet ab
+//   B.sicht(abstand)                                         // Laufkamera: Abstand zur Figur in m. Laub und Äste dicht vor der Kamera und auf der Sichtlinie zur Figur wird gerastert ausgeblendet. 0 = aus (Standard)
 //   B.linien(normalMaterial)                                  // eigener Linien-Durchgang mit overrideMaterial: bewegt dort das Laub gleich mit
 // Dieselbe Saat gibt immer denselben Baum, in allen Stufen mit gleichem Aufbau.
 const BAUMSATZ = (THREE, opt) => {
@@ -42,16 +43,17 @@ const BAUMSATZ = (THREE, opt) => {
   const mal = (c, k) => [c[0] * k, c[1] * k, c[2] * k];
 
   // ---------- Holz: Rohr entlang einer Linie; R(i, w) Radius je Ring und Winkel ----------
-  function rohr(S, A, R, n, farbe, v0, v1) { const Q = A.map((p, i) => { const a = A[Math.max(0, i - 1)], b = A[Math.min(A.length - 1, i + 1)], d = V(b[0] - a[0], b[1] - a[1], b[2] - a[2]).normalize(), x = Math.abs(d.y) > 0.9 ? V(1, 0, 0) : V(0, 1, 0); x.sub(d.clone().multiplyScalar(x.dot(d))).normalize(); return { p, x, z: x.clone().cross(d) } });
+  function rohr(S, A, R, n, farbe, v0, v1, ab) {   // ab: ab dieser Höhe gehört das Holz zur Krone (laub < 0) und blendet mit ihr aus
+    const Q = A.map((p, i) => { const a = A[Math.max(0, i - 1)], b = A[Math.min(A.length - 1, i + 1)], d = V(b[0] - a[0], b[1] - a[1], b[2] - a[2]).normalize(), x = Math.abs(d.y) > 0.9 ? V(1, 0, 0) : V(0, 1, 0); x.sub(d.clone().multiplyScalar(x.dot(d))).normalize(); return { p, x, z: x.clone().cross(d) } });
     const E = (i, j) => { const q = Q[i], w = j / n * 2 * PI, r = R(i, w), c = Math.cos(w), s = Math.sin(w), nx = q.x.x * c + q.z.x * s, ny = q.x.y * c + q.z.y * s, nz = q.x.z * c + q.z.z * s; return { p: [q.p[0] + nx * r, q.p[1] + ny * r, q.p[2] + nz * r], n: nl(nx, ny, nz, o.holzNormale), u: [j / n * 0.436 + 0.005, v0 + (v1 - v0) * i / (A.length - 1)], c: farbe(q.p[1]) } };
-    for (let i = 0; i + 1 < A.length; i++) for (let j = 0; j < n; j++) { const a = E(i, j), b = E(i, j + 1), c = E(i + 1, j + 1), d = E(i + 1, j); for (const e of [a, d, c, a, c, b]) S.ecke(e.p, e.n, e.c, e.u, 0) } }
+    for (let i = 0; i + 1 < A.length; i++) for (let j = 0; j < n; j++) { const a = E(i, j), b = E(i, j + 1), c = E(i + 1, j + 1), d = E(i + 1, j); for (const e of [a, d, c, a, c, b]) S.ecke(e.p, e.n, e.c, e.u, ab == null ? 0 : -klemm((e.p[1] - ab) / 0.6, 0, 1)) } }
   function stamm(S, A, z, stufe, oben) { const n = stufe === 'nah' ? 12 : stufe === 'mittel' ? 7 : 4, nah = stufe === 'nah', r0 = A.st, W = z() * 6, kr = (z() - 0.5) * (A.knorrig ? 0.7 : 0.3) * A.st * 2.4, kz = (z() - 0.5) * (A.knorrig ? 0.7 : 0.3) * A.st * 2.4, F = rgb(A.rinde), w5 = 4 + (z() * 2 | 0);
     const achse = y => { const t = y / oben, k = Math.sin(t * PI * 1.15) * 1.6; return [kr * k, y, kz * k] };
     const H = nah ? [-0.25, 0.0, 0.10, 0.26, 0.55, 1.1, 2.0, A.u + 0.3, (A.u + oben) / 2, oben] : stufe === 'mittel' ? [-0.2, 0.12, 0.55, A.u + 0.3, oben] : [-0.2, A.u + 0.6];
     const L = H.filter((y, i) => !i || y > H[i - 1]).map(achse), dick = y => r0 * (y < 0 ? 1 : 1 - 0.34 * klemm(y / A.u, 0, 1) - 0.52 * klemm((y - A.u) / Math.max(0.1, oben - A.u), 0, 1));
     // Wurzelanläufe: unten breiter, in vier bis fünf Rippen; nach oben schnell rund
     rohr(S, L, (i, w) => { const y = L[i][1], f = Math.exp(-Math.max(0, y) / (r0 * 1.15)); return dick(y) * (1 + f * (0.42 + 0.40 * Math.cos(w * w5 + W)) + (nah ? 0.045 * Math.sin(w * 3 + y * 2.1 + W) : 0)) + (y < 0 ? r0 * 0.18 : 0) }, n,
-      y => mal(F, (y < 0.5 ? 0.86 + 0.14 * klemm(y / 0.5, 0, 1) : 1) * (1 - 0.26 * klemm((y - A.u + 0.6) / 1.4, 0, 1)) * 1.04), 0, 1);
+      y => mal(F, (y < 0.5 ? 0.86 + 0.14 * klemm(y / 0.5, 0, 1) : 1) * (1 - 0.26 * klemm((y - A.u + 0.6) / 1.4, 0, 1)) * 1.04), 0, 1, A.u - 0.2);
     return { achse, dick } }
 
   // ---------- Laubkrone ----------
@@ -91,7 +93,7 @@ const BAUMSATZ = (THREE, opt) => {
       for (const e of T) S.ecke(e, L1, c, WEISS, m) } }
   function aeste(S, A, z, B, T, oben, stufe) { const n = stufe === 'nah' ? A.aeste : stufe === 'mittel' ? Math.min(4, A.aeste) : 0, F = rgb(A.rinde), Z = B.slice(1).filter(b => b.y < A.u + (A.h - A.u) * 0.72);
     for (let i = 0; i < n && Z.length; i++) { const b = Z[(i * 2 + (i * 2 >= Z.length ? 1 : 0)) % Z.length], y0 = klemm(b.y - b.R * A.astw * 0.8, A.u * 0.78, oben * 0.9), a = T.achse(y0), r = T.dick(y0) * 0.55, e = [b.x * 0.86, b.y, b.z * 0.86], m = [(a[0] + e[0]) * 0.5 + (z() - 0.5) * 0.3 * (A.knorrig ? 2 : 1), a[1] + (e[1] - a[1]) * (0.42 + 0.2 * z()), (a[2] + e[2]) * 0.5 + (z() - 0.5) * 0.3 * (A.knorrig ? 2 : 1)];
-      rohr(S, [a, m, e], k => r * [1, 0.68, 0.28][k], stufe === 'nah' ? 6 : 4, () => mal(F, 0.80), 0.2, 0.7) } }
+      rohr(S, [a, m, e], k => r * [1, 0.68, 0.28][k], stufe === 'nah' ? 6 : 4, () => mal(F, 0.80), 0.2, 0.7, -9) } }
 
   // ---------- Fichte: Astquirle, jeder Ast ein hängender Wedel mit gefranstem Rand ----------
   function fichte(S, A, z, stufe) { const F = A.laub.map(rgb), q = o.laubNormale, hh = A.h - A.u, nah = stufe === 'nah', fern = stufe === 'fern'; if (stufe === 'weit') { for (let i = 0; i < 3; i++) { const y = A.u + hh * [0, 0.28, 0.58][i], H = hh * [0.52, 0.46, 0.42][i], R = A.r * [0.95, 0.70, 0.42][i]; for (let k = 0; k < 6; k++) { const a = k / 3 * PI + i, b = (k + 1) / 3 * PI + i; for (const [w, r, u, d] of [[a, 0, y + H, 0.75], [b, R, y, 1.0], [a, R, y, 1.0]]) S.ecke([Math.cos(w) * r, u, Math.sin(w) * r], nl(Math.cos(w), 0.6, Math.sin(w), q), mal(F[0], d), WEISS, 0.3) } } return }
@@ -120,8 +122,8 @@ const BAUMSATZ = (THREE, opt) => {
     g.restore(); g.fillStyle = '#fff'; g.fillRect(492, 0, 20, 14); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.anisotropy = 4; if (o.farbraum === 'srgb') { if ('colorSpace' in t) t.colorSpace = 'srgb'; else t.encoding = THREE.sRGBEncoding } return BILD[art] = t }
 
   // ---------- Werkstoff ----------
-  const ZEIT = { value: 0 }, STARK = { value: o.wind ? +o.wind : 0 };
-  const WINDK = 'attribute float laub;\nuniform float bWind, bStark;\n', WINDT = `
+  const ZEIT = { value: 0 }, STARK = { value: o.wind ? +o.wind : 0 }, FREI = { value: new THREE.Vector2(0, 0) };   // FREI: Abstand zur Figur, Stärke 0 … 1
+  const WINDK = 'attribute float laub;\nuniform float bWind, bStark;\nvarying vec4 bSicht;\n', WINDT = `
   if (laub > 0.0) {
     #ifdef USE_INSTANCING
       vec2 bO = vec2(instanceMatrix[3][0], instanceMatrix[3][2]);
@@ -132,13 +134,24 @@ const BAUMSATZ = (THREE, opt) => {
     transformed.x += bS * (sin(bWind * 1.1 + bO.x * 0.31 + bO.y * 0.17) * 0.055 + sin(bWind * 2.7 + transformed.y * 1.7 + transformed.z * 2.1 + bO.x) * 0.022);
     transformed.z += bS * (sin(bWind * 1.4 + bO.y * 0.27) * 0.035 + sin(bWind * 2.3 + transformed.x * 1.9 + bO.y) * 0.022);
   }`;
-  const mitWind = s => { s.uniforms.bWind = ZEIT; s.uniforms.bStark = STARK; s.vertexShader = WINDK + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>' + WINDT) };
+  // Laub vor der Laufkamera: weg im Umkreis von 2,2 m (voll da ab 3 m) und in einer Röhre von 1,3 m (2,1 m) um die Sichtlinie zur Figur. Alles hängt nur vom Ort ab, darum springt nichts.
+  const SICHTF = `uniform vec2 bFrei;
+varying vec4 bSicht;
+/* 2 x 2 Punkte mit wenig Rauschen an den Übergängen: Der weiche Kronenrand im Bild-Durchgang (3 x 3 Punkte) macht daraus eine glatte Durchsicht */
+float bRaster() { vec2 p = mod(floor(gl_FragCoord.xy), 2.0); float b = p.x < 0.5 ? (p.y < 0.5 ? 0.0 : 3.0) : (p.y < 0.5 ? 2.0 : 1.0); return (b + 0.35 + 0.3 * fract(52.9829189 * fract(dot(floor(gl_FragCoord.xy), vec2(0.06711056, 0.00583715))))) / 4.0; }
+float bAus() { if (bSicht.w == 0.0 || bFrei.y <= 0.0) return 0.0;
+  float nah = 1.0 - smoothstep(2.2, 3.0, length(bSicht.xyz)), roehre = (1.0 - smoothstep(1.3, 2.1, length(bSicht.xy))) * (1.0 - smoothstep(bFrei.x - 1.2, bFrei.x - 0.2, -bSicht.z));
+  return max(nah, roehre) * bFrei.y * min(1.0, abs(bSicht.w) * 4.0); }
+`;
+  const mitWind = s => { s.uniforms.bWind = ZEIT; s.uniforms.bStark = STARK; s.uniforms.bFrei = FREI;
+    s.vertexShader = WINDK + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>' + WINDT).replace('#include <project_vertex>', '#include <project_vertex>\n  bSicht = vec4(mvPosition.xyz, laub);');
+    s.fragmentShader = SICHTF + s.fragmentShader.replace('void main() {', 'void main() {\n  float bWeg = bAus(); if (bWeg > 0.0 && bWeg > bRaster()) discard;') };
   const beid = f => f.split('gl_FrontFacing').join('true'), MAT = {};
   function mat(art) { const r = ARTEN[art].art; if (MAT[art]) return MAT[art]; const m = new THREE.MeshLambertMaterial({ vertexColors: true, map: rinde(r), side: THREE.DoubleSide });
     m.onBeforeCompile = function (s, R) { const P = THREE.Material.prototype.onBeforeCompile; if (P) P.call(this, s, R); mitWind(s);
       s.vertexShader = s.vertexShader.replace('#include <color_vertex>', '#include <color_vertex>\n#ifdef USE_INSTANCING_COLOR\n  if (laub <= 0.0) vColor.rgb = color.rgb;\n#endif');   // Farbton je Baum nur fürs Laub
       s.fragmentShader = beid(s.fragmentShader).replace('#include <normal_fragment_begin>', () => beid(THREE.ShaderChunk.normal_fragment_begin)) };   // Blätter sind von beiden Seiten gleich hell
-    m.customProgramCacheKey = () => 'baeume1' + String(THREE.Material.prototype.onBeforeCompile); m.name = 'baum-' + art; return MAT[art] = m }
+    m.customProgramCacheKey = () => 'baeume2' + String(THREE.Material.prototype.onBeforeCompile); m.name = 'baum-' + art; return MAT[art] = m }
 
   const GEO = {}, ZIEL = { nah: 3000, mittel: 1000, fern: 150, weit: 24 };
   function baum(art, stufe, saat) { const A = ARTEN[art]; if (!A || !ZIEL[stufe]) throw new Error('Baum unbekannt: ' + art + ' ' + stufe); saat = saat || 1; const k = art + stufe + saat; if (GEO[k]) return GEO[k];
@@ -147,7 +160,8 @@ const BAUMSATZ = (THREE, opt) => {
     else { const B = ballen(A, zb), oben = A.u + (A.h - A.u) * 0.72; if (A.st && !weit) aeste(S, A, za, B, stamm(S, A, z, stufe, oben), oben, stufe); krone(S, A, za, stufe, B, ziel) }
     const geo = S.fertig(); geo.name = 'baum-' + k; return GEO[k] = { geo, mat: mat(art), hoehe: A.h, radius: A.r, krone: A.u, stamm: A.st, dreiecke: S.P.length / 9 } }
 
-  return { baum, mat, ARTEN, wind(t) { ZEIT.value = t }, staerke(v) { STARK.value = v },
-    linien(m) { const v = m.onBeforeCompile, k = m.customProgramCacheKey; m.onBeforeCompile = function (s, R) { v.call(this, s, R); mitWind(s) }; m.customProgramCacheKey = function () { return 'baumlinien' + (k ? k.call(this) : '') + String(v) }; return m } };
+  return { baum, mat, ARTEN, wind(t) { ZEIT.value = t }, staerke(v) { STARK.value = v }, sicht(d, k) { FREI.value.set(d, d > 0 ? (k == null ? 1 : k) : 0) },
+    linien(m) { const v = m.onBeforeCompile, k = m.customProgramCacheKey; m.onBeforeCompile = function (s, R) { v.call(this, s, R); mitWind(s); s.fragmentShader = s.fragmentShader.replace(/}\s*$/, '  if (bWeg > 0.0) gl_FragColor.a = 0.25 - 0.08 * min(1.0, bWeg * 4.0);\n}') };   // halb ausgeblendetes Laub: kleineres Alpha, dort zeichnet lookStil keinen Umriss
+      m.customProgramCacheKey = function () { return 'baumlinien' + (k ? k.call(this) : '') + String(v) }; return m } };
 };
 if (typeof module !== 'undefined' && module.exports) module.exports = BAUMSATZ;

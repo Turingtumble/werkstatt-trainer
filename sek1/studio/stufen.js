@@ -96,7 +96,12 @@ window.STUFEN = {
   {
    "id": "teilbarkeit",
    "name": "Teilbarkeit und Rechengesetze",
-   "k": 1
+   "k": 1,
+   "raum": [
+    "Werkstattmeister Herr Kowalski",
+    "Gemeinsame Teiler und Vielfache finden und geschickt rechnen"
+   ],
+   "wo": "H-Gebäude"
   },
   {
    "id": "negativ",
@@ -113,6 +118,11 @@ window.STUFEN = {
    "id": "rational",
    "name": "Rationale Zahlen mal und geteilt",
    "k": 1,
+   "raum": [
+    "Mensa-Chefin Frau Yilmaz",
+    "Mit Brüchen und Vorzeichen sicher rechnen"
+   ],
+   "wo": "H-Gebäude",
    "os": "Bruchrechnen und Klammern in jedem längeren Term."
   },
   {
@@ -192,7 +202,12 @@ window.STUFEN = {
   {
    "id": "zinsen",
    "name": "Zinsen und Wachstumsfaktor",
-   "k": 3
+   "k": 3,
+   "raum": [
+    "Jule (Azubi Lagerlogistik)",
+    "Zinsen, Zinseszins und Zinssatz berechnen"
+   ],
+   "wo": "G-Gebäude"
   },
   {
    "id": "terme",
@@ -227,6 +242,11 @@ window.STUFEN = {
    "id": "binome",
    "name": "Termumformungen, binomische Formeln",
    "k": 4,
+   "raum": [
+    "Herr Brandt (Hausmeister)",
+    "Mit binomischen Formeln geschickt rechnen und Klammern auflösen"
+   ],
+   "wo": "H-Gebäude",
    "block": [
     "Mosaikplatz"
    ],
@@ -236,12 +256,22 @@ window.STUFEN = {
    "id": "lgs",
    "name": "Lineare Gleichungssysteme",
    "k": 4,
+   "raum": [
+    "Klassenlehrerin Frau Berger",
+    "Zwei Gleichungen finden, die gleichzeitig stimmen, und sie lösen"
+   ],
+   "wo": "H-Gebäude",
    "os": "Eine Funktion aus drei Punkten bestimmen, Lage von Geraden und Ebenen prüfen."
   },
   {
    "id": "quadgleich",
    "name": "Quadratische Gleichungen",
    "k": 4,
+   "raum": [
+    "Werkstattmeister Herr Kowalski",
+    "Gleichungen mit x² lösen und die passende Lösung auswählen"
+   ],
+   "wo": "H-Gebäude",
    "os": "Nullstellen und Hochpunkte finden."
   },
   {
@@ -289,12 +319,22 @@ window.STUFEN = {
    "id": "quadfkt",
    "name": "Quadratische Funktionen",
    "k": 5,
+   "raum": [
+    "Herr Brandt (Hausmeister)",
+    "Höhe und Scheitel einer Parabel aus der Gleichung bestimmen"
+   ],
+   "wo": "G-Gebäude",
    "os": "Die Parabel ist die erste Kurve, die du genau untersuchst."
   },
   {
    "id": "expfkt",
    "name": "Exponentialfunktionen",
    "k": 5,
+   "raum": [
+    "Herr Brandt (Hausmeister)",
+    "Mit dem Wachstumsfaktor rechnen"
+   ],
+   "wo": "G-Gebäude",
    "os": "Wachstum und Zerfall, später mit der e-Funktion."
   },
   {
@@ -435,7 +475,12 @@ window.STUFEN = {
   {
    "id": "kugel",
    "name": "Kugel",
-   "k": 7
+   "k": 7,
+   "raum": [
+    "Mensa-Chefin Frau Yilmaz",
+    "Volumen und Oberfläche einer Kugel berechnen"
+   ],
+   "wo": "Metallwerkstatt"
   },
   {
    "id": "mittelwert",
@@ -477,12 +522,22 @@ window.STUFEN = {
    "id": "baum",
    "name": "Mehrstufige Zufallsversuche, Baumdiagramm",
    "k": 8,
+   "raum": [
+    "Herr Brandt (Hausmeister)",
+    "Wahrscheinlichkeiten im Baumdiagramm berechnen"
+   ],
+   "wo": "Selbstlernzentrum",
    "os": "Aus dem Baum wird die Bernoulli-Kette."
   },
   {
    "id": "vierfeld",
    "name": "Vierfeldertafel, Diagramme, die täuschen",
-   "k": 8
+   "k": 8,
+   "raum": [
+    "Klassenlehrerin Frau Berger",
+    "Vierfeldertafel ausfüllen und täuschende Diagramme erkennen"
+   ],
+   "wo": "Selbstlernzentrum"
   }
  ],
  "live": [

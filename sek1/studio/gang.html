@@ -41,6 +41,11 @@ button{font:inherit;cursor:pointer}
 #msg small{display:block;font-size:.4em;font-weight:600;color:#fff;margin-top:8px}
 #joy{position:fixed;left:22px;bottom:calc(26px + env(safe-area-inset-bottom));width:130px;height:130px;border-radius:50%;background:rgba(10,20,40,.35);border:2px solid rgba(255,255,255,.5);display:none;z-index:4}
 #joy i{position:absolute;left:38px;top:38px;width:54px;height:54px;border-radius:50%;background:rgba(255,255,255,.85)}
+#stimm{position:fixed;right:14px;top:calc(10px + env(safe-area-inset-top));z-index:5;min-height:44px;padding:6px 14px;border:2px solid rgba(255,255,255,.75);border-radius:8px;background:rgba(10,20,40,.78);color:#fff;font-size:15px;font-weight:700}
+#stimm:hover{border-color:#ffd84a}
+@media (max-width:520px){#stimm{top:calc(76px + env(safe-area-inset-top))}}
+.stimm{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:10px 0;font-size:16px}
+.stimm .b{padding:8px 14px;font-size:16px;min-height:44px}
 body.touch #joy{display:block}
 body.touch #kh{display:none}
 </style></head><body>
@@ -48,9 +53,11 @@ body.touch #kh{display:none}
 <div id="hud"></div>
 <div id="kh">W A S D laufen · Maus ziehen = umschauen · Umschalt = rennen · M = Menü</div>
 <div id="joy"><i></i></div>
+<button type="button" id="stimm"></button>
 <div id="fade"></div><div id="msg"></div>
 <div class="ov" id="ov"><div class="card" id="card"></div></div>
-<script>const FR = (() => { try { return localStorage.getItem('sek1-stimmung') === 'freundlich' } catch (e) { return false } })();
+<script>// Stimmung: freundlich, solange niemand selbst „spannend“ gewählt hat
+let FR = (() => { try { return localStorage.getItem('sek1-stimmung') !== 'spannend' } catch (e) { return true } })();
 (() => {
 'use strict';
 const PC = !matchMedia('(pointer:coarse)').matches;
@@ -135,24 +142,45 @@ function drawPoster(p, fehler) { const c = document.createElement('canvas'); c.w
 
 // ---------- Szene: Kellergang (Katakomben unter dem W-Gebäude) oder heller Gang (FR) ----------
 const cv = $('c'), R = new THREE.WebGLRenderer({ canvas: cv, antialias: !TOUCH }); R.setPixelRatio(Math.min(devicePixelRatio || 1, TOUCH ? 1.5 : 2));
-const scene = new THREE.Scene(); scene.background = new THREE.Color(FR ? 0xdfe6dc : 0x070504); scene.fog = new THREE.Fog(FR ? 0xdfe6dc : 0x070504, FR ? 16 : 5, FR ? 42 : 24);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(); scene.fog = new THREE.Fog(0, 1, 2);
 const cam = new THREE.PerspectiveCamera(70, 1, 0.05, 80);
-const AMB = new THREE.AmbientLight(FR ? 0xfffaf0 : 0xffd9a0, FR ? 0.46 : 0.34), HEM = new THREE.HemisphereLight(FR ? 0xfff6e2 : 0xffe2b8, FR ? 0x8a9a7a : 0x1a1510, FR ? 0.42 : 0.4); scene.add(AMB, HEM); if (!FR) setInterval(() => { const f = Math.random() < 0.07 ? 0.3 + Math.random() * 0.3 : 1; AMB.intensity = 0.34 * f; HEM.intensity = 0.4 * f }, 110);
+const AMB = new THREE.AmbientLight(), HEM = new THREE.HemisphereLight(); scene.add(AMB, HEM); setInterval(() => { if (FR) return; const f = Math.random() < 0.07 ? 0.3 + Math.random() * 0.3 : 1; AMB.intensity = 0.34 * f; HEM.intensity = 0.4 * f }, 110);
 const resize = () => { R.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix() }; addEventListener('resize', resize); resize();
 function ctex(w, h, f, rx = 1, ry = 1) { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); t.anisotropy = 4; return t }
 const L = 32, Wd = 3.4, Hh = 2.9, Z0 = 3, Z1 = -L; // Gang von z = +3 bis z = −32
+const mid = (Z0 + Z1) / 2, len = Z0 - Z1;
+// Alles, was von der Stimmung abhängt. Beim Wechseln neu gebaut; Plakate, Schilder, Standort und Zähler bleiben.
+let RAUM = null;
+function baueRaum() {
+if (RAUM) { scene.remove(RAUM); RAUM.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) { if (o.material.map) o.material.map.dispose(); o.material.dispose() } }) }
+RAUM = new THREE.Group(); scene.add(RAUM);
+scene.background.set(FR ? 0xdfe6dc : 0x070504); scene.fog.color.set(FR ? 0xdfe6dc : 0x070504); scene.fog.near = FR ? 16 : 5; scene.fog.far = FR ? 42 : 24;
+AMB.color.set(FR ? 0xfffaf0 : 0xffd9a0); AMB.intensity = FR ? 0.46 : 0.34; HEM.color.set(FR ? 0xfff6e2 : 0xffe2b8); HEM.groundColor.set(FR ? 0x8a9a7a : 0x1a1510); HEM.intensity = FR ? 0.42 : 0.4;
 const tileT = ctex(256, 256, (g, w, h) => { if (FR) { g.fillStyle = '#f7f2e6'; g.fillRect(0, 0, w, h); g.strokeStyle = '#e6dcc6' } else { g.fillStyle = '#6b6152'; g.fillRect(0, 0, w, h); for (let i = 0; i < 2500; i++) { g.fillStyle = `rgba(${pick(['30,25,20', '150,140,120', '90,80,60'])},${Math.random() * 0.25})`; g.fillRect(Math.random() * w, Math.random() * h, 3, 3) } g.strokeStyle = '#3a332a' } g.lineWidth = 3; for (let y = 0; y <= h; y += 32) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); for (let x = (y / 32) % 2 ? 0 : 32; x <= w; x += 64) { g.beginPath(); g.moveTo(x, y); g.lineTo(x, y + 32); g.stroke() } } }, (Z0 - Z1) / 2, Hh / 2);
 const floorT = ctex(256, 256, (g, w, h) => { g.fillStyle = FR ? '#b08a5e' : '#4b443a'; g.fillRect(0, 0, w, h); for (let i = 0; i < 6000; i++) { g.fillStyle = `rgba(${pick(['255,255,255', '0,0,0', '200,190,170'])},${Math.random() * 0.12})`; g.fillRect(Math.random() * w, Math.random() * h, 2, 2) } }, 2, (Z0 - Z1) / 2);
 const wallM = new THREE.MeshLambertMaterial({ map: tileT }), stripeM = new THREE.MeshLambertMaterial({ color: FR ? 0x5a9e5c : 0x3b2f22 }), dark = new THREE.MeshBasicMaterial({ color: FR ? 0xdfeaf2 : 0x050608 });
-const mid = (Z0 + Z1) / 2, len = Z0 - Z1;
-for (const s of [-1, 1]) { const w = new THREE.Mesh(new THREE.PlaneGeometry(len, Hh), wallM); w.position.set(s * Wd / 2, Hh / 2, mid); w.rotation.y = -s * Math.PI / 2; scene.add(w);
-  const st = new THREE.Mesh(new THREE.PlaneGeometry(len, 0.18), stripeM); st.position.set(s * (Wd / 2 - 0.03), 2.35, mid); st.rotation.y = -s * Math.PI / 2; scene.add(st);
-  const yl = new THREE.Mesh(new THREE.PlaneGeometry(len, 0.08), new THREE.MeshBasicMaterial({ color: FR ? 0x9ccc7a : 0x2a241d })); yl.rotation.x = -Math.PI / 2; yl.position.set(s * (Wd / 2 - 0.35), 0.005, mid); scene.add(yl) }
-{ const f = new THREE.Mesh(new THREE.PlaneGeometry(Wd, len), new THREE.MeshLambertMaterial({ map: floorT })); f.rotation.x = -Math.PI / 2; f.position.set(0, 0, mid); scene.add(f);
-  const c = new THREE.Mesh(new THREE.PlaneGeometry(Wd, len), new THREE.MeshLambertMaterial({ color: FR ? 0xfbfaf6 : 0x3a342c })); c.rotation.x = Math.PI / 2; c.position.set(0, Hh, mid); scene.add(c);
-  for (let z = Z0 - 2; z > Z1; z -= 3.2) { const l = new THREE.Mesh(new THREE.PlaneGeometry(0.25, 2.2), new THREE.MeshBasicMaterial({ color: FR ? 0xffffff : 0xffc46b })); l.rotation.x = Math.PI / 2; l.position.set(0, Hh - 0.01, z); scene.add(l) }
+for (const s of [-1, 1]) { const w = new THREE.Mesh(new THREE.PlaneGeometry(len, Hh), wallM); w.position.set(s * Wd / 2, Hh / 2, mid); w.rotation.y = -s * Math.PI / 2; RAUM.add(w);
+  const st = new THREE.Mesh(new THREE.PlaneGeometry(len, 0.18), stripeM); st.position.set(s * (Wd / 2 - 0.03), 2.35, mid); st.rotation.y = -s * Math.PI / 2; RAUM.add(st);
+  const yl = new THREE.Mesh(new THREE.PlaneGeometry(len, 0.08), new THREE.MeshBasicMaterial({ color: FR ? 0x9ccc7a : 0x2a241d })); yl.rotation.x = -Math.PI / 2; yl.position.set(s * (Wd / 2 - 0.35), 0.005, mid); RAUM.add(yl) }
+{ const f = new THREE.Mesh(new THREE.PlaneGeometry(Wd, len), new THREE.MeshLambertMaterial({ map: floorT })); f.rotation.x = -Math.PI / 2; f.position.set(0, 0, mid); RAUM.add(f);
+  const c = new THREE.Mesh(new THREE.PlaneGeometry(Wd, len), new THREE.MeshLambertMaterial({ color: FR ? 0xfbfaf6 : 0x3a342c })); c.rotation.x = Math.PI / 2; c.position.set(0, Hh, mid); RAUM.add(c);
+  for (let z = Z0 - 2; z > Z1; z -= 3.2) { const l = new THREE.Mesh(new THREE.PlaneGeometry(0.25, 2.2), new THREE.MeshBasicMaterial({ color: FR ? 0xffffff : 0xffc46b })); l.rotation.x = Math.PI / 2; l.position.set(0, Hh - 0.01, z); RAUM.add(l) }
   // dunkle Durchgänge an beiden Enden
-  for (const z of [Z0, Z1]) { const d = new THREE.Mesh(new THREE.PlaneGeometry(Wd, Hh), dark); d.position.set(0, Hh / 2, z); d.rotation.y = z > 0 ? Math.PI : 0; scene.add(d) } }
+  for (const z of [Z0, Z1]) { const d = new THREE.Mesh(new THREE.PlaneGeometry(Wd, Hh), dark); d.position.set(0, Hh / 2, z); d.rotation.y = z > 0 ? Math.PI : 0; RAUM.add(d) } }
+// Freundlicher Gang: Fenster mit Himmel (gegenüber den Plakaten) und Pflanzen in Kübeln
+if (FR) { const himmel = ctex(256, 192, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#8fc8f2'); gr.addColorStop(1, '#e2f2fb'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    g.fillStyle = 'rgba(255,255,255,.9)'; for (let i = 0; i < 4; i++) { const x = Math.random() * w, y = 30 + Math.random() * 70; for (let k = 0; k < 4; k++) { g.beginPath(); g.ellipse(x + k * 16, y + Math.sin(k) * 5, 22, 12, 0, 0, 7); g.fill() } }
+    g.fillStyle = '#7fb86a'; g.beginPath(); g.moveTo(0, h); for (let x = 0; x <= w; x += 16) g.lineTo(x, h - 28 - Math.sin(x / 30) * 10); g.lineTo(w, h); g.fill() });
+  const glas = new THREE.MeshBasicMaterial({ map: himmel }), rahmen = new THREE.MeshLambertMaterial({ color: 0xf2efe8 });
+  for (const [s, z] of [[1, -5], [-1, -9], [1, -13], [-1, -17], [1, -21], [-1, -25]]) { const w = new THREE.Group(); w.position.set(s * (Wd / 2 - 0.02), 1.6, z); w.rotation.y = -s * Math.PI / 2; RAUM.add(w);
+    const r = new THREE.Mesh(new THREE.BoxGeometry(1.6, 1.15, 0.05), rahmen); w.add(r); const gl = new THREE.Mesh(new THREE.PlaneGeometry(1.48, 1.03), glas); gl.position.z = 0.03; w.add(gl);
+    const sp = new THREE.Mesh(new THREE.BoxGeometry(0.05, 1.03, 0.02), rahmen); sp.position.z = 0.04; w.add(sp) }
+  const topf = new THREE.MeshLambertMaterial({ color: 0xb8643a }), blatt = [0x4f9a4a, 0x63ad54, 0x3f8743].map(c => new THREE.MeshLambertMaterial({ color: c }));
+  for (const [s, z] of [[1, -2], [-1, -3.5], [1, -15], [-1, -14.5], [1, -28], [-1, -29.5]]) { const p = new THREE.Group(); p.position.set(s * (Wd / 2 - 0.35), 0, z); RAUM.add(p);
+    const t = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.18, 0.42, 12), topf); t.position.y = 0.21; p.add(t);
+    for (let k = 0; k < 6; k++) { const b = new THREE.Mesh(new THREE.IcosahedronGeometry(0.2 + Math.random() * 0.1, 0), blatt[k % 3]); b.position.set((Math.random() - 0.5) * 0.3, 0.55 + Math.random() * 0.55, (Math.random() - 0.5) * 0.3); p.add(b) } } }
+}
+baueRaum();
 // Schilder
 function signTex(lines, bg = '#1f4aa8', fg = '#fff') { return ctex(1024, 256, (g, w, h) => { g.fillStyle = bg; g.fillRect(0, 0, w, h); g.fillStyle = fg; g.textAlign = 'center'; g.textBaseline = 'middle'; const passt = (t, dick, px) => { g.font = `${dick} ${px}px Helvetica,Arial`; const b = g.measureText(t).width; if (b > w * 0.91) g.font = `${dick} ${px * w * 0.91 / b}px Helvetica,Arial` }; passt(lines[0], 800, 96); g.fillText(lines[0], w / 2, lines[1] ? 100 : h / 2); if (lines[1]) { passt(lines[1], 600, 52); g.fillText(lines[1], w / 2, 196) } }) }
 const signM = new THREE.MeshBasicMaterial({ map: signTex(['AUSGANG 0']) });
@@ -166,18 +194,6 @@ const rule = new THREE.Mesh(new THREE.PlaneGeometry(2.0, 0.5), ruleM); rule.posi
   for (const z of [-7, -19]) { const x = Wd / 2 - 0.3; const seat = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.06, 1.6), wood); seat.position.set(x, 0.46, z); scene.add(seat); const back = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.4, 1.6), wood); back.position.set(Wd / 2 - 0.08, 0.72, z); scene.add(back);
     for (const dz of [-0.7, 0.7]) { const l = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.44, 0.05), steel); l.position.set(x, 0.22, z + dz); scene.add(l) } }
   for (const z of [-11, -23]) { const bin = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.18, 0.7, 14), steel); bin.position.set(-Wd / 2 + 0.3, 0.35, z); scene.add(bin) } }
-// Freundlicher Gang: Fenster mit Himmel (gegenüber den Plakaten) und Pflanzen in Kübeln
-if (FR) { const himmel = ctex(256, 192, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#8fc8f2'); gr.addColorStop(1, '#e2f2fb'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
-    g.fillStyle = 'rgba(255,255,255,.9)'; for (let i = 0; i < 4; i++) { const x = Math.random() * w, y = 30 + Math.random() * 70; for (let k = 0; k < 4; k++) { g.beginPath(); g.ellipse(x + k * 16, y + Math.sin(k) * 5, 22, 12, 0, 0, 7); g.fill() } }
-    g.fillStyle = '#7fb86a'; g.beginPath(); g.moveTo(0, h); for (let x = 0; x <= w; x += 16) g.lineTo(x, h - 28 - Math.sin(x / 30) * 10); g.lineTo(w, h); g.fill() });
-  const glas = new THREE.MeshBasicMaterial({ map: himmel }), rahmen = new THREE.MeshLambertMaterial({ color: 0xf2efe8 });
-  for (const [s, z] of [[1, -5], [-1, -9], [1, -13], [-1, -17], [1, -21], [-1, -25]]) { const w = new THREE.Group(); w.position.set(s * (Wd / 2 - 0.02), 1.6, z); w.rotation.y = -s * Math.PI / 2; scene.add(w);
-    const r = new THREE.Mesh(new THREE.BoxGeometry(1.6, 1.15, 0.05), rahmen); w.add(r); const gl = new THREE.Mesh(new THREE.PlaneGeometry(1.48, 1.03), glas); gl.position.z = 0.03; w.add(gl);
-    const sp = new THREE.Mesh(new THREE.BoxGeometry(0.05, 1.03, 0.02), rahmen); sp.position.z = 0.04; w.add(sp) }
-  const topf = new THREE.MeshLambertMaterial({ color: 0xb8643a }), blatt = [0x4f9a4a, 0x63ad54, 0x3f8743].map(c => new THREE.MeshLambertMaterial({ color: c }));
-  for (const [s, z] of [[1, -2], [-1, -3.5], [1, -15], [-1, -14.5], [1, -28], [-1, -29.5]]) { const p = new THREE.Group(); p.position.set(s * (Wd / 2 - 0.35), 0, z); scene.add(p);
-    const t = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.18, 0.42, 12), topf); t.position.y = 0.21; p.add(t);
-    for (let k = 0; k < 6; k++) { const b = new THREE.Mesh(new THREE.IcosahedronGeometry(0.2 + Math.random() * 0.1, 0), blatt[k % 3]); b.position.set((Math.random() - 0.5) * 0.3, 0.55 + Math.random() * 0.55, (Math.random() - 0.5) * 0.3); p.add(b) } } }
 // Plakatplätze
 const SLOTS = [[-1, -5], [1, -9], [-1, -13], [1, -17], [-1, -21], [1, -25]];
 const posters = SLOTS.map(([s, z]) => { const g = new THREE.Group(); g.position.set(s * (Wd / 2 - 0.03), 1.5, z); g.rotation.y = -s * Math.PI / 2; scene.add(g);
@@ -187,7 +203,7 @@ const posters = SLOTS.map(([s, z]) => { const g = new THREE.Group(); g.position.
 // ---------- Spielzustand ----------
 const KEY = 'endloser-gang-v1'; let SAVE = { best: {} }; try { SAVE = Object.assign(SAVE, JSON.parse(localStorage.getItem(KEY) || '{}')) } catch (e) { }
 const store = () => { try { localStorage.setItem(KEY, JSON.stringify(SAVE)) } catch (e) { } };
-const STUFEN = [{ id: 1, nr: 'Einstieg', t: 'Klasse 5/6', s: 'Preise, Uhrzeit, Fläche, Brüche, Einheiten' }, { id: 2, nr: 'Fortgeschritten', t: 'Klasse 7/8', s: 'Prozente, Dreisatz, Diagramme, Gleichungen, Winkel, Maßstab' }, { id: 3, nr: 'Profi', t: 'Klasse 9/10', s: 'Geraden, Pythagoras, Potenzen, Zinsen, Wahrscheinlichkeit, Kreis' }];
+const STUFEN = [{ id: 1, nr: 'Stufe 1', t: 'Klasse 5/6', s: 'Preise, Uhrzeit, Fläche, Brüche, Einheiten' }, { id: 2, nr: 'Stufe 2', t: 'Klasse 7/8', s: 'Prozente, Dreisatz, Diagramme, Gleichungen, Winkel, Maßstab' }, { id: 3, nr: 'Stufe 3', t: 'Klasse 9/10', s: 'Geraden, Pythagoras, Potenzen, Zinsen, Wahrscheinlichkeit, Kreis' }];
 let G = null; const P = { x: 0, z: 0, yaw: 0, pitch: 0, bob: 0 }, keys = new Set(), joy = { x: 0, y: 0 };
 let paused = true, last = performance.now();
 function newLoop() { const gens = shuffle(GEN[G.st.id]), anomaly = Math.random() < 0.5 ? Math.floor(Math.random() * posters.length) : -1;
@@ -201,14 +217,21 @@ const ov = $('ov'), card = $('card');
 function show(html) { card.innerHTML = html; ov.classList.remove('hide'); paused = true; keys.clear(); joy.x = joy.y = 0 }
 function hide() { ov.classList.add('hide'); paused = false; last = performance.now() }
 function msg(t, sub, ms = 2200) { const m = $('msg'); m.innerHTML = t + (sub ? `<small>${sub}</small>` : ''); m.style.opacity = 1; clearTimeout(msg.t); msg.t = setTimeout(() => m.style.opacity = 0, ms) }
-const REGEL = `<div class="regel"><span>${FR ? '🌿' : '🕯️'}</span><span>Du läufst durch ${FR ? 'einen hellen Gang mit Fenstern' : 'einen Kellergang aus Bruchstein'} mit <b>sechs Plakaten</b>. Auf jedem steht etwas Mathematisches: Preise, Fahrpläne, Diagramme …</span><span>🔍</span><span>Manchmal hat sich auf <b>einem</b> Plakat ein <b>Fehler</b> eingeschlichen.</span><span>↩️</span><span>Fehler entdeckt? <b>Dreh um</b> und geh zurück durch den roten Durchgang.</span><span>⬆️</span><span>Alles richtig? <b>Geh geradeaus weiter</b> durch den grünen Durchgang.</span><span>8️⃣</span><span>Richtig entschieden: das Schild zählt hoch. Falsch: zurück auf <b>Ausgang 0</b>. Bei Ausgang 8 bist du draußen.</span></div>`;
+const REGEL = () => `<div class="regel"><span>${FR ? '🌿' : '🕯️'}</span><span>Du läufst durch ${FR ? 'einen hellen Gang mit Fenstern' : 'einen Kellergang aus Bruchstein'} mit <b>sechs Plakaten</b>. Auf jedem steht etwas Mathematisches: Preise, Fahrpläne, Diagramme …</span><span>🔍</span><span>Manchmal hat sich auf <b>einem</b> Plakat ein <b>Fehler</b> eingeschlichen.</span><span>↩️</span><span>Fehler entdeckt? <b>Dreh um</b> und geh zurück durch den roten Durchgang.</span><span>⬆️</span><span>Alles richtig? <b>Geh geradeaus weiter</b> durch den grünen Durchgang.</span><span>8️⃣</span><span>Richtig entschieden: das Schild zählt hoch. Falsch: zurück auf <b>Ausgang 0</b>. Bei Ausgang 8 bist du draußen.</span></div>`;
 function menu() { show(`<h1>${FR ? '🌿' : '🕯️'} Der endlose Gang</h1><p>${FR ? 'Unter dem W-Gebäude führt ein heller Verbindungsgang mit großen Fenstern und Pflanzen hinaus zum Schulhof, doch' : 'Unter dem W-Gebäude, dem Hanggebäude, liegen alte Katakomben. Ein Gang soll hinaus zum Schulhof führen, doch'} der Gang zum Ausgang hört nicht auf: Immer wieder landest du am selben Schild. Nur wer genau hinschaut, kommt hier raus.</p>
-  <h2>Wähle deine Stufe</h2><div class="lvl">${STUFEN.map((s, i) => `<button data-s="${i}"><b>${s.nr} · ${s.t}</b>${s.s}${SAVE.best[s.id] ? '<br><span class="small">✓ schon entkommen</span>' : ''}</button>`).join('')}</div>
+  <div class="stimm"><span>Stimmung: <b>${FR ? '🌿 freundlich' : '🕯️ spannend'}</b></span><button class="b alt" id="stm">${FR ? '🕯️ Auf spannend wechseln' : '🌿 Auf freundlich wechseln'}</button></div>
+  <h2>Wähle deine Stufe</h2><div class="lvl">${STUFEN.map((s, i) => `<button data-s="${i}"><b>${s.nr}</b>${s.s}${SAVE.best[s.id] ? '<br><span class="small">✓ schon entkommen</span>' : ''}</button>`).join('')}</div>
   <div class="wozu"><b>Wozu?</b> Fehler finden ist eine echte Mathe-Fähigkeit: Überschlagen, nachrechnen, einen Graphen mit seiner Gleichung vergleichen. Genau das brauchst du auch bei Klassenarbeiten, beim Einkaufen und im Beruf.</div>
-  <h2>Wo ist was?</h2>${REGEL}<p class="small" style="margin:6px 0">Stimmung: <button class="b alt" id="stm" style="padding:4px 12px;font-size:14px">${FR ? '🌿 freundlich' : '🕯️ spannend'} · wechseln</button></p>
+  <h2>Wo ist was?</h2>${REGEL()}
   <p class="small">${TOUCH ? 'Joystick links: laufen · rechts wischen: umschauen' : 'W A S D oder Pfeiltasten: laufen · Maus ziehen: umschauen · Umschalt: rennen · M: Menü'}</p>${G && !G.fertig ? '<div class="btns"><button class="b" id="weiter">▶ Weiterspielen</button></div>' : ''}`);
+  $('stm').onclick = wechsle;
   if ($('weiter')) { $('weiter').onclick = hide; $('weiter').focus({ preventScroll: true }) }
   card.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { audio(); start(STUFEN[+b.dataset.s]) }) }
+// Stimmung wechseln: sofort und ohne Fortschritt zu verlieren
+function stimmKnopf() { $('stimm').textContent = FR ? '🕯️ Auf spannend' : '🌿 Auf freundlich'; $('stimm').title = `Stimmung: ${FR ? 'freundlich' : 'spannend'}` }
+function wechsle() { FR = !FR; try { localStorage.setItem('sek1-stimmung', FR ? 'freundlich' : 'spannend') } catch (e) { }
+  baueRaum(); stimmKnopf(); if (!ov.classList.contains('hide') && $('stm')) { menu(); $('stm').focus({ preventScroll: true }) } }
+$('stimm').onclick = () => { wechsle(); $('stimm').blur() }; stimmKnopf();
 function start(st) { G = { st, n: 0, ok: 0, err: 0, t0: performance.now(), busy: false }; newLoop(); hud(); hide(); msg('AUSGANG 0', 'Lies die Plakate. Fehler? Umkehren!', 2800) }
 function decide(back) { if (G.busy) return; G.busy = true; const right = back ? G.anomaly >= 0 : G.anomaly < 0; $('fade').style.opacity = 1;
   setTimeout(() => { const an = G.anomaly >= 0 ? G.cur[G.anomaly] : null;
@@ -253,6 +276,49 @@ window.__EG = { get G() { return G }, P, start, STUFEN, decide, GEN, drawPoster,
 menu(); requestAnimationFrame(loop);
 })();
 
-document.addEventListener('click', e => { if (e.target && e.target.id === 'stm') { try { localStorage.setItem('sek1-stimmung', FR ? 'spannend' : 'freundlich') } catch (x) { } location.reload() } });
+</script>
+<style>@media(max-height:480px){.ov{padding:6px}.card{max-width:820px;max-height:calc(100dvh - 12px);padding:8px 16px;border-top-width:5px}.card h1{font-size:20px;margin:0 0 2px}.card h2{font-size:16px;margin:5px 0 4px}.card p{font-size:15px;margin:4px 0}.card .lvl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.card .lvl button{padding:7px 9px;font-size:14px;margin:0;width:auto}}</style><script>
+// KNOPFLEISTE 1.0 · Knöpfe, die in einem rollenden Fenster unter dem Rand liegen, stehen zusätzlich fest an dessen unterem Rand.
+// Der Inhalt bleibt unverändert, ein Druck in der Leiste drückt den echten Knopf und rollt zu ihm hin. Passt nicht alles hinein, zeigt „↓ mehr“ an, dass unten noch etwas zur Auswahl steht.
+// KNOPFLEISTE({kasten:'#panel', knopf:'.btn', ohne:'.liste .btn', erst:'.btn:not(.ghost)', max:3})   kasten 'seite' = die ganze Seite rollt
+function KNOPFLEISTE(o) {
+  const seite = o.kasten === 'seite', W = document.scrollingElement || document.documentElement, L = document.createElement('div'), P = document.createElement('button'), warte = setTimeout;
+  L.className = 'knopfleiste'; L.setAttribute('aria-hidden', 'true'); L.style.cssText = 'position:fixed;display:none;box-sizing:border-box;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 14px;z-index:' + (o.z || 9000) + ';box-shadow:0 -7px 14px -8px rgba(0,0,0,.45)';
+  P.type = 'button'; P.tabIndex = -1; P.setAttribute('aria-hidden', 'true'); P.className = 'knopfleiste-mehr'; P.textContent = '↓ mehr';
+  P.style.cssText = 'position:fixed;display:none;z-index:' + ((o.z || 9000) + 1) + ';min-height:36px;padding:4px 14px;border:0;border-radius:18px;background:#14202b;color:#fff;font:700 14px/1.2 system-ui,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.4);cursor:pointer';
+  const da = e => e.checkVisibility ? e.checkVisibility({ opacityProperty: true, visibilityProperty: true }) : e.getClientRects().length > 0;
+  const kasten = () => seite ? W : [...document.querySelectorAll(o.kasten)].filter(k => da(k) && k.clientHeight > 60).pop();
+  const flaeche = k => { const r = seite ? { left: 0, top: 0, right: W.clientWidth, bottom: innerHeight } : k.getBoundingClientRect(); return { l: Math.max(0, r.left), t: Math.max(0, r.top), r: Math.min(innerWidth, r.right), b: Math.min(innerHeight, r.bottom) } };
+  const quer = q => { for (; q && q !== document.body; q = q.parentElement) if (getComputedStyle(q).position === 'fixed') { const r = q.getBoundingClientRect(); if (r.width * r.height > innerWidth * innerHeight * .4) return true } return false }, passt = (e, w, t) => typeof w === 'function' ? w(e, t) : e.matches(w), GEFAHR = /von vorne? |lösch|zurücksetzen|verlassen|Wirklich/i;
+  const wort = e => (e.innerText || e.value || '').trim().replace(/\s+/g, ' ');
+  const klebt = (e, k, w = /sticky|fixed/) => { for (let q = e; q && q !== k; q = q.parentElement) if (w.test(getComputedStyle(q).position)) return true; return false };
+  let stand = '', K = null, echt = [];
+  const aus = () => { if (stand) { stand = ''; L.style.display = P.style.display = 'none'; document.documentElement.style.setProperty('--klh', '0px'); echt.forEach(e => e.removeAttribute('data-kl')); echt = [] } };
+  function schau() {
+    const k = kasten(); if (!k || k.scrollHeight <= k.clientHeight + 4 || !seite && !/auto|scroll/.test(getComputedStyle(k).overflowY) || o.aus && document.querySelector(o.aus) && da(document.querySelector(o.aus))) return aus();
+    const F = flaeche(k); let vorn = 0; for (const y of [.25, .5, .7]) { const q = document.elementFromPoint((F.l + F.r) / 2, F.t + (F.b - F.t) * y); if (q && (seite ? !quer(q) : k.contains(q))) vorn++ } if (vorn < 2) return aus();
+    const alle = [...k.querySelectorAll('button,a[href],select,input:not([type=hidden]),summary,[role=button],[role=radio]')].filter(e => e !== P && !L.contains(e) && !e.closest('[data-rollt]') && da(e) && e.getBoundingClientRect().height > 3);
+    const unten = e => { const r = e.getBoundingClientRect(); return r.top + Math.min(r.height, 48) * .7 > F.b }, fest = alle.some(e => { const r = e.getBoundingClientRect(); return r.bottom <= F.b + 2 && r.bottom > F.b - 90 && klebt(e, k, /sticky/) });
+    const tief = alle.filter(e => unten(e) && !klebt(e, k)), zahl = {}; for (const e of alle) { const w = wort(e); zahl[w] = (zahl[w] || 0) + 1 }
+    let B = fest ? [] : tief.filter(e => passt(e, o.knopf, tief) && !(o.ohne && e.matches(o.ohne)) && zahl[wort(e)] < 3 && wort(e) && !GEFAHR.test(wort(e))); const erst = B.filter(e => !e.disabled && passt(e, o.erst || o.knopf, tief));
+    B = [...new Set([...erst, ...B.filter(e => !e.disabled)])].slice(0, o.max || 3).sort((a, b) => a.compareDocumentPosition(b) & 4 ? -1 : 1);
+    const mehr = tief.some(e => !B.includes(e) && !e.disabled && e.tagName !== 'SUMMARY'), S = [F.l, F.r, F.b, mehr, fest, ...B.map(wort)].join('|'); if (S === stand && k === K && B.every((e, i) => e === echt[i])) return;
+    stand = S; K = k; echt.forEach(e => e.removeAttribute('data-kl')); echt = B; if (!L.isConnected) document.body.append(L, P);
+    L.textContent = ''; for (const e of B) {
+      const c = getComputedStyle(e), n = document.createElement('button'); n.type = 'button'; n.tabIndex = -1; n.innerHTML = e.innerHTML; n.querySelectorAll('[id]').forEach(q => q.removeAttribute('id')); n.title = wort(e);
+      for (const s of ['color', 'backgroundColor', 'backgroundImage', 'border', 'borderRadius', 'fontFamily', 'fontWeight', 'textShadow', 'boxShadow', 'letterSpacing', 'textTransform']) n.style[s] = c[s];
+      n.style.cssText += ';font-size:' + Math.min(17, Math.max(14, parseFloat(c.fontSize))) + 'px;line-height:1.2;min-height:44px;padding:6px 14px;margin:0;cursor:pointer;flex:0 1 auto;max-width:100%;min-width:0;overflow:hidden;text-overflow:ellipsis;opacity:1'; if (innerHeight < 420) n.style.whiteSpace = 'nowrap';
+      n.onclick = v => { v.stopPropagation(); const s = k.scrollTop; e.click(); warte(() => { if (e.isConnected && da(e) && k.scrollTop === s && da(k)) e.scrollIntoView({ block: 'center' }); schau() }, 90) }; e.setAttribute('data-kl', '1'); L.append(n);
+    }
+    let g = 'transparent'; for (let q = seite ? document.body : k; q && /rgba\(0, 0, 0, 0\)|transparent/.test(g); q = q.parentElement) g = getComputedStyle(q).backgroundColor; if (/rgba\(0, 0, 0, 0\)|transparent/.test(g)) g = '#fff';
+    Object.assign(L.style, { display: B.length ? 'flex' : 'none', left: F.l + 'px', width: Math.round(F.r - F.l) + 'px', bottom: innerHeight - F.b + 'px', background: o.grund || g, flexWrap: innerHeight < 420 ? 'nowrap' : 'wrap', paddingRight: mehr ? '104px' : '14px', borderRadius: seite ? '0' : '0 0 ' + getComputedStyle(k).borderBottomRightRadius + ' ' + getComputedStyle(k).borderBottomLeftRadius });
+    const h = B.length ? L.offsetHeight : 0; document.documentElement.style.setProperty('--klh', h + 'px');
+    if (mehr) { P.style.display = 'block'; const w = P.offsetWidth; Object.assign(P.style, { left: (B.length || fest ? F.r - 16 - w : (F.l + F.r - w) / 2) + 'px', bottom: innerHeight - F.b + (h ? Math.max(4, (h - 36) / 2) : fest ? 74 : 8) + 'px' }) } else P.style.display = 'none';
+  }
+  L.onmousedown = P.onmousedown = v => v.preventDefault();
+  P.onclick = v => { v.stopPropagation(); if (K) { K.scrollBy({ top: Math.max(120, (seite ? innerHeight : K.clientHeight) * .6), behavior: 'smooth' }); warte(schau, 350) } };
+  (window.__KL = window.__KL || []).push(schau); setInterval(schau, 200); addEventListener('resize', schau); addEventListener('click', () => warte(schau, 30), true); document.addEventListener('scroll', schau, true); warte(schau, 60); return { schau, aus };
+}
+KNOPFLEISTE({kasten:'#card',knopf:'.b:not(.alt)',max:3});
 </script>
 </body></html>

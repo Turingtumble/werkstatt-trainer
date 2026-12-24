@@ -227,7 +227,7 @@ textarea.code{width:100%;min-height:140px;font:13px/1.4 ui-monospace,monospace;b
 .segb:disabled,.topic button:disabled{opacity:.4;cursor:default}
 </style>
 <div class="ov show" id="ov"><div class="panel" id="panel">
-  <p class="eb">Sek 1 · Mathe-Welten</p>
+  <p class="eb">Schichtwechsel</p>
   <h1>Blockwelt</h1>
   <p>Bauen und Messen – eine begehbare Würfelwelt.</p>
   <p id="loadmsg"><b>Welt wird erzeugt …</b></p>
@@ -951,7 +951,7 @@ function genTest8(){
 }
 const ORDER7=['dorf','ofen','hoehle','nether','farm','labor'],ORDER8=['lore','bergpass','turmbau','brunnen','sternwarte','markt'];
 const BIOMES8=[
-{id:'lore',name:'Die Lorenbahn',k:'Klasse 8 · Steigung',rew:{eisen:1},
+{id:'lore',name:'Die Lorenbahn',k:'Steigung',rew:{eisen:1},
  story:'Eine Lorenbahn führt den Hügel hinauf. <b>Auf je 4 Blöcke nach vorne steigt sie um 1 Block.</b> Daneben siehst du die Rampe als Treppe aus Blöcken – ein echtes Steigungsdreieck.',
  steps:[
  {type:'fill',q:'Wie steil ist die Bahn?',tpl:'<p>Steigung m = [[0]]</p><p>In Prozent: [[1]] %</p>',fields:[{a:.25,tol:.006,diag:v=>v===4?'Kehrwert! m = hoch : vorne = 1 : 4.':null},{a:25}],hint:'m = 1 : 4. Prozent: m · 100.',ok:'m = ¼ = 0,25, also 25 % Steigung.'},
@@ -960,7 +960,7 @@ const BIOMES8=[
  {type:'mc',q:'Eine Bahn führt bergab: Auf 2 Blöcke nach vorne geht es 3 Blöcke hinunter. Welche Steigung hat sie?',opts:['m = −1,5','m = 1,5','m = −⅔','m = ⅔'],c:0,why:{1:'Bergab heißt: negative Steigung.',2:'Kehrwert! hoch : vorne = −3 : 2.',3:'Kehrwert und Vorzeichen prüfen.'},hint:'m = (−3) : 2.',ok:'m = −3 : 2 = −1,5. Fallende Geraden haben negative Steigung.'},
  {type:'plot',q:'Zeichne die Rampe y = 0,5x + 1. Setze die Punkte für x = −4, −2, 0, 2 und 4.',g:G8,pts:[[-4,-1],[-2,0],[0,1],[2,2],[4,3]],hint:'Start bei (0 | 1). Dann 2 nach rechts und 1 nach oben – oder 2 nach links und 1 nach unten.',ok:'Alle Punkte liegen auf einer Geraden durch (0 | 1) mit Steigung ½.'}
  ]},
-{id:'bergpass',name:'Der Bergpass',k:'Klasse 8 · Graphen zeichnen',rew:{kupfer:1,kohle:1},
+{id:'bergpass',name:'Der Bergpass',k:'Graphen zeichnen',rew:{kupfer:1,kohle:1},
  story:'Am Bergpass werden Wege geplant. Jeder Weg ist eine Gerade im Koordinatensystem – und du zeichnest die Pläne.',
  steps:[
  {type:'plot',q:'Zeichne y = 2x − 3. Setze die Punkte für x = 0, 1, 2, 3 und 4.',g:G8,pts:[[0,-3],[1,-1],[2,1],[3,3],[4,5]],hint:'Start bei (0 | −3), dann je 1 nach rechts und 2 nach oben.',ok:'Steigungsdreieck: 1 nach rechts, 2 nach oben.'},
@@ -969,7 +969,7 @@ const BIOMES8=[
  {type:'mc',q:'Welche Gerade ist steiler: g: y = −3x + 1 oder h: y = 2x + 4?',opts:['g, denn |−3| ist größer als |2|.','h, denn 2 ist größer als −3.','Beide gleich steil.'],c:0,why:{1:'Für die Steilheit zählt der Betrag der Steigung – das Vorzeichen sagt nur, ob die Gerade steigt oder fällt.',2:'Vergleiche |−3| und |2|.'},hint:'Steilheit: Betrag von m.',ok:'g fällt steiler, als h steigt.'},
  {type:'mc',q:'Was bedeutet m = 0?',opts:['Die Gerade verläuft waagerecht.','Die Gerade verläuft senkrecht.','Die Gerade geht durch den Ursprung.'],c:0,why:{1:'Senkrechte Geraden sind gar keine Funktionen.',2:'Durch den Ursprung geht eine Gerade, wenn b = 0 ist.'},hint:'y = 0 · x + b = b.',ok:'y = b: für jedes x derselbe Wert – waagerecht.'}
  ]},
-{id:'turmbau',name:'Der Leuchtturm',k:'Klasse 8 · Gleichung aufstellen',rew:{gold:1},
+{id:'turmbau',name:'Der Leuchtturm',k:'Gleichung aufstellen',rew:{gold:1},
  story:'Beim Leuchtturm wird jeden Tag gleich viel gebaut. <b>Nach 2 Tagen ist er 14 Blöcke hoch, nach 5 Tagen 26 Blöcke.</b>',
  steps:[
  {type:'fill',q:'Bestimme die Funktionsgleichung y = mx + b (x: Tage, y: Höhe).',tpl:'<p>m = [[0]] Blöcke pro Tag</p><p>b = [[1]] Blöcke (Fundament)</p>',fields:[{a:4,diag:v=>near(v,.25)?'Kehrwert! (26 − 14) : (5 − 2).':null},{a:6,diag:v=>v===14?'14 ist die Höhe nach 2 Tagen. b ist die Höhe bei x = 0.':null}],hint:'m = (26 − 14) : (5 − 2). Dann 14 = m · 2 + b.',ok:'m = 12 : 3 = 4; 14 = 4 · 2 + b ⇒ b = 6.'},
@@ -978,7 +978,7 @@ const BIOMES8=[
  {type:'mc',q:`Welche Gleichung gehört zu dieser Geraden?${lineChart([[-.5,2]])}`,opts:['y = −0,5x + 2','y = 0,5x + 2','y = −2x + 2','y = 2x − 0,5'],c:0,why:{1:'Die Gerade fällt – die Steigung ist negativ.',2:'Kehrwert: 2 nach rechts, 1 nach unten.',3:'Der y-Achsenabschnitt ist 2.'},hint:'Schnittpunkt mit der y-Achse und Steigungsdreieck ablesen.',ok:'b = 2; 2 nach rechts, 1 nach unten ⇒ m = −0,5.'},
  {type:'fill',kb:'text',q:'Bestimme die Gerade durch A(−2 | −1) und B(4 | 2).',tpl:'<span class="m">y = </span>[[0]]<span class="m"> · x + </span>[[1]]',fields:[{a:.5,tol:.006,diag:v=>v===2?'Kehrwert! (2 − (−1)) : (4 − (−2)) = 3 : 6.':null},{a:0}],hint:'m = (2 − (−1)) : (4 − (−2)). Dann b mit Punkt B.',ok:'m = 3 : 6 = 0,5; 2 = 0,5 · 4 + b ⇒ b = 0. Die Gerade geht durch den Ursprung.'}
  ]},
-{id:'brunnen',name:'Der Wasserturm',k:'Klasse 8 · Nullstellen',rew:{smaragd:1},
+{id:'brunnen',name:'Der Wasserturm',k:'Nullstellen',rew:{smaragd:1},
  story:'Im Wasserturm sind am Anfang <b>120 Eimer</b> Wasser. <b>Pro Minute werden 8 Eimer abgelassen.</b> Das beschreibt die Funktion y = −8x + 120.',
  steps:[
  {type:'fill',kb:'text',q:'Was bedeuten die Zahlen?',tpl:'<p>Startwert b = [[0]] Eimer</p><p>Steigung m = [[1]] Eimer pro Minute</p>',fields:[{a:120},{a:-8,diag:v=>v===8?'Das Wasser wird weniger – die Steigung ist negativ.':null}],hint:'y = mx + b.',ok:'b = 120 ist der Anfangswert, m = −8 die Änderung pro Minute.'},
@@ -987,7 +987,7 @@ const BIOMES8=[
  {type:'fill',kb:'text',q:'Nullstellen-Training.',tpl:'<div class="calc"><div><span class="m">f(x) = 3x − 12</span> ⇒ x = [[0]]</div><div><span class="m">g(x) = −2x + 5</span> ⇒ x = [[1]]</div><div><span class="m">h(x) = 0,5x + 2</span> ⇒ x = [[2]]</div></div>',fields:[{a:4},{a:2.5,tol:.006},{a:-4,diag:v=>v===4?'Vorzeichen: 0,5x = −2.':null}],hint:'Jeweils y = 0 setzen und nach x auflösen.',ok:'4 · 2,5 · −4'},
  {type:'fill',q:'Ein zweiter Tank: Nach 2 Minuten sind noch 90 Eimer drin, nach 5 Minuten noch 60.',tpl:'<p>Am Anfang waren es [[0]] Eimer.</p><p>Leer nach [[1]] Minuten.</p>',fields:[{a:110},{a:11}],hint:'m = (60 − 90) : (5 − 2) = −10. Dann b mit (2 | 90).',ok:'m = −10, b = 110 ⇒ y = −10x + 110, leer nach 11 Minuten.'}
  ]},
-{id:'sternwarte',name:'Die Sternwarte',k:'Klasse 8 · Punktprobe & Lage',rew:{redstone:1,kohle:1},
+{id:'sternwarte',name:'Die Sternwarte',k:'Punktprobe & Lage',rew:{redstone:1,kohle:1},
  story:'In der Sternwarte verbindest du Sterne zu Sternbildern. Jede Linie ist eine Gerade – und du prüfst, welche Sterne darauf liegen.',
  steps:[
  {type:'mc',q:'Liegt der Stern P(3 | 5) auf der Geraden g: y = 2x − 1?',opts:['Ja, denn 2 · 3 − 1 = 5.','Nein, denn 2 · 5 − 1 = 9.','Nein, denn 3 ≠ 5.'],c:0,why:{1:'Für x setzt man die x-Koordinate ein, also 3.',2:'Die Punktprobe vergleicht y-Werte nach dem Einsetzen.'},hint:'x = 3 einsetzen.',ok:'Punktprobe: x einsetzen und mit dem y-Wert vergleichen.'},
@@ -997,7 +997,7 @@ const BIOMES8=[
  {type:'fill',kb:'text',q:'Zwei Sternlinien g: y = x + 1 und h: y = −2x + 7 kreuzen sich. Wo?',tpl:'<span class="m">S( </span>[[0]]<span class="m"> | </span>[[1]]<span class="m"> )</span>',fields:[{a:2},{a:3}],hint:'x + 1 = −2x + 7 ⇒ 3x = 6.',ok:'x = 2, y = 3. S(2 | 3).'},
  {type:'mc',q:'Vertiefung: Haben y = 2x + 1 und y = 2x − 3 einen Schnittpunkt?',opts:['Nein – sie sind parallel (gleiche Steigung, verschiedenes b).','Ja, bei x = 0.','Ja, aber man kann ihn nicht ausrechnen.'],c:0,why:{1:'Bei x = 0 sind die y-Werte 1 und −3 – verschieden.',2:'Beim Gleichsetzen entsteht 1 = −3 – ein Widerspruch.'},hint:'Gleichsetzen: 2x + 1 = 2x − 3.',ok:'Gleichsetzen ergibt 1 = −3: keine Lösung, also kein Schnittpunkt.'}
  ]},
-{id:'markt',name:'Der Handelsposten',k:'Klasse 8 · Anwenden',rew:{smaragd:1},
+{id:'markt',name:'Der Handelsposten',k:'Anwenden',rew:{smaragd:1},
  story:'Zwei Händler verkaufen Pfeile. <b>Händler A:</b> 5 Smaragde Startgebühr plus 2 Smaragde pro Bündel. <b>Händler B:</b> keine Gebühr, 3 Smaragde pro Bündel.',
  steps:[
  {type:'fill',q:'Was kosten die Pfeile?',tpl:`<div class="scroll"><table class="t"><tr><th>Bündel</th><td>0</td><td>4</td><td>8</td></tr><tr><th>Händler A</th><td>5</td><td>[[0]]</td><td>[[2]]</td></tr><tr><th>Händler B</th><td>0</td><td>[[1]]</td><td>[[3]]</td></tr></table></div>`,fields:[{a:13},{a:12},{a:21},{a:24}],hint:'A: 2 · Bündel + 5. B: 3 · Bündel.',ok:'Bei 4 Bündeln ist B günstiger, bei 8 Bündeln A.'},
@@ -2054,7 +2054,7 @@ function applyRes(){if(!renderer)return;const q=QS[OPT.q]||QS.hoch;renderer.setP
   camera.fov=OPT.fov;camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();scene.fog.far=q.far;scene.fog.near=q.far*.45;
   const on=q.sh>0;if(renderer.shadowMap.enabled!==on||(on&&sun.shadow.mapSize.x!==q.sh)){renderer.shadowMap.enabled=on;sun.castShadow=on;if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}if(on)sun.shadow.mapSize.set(q.sh,q.sh);Object.values(MAT).forEach(m=>m.needsUpdate=true)}}
 function initThree(){
-  const cv=$('#cv');renderer=new THREE.WebGLRenderer({canvas:cv,antialias:false,powerPreference:'high-performance'});renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+  const cv=$('#cv');renderer=new THREE.WebGLRenderer({canvas:cv,antialias:false,powerPreference:'high-performance'});renderer.shadowMap.type=THREE.PCFSoftShadowMap;schattenShader();
   scene=new THREE.Scene();scene.background=new THREE.Color(0x8cc6ff);scene.fog=new THREE.Fog(0x8cc6ff,60,140);
   camera=new THREE.PerspectiveCamera(OPT.fov,innerWidth/innerHeight,.05,400);camera.rotation.order='YXZ';
   amb=new THREE.AmbientLight(0xffffff,.45);scene.add(amb);hemi=new THREE.HemisphereLight(0xbfe3ff,0x5a4a30,.25);scene.add(hemi);
@@ -2094,6 +2094,21 @@ function refreshLabels(){STATIONS.forEach(s=>{if(s.spr){s.spr.material.map.dispo
 
 /* ================= Tag & Nacht ================= */
 const C_DAY=new THREE.Color(0x8cc6ff),C_NIGHT=new THREE.Color(0x0a0f24),C_SET=new THREE.Color(0xff9a5a),C_W=new THREE.Color(0x1c4fa0),tmpC=new THREE.Color();
+/* Ruhige Schatten: eigene, feste Richtung in 16 Stufen je Tag. Das Sonnenlicht selbst wandert weiter stufenlos. */
+const SCH={stufe:null,tod:null,kraft:1,s:new THREE.Vector3(),r:new THREE.Vector3(),u:new THREE.Vector3(),licht:{matrixWorld:new THREE.Matrix4(),target:{matrixWorld:new THREE.Matrix4()}}};
+function schattenShader(){const C=THREE.ShaderChunk,n='shadowmap_pars_fragment',i=C[n].indexOf('float getShadow('),j=C[n].indexOf('return shadow;',i);
+  if(i>=0&&j>i&&!C[n].includes('sRand'))C[n]=C[n].slice(0,j)+'vec2 sRand=min(shadowCoord.xy,1.0-shadowCoord.xy);return mix(1.0,shadow,shadowRadius*smoothstep(0.0,0.06,min(sRand.x,sRand.y)));'+C[n].slice(j+14)}
+function schattenTakt(tod,dt){
+  const neu=Math.floor(tod*16)%16,sprung=SCH.tod==null||Math.abs(tod-SCH.tod)>.03;SCH.tod=tod;
+  if(SCH.stufe==null||sprung){SCH.stufe=neu;SCH.kraft=1}
+  else if(neu!==SCH.stufe){SCH.kraft-=dt/1.2;if(SCH.kraft<=0){SCH.kraft=0;SCH.stufe=neu}}
+  else SCH.kraft=Math.min(1,SCH.kraft+dt/1.2);
+  const ph=2*Math.PI*((SCH.stufe+.5)/16-.25),s=SCH.s.set(Math.cos(ph),Math.sin(ph),.35).normalize();if(s.y<0)s.negate();
+  const r=SCH.r.set(0,1,0).cross(s).normalize(),u=SCH.u.copy(s).cross(r),q=128/(sun.shadow.mapSize.x||1024),a=Math.round((P.x*r.x+P.y*r.y+P.z*r.z)/q)*q,b=Math.round((P.x*u.x+P.y*u.y+P.z*u.z)/q)*q,c=Math.round(P.x*s.x+P.y*s.y+P.z*s.z);
+  const z=SCH.licht.target.matrixWorld.elements,l=SCH.licht.matrixWorld.elements;
+  for(let k=0;k<3;k++){const v=r.getComponent(k)*a+u.getComponent(k)*b+s.getComponent(k)*c;z[12+k]=v;l[12+k]=v+s.getComponent(k)*90}
+  sun.shadow.radius=SCH.kraft*SCH.kraft*(3-2*SCH.kraft);
+  if(!sun.shadow.ruhig){sun.shadow.ruhig=true;const f=sun.shadow.updateMatrices;sun.shadow.updateMatrices=function(){f.call(this,SCH.licht)}}}
 function sky(dt){
   if(OPT.cycle&&FORCETOD==null)S.tod=(S.tod+dt/720)%1;const tod=FORCETOD!=null?FORCETOD:OPT.cycle?S.tod:.42;
   const ph=2*Math.PI*(tod-.25),sy=Math.sin(ph),dir=new THREE.Vector3(Math.cos(ph),sy,.35).normalize();
@@ -2101,7 +2116,7 @@ function sky(dt){
   tmpC.copy(C_NIGHT).lerp(C_DAY,day).lerp(C_SET,set*.45);const under=getB(Math.floor(camera.position.x),Math.floor(camera.position.y),Math.floor(camera.position.z))===9;
   scene.background.copy(tmpC);scene.fog.color.copy(under?C_W:tmpC);const q=QS[OPT.q]||QS.hoch;scene.fog.near=under?1:q.far*.45;scene.fog.far=under?20:q.far;$('#uw').style.opacity=under?.28:0;
   sun.intensity=.12+.72*day;amb.intensity=.32+.22*day;hemi.intensity=.12+.2*day;sun.color.setRGB(1,.85+.15*(1-set),.7+.3*(1-set));
-  const lp=sy>-.05?dir:dir.clone().negate();sun.position.set(P.x+lp.x*90,P.y+lp.y*90,P.z+lp.z*90);sun.target.position.set(P.x,P.y,P.z);
+  const lp=sy>-.05?dir:dir.clone().negate();sun.position.set(P.x,P.y,P.z).addScaledVector(lp,90);sun.target.position.set(P.x,P.y,P.z);schattenTakt(tod,dt);
   sunMesh.position.copy(camera.position).addScaledVector(dir,220);sunMesh.lookAt(camera.position);moonMesh.position.copy(camera.position).addScaledVector(MOOND,220);moonMesh.lookAt(camera.position);moonMesh.material.opacity=.34+.66*(1-day);
   stars.position.copy(camera.position);stars.material.opacity=Math.max(0,1-day*1.6);clouds.material.emissive.setScalar(.06+.48*day);clouds.material.color.setScalar(.35+.65*day);
 }
@@ -2329,7 +2344,7 @@ function openPruef(gr){const items=GEN(gr)(),C=CMP(gr),ans=[];let i=0;
     const comps=C.map((c,k)=>{const r=res.filter(x=>x.it.k===k);const st=r.every(x=>x.ok)?3:r.some(x=>x.it.lvl==='L'&&!x.ok)?0:r.some(x=>x.it.lvl==='M'&&!x.ok)?1:2;return {c,k,r,st}});
     const d=new Date().toLocaleDateString('de-DE');S.check=S.check||{};S.check[gr]={d,score,n,st:comps.map(x=>x.st)};if(score)credit(null,score*30,score+' Prüfungspunkte');const em=Math.floor(score/5);if(em)give({smaragd:em});addXP(score*2);save();
     const bau=comps.filter(x=>x.st<3).sort((a,b)=>a.st-b.st);
-    const tipLv=lv[0].ok<lv[0].n?'Erst die leichten Aufgaben absichern – die bringen in der Arbeit sichere Punkte.':lv[1].ok<lv[1].n?'Leicht sitzt. Jetzt die mittleren Aufgaben trainieren.':lv[2].ok<lv[2].n?'Leicht und mittel sitzen! Für die Eins: schwere Aufgaben üben.':'Alles richtig auf allen Niveaus!';
+    const tipLv=lv[0].ok<lv[0].n?'Erst die leichten Aufgaben absichern – die bringen in der Arbeit sichere Punkte.':lv[1].ok<lv[1].n?'Leicht sitzt. Jetzt die mittleren Aufgaben trainieren.':lv[2].ok<lv[2].n?'Leicht und mittel sitzen! Für die Eins: schwere Aufgaben üben.':'Alles richtig!';
     const bauHtml=bau.map(x=>{const dg=x.r.filter(r=>!r.ok&&r.a!=null&&r.it.diag&&r.it.kind==='num').map(r=>r.it.diag(parseNum(r.a))).filter(Boolean);
       return `<div class="card bau"><b>${x.k}. ${x.c.n}</b> · <span class="chip st${x.st}">${STX[x.st][0]}</span><p class="small" style="margin:4px 0">${STX[x.st][1]}</p>${dg.length?`<p style="margin:4px 0"><b>Das ist passiert:</b> ${dg.join(' ')}</p>`:''}<p style="margin:4px 0"><b>Merke:</b> ${x.c.tip}</p><p class="small" style="margin:0">Im Buch: ${x.c.refs}</p></div>`}).join('');
     openOv(`${XB}<p class="eb">Prüfungshalle · Auswertung · ${esc(d)}</p><h2>${score} von ${n} Punkten</h2>
@@ -2465,7 +2480,7 @@ function fortTurn(gr){gr=gr||7;const F=FIGHT[gr],B=S[F.st];const it=pick(GEN(gr)
   });
 }
 function fortWin(gr){
-  openOv(`<p class="eb">${FIGHT[gr||7].name}</p><h1>${gr===8?'Turm erobert!':'Festung erobert!'}</h1><div class="story">Der Wächter zerfällt in Bruchstein. Du hast acht schwere Aufgaben gelöst – das ist Klassenarbeits-Niveau ganz oben.</div>
+  openOv(`<p class="eb">${FIGHT[gr||7].name}</p><h1>${gr===8?'Turm erobert!':'Festung erobert!'}</h1><div class="story">Der Wächter zerfällt in Bruchstein. Du hast acht schwere Aufgaben gelöst. Starke Leistung!</div>
   ${rewHtml({diamant:3})}<div class="card"><p style="margin:0">Level <b>${Math.floor(S.xp/30)}</b> · Quests: <b>${ORD(gr||7).filter(i=>S.done[i]).length}/6</b> · Mathe-Erze: <b>${S.ores||0}</b> · beste Serie: <b>${S.best}</b></p></div>
   <p>Die Welt gehört dir: Bau dir eine Burg, flieg über die Berge, grab nach Diamanten – jedes Erz bleibt eine Mathe-Aufgabe.</p><div class="row"><button class="btn" data-close type="button">Zurück in die Welt</button></div>`);
 }
@@ -2647,7 +2662,7 @@ let lehrerOK=false,LEHRER=null;
 function openLehrer(){if(!lehrerOK){openOv(`${XB}<p class="eb">Lehrkraft</p><h2>🔒 PIN eingeben</h2><div class="ansrow"><input class="in wide" id="lpin" type="password" autocomplete="off" aria-label="PIN"><button class="btn" type="button" id="lok">Öffnen</button></div><div class="fb" id="lfb"></div>`);const go=()=>{if((LEHRER=Sek1.lehrer($('#lpin').value))){lehrerOK=true;openLehrer()}else{$('#lfb').className='fb show bad';$('#lfb').textContent='Falsche PIN.'}};$('#lok').onclick=go;$('#lpin').addEventListener('keydown',e=>{if(e.key==='Enter')go()});return}
   const L=LEHRER,pr=Sek1.profil(),fest=Sek1.profilFest();
   openOv(`${XB}<p class="eb">Lehrkraft</p><h2>Einstellungen und Übersicht</h2>
-   <div class="card"><h3>Profil</h3><p>Aktuell: <b>${PROFN[pr]||'noch nicht gewählt'}</b> · ${fest?'<b>fest vorgegeben</b> (Spieler können es nicht ändern)':'frei wählbar'}</p><div class="row">${Sek1.PROFILE.map(k=>`<button class="btn ghost" type="button" data-pf="${k}">„${PROFN[k]}“ fest vorgeben</button>`).join('')}<button class="btn ghost" type="button" id="lfrei">Profil freigeben</button></div><p class="small">Gilt für alle Sek-1-Welten auf diesem Gerät und wandert im Spielstand-Code mit.</p></div>
+   <div class="card"><h3>Profil</h3><p>Aktuell: <b>${PROFN[pr]||'noch nicht gewählt'}</b> · ${fest?'<b>fest vorgegeben</b> (Spieler können es nicht ändern)':'frei wählbar'}</p><div class="row">${Sek1.PROFILE.map(k=>`<button class="btn ghost" type="button" data-pf="${k}">„${PROFN[k]}“ fest vorgeben</button>`).join('')}<button class="btn ghost" type="button" id="lfrei">Profil freigeben</button></div><p class="small">Gilt für alle Spiele auf diesem Gerät und wandert im Spielstand-Code mit.</p></div>
    <div class="card"><h3>Lehrer-Übersicht</h3><div class="scroll"><table class="t"><tr><th>Mission</th><th>Stufe</th><th>Jahrgang</th><th>Mathe</th><th>Stand</th><th>Musterlösung (aktuelle Zahlen)</th></tr>${MIS.map(q=>`<tr><td style="text-align:left">${q.nm}</td><td>${q.stufe==='P'?'Basis':q.stufe==='Z'?'Zusatz':q.stufe==='E'?'Erkundung':'Expedition'}</td><td>${q.kl}</td><td style="text-align:left;white-space:normal">${q.tag}</td><td>${misDone(q.id)?'✔':misInfo(q.id).pct+' %'}</td><td style="text-align:left;white-space:normal">${MDEF[q.id].loes(misP(q.id))}</td></tr>`).join('')}</table></div><p class="small">Fehlversuche bisher: ${S.wrong||0} · Tipps: ${S.hints||0}</p></div>
    <div class="card"><h3>Stand dieser Welt zurücksetzen</h3><p class="small">Löscht die Blockwelt-Missionen aus dem gemeinsamen Spielstand, den Funksplitter der Blockwelt und den Blockwelt-Spielstand auf diesem Gerät. Andere Welten, Profil, Figur und Belohnungen bleiben.</p><button class="btn ghost" type="button" id="lreset">Blockwelt zurücksetzen</button></div><div class="row"><button class="btn ghost" type="button" id="lback">Zurück zum Menü</button></div>`);
   $('#panel').querySelectorAll('[data-pf]').forEach(b=>b.onclick=()=>{L.profilVorgeben(b.dataset.pf);openLehrer()});$('#lfrei').onclick=()=>{L.profilFreigeben();openLehrer()};$('#lback').onclick=openMap;
@@ -2661,14 +2676,14 @@ function openMap(){const pr=Sek1.profil()||'startfreigabe',fest=Sek1.profilFest(
    <div class="card"><h3>Profil: ${PROFN[pr]}</h3>${fest?'<p class="small">Von deiner Lehrkraft festgelegt.</p>':`<div class="topic">${Sek1.PROFILE.map(k=>`<button type="button" data-prof="${k}" class="${pr===k?'on':''}">${PROFN[k]}</button>`).join('')}</div><p class="small" style="margin:8px 0 0">Bestimmt nur, welche Missionen empfohlen werden.</p>`}</div>
    <details class="card"><summary>Übungsstationen: Zuordnungen, Werkbank, Mine</summary>${STATIONS.filter(s=>!s.mis&&!s.nomap).map(row).join('')}</details>
    <details class="card"><summary>Steuerung</summary>${TOUCH?CTRLT:CTRL}</details>
-   <div class="card"><h3>Spielstand</h3><p class="small">Wird automatisch auf diesem Gerät gespeichert. „Von vorne beginnen“ löscht nur den Blockwelt-Stand auf diesem Gerät (Bauten, Inventar, Missionen) und startet mit der Einführung. Der gemeinsame Sek-1-Spielstand bleibt.</p><button class="btn ghost" type="button" id="xnew">Spiel von vorne beginnen</button></div>`);
+   <div class="card"><h3>Spielstand</h3><p class="small">Wird automatisch auf diesem Gerät gespeichert. „Von vorne beginnen“ löscht nur den Blockwelt-Stand auf diesem Gerät (Bauten, Inventar, Missionen) und startet mit der Einführung. Der gemeinsame Spielstand bleibt.</p><button class="btn ghost" type="button" id="xnew">Spiel von vorne beginnen</button></div>`);
   const pn=$('#panel');$('#xm').onclick=openMissions;$('#xb').onclick=()=>openBau();$('#xw').onclick=()=>{closeOv(false);ovOpen=false;setTimeout(()=>openBlitz('taste',null),30)};$('#xi').onclick=()=>openIntro(false);$('#xc').onclick=()=>openCode();$('#xg').onclick=openGarderobe;$('#xk').onclick=openKoop;$('#xr').onclick=()=>openRiddle(false);$('#xo').onclick=openOpt;$('#xl').onclick=openLehrer;
   pn.querySelectorAll('[data-prof]').forEach(b=>b.onclick=()=>{Sek1.setzeProfil(b.dataset.prof);openMap()});
   pn.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>travel(STATIONS.find(x=>x.id===b.dataset.go)));pn.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openStation(b.dataset.open));
   $('#xnew').onclick=()=>{const b=$('#xnew');if(!b.dataset.sure){b.dataset.sure='1';b.textContent='Wirklich? Bauten und Inventar gehen verloren – nochmal klicken';return}wipeLocal()}}
 const CTRLT=`<div class="keys"><span>🕹 links</span><span>laufen (ganz nach vorn drücken: sprinten)</span><span>👆 wischen</span><span>umschauen</span><span>⤒</span><span>springen, schwimmen, am Seil klettern</span><span>⛏</span><span>halten: Block abbauen · mit Messband: Punkt setzen</span><span>▣</span><span>Block setzen</span><span>✋</span><span>Aktion: mit Leuten reden, Station öffnen</span><span>📏</span><span>Messband an/aus</span><span>Leiste unten</span><span>Block wählen (antippen)</span><span>🕊 / 👁</span><span>Fliegen an/aus · Außenansicht</span><span>Zombie im Visier</span><span>Ergebnis seiner Rechnung auf dem Ziffernfeld tippen, 👊 = Schlag (nur richtig gerechnet wirkt er)</span><span>☰ Menü</span><span>🧱 Bauaufträge · ⚡ Aufwärmrunde für Schlagkraft</span></div>`;
 function openStart(){const has=IDX.cur&&readProfile(IDX.cur);let old=false;try{old=!!localStorage.getItem('blockwelt2-index')}catch(e){}
-  openOv(`<p class="eb">Sek 1 · Mathe-Welten</p><h1>Blockwelt</h1><h3 style="margin:6px 0 12px">Bauen und Messen</h3>
+  openOv(`<p class="eb">Schichtwechsel</p><h1>Blockwelt</h1><h3 style="margin:6px 0 12px">Bauen und Messen</h3>
   <p>Eine große Würfelwelt zum Erkunden, Abbauen und Bauen. In den Missionen formt deine Rechnung die Welt: Was du ausrechnest, wird genau so gebaut – ob es hält, siehst du dann selbst.</p>
   <div class="row"><button class="btn" id="sgo" type="button">${has?'Weiterspielen':'Neues Spiel beginnen'}</button><button class="btn ghost" id="sopt" type="button">Einstellungen</button></div>
   ${Sek1.speicherOk()?'':'<p class="fb show bad">Dieser Browser erlaubt hier kein Speichern. Du kannst spielen, aber der Stand geht beim Schließen verloren – notiere dir am Ende den Spielstand-Code (Menü).</p>'}
@@ -3110,6 +3125,50 @@ function boot0(){const t0=performance.now();mkTiles();mkAtlas();genWorld();drawH
 $('#loadmsg').innerHTML='<b>Welt wird erzeugt …</b> (dauert ein paar Sekunden)';
 requestAnimationFrame(()=>setTimeout(boot,40));setTimeout(boot,1500);
 }
+</script>
+<style>#rcBtn{transform:translateY(calc(0px - var(--klh,0px)))}</style><script>
+// KNOPFLEISTE 1.0 · Knöpfe, die in einem rollenden Fenster unter dem Rand liegen, stehen zusätzlich fest an dessen unterem Rand.
+// Der Inhalt bleibt unverändert, ein Druck in der Leiste drückt den echten Knopf und rollt zu ihm hin. Passt nicht alles hinein, zeigt „↓ mehr“ an, dass unten noch etwas zur Auswahl steht.
+// KNOPFLEISTE({kasten:'#panel', knopf:'.btn', ohne:'.liste .btn', erst:'.btn:not(.ghost)', max:3})   kasten 'seite' = die ganze Seite rollt
+function KNOPFLEISTE(o) {
+  const seite = o.kasten === 'seite', W = document.scrollingElement || document.documentElement, L = document.createElement('div'), P = document.createElement('button'), warte = setTimeout;
+  L.className = 'knopfleiste'; L.setAttribute('aria-hidden', 'true'); L.style.cssText = 'position:fixed;display:none;box-sizing:border-box;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 14px;z-index:' + (o.z || 9000) + ';box-shadow:0 -7px 14px -8px rgba(0,0,0,.45)';
+  P.type = 'button'; P.tabIndex = -1; P.setAttribute('aria-hidden', 'true'); P.className = 'knopfleiste-mehr'; P.textContent = '↓ mehr';
+  P.style.cssText = 'position:fixed;display:none;z-index:' + ((o.z || 9000) + 1) + ';min-height:36px;padding:4px 14px;border:0;border-radius:18px;background:#14202b;color:#fff;font:700 14px/1.2 system-ui,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.4);cursor:pointer';
+  const da = e => e.checkVisibility ? e.checkVisibility({ opacityProperty: true, visibilityProperty: true }) : e.getClientRects().length > 0;
+  const kasten = () => seite ? W : [...document.querySelectorAll(o.kasten)].filter(k => da(k) && k.clientHeight > 60).pop();
+  const flaeche = k => { const r = seite ? { left: 0, top: 0, right: W.clientWidth, bottom: innerHeight } : k.getBoundingClientRect(); return { l: Math.max(0, r.left), t: Math.max(0, r.top), r: Math.min(innerWidth, r.right), b: Math.min(innerHeight, r.bottom) } };
+  const quer = q => { for (; q && q !== document.body; q = q.parentElement) if (getComputedStyle(q).position === 'fixed') { const r = q.getBoundingClientRect(); if (r.width * r.height > innerWidth * innerHeight * .4) return true } return false }, passt = (e, w, t) => typeof w === 'function' ? w(e, t) : e.matches(w), GEFAHR = /von vorne? |lösch|zurücksetzen|verlassen|Wirklich/i;
+  const wort = e => (e.innerText || e.value || '').trim().replace(/\s+/g, ' ');
+  const klebt = (e, k, w = /sticky|fixed/) => { for (let q = e; q && q !== k; q = q.parentElement) if (w.test(getComputedStyle(q).position)) return true; return false };
+  let stand = '', K = null, echt = [];
+  const aus = () => { if (stand) { stand = ''; L.style.display = P.style.display = 'none'; document.documentElement.style.setProperty('--klh', '0px'); echt.forEach(e => e.removeAttribute('data-kl')); echt = [] } };
+  function schau() {
+    const k = kasten(); if (!k || k.scrollHeight <= k.clientHeight + 4 || !seite && !/auto|scroll/.test(getComputedStyle(k).overflowY) || o.aus && document.querySelector(o.aus) && da(document.querySelector(o.aus))) return aus();
+    const F = flaeche(k); let vorn = 0; for (const y of [.25, .5, .7]) { const q = document.elementFromPoint((F.l + F.r) / 2, F.t + (F.b - F.t) * y); if (q && (seite ? !quer(q) : k.contains(q))) vorn++ } if (vorn < 2) return aus();
+    const alle = [...k.querySelectorAll('button,a[href],select,input:not([type=hidden]),summary,[role=button],[role=radio]')].filter(e => e !== P && !L.contains(e) && !e.closest('[data-rollt]') && da(e) && e.getBoundingClientRect().height > 3);
+    const unten = e => { const r = e.getBoundingClientRect(); return r.top + Math.min(r.height, 48) * .7 > F.b }, fest = alle.some(e => { const r = e.getBoundingClientRect(); return r.bottom <= F.b + 2 && r.bottom > F.b - 90 && klebt(e, k, /sticky/) });
+    const tief = alle.filter(e => unten(e) && !klebt(e, k)), zahl = {}; for (const e of alle) { const w = wort(e); zahl[w] = (zahl[w] || 0) + 1 }
+    let B = fest ? [] : tief.filter(e => passt(e, o.knopf, tief) && !(o.ohne && e.matches(o.ohne)) && zahl[wort(e)] < 3 && wort(e) && !GEFAHR.test(wort(e))); const erst = B.filter(e => !e.disabled && passt(e, o.erst || o.knopf, tief));
+    B = [...new Set([...erst, ...B.filter(e => !e.disabled)])].slice(0, o.max || 3).sort((a, b) => a.compareDocumentPosition(b) & 4 ? -1 : 1);
+    const mehr = tief.some(e => !B.includes(e) && !e.disabled && e.tagName !== 'SUMMARY'), S = [F.l, F.r, F.b, mehr, fest, ...B.map(wort)].join('|'); if (S === stand && k === K && B.every((e, i) => e === echt[i])) return;
+    stand = S; K = k; echt.forEach(e => e.removeAttribute('data-kl')); echt = B; if (!L.isConnected) document.body.append(L, P);
+    L.textContent = ''; for (const e of B) {
+      const c = getComputedStyle(e), n = document.createElement('button'); n.type = 'button'; n.tabIndex = -1; n.innerHTML = e.innerHTML; n.querySelectorAll('[id]').forEach(q => q.removeAttribute('id')); n.title = wort(e);
+      for (const s of ['color', 'backgroundColor', 'backgroundImage', 'border', 'borderRadius', 'fontFamily', 'fontWeight', 'textShadow', 'boxShadow', 'letterSpacing', 'textTransform']) n.style[s] = c[s];
+      n.style.cssText += ';font-size:' + Math.min(17, Math.max(14, parseFloat(c.fontSize))) + 'px;line-height:1.2;min-height:44px;padding:6px 14px;margin:0;cursor:pointer;flex:0 1 auto;max-width:100%;min-width:0;overflow:hidden;text-overflow:ellipsis;opacity:1'; if (innerHeight < 420) n.style.whiteSpace = 'nowrap';
+      n.onclick = v => { v.stopPropagation(); const s = k.scrollTop; e.click(); warte(() => { if (e.isConnected && da(e) && k.scrollTop === s && da(k)) e.scrollIntoView({ block: 'center' }); schau() }, 90) }; e.setAttribute('data-kl', '1'); L.append(n);
+    }
+    let g = 'transparent'; for (let q = seite ? document.body : k; q && /rgba\(0, 0, 0, 0\)|transparent/.test(g); q = q.parentElement) g = getComputedStyle(q).backgroundColor; if (/rgba\(0, 0, 0, 0\)|transparent/.test(g)) g = '#fff';
+    Object.assign(L.style, { display: B.length ? 'flex' : 'none', left: F.l + 'px', width: Math.round(F.r - F.l) + 'px', bottom: innerHeight - F.b + 'px', background: o.grund || g, flexWrap: innerHeight < 420 ? 'nowrap' : 'wrap', paddingRight: mehr ? '104px' : '14px', borderRadius: seite ? '0' : '0 0 ' + getComputedStyle(k).borderBottomRightRadius + ' ' + getComputedStyle(k).borderBottomLeftRadius });
+    const h = B.length ? L.offsetHeight : 0; document.documentElement.style.setProperty('--klh', h + 'px');
+    if (mehr) { P.style.display = 'block'; const w = P.offsetWidth; Object.assign(P.style, { left: (B.length || fest ? F.r - 16 - w : (F.l + F.r - w) / 2) + 'px', bottom: innerHeight - F.b + (h ? Math.max(4, (h - 36) / 2) : fest ? 74 : 8) + 'px' }) } else P.style.display = 'none';
+  }
+  L.onmousedown = P.onmousedown = v => v.preventDefault();
+  P.onclick = v => { v.stopPropagation(); if (K) { K.scrollBy({ top: Math.max(120, (seite ? innerHeight : K.clientHeight) * .6), behavior: 'smooth' }); warte(schau, 350) } };
+  (window.__KL = window.__KL || []).push(schau); setInterval(schau, 200); addEventListener('resize', schau); addEventListener('click', () => warte(schau, 30), true); document.addEventListener('scroll', schau, true); warte(schau, 60); return { schau, aus };
+}
+KNOPFLEISTE({kasten:'#panel',knopf:'.btn',erst:'.btn:not(.ghost)',ohne:'#pinb,#cm,#cs,#gv,[data-ko],[data-kt]',max:3});
 </script>
 </body>
 </html>

@@ -91,7 +91,7 @@ const $ = i => document.getElementById(i);
 // heim: Von dort ist man losgefahren. Ohne gültiges „von“ (Kachel, QR-Code) führt der Rückweg wie immer ins Studio.
 const heim = spiel && (spiel.von || []).includes(angabe.get('von')) ? eintrag(angabe.get('von')) : null;
 const adresse = (ziel, von) => 'spiel.html?s=' + ziel.id + (von ? '&von=' + von : '');
-const heimweg = heim ? adresse(heim, (heim.von || [])[0]) + '#rueck=' + spiel.id : spiel && spiel.versteckt ? './?alle' : './';
+const heimweg = heim ? adresse(heim, angabe.get('ab') === 'studio' ? '' : (heim.von || [])[0]) + '#rueck=' + spiel.id : spiel && spiel.versteckt ? './?alle' : './';
 // Woher man gerade zurückkommt. Das Spiel erfährt es über #rueck=… in seiner Adresse; mit ?… müsste der Browser die ganze Datei neu holen.
 let rueck = (/^#rueck=(\w+)$/.exec(location.hash) || [])[1]; if (!spiel || !reiseziele(spiel.id).some(z => z.id === rueck)) rueck = '';
 // Mathe-Zettel aus dem Betrieb (&zettel=stufe.anlass,…): Text für das Schulgelände, es prüft ihn und leert ihn wieder. Aus der Adresse heraus, damit er beim Neuladen nicht noch einmal ankommt.
@@ -104,10 +104,10 @@ if (zettel !== null || figur !== null || /^#rueck=/.test(location.hash)) history
 if (spiel) {
   const ziele = reiseziele(spiel.id);
   if (ziele.length) window.SEK1_ZIELE = {
-    v: 1, liste: Object.fromEntries(ziele.map(s => [s.id, { name: s.name, thema: s.thema }])),
+    v: 1, liste: Object.fromEntries(ziele.map(s => [s.id, { name: s.name, thema: s.thema, weiter: reiseziele(s.id).map(z => z.id) }])),
     oeffne(k, nr) { // nr: Figurnummer 1 bis 6, reist nur zu fremden Seiten mit
       const z = ziele.find(s => s.id === k); if (!z) return false;
-      if (!z.adresse) location.assign(adresse(z, spiel.id));
+      if (!z.adresse) location.assign(adresse(z, spiel.id) + (spiel.von && !heim ? '&ab=studio' : ''));
       else { const u = new URL(z.adresse, location.href); if (/^[1-6]$/.test(nr)) u.searchParams.set('figur', nr); location.assign(u) }
       return true;
     },
@@ -121,7 +121,7 @@ function lade() {
   gespielt = false;
   buehne.querySelectorAll('iframe').forEach(f => f.remove());
   const f = document.createElement('iframe'), h = $('hinweis');
-  if (ersterStart && spiel.reise && (heim || rueck)) { h.className = 'reise'; h.innerHTML = '<span aria-hidden="true"></span><div></div>'; h.firstChild.textContent = spiel.reise.bild; h.lastChild.textContent = spiel.reise.text }
+  if (ersterStart && spiel.reise && (heim || rueck)) { h.className = 'reise'; h.innerHTML = '<span aria-hidden="true"></span><div></div>'; const r = rueck && spiel.rueckreise || spiel.reise; h.firstChild.textContent = r.bild; h.lastChild.textContent = r.text }
   f.title = spiel.name; f.allow = 'accelerometer; gyroscope; gamepad; fullscreen; autoplay';
   clearTimeout(uhr); uhr = setTimeout(() => melde('Das Spiel lädt ungewöhnlich lange.', 'Vielleicht ist das WLAN gerade langsam. Du kannst noch warten oder neu laden.'), 15000);
   f.onload = () => {
@@ -233,8 +233,17 @@ if (spiel) {
       frage('Zurück ins Menü?', 'Die laufende Runde endet dann.', 'Zum Menü', weiter => { if (weiter) weiter(); rahmen.contentWindow[spiel.menue.ruf].menu(); rahmen.contentWindow.focus() });
     };
   }
+  // ---------- Vollbild: Der Knopf liegt in der Leiste, also außerhalb des Spiels, und bleibt darum auch über Dialogen und Rätselfenstern frei
   const voll = document.getElementById('voll');
-  if (document.fullscreenEnabled) { voll.hidden = false; voll.onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen() }
+  const zeigeVoll = (zeichen, wort) => { voll.hidden = false; voll.firstChild.data = zeichen; voll.querySelector('.lang').textContent = voll.title = wort; voll.setAttribute('aria-label', wort) };
+  if (document.fullscreenEnabled) {
+    const stand = () => document.fullscreenElement ? zeigeVoll('✕', 'Vollbild aus') : zeigeVoll('⛶', 'Vollbild');
+    voll.onmousedown = e => e.preventDefault(); // Die Tastatur bleibt beim Spiel, sonst schaltet die Leertaste das Vollbild wieder aus
+    voll.onclick = () => { const p = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); if (p) p.catch(() => { }) };
+    document.addEventListener('fullscreenchange', stand); stand();
+  } else if (window !== window.top) { // Als kleines Bild in einer anderen Seite, die kein Vollbild erlaubt (Lernplattform): eigener Tab
+    zeigeVoll('↗', 'Groß öffnen'); voll.onclick = () => window.open(location.href, '_blank', 'noopener');
+  }
   if (abgestuerzt()) { merke(false); melde('Das Spiel ist eben abgebrochen.', 'Wahrscheinlich hatte das Gerät nicht genug Speicher. Schließe andere Tabs und versuch es noch einmal. Sag deiner Lehrkraft Bescheid, bei welchem Spiel das passiert ist.', 'Noch einmal versuchen') } else lade();
 } else {
   document.getElementById('neu').hidden = true;
