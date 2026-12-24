@@ -9,6 +9,7 @@ window.STAND = {
  "studio/go.html": "e172a3f4f5",
  "studio/g2048.html": "6f9945a407",
  "studio/nonogramm.html": "d1e84c5ffd",
+ "studio/tagesraetsel.html": "8e3c7ea9c8",
  "studio/gang.html": "e5cd06b174",
  "studio/escape.html": "62bacf9d7b",
  "studio/parabel.html": "ab5b97b0e6",
