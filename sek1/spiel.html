@@ -14,6 +14,7 @@ header{flex:0 0 auto;display:flex;align-items:center;gap:8px;background:var(--ba
 header a,header button{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 10px;border:1px solid #35495a;border-radius:8px;background:#1b2e3c;color:var(--text);font:inherit;text-decoration:none;cursor:pointer;white-space:nowrap}
 header a:hover,header button:hover{border-color:var(--accent)}
 header a:focus-visible,header button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+#sichern.jetzt{border-color:var(--accent);color:var(--accent)}
 #zurueck.beta{background:var(--accent);border-color:var(--accent);color:#1d1503;font-weight:650}
 #zurueck.beta:hover,#zurueck.beta:focus-visible{border-color:var(--text);outline-color:var(--text)}
 #titel{flex:1 1 auto;min-width:0;text-align:center;font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -38,6 +39,10 @@ dialog button:focus-visible,.panne button:focus-visible{outline:2px solid var(--
 @keyframes reise{0%{transform:translateX(-60vw)}100%{transform:translateX(60vw)}}
 @media (prefers-reduced-motion:reduce){#hinweis.reise span{animation:none}}
 @media (max-width:520px){.lang{display:none}}
+/* Finger statt Maus: langes Drücken beim Steuern markiert nichts und öffnet kein Menü */
+@media (pointer:coarse){html{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;-webkit-text-size-adjust:100%}}
+/* Handy quer: Das Spiel hat die Knöpfe der Leiste in sein eigenes Menü übernommen (SEK1_LEISTE) */
+@media (pointer:coarse) and (orientation:landscape) and (max-height:480px){body.knapp header{display:none}}
 </style>
 </head>
 <body>
@@ -45,6 +50,7 @@ dialog button:focus-visible,.panne button:focus-visible{outline:2px solid var(--
 <a href="./" id="zurueck">← Zum Studio</a>
 <button type="button" id="menue" hidden>☰ Menü</button>
 <div id="titel"></div>
+<button type="button" id="sichern" title="Spielstand als Datei speichern oder laden" aria-label="Spielstand speichern oder laden">💾<span class="lang">Spielstand</span></button>
 <button type="button" id="neu" title="Spiel neu laden" aria-label="Spiel neu laden">↻<span class="lang">Neu laden</span></button>
 <button type="button" id="voll" title="Vollbild" aria-label="Vollbild" hidden>⛶<span class="lang">Vollbild</span></button>
 </header>
@@ -79,6 +85,7 @@ dialog button:focus-visible,.panne button:focus-visible{outline:2px solid var(--
 // Immer frisch laden: Mit einer alten Liste aus dem Zwischenspeicher fehlen neue Spiele
 document.write('<script src="studio/liste.js?' + Date.now() + '"><\/script>');
 document.write('<script src="studio/stand.js?' + Date.now() + '"><\/script>');
+document.write('<script src="studio/speicher.js?' + Date.now() + '"><\/script>');
 </script>
 <script>
 const angabe = new URLSearchParams(location.search), id = angabe.get('s');
@@ -118,7 +125,7 @@ if (spiel) {
 const kapitel = (/^[a-z]+$/.exec(angabe.get('kapitel') || '') || [''])[0];
 let ersterStart = true, rahmen = null, uhr = 0, gespielt = false; // gespielt: Im Spiel wurde schon getippt oder eine Taste gedrückt
 function lade() {
-  gespielt = false;
+  gespielt = false; document.body.classList.remove('knapp');
   buehne.querySelectorAll('iframe').forEach(f => f.remove());
   const f = document.createElement('iframe'), h = $('hinweis');
   if (ersterStart && spiel.reise && (heim || rueck)) { h.className = 'reise'; h.innerHTML = '<span aria-hidden="true"></span><div></div>'; const r = rueck && spiel.rueckreise || spiel.reise; h.firstChild.textContent = r.bild; h.lastChild.textContent = r.text }
@@ -172,6 +179,24 @@ function belausche(f) {
   d.addEventListener('pointerlockchange', () => { $('titel').textContent = d.pointerLockElement ? 'Raus? Esc-Taste drücken' : spiel.name; $('titel').classList.toggle('esc', !!d.pointerLockElement) });
 }
 
+// ---------- Handy drehen: iPhone-Browser außer Safari melden dem Spiel beim Drehen noch die alte Größe und danach nichts mehr (WebKit-Fehler 267545).
+// Das Bild blieb dann hochkant und wurde in die Breite gezogen. Darum sagen wir dem Spiel nach dem Drehen noch viermal Bescheid. Gilt für alle Spiele, am PC nie.
+if (window.ResizeObserver && matchMedia('(pointer:coarse)').matches) {
+  let uhren = [], erst = true;
+  new ResizeObserver(() => {
+    if (erst) return erst = false;
+    uhren.forEach(clearTimeout);
+    uhren = [80, 400, 1100, 2500].map(ms => setTimeout(() => { try { const w = rahmen.contentWindow; w.dispatchEvent(new w.Event('resize')) } catch (e) { } }, ms));
+  }).observe(buehne);
+}
+// Das Schulgelände ruft knapp(true), sobald man läuft: Am Handy quer verschwindet dann die Leiste, und ihre Knöpfe stehen im Menü ☰ des Spiels.
+window.SEK1_LEISTE = {
+  knapp: an => document.body.classList.toggle('knapp', an && !document.fullscreenEnabled), // Wo es Vollbild gibt, bleibt die Leiste: Der Vollbild-Knopf muss jederzeit erreichbar sein (Hannes 23.12.)
+  zu: () => getComputedStyle(document.querySelector('header')).display === 'none',
+  sichern: () => !!SEK1_SPEICHER.faellig(),
+  raus: () => raus(), neu: () => $('neu').onclick(),
+};
+
 // ---------- Rückwege: Ein versehentlicher Tipp darf nichts kosten, darum hält das Spiel an und die Leiste fragt nach
 const sichtbar = auswahl => [...rahmen.contentDocument.querySelectorAll(auswahl)].find(e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 });
 // Läuft gerade eine Runde? (Felder pause und menue: siehe studio/liste.js)
@@ -181,6 +206,7 @@ function rundeLaeuft() {
     return !!(spiel.menue && rahmen.contentWindow[spiel.menue.ruf]) && !sichtbar(spiel.menue.ausser);
   } catch (e) { return false }
 }
+let raus = () => { };
 const zuEnde = () => { try { return rahmen.contentDocument.body.dataset.fertig === '1' } catch (e) { return false } };
 // Manche Spiele halten von selbst an, sobald man in die Leiste tippt (Querpass). Darum merken, ob beim Antippen noch gespielt wurde.
 let liefEben = false;
@@ -206,6 +232,11 @@ function frage(titel, text, ja, tun) {
   $('frage').onclose = () => { if (gehen) return tun(weiter); weiter(); rahmen.contentWindow.focus() }; // auch bei Esc
   $('frage').showModal();
 }
+// ---------- Spielstand als Datei (studio/speicher.js). Das Spiel hält an, solange das Fenster offen ist. Das Menü im Schulgelände öffnet dasselbe Fenster über parent.SEK1_SPEICHER.
+SEK1_SPEICHER.halt = () => { let w = null; try { if (rahmen) w = anhalten() } catch (e) { } return () => { zeigeSichern(); if (w) w(); if (rahmen) rahmen.contentWindow.focus() } };
+$('sichern').onclick = () => SEK1_SPEICHER.oeffne();
+const zeigeSichern = () => { const j = SEK1_SPEICHER.faellig(); $('sichern').className = j ? 'jetzt' : ''; $('sichern').querySelector('.lang').textContent = j ? 'Jetzt sichern?' : 'Spielstand' };
+zeigeSichern(); setInterval(zeigeSichern, 60000);
 const GESPEICHERT = 'Eine laufende Runde endet. Was schon gespeichert ist, bleibt auf diesem Gerät.';
 const zeigeTutoren = () => { if (!spiel) return; $('titel').textContent = '✓ KI-Tutoren bereit'; setTimeout(() => { if (!$('titel').classList.contains('esc')) $('titel').textContent = spiel.name }, 6000) };
 if (spiel) {
@@ -221,7 +252,9 @@ if (spiel) {
     // Nicht noch einmal fragen, wenn das Spiel selbst den Verweis auslöst (z. B. „Zurück zur Schule“ auf dem Mond)
     // Steht das Spiel auf seiner Endtafel (body data-fertig="1"), geht nichts mehr verloren
     if (!gespielt || zuEnde() || !e.isTrusted || e.ctrlKey || e.metaKey || e.shiftKey) return;
-    e.preventDefault();
+    e.preventDefault(); raus();
+  };
+  raus = () => {
     if (beta) frage('Zu allen Missionen?', 'Auf der Beta-Test-Seite kannst du jede Mission sofort starten. Dein Spielstand bleibt gespeichert, und über „Zum Schulgelände“ kommst du wieder hierher.', 'Alle Missionen', () => location.assign($('zurueck').href));
     else frage('Spiel verlassen?', GESPEICHERT, heim ? heim.ruck : 'Zum Studio', () => location.assign($('zurueck').href));
   };

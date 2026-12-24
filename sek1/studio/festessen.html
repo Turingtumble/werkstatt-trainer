@@ -40,6 +40,13 @@
 /* Vierfeldertafel und Brüche */
 .vier{border-collapse:separate;border-spacing:4px;width:100%;table-layout:fixed}.vier th{font:650 15px/1.15 system-ui,sans-serif;color:#f4f1ea;padding:2px;text-align:center;overflow-wrap:anywhere}.vier td{height:48px;border-radius:9px;background:#fffdf0;color:#22303a;text-align:center;font:700 20px ui-monospace,Menlo,Consolas,monospace;padding:0}.vier td.leer{background:#ffffff26}.vier td.sum{background:#e4ebef}.vier td.neu{background:#cfe8c6}.vier td.frag{background:#ffb84d;font-size:24px}.vier td button{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;border-radius:9px;padding:0 4px;background:#c9d8bd;color:#16240f;font:inherit;overflow:hidden;white-space:nowrap}.vier td button.an{background:#eef6e6;box-shadow:inset 0 0 0 3px #ffb84d}.vier td button.rot{background:#e8c9b4}.vier td button .lang{font-size:14px}.vier td button.wo{background:#efe6cf;color:#22303a;font-weight:750;display:block}.vier td button span{text-align:center}
 .zettel .bruch{font-size:.88em;line-height:1.1;margin:0 1px}.fz.spalte{grid-template-columns:1fr!important}
+
+/* Rückmeldung für die Pult-Spiele (Freiwurf, Festessen, Rampe, Drehmaschine): dort setzt rede(t,'gut') oder rede(t,'weh') schon die Klasse. Ans Ende von stil.css hängen.
+   Nur für echte Antworten 'gut' und 'weh' benutzen. Alles andere bekommt keine Klasse, sonst steht „Richtig!“ an der falschen Stelle. */
+#rede.gut{background:#e5f5ea;box-shadow:inset 0 0 0 4px #1c7c3e,0 3px 12px #0005}#rede.weh{background:#fde7e3;box-shadow:inset 0 0 0 4px #b3261e,0 3px 12px #0005}
+#rede.gut::before,#rede.weh::before{display:table;margin:0 auto 5px;padding:3px 14px;border-radius:99px;color:#fff;font-weight:800;font-size:19px;line-height:1.25}
+#rede.gut::before{content:'✓ Richtig!';background:#1c7c3e}#rede.weh::before{content:'✗ Noch nicht';background:#b3261e}
+.karten button.rmx{background:#fbe3df;color:#7a2a20;box-shadow:inset 0 0 0 2px #b3261e}.karten button.rmx::before{content:'✗ ';font-weight:800;color:#b3261e}
 </style>
 </head>
 <body>
@@ -138,7 +145,8 @@ const TOUCH = matchMedia('(pointer:coarse)').matches, RUHIG = matchMedia('(prefe
 const f = x => { const a = Math.abs(x); return (a >= 1000 ? Math.round(x).toLocaleString('de-DE', { useGrouping: a >= 9999.5 }) : x.toLocaleString('de-DE', { maximumSignificantDigits: 4, useGrouping: false })).replace('-', '−') };
 const GRAD = Math.PI / 180;
 // w = Nummer des Zahlensatzes, weiter = nächster Schritt (0–5), sauber[i] = Schritt ohne Fehlversuch, fertig = Mission geschafft, best = meiste Schritte ohne Fehlversuch, serie = beste Serie beim Üben, tipp = geschätzte Liter Eis, gross = große Eiskugel gewählt
-const S0 = () => ({ v: 1, weiter: 0, sauber: [], fertig: 0, best: 0, serie: 0, stumm: 0, w: 0, tipp: 0, gross: 0 });
+// kennt = Geschichte am Anfang schon gehört, dann geht „Von vorn“ gleich los
+const S0 = () => ({ v: 1, weiter: 0, sauber: [], fertig: 0, kennt: 0, best: 0, serie: 0, stumm: 0, w: 0, tipp: 0, gross: 0 });
 let S = S0(); try { const s = JSON.parse(localStorage.getItem(SKEY)); if (s && s.v === 1) S = Object.assign(S, s, { weiter: clamp(s.weiter | 0, 0, 5), sauber: Array.isArray(s.sauber) ? s.sauber : [] }) } catch (e) { }
 const sichern = () => { try { localStorage.setItem(SKEY, JSON.stringify(S)) } catch (e) { } };
 // Nachricht an das Schulgelände: { festessen: 1, typ: 'fertig' | 'zurueck' }
@@ -332,18 +340,22 @@ const PULT = $('pult'), pult = (...el) => { PULT.replaceChildren(...el.filter(Bo
 const leiste = (text, tipp, vor) => bau(`<div class="knopf">${tipp ? '<button class="tipp">Tipp</button>' : ''}${vor ? '<button class="tipp vor">Vorrechnen</button>' : ''}<button class="haupt">${text}</button></div>`), haupt = l => l.querySelector('.haupt');
 const wahl = l => l[Math.random() * l.length | 0], misch = l => l.map(x => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map(x => x[1]), r2 = x => f(Math.round(x * 100) / 100);
 const punkte = i => $('punkte').innerHTML = [0, 1, 2, 3, 4].map(k => `<i class="${k < i ? 'da' : k === i ? 'jetzt' : ''}"></i>`).join('');
-const sag = (t, art, geste) => { rede(t, art); KO.geste = geste === undefined ? 'rede' : geste; if (KO.geste === 'rede') warte(1.6).then(() => { if (KO.geste === 'rede') KO.geste = '' }) };
+// GEZEIGT: Die Lösung wurde vorgerechnet, dann gibt es Lob ohne „Richtig!“. Bei 'gut' und 'weh' setzt stil.css Zeichen und Wort dazu, also nur nach echten Antworten benutzen.
+let GEZEIGT = 0, LETZT = null;
+const sag = (t, art, geste) => { rede(t, art === 'gut' && GEZEIGT ? '' : art); KO.geste = geste === undefined ? 'rede' : geste; if (KO.geste === 'rede') warte(1.6).then(() => { if (KO.geste === 'rede') KO.geste = '' }) };
 const weiter = async (t = 'Weiter') => { const l = leiste(t); pult(...[...PULT.children].filter(e => !e.matches('.knopf,.karten,.felder,.regler')), l); await druck(haupt(l)); pult() };
 const tippen = (l, T) => { let i = 0; const b = l.querySelector('.tipp'); if (b) b.onclick = () => { sag(T[Math.min(i, T.length - 1)], '', 'zeig'); i++; if (T.nach) T.nach(i) } };
 const zettel = (...z) => bau(`<div class="zettel">${z.filter(Boolean).map(x => `<span class="reihe">${x}</span>`).join('')}</div>`), karten = (l, eine) => bau(`<div class="karten${eine ? ' eine' : ''}" style="grid-template-columns:repeat(${l.length},1fr)">${l.map((x, i) => `<button data-i="${i}">${x}</button>`).join('')}</div>`), sperre = () => PULT.querySelectorAll('button,input').forEach(b => b.disabled = true);
-let FEHL = 0; const falsch = () => { FEHL++; TON.pling(220) };
+let FEHL = 0; const falsch = () => { FEHL++; TON.pling(220); if (LETZT) LETZT.nein = 1 };
 const film = async (D, tu) => { const t0 = UHR; while (UHR - t0 < D) { tu((UHR - t0) / D); await warte(0) } tu(1) }, sanft = t => t * t * (3 - 2 * t), nah = (x, soll, d) => Math.abs(x - soll) <= (d || Math.max(.011, Math.abs(soll) * .006)) + 1e-9;
 // Eingabe: Zettel oben, Felder mit Rechner, Tipp und (nach einem Fehler) Vorrechnen. Rückgabe: Zahlen oder null für „Vorrechnen“
 // form(el) ordnet die Felder um, alt = schon richtige Werte { Name: Zahl }
-async function eingabe(kopf, l, tipps, text, vor, form, alt) { const E = felder(l), k = leiste(text || 'Prüfen', true, vor); haupt(k).disabled = true; E.beiTaste = () => haupt(k).disabled = !E.fertig(); tippen(k, tipps); if (form) form(E.el); if (alt) for (const n in alt) E.setz(n, alt[n]); pult(kopf, E.el, k); const v = k.querySelector('.vor'), b = await druck(...[haupt(k), v].filter(Boolean)); if (b === v) return null; const w = E.werte(); sperre(); return w }
+async function eingabe(kopf, l, tipps, text, vor, form, alt) { GEZEIGT = 0; LETZT = null; const E = felder(l), k = leiste(text || 'Prüfen', true, vor); haupt(k).disabled = true; E.beiTaste = () => haupt(k).disabled = !E.fertig(); tippen(k, tipps); if (form) form(E.el); if (alt) for (const n in alt) E.setz(n, alt[n]); pult(kopf, E.el, k); const v = k.querySelector('.vor'), b = await druck(...[haupt(k), v].filter(Boolean)); if (b === v) return null; const w = E.werte(); sperre(); return w }
 // Vorrechnen: Zeile für Zeile, höchstens vier bleiben stehen
-async function vorrechnen(Z) { sag('Ich rechne vor, du schaust auf jeden Schritt.', '', 'zeig'); const da = []; for (const z of Z) { da.push(z); const l = leiste('Weiter'); pult(zettel(...da.slice(-4).map((x, i, a) => i < a.length - 1 ? `<span class="alt">${x}</span>` : x)), l); await druck(haupt(l)) } }
-const frage = async (l, eine) => { const K = karten(l.map(x => x.t), eine), alt = [...PULT.children].filter(e => e.matches('.zettel')); pult(...alt, K); const b = await druck(...K.children); return l[+b.dataset.i] };
+async function vorrechnen(Z) { GEZEIGT = 1; sag('Ich rechne vor, du schaust auf jeden Schritt.', '', 'zeig'); const da = []; for (const z of Z) { da.push(z); const l = leiste('Weiter'); pult(zettel(...da.slice(-4).map((x, i, a) => i < a.length - 1 ? `<span class="alt">${x}</span>` : x)), l); await druck(haupt(l)) } }
+const frage = async (l, eine) => { GEZEIGT = 0; const K = karten(l.map(x => x.t), eine), alt = [...PULT.children].filter(e => e.matches('.zettel')); [...K.children].forEach((b, i) => { if (l[i].nein) b.className = 'rmx' }); pult(...alt, K); const b = await druck(...K.children); return LETZT = l[+b.dataset.i] };
+// Gespräch: [Satz, Antwort, Antwort]. Statt eines Satzes geht eine Liste, dann hängt er von der vorigen Antwort ab. Keine Wertung.
+const plausch = async Z => { let v = 0; for (const [t, ...a] of Z) { sag(typeof t === 'string' ? t : t[v]); v = (await frage(a.map((t, i) => ({ t, i })), 1)).i } LETZT = null; pult() };
 
 // ================= Mission „Das Festessen“: fünf Schritte bis zum vollen Saal =================
 const W = () => SAETZE[S.w] || SAETZE[0], zi = (a, b, s = 1) => a + s * (Math.random() * ((b - a) / s + 1) | 0);
@@ -356,15 +368,23 @@ function aufbau(o = {}) { const w = o.w || W(); schild(''); glas(o.glas || 0); m
 // Was nach Schritt s schon fertig auf der Theke steht
 const fertigBis = s => { const w = W(), l = linsen(w); return { glas: s > 1 ? l.soll : 0, soll: s > 1 ? l.soll : null, topf: topfFuer(suppe(w)), suppe: s > 2 ? suppe(w) : 0, brot: s > 3, eis: s > 4 ? eis(w.d, 5) : 0 } };
 // ---------- Einstieg: Eis schätzen, noch ohne Rechnung ----------
+// Geschichte: Restesuppe und eine nasse Gästeliste, noch ohne Mathe
+async function geschichte() {
+  await plausch([
+    ['Hallo! Ich bin Frau Yilmaz, und du kommst wie gerufen. Heute Abend essen die Gäste aus Chester bei uns.', 'Was gibt es denn?', 'Darf ich probieren?'],
+    [['Suppe, Hotdogs und Eis. Beim letzten Fest blieb so viel übrig, dass es drei Tage lang Restesuppe gab.', 'Nachher! Beim letzten Fest blieb so viel übrig, dass es drei Tage lang Restesuppe gab.'], 'War sie wenigstens gut?', 'Drei Tage?'],
+    [['Am ersten Tag. Heute soll nichts in der Tonne landen. Aber mir ist etwas Dummes passiert.', 'Auch zum Frühstück. Heute soll nichts in der Tonne landen. Aber mir ist etwas Dummes passiert.'], 'Oh nein, was denn?', 'Ist die Suppe weg?'],
+    ['Die Gästeliste ist in die Suppe gefallen, und die Hälfte ist verwischt! Kriegen wir zwei das trotzdem hin?', 'Na klar', 'Schmeckt die Suppe jetzt nach Papier?']]);
+  S.kennt = 1; sichern() }
 async function anfang() {
-  punkte(0); S.w = S.fertig ? zi(0, SAETZE.length - 1) : 0; S.tipp = 0; S.gross = 0; sichern(); const w = W(); aufbau(); stell(-1.6); blick('ganz', true); sag(`Hallo! Heute essen ${w.n} Leute bei uns, auch die Gäste aus Chester. Hilfst du mir beim Planen?`); await weiter('Na klar');
-  EIMERG.visible = false; liter(1); steh(PX.eis - .22); blick('eis'); sag(`${w.d} Gäste wollen eine Kugel Eis, so eine hier. Schätz mal: Wie viele Liter sind das?`);
+  punkte(0); S.w = S.fertig ? zi(0, SAETZE.length - 1) : 0; S.tipp = 0; S.gross = 0; sichern(); const w = W(); aufbau(); stell(-1.6); blick('ganz', true); if (S.kennt || S.fertig) { sag(`Heute essen ${w.n} Leute bei uns, auch die Gäste aus Chester. Hilfst du mir wieder?`); await weiter('Na klar') } else await geschichte();
+  EIMERG.visible = false; liter(1); steh(PX.eis - .22); blick('eis'); sag(`Während die Liste trocknet: ${w.d} Gäste wollen eine Kugel Eis, so eine hier. Rate mal aus dem Bauch: Wie viele Liter sind das?`);
   const r = bau('<div class="regler"><input type="range" min="1" max="40" value="1" aria-label="Geschätzte Liter Eis"><span>1 l</span></div>'), i = r.querySelector('input'), s = r.querySelector('span'), l = leiste('So viel!'); i.oninput = () => { s.textContent = i.value + ' l'; liter(+i.value) }; pult(r, l); await druck(haupt(l)); S.tipp = +i.value; sichern(); pult();
-  sag(`${S.tipp} Liter, ich schreibe es auf. Nachher rechnen wir nach.`, '', 'zeig'); await weiter('Zuerst die Gästeliste') }
+  sag(`${S.tipp} Liter, ich schreibe es auf. Nachher rechnen wir nach.`, '', 'zeig'); await weiter('Jetzt die nasse Gästeliste') }
 // ---------- 1 Vierfeldertafel: einordnen, ausfüllen, Tische decken, Anteil ----------
 async function gaesteliste() {
   const w = W(), T = vier(w), G = { v: w.v, d: w.d, n: w.n }; aufbau(); steh(3.55); blick('saal'); let ok = 0;
-  sag(`${w.o} Gäste essen vegetarisch und wollen keinen Nachtisch. In welches Feld gehört die ${w.o}?`);
+  sag(`Das hier kann ich noch lesen: ${w.o} Gäste essen vegetarisch und wollen keinen Nachtisch. Wohin gehört die ${w.o}?`);
   { const K = {}; for (const n of ['vn', 'vo', 'fn', 'fo']) { K[n] = document.createElement('button'); K[n].className = 'wo'; K[n].dataset.wo = n; K[n].textContent = '?' } pult(tabelle({ ...G, ...K, f: '', k: '' })); while (!ok) { const b = await druck(...Object.values(K)), n = b.dataset.wo; ok = n === 'vo'; if (!ok) { falsch(); b.disabled = true; b.textContent = '✕'; sag({ vn: 'Vegetarisch stimmt. Aber diese Leute wollen keinen Nachtisch.', fo: 'Kein Nachtisch stimmt. Aber diese Leute essen vegetarisch.', fn: 'Dort stehen Leute, die Fleisch und Nachtisch wollen. Schau auf Zeile und Spalte.' }[n], 'weh', 'nein') } } TON.pling(660) }
   const NAM = ['vn', 'fn', 'fo', 'f', 'k'], TI = ['In jeder Zeile und jeder Spalte ergeben zwei Felder zusammen das dritte.', 'Fang dort an, wo zwei von drei Zahlen schon dastehen.', 'Beispiel: 30 gesamt, davon 10 ohne Nachtisch. Dann sind es 20 mit Nachtisch.']; let alt = {}, vr = 0, erst = 1; ok = 0;
   while (!ok) { if (erst) sag('Füll die anderen Felder aus. Danach decken wir die Tische.'); erst = 0; const v = await eingabe(null, NAM.map(n => ({ n, t: '' })), TI, 'Tische decken', vr, el => { const Z = {}; el.querySelectorAll('.fz button').forEach(b => { Z[b.dataset.f] = b; b.setAttribute('aria-label', { vn: 'vegetarisch mit Nachtisch', fn: 'Fleisch mit Nachtisch', fo: 'Fleisch ohne Nachtisch', f: 'mit Fleisch gesamt', k: 'kein Nachtisch gesamt' }[b.dataset.f]) }); el.querySelector('.fz').replaceWith(tabelle({ ...G, ...Z, vo: ['neu', w.o] })) }, alt);
@@ -431,7 +451,7 @@ async function eiskugeln() {
 async function finale() {
   punkte(5); const w = W(), T = vier(w), n = S.sauber.filter(Boolean).length, voll = Math.min(w.d, Math.floor(EIMER * 1000 / kugel(6))), k = S.gross ? voll : w.d, A = [T.vn, T.vo, T.fn, T.fo, w.n]; aufbau(fertigBis(5)); stell(3.45, -.6); blick('saal'); decken(...A, { eis: k }); sag('Alles steht bereit. Machst du die Türen auf?', '', 'zeig'); const l = leiste('Türen auf!'); pult(l); await druck(haupt(l)); pult(); rede(''); TON.pling(392, 523); gaeste(w.n); await warte(2.6);
   blick('nah'); konfetti(); TON.pling(523, 659, 784, 1047); S.fertig = 1; S.best = Math.max(S.best, n); S.weiter = 0; S.sauber = []; sichern(); melde('fertig'); KO.geste = 'jubel'; await warte(1.2);
-  sag(k < w.d ? `Alle sind satt! Nur das Eis war nach ${k} großen Kugeln leer, ${w.d - k} Gäste bekommen einen Apfel.` : `Alle sind satt, jeder hat sein Eis, und nichts landet in der Tonne. ${n === 5 ? 'Und alles auf Anhieb!' : 'Danke!'}`, 'gut', 'jubel'); if (k < w.d) pult(zettel('1 cm breiter, aber fast doppelt so viel Eis:', `6³ : 5³ = 216 : 125 ≈ 1,7`)); await auswahl() }
+  sag(k < w.d ? `Alle sind satt! Nur das Eis war nach ${k} großen Kugeln leer, ${w.d - k} Gäste bekommen einen Apfel.` : `Alle sind satt, jeder hat sein Eis, und nichts landet in der Tonne. ${n === 5 ? 'Und alles auf Anhieb!' : 'Danke!'}`, '', 'jubel'); if (k < w.d) pult(zettel('1 cm breiter, aber fast doppelt so viel Eis:', `6³ : 5³ = 216 : 125 ≈ 1,7`)); await auswahl() }
 async function auswahl() { const m = karten(['Üben', 'Neue Gäste', ...(DRIN ? ['Zur Schule'] : [])]); pult(...[...PULT.children].filter(e => e.matches('.zettel')), m); const b = await druck(...m.children); if (b === m.children[0]) starte('ueben'); else if (b === m.children[1]) starte(0); else { melde('zurueck'); auswahl() } }
 async function wieder() { $('punkte').innerHTML = ''; aufbau(fertigBis(5)); stell(-1.6); blick('ganz', true); sag('Schön, dass du wieder da bist! Üben oder für neue Gäste planen?'); await auswahl() }
 // ---------- Üben: immer neue Zahlen ----------

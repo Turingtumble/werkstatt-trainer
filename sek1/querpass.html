@@ -119,7 +119,7 @@ body.hudEng #knoepfe .tx{display:none}body.hudEng #knoepfe button{min-width:44px
 body.hudTief #hud{top:max(56px,calc(env(safe-area-inset-top) + 50px))}
 @media(max-width:900px){#knoepfe .tx{display:none}#knoepfe button{min-width:44px}}
 @media(max-width:700px){#hud{top:max(56px,calc(env(safe-area-inset-top) + 50px))}#lvlTxt{display:none}body.touch #rad{top:max(104px,calc(env(safe-area-inset-top) + 98px))}body.touch #funk{top:max(104px,calc(env(safe-area-inset-top) + 98px));left:auto;right:max(10px,env(safe-area-inset-right));transform:none;max-width:calc(100% - 210px)}}
-@media(max-width:560px){body.touch #rad{transform:scale(.5);transform-origin:top left;opacity:.85}body.touch #funk{left:max(102px,calc(env(safe-area-inset-left) + 102px));right:max(10px,env(safe-area-inset-right));transform:none;width:auto;max-width:none;font-size:13.5px;line-height:1.3}#score{font-size:15px}#lvlTxt{display:none}/* Handy hochkant: eine Knopfreihe zwischen Spielfeld und Sticks */#tTurbo,#tKick,#tBoost,#tSkill2{width:56px;height:56px;bottom:max(150px,calc(env(safe-area-inset-bottom) + 150px))}body.touch .joy{width:128px;height:128px}#tTurbo{right:max(22px,env(safe-area-inset-right))}#tSkill2{right:max(90px,calc(env(safe-area-inset-right) + 90px))}#tBoost{right:max(158px,calc(env(safe-area-inset-right) + 158px))}#tKick{right:max(226px,calc(env(safe-area-inset-right) + 226px))}}
+@media(max-width:560px){body.touch #funk{top:250px;left:50%;right:auto;transform:translateX(-50%);max-width:92%}#score{font-size:15px}#lvlTxt{display:none}/* Handy hochkant: eine Knopfreihe zwischen Spielfeld und Sticks */#tTurbo,#tKick,#tBoost,#tSkill2{width:60px;height:60px;bottom:max(196px,calc(env(safe-area-inset-bottom) + 196px))}#tTurbo{right:max(22px,env(safe-area-inset-right))}#tSkill2{right:max(90px,calc(env(safe-area-inset-right) + 90px))}#tBoost{right:max(158px,calc(env(safe-area-inset-right) + 158px))}#tKick{right:max(226px,calc(env(safe-area-inset-right) + 226px))}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 @media(max-width:700px) and (max-height:500px){body.touch #funk{right:max(160px,calc(env(safe-area-inset-right) + 160px));max-width:calc(100% - 300px)}}
 /* Sehr flaches Querformat (Handy mit Browserleisten): kleinere Sticks und Knöpfe, Motoranzeige aus */
@@ -368,7 +368,7 @@ function Leistung(o) {
 //  three.js-Welt: X = x, Z = −y, Y = oben.
 // =====================================================================
 const $ = id => document.getElementById(id);
-const FASSUNG = 'querpass-v1.5';
+const FASSUNG = 'querpass-v1.6';
 const SPEICHER = 'sek1-querpass';
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const zahl = (v, n = 0) => (Math.round(v * 10 ** n) / 10 ** n).toString().replace('.', ',').replace('-', '−');
@@ -409,6 +409,8 @@ const melden = d => { try { if (window.parent !== window) window.parent.postMess
 const modulZahl = () => ['visier', 'getriebe', 'akku', 'kicker'].filter(m => ST.module[m]).length;
 
 // ---------------- Feld ----------------
+// Maßstab: Die OmniCarts sind handgroß. 1 Feldeinheit (ein Kästchen auf dem Boden) = 20 cm in echt; gerechnet wird in Feldeinheiten.
+const EINHEIT_M = 0.2;
 const FX = 8, FY = 5, TOR = 1.5, TORT = 1.2, ECKE = 1.0;
 const ROB_A = 0.48, ROB_B = 0.40, ROB_R = 0.56;
 // Bälle: verändern Größe, Rollen, Abprallen, Schuss und wie stark der Ball den Roboter bremst
@@ -742,7 +744,7 @@ renderer.setPixelRatio(PIXEL);
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.outputEncoding = THREE.sRGBEncoding;
 const scene = new THREE.Scene(); scene.background = new THREE.Color(0x2a3440);
-const cam = new THREE.PerspectiveCamera(40, 1, 0.1, 200);
+const cam = new THREE.PerspectiveCamera(40, 1, 0.1, 420);
 scene.add(new THREE.HemisphereLight(0xf2f5f8, 0x5a4a36, 0.8));
 const sonne = new THREE.DirectionalLight(0xffffff, 0.65); sonne.position.set(-5, 18, 7); sonne.castShadow = true;
 sonne.shadow.mapSize.set(1024, 1024); Object.assign(sonne.shadow.camera, { left: -11, right: 11, top: 8, bottom: -8, near: 1, far: 40 });
@@ -767,9 +769,9 @@ function schildTextur(zeilen, b, h, o = {}) {
   const tex = new THREE.CanvasTexture(cv); tex.encoding = THREE.sRGBEncoding; tex.anisotropy = 4; return { tex, cv, g };
 }
 
-// ---------------- Halle ----------------
+// ---------------- Alte Meter-Halle (nur noch für die Seilkamera, die in Metern rechnet) ----------------
 const HALLE = { x: 15, z: 11, h: 7 }; // halbe Länge, halbe Breite, Höhe
-function hallenboden() {
+function hallenbodenAlt() {
   const pxm = 48, w = HALLE.x * 2, h = HALLE.z * 2; const cv = document.createElement('canvas'); cv.width = w * pxm; cv.height = h * pxm;
   const g = cv.getContext('2d'); const X = x => (x + w / 2) * pxm, Y = y => (h / 2 - y) * pxm;
   g.fillStyle = '#c98f52'; g.fillRect(0, 0, cv.width, cv.height);
@@ -797,9 +799,8 @@ function hallenboden() {
   const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshLambertMaterial({ map: tex }));
   m.rotation.x = -Math.PI / 2; m.receiveShadow = true; scene.add(m);
 }
-let TAFEL = null;
-function halle() {
-  hallenboden();
+function halleAlt() {
+  hallenbodenAlt();
   const H = HALLE, wand = 0x8b9aa8, unten = 0x3d6f9e;
   // Außenhülle als geschlossene Kiste ohne Innenteile, die durchscheinen könnten
   kiste(H.x * 2 + 0.6, H.h, 0.3, wand, 0, H.h / 2, -H.z - 0.15); SCHNITT.push(kiste(H.x * 2 + 0.6, H.h, 0.3, wand, 0, H.h / 2, H.z + 0.15));
@@ -819,24 +820,183 @@ function halle() {
   const ban = schildTextur(['ROBOTIK-AG', 'Smart Arena · Training · Liga · Werkstatt'], 1024, 256, { grund: '#ff8a1f', farbe: '#1b1206' });
   const bm = new THREE.Mesh(new THREE.PlaneGeometry(8, 2), new THREE.MeshBasicMaterial({ map: ban.tex })); bm.position.set(-4.5, 3.6, -H.z + 0.12); scene.add(bm);
   // Anzeigetafel
-  TAFEL = schildTextur(['0 : 0', ''], 512, 256, { grund: '#0d1217', farbe: '#ffd08a', rand: '#3a4756' });
   const tm = new THREE.Mesh(new THREE.PlaneGeometry(4, 2), new THREE.MeshBasicMaterial({ map: TAFEL.tex })); tm.position.set(5.5, 3.7, -H.z + 0.12); scene.add(tm);
   // Zuschauerbank mit AG-Leuten
   kiste(10, 0.45, 0.6, 0x7a5432, 0, 0.45, H.z - 1.2, true); kiste(10, 0.1, 0.1, 0x555b63, 0, 0.2, H.z - 1.0);
-  ZUSCHAUER.length = 0;
   const haut = [0xf1c27d, 0xc68642, 0x8d5524, 0xe0ac69, 0xffdbac], shirt = [0x3d7dd8, 0xe5484d, 0x3fbf6f, 0xf2c94c, 0x9b6dff, 0x2b3642];
   for (let i = 0; i < 9; i++) {
     const g = new THREE.Group(); const x = -4.2 + i * 1.05 + (Math.random() - 0.5) * 0.3;
     const k = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.24, 0.62, 10), mat(wahl(shirt))); k.position.y = 0.98; g.add(k);
     const kopf = new THREE.Mesh(new THREE.SphereGeometry(0.15, 12, 10), mat(wahl(haut))); kopf.position.y = 1.43; g.add(kopf);
     const bein = new THREE.Mesh(BOX, mat(0x2b3642)); bein.scale.set(0.32, 0.12, 0.5); bein.position.set(0, 0.72, -0.25); g.add(bein);
-    g.position.set(x, 0, H.z - 1.2); g.rotation.y = Math.PI; scene.add(g); ZUSCHAUER.push({ g, t: Math.random() * 6 });
+    g.position.set(x, 0, H.z - 1.2); g.rotation.y = Math.PI; scene.add(g); ZUSCHAUER.push({ g, t: Math.random() * 6, amp: 1 });
   }
 }
-const ZUSCHAUER = [];
 // Schnittansicht: Steht die Kamera außerhalb der Halle, fallen Decke und vordere Wand weg (sonst sähe man nichts)
 const SCHNITT = [];
-function schnittPruefen() { const innen = cam.position.y < HALLE.h - 0.05 && cam.position.z < HALLE.z - 0.05; for (const m of SCHNITT) m.visible = innen }
+// Welche Halle gerade zu sehen ist: die echte große Sporthalle, nur in der Seilkamera (eigene Fläche #vk) die alte Meter-Halle
+let HALLE_ALT_AN = null; const ALT = [], NEU = [];
+const seilkameraAn = () => { const v = document.getElementById('vk'); return !!(v && !v.classList.contains('hide')) };
+function schnittPruefen() {
+  const alt = seilkameraAn();
+  if (alt !== HALLE_ALT_AN) { HALLE_ALT_AN = alt; for (const m of ALT) m.visible = alt; for (const m of NEU) m.visible = !alt }
+  if (!alt) return;
+  const innen = cam.position.y < HALLE.h - 0.05 && cam.position.z < HALLE.z - 0.05; for (const m of SCHNITT) m.visible = innen;
+}
+// ---------------- Sporthalle in echter Größe ----------------
+// Die Autos sind handgroß: 1 Feldeinheit = 20 cm (Roboter gut 19 cm lang, Feld 3,2 m × 2 m).
+// Das Spiel rechnet weiter in Feldeinheiten; nur die Halle drumherum ist in echten Maßen gebaut (1 m = 5 Einheiten).
+// Halle 30 m × 18 m × 7 m. Das AG-Feld liegt in der Nordosthälfte 2 m vor der Wand, zwischen den Hallenlinien.
+const M = 5, GROSS = { x0: -27, z0: 30, x: 15 * M, z: 9 * M, h: 7 * M };
+const ZUSCHAUER = [];
+let TAFEL = null;
+function holzTextur() {
+  const cv = document.createElement('canvas'); cv.width = cv.height = 512; const g = cv.getContext('2d');
+  g.fillStyle = '#c98f52'; g.fillRect(0, 0, 512, 512);
+  const n = 20, h = 512 / n; // Stäbe 10 cm breit, Kachel 2 m
+  for (let i = 0; i < n; i++) {
+    g.fillStyle = i % 2 ? 'rgba(120,70,25,.10)' : 'rgba(255,230,190,.06)'; g.fillRect(0, i * h, 512, h);
+    for (let k = 0; k < 3; k++) { g.fillStyle = 'rgba(90,50,15,.16)'; g.fillRect(Math.random() * 512, i * h, 2, h) }
+    g.fillStyle = 'rgba(80,45,15,.12)'; g.fillRect(0, i * h, 512, 1);
+  }
+  const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(GROSS.x * 2 / 10, GROSS.z * 2 / 10); t.anisotropy = 8; t.encoding = THREE.sRGBEncoding; return t;
+}
+// Linien liegen knapp über dem Boden; polygonOffset statt großer Abstände, damit auch aus der Ferne nichts flimmert
+const auflage = (map, stufe) => new THREE.MeshLambertMaterial({ map, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -stufe, polygonOffsetUnits: -4 * stufe });
+// Hallenlinien als flache Streifen (bleiben auch ganz nah scharf). Sie laufen bewusst am AG-Feld vorbei.
+function hallenlinien() {
+  const g = new THREE.Group(), L = 0.05 * M, x0 = GROSS.x0, z0 = GROSS.z0, MATL = {};
+  const lm = hex => MATL[hex] || (MATL[hex] = new THREE.MeshLambertMaterial({ color: hex, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4 }));
+  const strich = (ax, ay, bx, by, hex) => { const l = Math.hypot(bx - ax, by - ay), m = new THREE.Mesh(BOX, lm(hex)); m.scale.set(l + L, 0.002, L); m.position.set(x0 + (ax + bx) / 2 * M, 0.003, z0 - (ay + by) / 2 * M); m.rotation.y = Math.atan2(by - ay, bx - ax); m.scale.x = l * M + L; g.add(m) };
+  const rechteck = (xa, ya, xb, yb, hex) => { strich(xa, ya, xb, ya, hex); strich(xb, ya, xb, yb, hex); strich(xb, yb, xa, yb, hex); strich(xa, yb, xa, ya, hex) };
+  const bogen = (cx, cy, r, a0, a1, hex) => { const m = new THREE.Mesh(new THREE.RingGeometry(r * M - L / 2, r * M + L / 2, 64, 1, a0, a1 - a0), lm(hex)); m.rotation.x = -Math.PI / 2; m.position.set(x0 + cx * M, 0.003, z0 - cy * M); g.add(m) };
+  // Basketball 28 m × 15 m: Mittellinie, Mittelkreis, Zonen, Dreierlinie (Bogen mit geraden Enden)
+  const BB = 0x2a63a8; rechteck(-14, -7.5, 14, 7.5, BB); strich(0, -7.5, 0, 7.5, BB); bogen(0, 0, 1.8, 0, Math.PI * 2, BB);
+  for (const s of [-1, 1]) {
+    rechteck(s * 14, -2.45, s * 8.2, 2.45, BB); bogen(s * 8.2, 0, 1.8, s < 0 ? -Math.PI / 2 : Math.PI / 2, s < 0 ? Math.PI / 2 : Math.PI * 1.5, BB);
+    const cx = s * 12.425, w = Math.asin(6.6 / 6.75); bogen(cx, 0, 6.75, s < 0 ? -w : Math.PI - w, s < 0 ? w : Math.PI + w, BB);
+    const xe = cx - s * Math.cos(w) * 6.75; strich(s * 14, 6.6, xe, 6.6, BB); strich(s * 14, -6.6, xe, -6.6, BB);
+  }
+  // Volleyball 18 m × 9 m mit Mittel- und Angriffslinien
+  const VB = 0xc8433b; rechteck(-9, -4.5, 9, 4.5, VB); for (const x of [-3, 0, 3]) strich(x, -4.5, x, 4.5, VB);
+  // Badminton: zwei Felder in der Südhälfte
+  const BA = 0xe0b62a; for (const x of [-4.2, 4.2]) { rechteck(x - 3.05, -0.6, x + 3.05, -7.3, BA); strich(x - 3.05, -3.95, x + 3.05, -3.95, BA) }
+  return g;
+}
+// Die Spielfläche der AG: Feldmarkierung und Koordinatenraster (1 Kästchen = 1 Feldeinheit = 20 cm), wie bisher gezeichnet
+function feldmatte() {
+  const pxm = 48, x0 = -FX - 1.6, x1 = FX + 1.6, y0 = -FY - 1.2, y1 = FY + 1.2, w = x1 - x0, h = y1 - y0;
+  const cv = document.createElement('canvas'); cv.width = Math.round(w * pxm); cv.height = Math.round(h * pxm);
+  const g = cv.getContext('2d'); const X = x => (x - x0) * pxm, Y = y => (y1 - y) * pxm;
+  g.fillStyle = 'rgba(40,90,140,.25)'; g.beginPath(); POLY.forEach((p, i) => i ? g.lineTo(X(p[0]), Y(p[1])) : g.moveTo(X(p[0]), Y(p[1]))); g.closePath(); g.fill();
+  g.strokeStyle = 'rgba(255,255,255,.17)'; g.lineWidth = 2;
+  for (let x = -FX; x <= FX; x++) { g.beginPath(); g.moveTo(X(x), Y(-FY)); g.lineTo(X(x), Y(FY)); g.stroke() }
+  for (let y = -FY; y <= FY; y++) { g.beginPath(); g.moveTo(X(-FX), Y(y)); g.lineTo(X(FX), Y(y)); g.stroke() }
+  g.strokeStyle = 'rgba(255,255,255,.8)'; g.lineWidth = 4; g.beginPath(); g.moveTo(X(0), Y(-FY)); g.lineTo(X(0), Y(FY)); g.stroke();
+  g.strokeStyle = 'rgba(255,255,255,.45)'; g.lineWidth = 3; g.beginPath(); g.moveTo(X(-FX), Y(0)); g.lineTo(X(FX), Y(0)); g.stroke();
+  g.strokeStyle = 'rgba(255,255,255,.8)'; g.lineWidth = 4; g.beginPath(); g.arc(X(0), Y(0), 1.5 * pxm, 0, Math.PI * 2); g.stroke();
+  g.lineWidth = 4; g.strokeStyle = '#8fc7ff'; g.strokeRect(X(FX - 1.6), Y(2.4), 1.6 * pxm, 4.8 * pxm);
+  g.strokeStyle = '#ffd08a'; g.strokeRect(X(-FX), Y(2.4), 1.6 * pxm, 4.8 * pxm);
+  g.fillStyle = 'rgba(255,255,255,.9)'; g.font = 'bold 21px system-ui,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  for (let x = -FX + 1; x <= FX - 1; x++) g.fillText(String(x).replace('-', '−'), X(x), Y(-FY - 0.42));
+  for (let y = -FY; y <= FY; y++) if (y) g.fillText(String(y).replace('-', '−'), X(-FX - 0.5), Y(y));
+  g.font = 'italic bold 25px system-ui,sans-serif'; g.fillText('x', X(FX + 0.3), Y(-FY - 0.42)); g.fillText('y', X(-FX - 0.5), Y(FY + 0.45));
+  const tex = new THREE.CanvasTexture(cv); tex.anisotropy = 8; tex.encoding = THREE.sRGBEncoding;
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), auflage(tex, 2)); m.rotation.x = -Math.PI / 2; m.position.set((x0 + x1) / 2, 0.008, -(y0 + y1) / 2); m.receiveShadow = true; m.renderOrder = 2; return m;
+}
+// Mensch in echter Größe (in Metern gebaut, dann ×M). sitzt: auf einer Turnbank (Sitzhöhe 0,32 m)
+function mensch(sitzt) {
+  const haut = [0xf1c27d, 0xc68642, 0x8d5524, 0xe0ac69, 0xffdbac], shirt = [0x3d7dd8, 0xe5484d, 0x3fbf6f, 0xf2c94c, 0x9b6dff, 0x2b3642], hose = [0x2b3642, 0x39424d, 0x1d2733, 0x5a4a6a];
+  const g = new THREE.Group(), hm = mat(wahl(hose)), schuh = mat(wahl([0xf4f4f4, 0x222222, 0xd94a3a]));
+  const teil = (geo, m, x, y, z, sx, sy, sz) => { const t = new THREE.Mesh(geo, m); t.position.set(x, y, z); if (sx) t.scale.set(sx, sy, sz); g.add(t); return t };
+  const h0 = sitzt ? 0.34 : 0.92; // Hüfthöhe
+  teil(new THREE.CylinderGeometry(0.17, 0.2, 0.6, 10), mat(wahl(shirt)), 0, h0 + 0.3, 0);
+  teil(new THREE.SphereGeometry(0.12, 12, 10), mat(wahl(haut)), 0, h0 + 0.74, 0);
+  teil(new THREE.SphereGeometry(0.125, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), mat(wahl([0x2a1a10, 0x5a3a1e, 0xc9a25a, 0x111111])), 0, h0 + 0.76, 0.01);
+  for (const s of [-1, 1]) {
+    if (sitzt) { teil(BOX, hm, s * 0.1, h0 + 0.05, 0.22, 0.13, 0.13, 0.46); teil(BOX, hm, s * 0.1, h0 / 2, 0.44, 0.12, h0, 0.12) }
+    else teil(BOX, hm, s * 0.1, h0 / 2, 0, 0.13, h0, 0.14);
+    teil(BOX, schuh, s * 0.1, 0.04, sitzt ? 0.5 : 0.05, 0.11, 0.08, 0.27);
+    teil(BOX, mat(wahl(haut)), s * 0.23, h0 + 0.28, sitzt ? 0.12 : 0, 0.08, 0.5, 0.08);
+  }
+  g.scale.setScalar(M); scene.add(g); return g;
+}
+function turnbank(x, z, rot) {
+  // Langbank 3,5 m, Sitzbrett 0,25 m breit auf 0,32 m, Laufbalken unten, zwei Füße
+  const g = new THREE.Group(), holz = mat(0xc7955a), dunkel = mat(0x8a6236);
+  const b = (sx, sy, sz, m, px, py, pz) => { const t = new THREE.Mesh(BOX, m); t.scale.set(sx * M, sy * M, sz * M); t.position.set(px * M, py * M, pz * M); g.add(t) };
+  b(3.5, 0.04, 0.25, holz, 0, 0.3, 0); b(3.3, 0.05, 0.1, dunkel, 0, 0.05, 0);
+  for (const s of [-1.35, 1.35]) { b(0.06, 0.28, 0.25, dunkel, s, 0.15, 0); b(0.06, 0.02, 0.4, dunkel, s, 0.01, 0) }
+  g.position.set(x, 0, z); g.rotation.y = rot || 0; scene.add(g); return g;
+}
+function halle() {
+  TAFEL = schildTextur(['0 : 0', ''], 512, 256, { grund: '#0d1217', farbe: '#ffd08a', rand: '#3a4756' });
+  const n0 = scene.children.length; halleAlt(); ALT.push(...scene.children.slice(n0));
+  const n1 = scene.children.length, G = GROSS, x0 = G.x0, z0 = G.z0;
+  const boden = new THREE.Mesh(new THREE.PlaneGeometry(G.x * 2, G.z * 2), new THREE.MeshLambertMaterial({ map: holzTextur() }));
+  boden.rotation.x = -Math.PI / 2; boden.position.set(x0, 0, z0); boden.receiveShadow = true; scene.add(boden);
+  scene.add(hallenlinien()); scene.add(feldmatte());
+  const wand = 0x8b9aa8, unten = 0x3d6f9e, d = 0.3 * M;
+  // Außenhülle geschlossen: vier Wände und Decke, innen nur Wandverkleidung direkt auf der Wand
+  kiste(G.x * 2 + 2 * d, G.h, d, wand, x0, G.h / 2, z0 - G.z - d / 2); kiste(G.x * 2 + 2 * d, G.h, d, wand, x0, G.h / 2, z0 + G.z + d / 2);
+  kiste(d, G.h, G.z * 2, wand, x0 - G.x - d / 2, G.h / 2, z0); kiste(d, G.h, G.z * 2, wand, x0 + G.x + d / 2, G.h / 2, z0);
+  kiste(G.x * 2 + 2 * d, d, G.z * 2 + 2 * d, 0x6b7783, x0, G.h + d / 2, z0);
+  // Prallschutz 2 m hoch rundum, Fensterband oben an der Nordwand, Lichtbänder an der Decke
+  const p = 0.03 * M, ph = 2 * M;
+  kiste(G.x * 2, ph, p, unten, x0, ph / 2, z0 - G.z + p / 2); kiste(G.x * 2, ph, p, unten, x0, ph / 2, z0 + G.z - p / 2);
+  kiste(p, ph, G.z * 2, unten, x0 - G.x + p / 2, ph / 2, z0); kiste(p, ph, G.z * 2, unten, x0 + G.x - p / 2, ph / 2, z0);
+  for (let i = -6; i <= 6; i++) kiste(1.8 * M, 1.1 * M, p, 0xcfe6f7, x0 + i * 2.2 * M, 5.4 * M, z0 - G.z + p * 0.6);
+  for (let i = -3; i <= 3; i++) { const l = kiste(0.35 * M, 0.08 * M, G.z * 1.6, 0xfffbe8, x0 + i * 4.2 * M, G.h - 0.05 * M, z0); l.material = mat(0xfffbe8, true) }
+  // Sprossenwand (vier Felder, je 0,9 m breit, 2,6 m hoch) an der Nordwand, schräg hinter dem AG-Feld
+  for (let i = 0; i < 4; i++) {
+    const xm = 4 * M + i * 1.0 * M, zw = z0 - G.z + 0.12 * M;
+    for (const k of [-0.45, 0.45]) kiste(0.08 * M, 2.6 * M, 0.08 * M, 0xb98a4e, xm + k * M, 1.3 * M, zw);
+    for (let j = 0; j < 16; j++) kiste(0.9 * M, 0.035 * M, 0.035 * M, 0xd9a866, xm, 0.25 * M + j * 0.15 * M, zw);
+  }
+  // Basketballkörbe an den Stirnseiten: Brett 1,8 m × 1,05 m, Ring auf 3,05 m
+  for (const sx of [-1, 1]) {
+    kiste(0.05 * M, 1.05 * M, 1.8 * M, 0xf4f6f8, x0 + sx * (G.x - 1.2 * M), 3.4 * M, z0);
+    kiste(0.03 * M, 0.45 * M, 0.59 * M, 0xe8642a, x0 + sx * (G.x - 1.23 * M), 3.3 * M, z0);
+    kiste(1.2 * M, 0.08 * M, 0.08 * M, 0x333a42, x0 + sx * (G.x - 0.6 * M), 3.95 * M, z0);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.23 * M, 0.02 * M, 6, 24), mat(0xe8642a)); ring.rotation.x = Math.PI / 2; ring.position.set(x0 + sx * (G.x - 1.45 * M), 3.05 * M, z0); scene.add(ring);
+  }
+  // Banner „Robotik-AG“ und Hallen-Anzeigetafel an der Nordwand (Schrift passt sich an)
+  const ban = schildTextur(['ROBOTIK-AG', 'Smart Arena · Training · Liga · Werkstatt'], 1024, 256, { grund: '#ff8a1f', farbe: '#1b1206' });
+  const bm = new THREE.Mesh(new THREE.PlaneGeometry(4 * M, 1 * M), new THREE.MeshBasicMaterial({ map: ban.tex })); bm.position.set(-5 * M, 3.3 * M, z0 - G.z + 0.05 * M); scene.add(bm);
+  const tm = new THREE.Mesh(new THREE.PlaneGeometry(2.4 * M, 1.2 * M), new THREE.MeshBasicMaterial({ map: TAFEL.tex })); tm.position.set(3 * M, 3.4 * M, z0 - G.z + 0.05 * M); scene.add(tm);
+  // AG am Rand: Turnbank hinter dem Feld mit Mitschülern, eine zweite Bank vorn mit Laptop, Ladegerät und Flasche
+  turnbank(0, -FY - 3.2); turnbank(3, FY + 3.4);
+  const SITZ = [-5.8, -3.6, -1.2, 1.4, 4.4];
+  SITZ.forEach(x => { const g = mensch(true); g.position.set(x + (Math.random() - 0.5) * 0.4, 0, -FY - 3.4); ZUSCHAUER.push({ g, t: Math.random() * 6, amp: M }) });
+  // zwei stehen hinter den Toren und schauen zu
+  for (const [x, z, r] of [[-FX - 4.5, -1.5, Math.PI / 2], [FX + 5, 2.2, -Math.PI / 2]]) { const g = mensch(false); g.position.set(x, 0, z); g.rotation.y = r; ZUSCHAUER.push({ g, t: Math.random() * 6, amp: M }) }
+  const lap = kiste(0.33 * M, 0.02 * M, 0.23 * M, 0x30363d, 1.6, 0.33 * M, FY + 3.4); lap.rotation.y = 0.15;
+  const schirm = kiste(0.33 * M, 0.22 * M, 0.015 * M, 0x30363d, 1.6 - 0.06, 0.44 * M, FY + 3.4 + 0.12 * M); schirm.rotation.set(-0.25, 0.15, 0);
+  const bild = kiste(0.3 * M, 0.19 * M, 0.004 * M, 0x2c6fb7, 1.6 - 0.06, 0.44 * M, FY + 3.4 + 0.11 * M); bild.rotation.set(-0.25, 0.15, 0); bild.material = mat(0x4f8fd6, true);
+  kiste(0.18 * M, 0.06 * M, 0.12 * M, 0x1f2328, 4.4, 0.35 * M, FY + 3.4);
+  const fl = new THREE.Mesh(new THREE.CylinderGeometry(0.035 * M, 0.035 * M, 0.25 * M, 12), mat(0x47a7e0)); fl.position.set(6.6, 0.125 * M, FY + 3.0); scene.add(fl);
+  NEU.push(...scene.children.slice(n1));
+  verschmelzen();
+}
+// Unbewegliche Teile der großen Halle mit gleichem Material zu je einem Körper zusammenfassen (weniger Zeichenaufrufe, gut fürs iPad)
+function verschmelzen() {
+  const kinder = new Set(ZUSCHAUER.map(z => z.g)), topf = new Map(), weg = [];
+  scene.updateMatrixWorld(true);
+  const nimm = m => { if (!m.isMesh || m.material.map || m.material.transparent || Array.isArray(m.material)) return false; const k = m.material.uuid; if (!topf.has(k)) topf.set(k, { mat: m.material, geo: [] }); const g = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone(); g.applyMatrix4(m.matrixWorld); topf.get(k).geo.push(g); return true };
+  for (const o of NEU) {
+    if (kinder.has(o)) continue;
+    if (o.isMesh) { if (nimm(o)) weg.push(o) }
+    else if (o.isGroup) { const raus = o.children.filter(nimm); raus.forEach(c => o.remove(c)) }
+  }
+  weg.forEach(o => { scene.remove(o); NEU.splice(NEU.indexOf(o), 1) });
+  for (const { mat, geo } of topf.values()) {
+    let n = 0; geo.forEach(g => n += g.attributes.position.count);
+    const P = new Float32Array(n * 3), N = new Float32Array(n * 3); let i = 0;
+    for (const g of geo) { P.set(g.attributes.position.array, i * 3); N.set(g.attributes.normal.array, i * 3); i += g.attributes.position.count; g.dispose() }
+    const b = new THREE.BufferGeometry(); b.setAttribute('position', new THREE.BufferAttribute(P, 3)); b.setAttribute('normal', new THREE.BufferAttribute(N, 3));
+    const m = new THREE.Mesh(b, mat); scene.add(m); NEU.push(m);
+  }
+}
 let tafelText = '';
 function tafelZeigen(z1, z2, z3) {
   z3 = z3 || ''; const t = z1 + '|' + z2 + '|' + z3; if (t === tafelText || !TAFEL) return; tafelText = t;
@@ -1001,7 +1161,7 @@ function jubel(x, farben) {
   ZUSCHAUER.forEach(z => z.jubel = 2.2);
 }
 function jubelSchritt(dt) {
-  for (const z of ZUSCHAUER) { z.t += dt; const j = z.jubel > 0 ? (z.jubel -= dt, Math.abs(Math.sin(z.t * 9)) * 0.35) : Math.sin(z.t * 1.3) * 0.015; z.g.position.y = j }
+  for (const z of ZUSCHAUER) { z.t += dt; const j = z.jubel > 0 ? (z.jubel -= dt, Math.abs(Math.sin(z.t * 9)) * 0.35) : Math.sin(z.t * 1.3) * 0.015; z.g.position.y = j * (z.amp || 1) }
   if (konfT <= 0) return; konfT -= dt; if (konfT <= 0) { konfetti.visible = false; return }
   for (let i = 0; i < KT.length; i++) {
     const k = KT[i]; k.v[1] -= 6 * dt; k.v[0] *= 0.985; k.v[2] *= 0.985; if (k.v[1] < -1.6) k.v[1] = -1.6;
@@ -1033,8 +1193,9 @@ function kameraSetzen(dt, sofort, modus, folge, ball) {
     const c = Math.cos(folge.th), s = Math.sin(folge.th);
     p = W3(folge.p[0] - c * 4.2, folge.p[1] - s * 4.2, 2.6); z = W3(folge.p[0] + c * 2.5, folge.p[1] + s * 2.5, 0.3); cam.fov = 62;
   } else if (modus === 'menu') {
-    const t = performance.now() / 11000; cam.fov = 45;
-    p = new THREE.Vector3(Math.sin(t) * 12, 5.6, Math.cos(t) * 9.2); z = new THREE.Vector3(0, 0.3, 0);
+    // Totale beim Reinkommen: langsamer Bogen durch die große Halle, das kleine Feld bleibt in der Bildmitte
+    const t = performance.now() / 14000; cam.fov = 45;
+    p = new THREE.Vector3(Math.sin(t) * 40, 24 + Math.sin(t * 0.6) * 4, 40 + Math.cos(t) * 10); z = new THREE.Vector3(Math.sin(t) * 6, 2, -2);
   } else {
     cam.fov = 40; const neig = 52 * Math.PI / 180;
     const vf = cam.fov * Math.PI / 360, hf = Math.atan(Math.tan(vf) * asp);
@@ -1044,7 +1205,7 @@ function kameraSetzen(dt, sofort, modus, folge, ball) {
     p = new THREE.Vector3(zx, Math.sin(neig) * d, Math.cos(neig) * d - 0.6); z = new THREE.Vector3(zx, 0, -0.6);
   }
   // Kamera nie hinter die Hallenwände
-  if (modus !== 'halle' && modus !== 'prog') { p.x = clamp(p.x, -HALLE.x + 0.6, HALLE.x - 0.6); p.z = clamp(p.z, -HALLE.z + 0.6, HALLE.z - 0.6); p.y = Math.min(p.y, HALLE.h - 0.5) }
+  { const G = GROSS; p.x = clamp(p.x, G.x0 - G.x + 1, G.x0 + G.x - 1); p.z = clamp(p.z, G.z0 - G.z + 1, G.z0 + G.z - 1); p.y = Math.min(p.y, G.h - 1) }
   const k = sofort ? 1 : 1 - Math.exp(-dt * (modus === 'roboter' ? 6 : 3));
   camPos.lerp(p, k); camZiel.lerp(z, k);
   cam.position.copy(camPos); cam.lookAt(camZiel); cam.updateProjectionMatrix();
@@ -1111,7 +1272,7 @@ const TRAINING = [
 ];
 const PROG = {
   prog1: { du: [-4, 0, 0], ball: [2, 0], befehle: ['vor', 'zurueck', 'links', 'rechts'], tipp: 'Der Ball liegt bei (2 | 0), das Tor bei x = 8. Rechne, wie weit dein Roboter fahren muss, und gib lieber etwas mehr.' },
-  prog2: { du: [-6, -3, 0], ziel: [3, 2], wand: [[0, -5], [0, 0.6]], befehle: ['vor', 'zurueck', 'links', 'rechts'], tipp: 'Start (−6 | −3), Ziel (3 | 2). Wie viele Meter nach rechts (x) und wie viele nach oben (y)? „Links“ fährt seitwärts nach oben.' },
+  prog2: { du: [-6, -3, 0], ziel: [3, 2], wand: [[0, -5], [0, 0.6]], befehle: ['vor', 'zurueck', 'links', 'rechts'], tipp: 'Start (−6 | −3), Ziel (3 | 2). Wie viele Kästchen nach rechts (x) und wie viele nach oben (y)? „Links“ fährt seitwärts nach oben.' },
   prog3: { du: [-4, -2, 0], ball: [2, -2], befehle: ['vor', 'zurueck', 'links', 'rechts', 'drehen', 'kick'], tipp: 'Vom Ball (2 | −2) zum Tor (8 | 0) geht es 6 nach rechts und 2 nach oben. Verlängere die Linie nach hinten: 6 nach links und 2 nach unten liegt (−4 | −4). Dort muss der Roboter stehen, gedreht um etwa 18° (Steigung 2 zu 6). Dann Kick.' }
 };
 const BEFEHL = { vor: { t: 'Vor', e: 'm' }, zurueck: { t: 'Zurück', e: 'm' }, links: { t: 'Links (seitwärts)', e: 'm' }, rechts: { t: 'Rechts (seitwärts)', e: 'm' }, drehen: { t: 'Drehen (links +)', e: '°' }, kick: { t: 'Kick (fährt bis zum Ball)', e: '' } };
@@ -1893,7 +2054,7 @@ function ligaMenue() {
     if (erst) info += `<div class="sanne"><b>Sanne:</b> ${L.tag === 0 && !ST.aufgewaermt ? 'Erstes Spiel? Dann wärm dich vorher eine Minute auf' : 'Letztes Spiel verloren? Eine Minute Aufwärmen hilft'}: drei Schüsse aufs leere Tor, ohne Gegner und ohne Uhr.</div>`;
     fuss = (gesperrt ? knopf('lWerk', '🔧 Zur Werkstatt') : erst ? knopf('lAuf', 'Aufwärmen (1 Min.)') + knopf('lStart', 'Direkt anpfeifen', 'grau') : knopf('lStart', 'Anpfiff')) + knopf('lZu', 'Zurück', 'grau');
   }
-  const niv = `<div class="reihe"><span>Gegner</span><div class="seg">${Object.keys(NIVEAU).map(k => `<button data-niv="${k}" class="${niveauVon() === NIVEAU[k] ? 'an' : ''}">${NIVEAU[k].name}</button>`).join('')}</div></div>`;
+  const niv = `<div class="reihe"><span>Niveau</span><div class="seg">${Object.keys(NIVEAU).map(k => `<button data-niv="${k}" class="${niveauVon() === NIVEAU[k] ? 'an' : ''}">${NIVEAU[k].name}</button>`).join('')}</div></div>`;
   const skr = `<div class="reihe"><span>Skills</span><div class="seg"><button id="lSkills">${skillsVon().map(k => SKILLS[k].name).join(' + ')} ändern</button></div></div>`;
   karte(`<h2>🏆 AG-Liga · Saison ${L.saison}${ST.titel ? ` · ${ST.titel}× Pokal` : ''}</h2>${info}${niv}${skr}<p class="hinweis">Leicht: Gegner 25 % langsamer. Schwer: Gegner schneller und klüger. Jederzeit änderbar.</p>${tabelleHTML()}
     <p class="hinweis">3 Punkte für einen Sieg, 1 für ein Unentschieden. Bei Punktgleichheit zählt die Tordifferenz: geschossene minus kassierte Tore. Die zwei Besten spielen das Pokalfinale. Ein Spiel, das du abbrichst, zählt nicht.</p>`, fuss, true);
@@ -1976,7 +2137,7 @@ function linieZeigen() {
   $('prog').classList.add('kompakt');
   $('prog').innerHTML = `<div class="pkopf"><b>Programm 4: Linienfolger</b></div>
     <div class="linie"><p class="regel">Lenkung = k · (rechts − links) ÷ 80 <span class="plus">(+ = nach links)</span></p><p class="erkl">Sensoren: 0 = schwarz, 100 = weiß. Rechts heller als links heißt: Die Linie liegt links, also nach links lenken.</p>
-      <label>Tempo v <input type="text" inputmode="decimal" id="lnV" value="${zahl(P.v, 1)}"> m/s <em>(0,3 bis 2)</em></label>
+      <label>Tempo v <input type="text" inputmode="decimal" id="lnV" value="${zahl(P.v, 1)}"> Kästchen/s <em>(0,3 bis 2)</em></label>
       <label>Lenkstärke k <input type="text" inputmode="decimal" id="lnK" value="${zahl(P.k, 1)}"> <em>(0 bis 6)</em></label>
       <p id="lnWerte" class="werte"></p><p id="lnHinweis" class="lnhinweis"></p></div>
     <div class="pfuss">${knopf('pStart', '▶ Start')}${knopf('pReset', 'Zurücksetzen', 'grau klein')}</div>`;
@@ -1991,7 +2152,7 @@ function linieWerteZeigen() { const P = SP && SP.prog; if (!P || !P.linie || !$(
 function progZeigen() {
   const P = SP.prog, D = PROG[SP.training.id];
   $('prog').classList.remove('hide'); $('prog').classList.remove('kompakt');
-  $('prog').innerHTML = `<div class="pkopf"><b>${TRAINING.find(t => t.id === SP.training.id).name}</b><span>Roboter fährt 1 m pro Sekunde und dreht 90° pro Sekunde.</span></div>
+  $('prog').innerHTML = `<div class="pkopf"><b>${TRAINING.find(t => t.id === SP.training.id).name}</b><span>Roboter fährt 1 Kästchen (20 cm) pro Sekunde und dreht 90° pro Sekunde.</span></div>
     <ol id="progListe"></ol>
     <div class="pblock">${D.befehle.map(b => `<button class="klein grau" data-neu="${b}">+ ${BEFEHL[b].t}</button>`).join('')}</div>
     <div class="pfuss">${knopf('pStart', '▶ Start')}${knopf('pReset', 'Zurücksetzen', 'grau klein')}${knopf('pTipp', 'Tipp', 'grau klein')}</div>`;
@@ -2021,7 +2182,7 @@ function garage() {
     <div class="reihe"><span>Teamname</span><input id="gName" class="text" maxlength="16" value="${esc(G.name)}"></div>
     <div class="reihe"><span>Getriebe</span><div class="seg">${Object.entries(GETRIEBE).map(([k, g]) => `<button data-g="${k}" class="${(ST.module.getriebe ? G.getriebe : 'normal') === k ? 'an' : ''}" ${!ST.module.getriebe && k !== 'normal' ? 'disabled' : ''}>${g.name}</button>`).join('')}</div></div>
     <p class="hinweis">${ST.module.getriebe ? 'Tempo: schneller, aber träger beim Anfahren. Kraft: langsamer, schiebt andere Roboter weg und schießt härter mit der Front.' : 'Tempo- und Kraftgetriebe gibt es in der Werkstatt (Modul Getriebe).'}</p>
-    <table class="tab"><tr><td>Höchstgeschwindigkeit (gemessen)</td><td>${ST.werte.topSpeed ? zahl(ST.werte.topSpeed, 1) + ' m/s' : '–'}</td></tr><tr><td>Härtester Schuss (gemessen)</td><td>${ST.werte.schussMax ? zahl(ST.werte.schussMax, 1) + ' m/s' : '–'}</td></tr></table>`,
+    <table class="tab"><tr><td>Höchstgeschwindigkeit (gemessen)</td><td>${ST.werte.topSpeed ? zahl(ST.werte.topSpeed * EINHEIT_M, 2) + ' m/s' : '–'}</td></tr><tr><td>Härtester Schuss (gemessen)</td><td>${ST.werte.schussMax ? zahl(ST.werte.schussMax * EINHEIT_M, 2) + ' m/s' : '–'}</td></tr></table>`,
     knopf('gOk', 'Fertig'));
   $('karteInhalt').querySelectorAll('[data-c]').forEach(b => b.onclick = () => { $('gNr').onchange(); $('gName').onchange(); G.farbe = +b.dataset.c; sichern(); garage() });
   $('karteInhalt').querySelectorAll('[data-g]').forEach(b => b.onclick = () => { $('gNr').onchange(); $('gName').onchange(); G.getriebe = b.dataset.g; sichern(); garage() });
@@ -2095,7 +2256,7 @@ function berichtZeigen(sieg, remis) {
       <div id="oeeRechnen" class="hide"><p class="hinweis">Rechne deine OEE: ${p(K.t[0].V)} · ${p(K.t[0].L)} · ${p(K.t[0].Q)}. Tipp: erst in Dezimalzahlen umwandeln (80 % = 0,8), dann malnehmen, dann wieder in Prozent. Richtig gerechnet: Sanne lädt deinen Boost fürs nächste Spiel vor.</p>
       <div class="zeile"><input class="zahl" id="oeeEin" inputmode="decimal" placeholder="%" aria-label="OEE in Prozent"><button class="klein" id="bOeeOk">Prüfen</button><button class="grau klein" id="bOeeZeig">Zeigen</button></div><p class="hinweis" id="oeeAntw"></p></div>
       <div class="sanne"><b>Sanne:</b> ${oeeTipp(K.t[0])}</div>
-      <p class="hinweis">Deine Tore ${STAT.tore} · Höchstgeschwindigkeit ${zahl(STAT.top, 1)} m/s · härtester Ballkontakt ${zahl(STAT.schussMax, 1)} m/s</p>`;
+      <p class="hinweis">Deine Tore ${STAT.tore} · Höchstgeschwindigkeit ${zahl(STAT.top * EINHEIT_M, 2)} m/s · härtester Ballkontakt ${zahl(STAT.schussMax * EINHEIT_M, 2)} m/s</p>`;
     if (STAT.bande.length) html += `<p class="hinweis">Bandenabpraller nach deinen Schüssen: ${STAT.bande.slice(-5).map(w => w + '°').join(', ')} (Winkel zwischen Ballweg und Bande). Damit rechnet die Werkstatt.</p>`;
   } else html += `<table class="tab"><tr><td>Tore Spieler 1</td><td>${STAT.tore}</td></tr><tr><td>Tore Spieler 2</td><td>${STAT2.tore}</td></tr></table>`;
   if (M === 'liga') html += `<h3>Tabelle nach Spieltag ${Math.min(5, ST.liga.tag)}</h3>` + tabelleHTML();
@@ -2144,12 +2305,13 @@ const MODULE = {
     name: 'Kicker', ic: '🦶', fach: 'Weg, Zeit und Geschwindigkeit', nutzen: 'Ein Hubmagnet an der Front schießt den Ball: Leertaste, A am Gamepad oder Kick-Knopf. Ab Spieltag 5 haben die Gegner auch einen.',
     happen: () => `<b>Weg = Geschwindigkeit · Zeit.</b> Ein Ball mit 6 m/s rollt in 1 Sekunde 6 Meter, in 2 Sekunden 12 Meter. Umgekehrt: Zeit = Weg ÷ Geschwindigkeit, also 12 m bei 6 m/s dauern 2 s.${SVG(300, 70, `<line x1="40" y1="40" x2="280" y2="40" stroke="#333" stroke-width="2"/>${[0, 1, 2].map(i => `<line x1="${40 + i * 110}" y1="34" x2="${40 + i * 110}" y2="46" stroke="#333" stroke-width="2"/><text x="${40 + i * 110}" y="62" font-size="12" text-anchor="middle">${i * 6} m · ${i} s</text>`).join('')}<circle cx="150" cy="28" r="8" fill="#ff8a1f"/><path d="M162 28 h40" stroke="#d2691e" stroke-width="3" marker-end="url(#pf2)"/><defs><marker id="pf2" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#d2691e"/></marker></defs>`)}`,
     aufgaben: [() => {
-      const eigen = ST.werte.schussLetzt >= 3 ? Math.round(ST.werte.schussLetzt) : null, v = eigen || zufall(5, 10), t = wahl([0.5, 1.5, 2, 3]);
+      // eigener Schuss in echten cm/s (1 Feldeinheit = 20 cm), sonst ein Fußball auf dem Schulhof in m/s
+      const eigen = ST.werte.schussLetzt >= 3 ? Math.round(ST.werte.schussLetzt * EINHEIT_M * 10) * 10 : null, v = eigen || zufall(5, 10), t = wahl([0.5, 1.5, 2, 3]), e = eigen ? 'cm' : 'm';
       const r = v * t;
-      return { frage: `${eigen ? `Dein härtester Ballkontakt im letzten Spiel: ${zahl(ST.werte.schussLetzt, 1)} m/s, gerundet ${v} m/s.` : `Ein Ball rollt mit ${v} m/s.`} Wie weit kommt er in ${zahl(t, 1)} s (ohne Abbremsen)?`, richtig: r, opts: [r, v + t, Math.round(v / t * 10) / 10, r * 2], einheit: 'm', warum: ['Weg = Geschwindigkeit · Zeit', 'Weg = Geschwindigkeit + Zeit', 'Weg = Geschwindigkeit ÷ Zeit'], tipp: `In 1 s rollt der Ball ${v} m. Wie viel ist das in ${zahl(t, 1)} s?`, loesung: `${v} m/s · ${zahl(t, 1)} s = ${zahl(r, 1)} m.` };
+      return { frage: `${eigen ? `Dein härtester Ballkontakt im letzten Spiel: ${Math.round(ST.werte.schussLetzt * EINHEIT_M * 100)} cm/s, gerundet ${v} cm/s.` : `Ein Fußball auf dem Schulhof rollt mit ${v} m/s.`} Wie weit kommt er in ${zahl(t, 1)} s (ohne Abbremsen)?`, richtig: r, opts: [r, v + t, Math.round(v / t * 10) / 10, r * 2], einheit: e, warum: ['Weg = Geschwindigkeit · Zeit', 'Weg = Geschwindigkeit + Zeit', 'Weg = Geschwindigkeit ÷ Zeit'], tipp: `In 1 s rollt der Ball ${v} ${e}. Wie viel ist das in ${zahl(t, 1)} s?`, loesung: `${v} ${e}/s · ${zahl(t, 1)} s = ${zahl(r, 1)} ${e}.` };
     }, () => {
-      const [d, v] = wahl([[8, 4], [6, 4], [8, 5], [6, 8], [8, 10], [4, 8]]), r = d / v;
-      return { frage: `Dein Roboter steht ${d} m vor dem Tor. Dein Schuss rollt mit ${v} m/s. Wie lange braucht der Ball (ohne Abbremsen)?`, richtig: r, opts: [r, d * v, d + v, v / d], einheit: 's', warum: ['Zeit = Weg ÷ Geschwindigkeit', 'Zeit = Weg · Geschwindigkeit', 'Zeit = Weg − Geschwindigkeit'], tipp: `Wie oft passen ${v} m in ${d} m? So viele Sekunden.`, loesung: `${d} m ÷ ${v} m/s = ${zahl(r, 2)} s.` };
+      const [d, v] = wahl([[80, 40], [60, 40], [80, 50], [60, 80], [80, 100], [40, 80]]), r = d / v; // in cm: handgroße Roboter
+      return { frage: `Dein Roboter steht ${d} cm vor dem Tor. Dein Schuss rollt mit ${v} cm/s. Wie lange braucht der Ball (ohne Abbremsen)?`, richtig: r, opts: [r, d * v, d + v, v / d], einheit: 's', warum: ['Zeit = Weg ÷ Geschwindigkeit', 'Zeit = Weg · Geschwindigkeit', 'Zeit = Weg − Geschwindigkeit'], tipp: `Wie oft passen ${v} cm in ${d} cm? So viele Sekunden.`, loesung: `${d} cm ÷ ${v} cm/s = ${zahl(r, 2)} s.` };
     }]
   },
   visier: {
@@ -2374,9 +2536,9 @@ let laneMeldT = 0, laneSchraegT = 0;
 function laneRegelTxt(x) { return x.regel === 'proportional' ? `Proportional, k = ${zahl(x.k, 1)}` : `Original, Kurve ${zahl(x.kurve, 1)} rad/s` }
 function laneMeldung(r, x) {
   const test = SP.training && SP.training.id === 'lanetest';
-  const kurz = `${zahl(x.weg, 1)} m in ${zahl(x.t, 1)} s · ${laneGrund[x.grund]}`;
+  const kurz = `${zahl(x.weg * EINHEIT_M, 2)} m in ${zahl(x.t, 1)} s · ${laneGrund[x.grund]}`;
   if (test) {
-    $('lvlTxt').textContent = `Letzte Fahrt: ${kurz} · größte Abweichung ${Math.round(x.maxAbw * 100)} cm · ${laneRegelTxt(x)}`;
+    $('lvlTxt').textContent = `Letzte Fahrt: ${kurz} · größte Abweichung ${Math.round(x.maxAbw * EINHEIT_M * 100)} cm · ${laneRegelTxt(x)}`;
     if (x.grund === 'verloren') funk('<b>Sanne:</b> ' + (x.regel === 'proportional' ? 'Fliegt er aus der Kurve, ist k zu klein. Pendelt er, ist k zu groß. Im Material steht die einfachere Regel: schwarz links → Kurve links.' : x.maxAbw > 0.5 ? 'Er schlingert oder fliegt aus der Kurve. Bei der Originalregel gibt es nur „Kurve“ oder „geradeaus“: eine zu starke Kurve schaukelt sich auf, eine zu schwache reicht nicht. Probier die Kurvenstärke in kleinen Schritten.' : 'Linie verloren. Probier eine andere Kurvenstärke oder die Proportional-Regel aus Programm 4.'), 9);
     return;
   }
@@ -2408,7 +2570,7 @@ function laneEinstellen() {
     ${zahlFeld('leAbkling', W.abkling, 0, 15, 1, 'Sperre s')}
     <p class="hinweis">k: Lenkstärke wie in Programm 4. Tempo ×: Tempo auf der Linie im Vergleich zu normal. Dauer: höchstens so lange, 0 = unbegrenzt. Sperre: Wartezeit bis zur nächsten Fahrt.</p>
     <p class="hinweis">Originalregel aus dem Erasmus-Material: weiß/weiß geradeaus, schwarz links → Kurve links, schwarz rechts → Kurve rechts, schwarz/schwarz Stopp. Beide Sensoren 0,3 s weiß beendet die Fahrt. Lenkregel, Kurve und k gelten überall, auch in der Liga. Linie, Tempo, Dauer und Sperre gelten hier, im Freundschaftsspiel und zu zweit; die Liga nutzt die Standardwerte (Tempo × 1,4, ohne Dauer und Sperre). Nicht einstellbar: Bremsen in Kurven (× 1,2) und 0,04 s Sensorverzögerung.</p>
-    ${LANE_VERLAUF.length ? `<table class="tab"><tr><th>Fahrt</th><th>Regel</th><th>Weg · Zeit</th><th>Abw.</th><th>Ende</th></tr>${LANE_VERLAUF.map((x, i) => `<tr><td>${i ? i + 1 : 'letzte'}</td><td>${laneRegelTxt(x)}, × ${zahl(x.faktor, 1)}, ${LANE_FORMEN[x.form] ? LANE_FORMEN[x.form].name : ''}</td><td>${zahl(x.weg, 1)} m · ${zahl(x.t, 1)} s</td><td>${Math.round(x.maxAbw * 100)} cm</td><td>${laneGrund[x.grund]}</td></tr>`).join('')}</table>` : ''}`,
+    ${LANE_VERLAUF.length ? `<table class="tab"><tr><th>Fahrt</th><th>Regel</th><th>Weg · Zeit</th><th>Abw.</th><th>Ende</th></tr>${LANE_VERLAUF.map((x, i) => `<tr><td>${i ? i + 1 : 'letzte'}</td><td>${laneRegelTxt(x)}, × ${zahl(x.faktor, 1)}, ${LANE_FORMEN[x.form] ? LANE_FORMEN[x.form].name : ''}</td><td>${zahl(x.weg * EINHEIT_M, 2)} m · ${zahl(x.t, 1)} s</td><td>${Math.round(x.maxAbw * EINHEIT_M * 100)} cm</td><td>${laneGrund[x.grund]}</td></tr>`).join('')}</table>` : ''}`,
     knopf('leOk', 'Übernehmen und neu starten') + knopf('leStd', 'Standardwerte', 'grau') + knopf('leZu', 'Abbrechen', 'grau'));
   const lesen = () => {
     const z = (id, min, max) => { const e = $(id); if (!e) return null; const v = parseFloat(String(e.value).replace(',', '.')); return isFinite(v) ? clamp(v, min, max) : null };

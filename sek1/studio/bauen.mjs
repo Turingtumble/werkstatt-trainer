@@ -71,8 +71,6 @@ const ERSETZEN = [
 // [Spiel]: Prüfsumme der herausgelösten Fassung, auf der die neuere beruht. Ändert sie sich, muss jemand entscheiden:
 // Steckt der neue Stand jetzt im Hauptspiel, die Zeile löschen. Sonst die neuere Fassung auf die neue Vorlage übertragen und die Prüfsumme anpassen.
 const VORAUS = {
-  block: '59dd105941d1303c', // ruhige Schatten (Hannes 23.12.), kommt mit Schulgelände 2.14
-  gang: 'd9330e38d0453a8a', // freundlich als Voreinstellung (Hannes 23.12.), kommt mit Schulgelände 2.14
 };
 
 // Seit dem 22.12.2026 nicht mehr im Studio. Im Hauptspiel können sie noch stecken, eine eigene Seite bekommen sie nicht.
@@ -135,6 +133,14 @@ function stufenAus(html) {
   const direkt = /window\.SCHULE = \{[^\n]*\bS, STUFEN\b[^\n]*\blernStart, LERN\b[^\n]*\bzeigeOrt\b/.test(html);
   console.log('Filter    ', stufen.filter(s => s.raum).length, 'Fachräume', direkt ? '' : '(ACHTUNG: nicht direkt zu öffnen, darum ausgeblendet)', '·', live.length, 'von', fenster.INHALTE.liste.length, 'Inhalten online, es fehlen:', fenster.INHALTE.liste.filter(e => !live.includes(e.id)).map(e => e.id).join(', ') || 'keine');
   return { direkt, kapitel: D.KAPITEL.map(K => ({ k: K.k, name: K.name })), stufen, live };
+}
+
+// Spielstand als Datei: speicher.js sichert nur Schlüssel, die es kennt. Ein neuer Schlüssel fehlte sonst still in jeder gesicherten Datei.
+{
+  const w = { addEventListener() { } }; new Function('window', 'addEventListener', readFileSync(join(HIER, 'speicher.js'), 'utf8'))(w, () => { });
+  const neu = new Set();
+  for (const { datei } of fenster.STUDIO.spiele) for (const [, k] of readFileSync(join(HIER, '..', datei), 'utf8').matchAll(/['"`]((?:sek1-|blockwelt\d+-|mondsprung-|formel-m-|offroad-m-|kette-m-|parabel-labor-|mathe-backrooms-|boxengasse-|endloser-gang-)[a-z0-9-]*[a-z0-9])['"`]/g)) if (!w.SEK1_SPEICHER.bekannt(k)) neu.add(k + ' (' + datei + ')');
+  if (neu.size) console.log('ACHTUNG, unbekannte Speicherschlüssel, bitte in studio/speicher.js eintragen:', [...neu].join(', '));
 }
 
 // Prüfsumme je Spieldatei: spiel.html hängt sie an die Adresse. So lädt der Browser neue Fassungen sofort,
