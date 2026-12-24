@@ -18,6 +18,11 @@ h1{font-size:clamp(1.8rem,5vw,2.6rem);line-height:1.15;margin:0 0 8px;letter-spa
 .kopf .unter{color:var(--akzent);font-size:clamp(1.05rem,3vw,1.3rem);font-weight:600;margin:0 0 12px}
 #zurschule{display:inline-flex;align-items:center;min-height:46px;margin:0 0 18px;padding:0 18px;border-radius:10px;background:var(--akzent);color:#1d1503;font-weight:700;text-decoration:none}
 #zurschule:hover{filter:brightness(1.08)}
+#sichern{min-height:46px;margin:0 0 18px 10px;padding:0 18px;border:1px solid var(--rand);border-radius:10px;background:var(--card);color:var(--text);font:inherit;font-weight:700;cursor:pointer}
+#sichern:hover{border-color:var(--akzent)}
+#sichern:focus-visible{outline:3px solid var(--akzent);outline-offset:2px}
+#sichern.jetzt{border-color:var(--akzent);color:var(--akzent)}
+@media (max-width:420px){#sichern{margin-left:0}}
 nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rand)}
 nav .innen{display:flex;flex-wrap:wrap;gap:6px;padding-top:8px;padding-bottom:8px}
 nav a{padding:8px 11px;border-radius:8px;background:var(--card);border:1px solid var(--rand);color:var(--text);text-decoration:none;font-weight:600;font-size:.95rem}
@@ -62,6 +67,7 @@ footer a{color:inherit}
 <p class="unter">Schule. Werk. Und der Rest der Welt.</p>
 <p>Hier liegt alles, was sich schon anspielen lässt. Manches ist weit, manches noch ein Versuch. Such dir etwas aus, spiel es an und sag deiner Lehrkraft, was hakt.</p>
 <a id="zurschule" href="spiel.html?s=schule">Zum Schulgelände</a>
+<button type="button" id="sichern">💾 Spielstand speichern oder laden</button>
 </header>
 <section class="innen" id="filter" aria-label="Inhalte suchen"></section>
 <nav id="sprungleiste" aria-label="Bereiche"><div class="innen" id="sprung"></div></nav>
@@ -81,13 +87,15 @@ footer a{color:inherit}
 <figure><img src="qr/querpass.png" alt="QR-Code Querpass"><figcaption>Querpass</figcaption></figure>
 </div>
 </details>
-<footer>Stand 23.12.2026. Die Geschichten in den Spielen stammen aus verschiedenen Entwürfen und passen noch nicht überall zusammen. Die Spiele senden keine Daten, der Spielstand bleibt in diesem Browser auf diesem Gerät. <a href="../">Zum Werkstatt-Trainer</a></footer>
+<footer>Stand 23.12.2026. Die Geschichten in den Spielen stammen aus verschiedenen Entwürfen und passen noch nicht überall zusammen. Die Spiele senden keine Daten, der Spielstand bleibt in diesem Browser auf diesem Gerät, außer du speicherst ihn oben als Datei. <a href="../">Zum Werkstatt-Trainer</a></footer>
 </main>
 <script>
 // Immer frisch laden: Mit einer alten Liste aus dem Zwischenspeicher fehlen neue Spiele
-for (const f of ['liste', 'inhalte', 'stufen', 'suche']) document.write('<script src="studio/' + f + '.js?' + Date.now() + '"><\/script>');
+for (const f of ['liste', 'inhalte', 'stufen', 'suche', 'speicher']) document.write('<script src="studio/' + f + '.js?' + Date.now() + '"><\/script>');
 </script>
 <script>
+document.getElementById('sichern').onclick = () => SEK1_SPEICHER.oeffne();
+if (SEK1_SPEICHER.faellig()) { document.getElementById('sichern').className = 'jetzt'; document.getElementById('sichern').textContent = '💾 Viel geschafft. Spielstand sichern?' }
 // ../sek1/?alle zeigt auch, was für Lernende noch versteckt ist
 const alle = new URLSearchParams(location.search).has('alle');
 const sichtbar = g => STUDIO.spiele.filter(s => s.gruppe === g.id && (alle || !s.versteckt));

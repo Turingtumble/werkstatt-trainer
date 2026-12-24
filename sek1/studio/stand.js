@@ -1,6 +1,6 @@
 // Erzeugt von bauen.mjs, nicht von Hand ändern
 window.STAND = {
- "studio/formel.html": "8e66a548ca",
+ "studio/formel.html": "a7cf124de0",
  "studio/block.html": "89c8ccd23c",
  "mondsprung.html": "a5e1b09a3a",
  "querpass.html": "f3b8c06827",
@@ -15,14 +15,14 @@ window.STAND = {
  "nimes.html": "dd34b91a9f",
  "reichstag.html": "40202580f4",
  "montevideo.html": "cc87d1c755",
- "studio/freiwurf.html": "3677f59eb8",
- "studio/festessen.html": "42d37be86e",
+ "studio/freiwurf.html": "c28a5cedda",
+ "studio/festessen.html": "82df39bf0d",
  "studio/drehmaschine.html": "8b4c40d292",
  "studio/rampe.html": "6f3940aca9",
  "studio/galton.html": "297535f7a1",
  "studio/offroad.html": "813f145b25",
  "studio/berlin.html": "8ab9a88b74",
  "studio/nrw.html": "5a64630a9f",
- "studio/sorpesee.html": "c29b35445e",
- "schulgelaende.html": "00e67f414d"
+ "studio/sorpesee.html": "6a4297b629",
+ "schulgelaende.html": "8b0a423f47"
 };
