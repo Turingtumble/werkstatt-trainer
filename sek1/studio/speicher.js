@@ -29,6 +29,7 @@ window.SEK1_SPEICHER = (() => {
     ['schach', 'Schach', ['sek1-schach']],
     ['go', 'Go', ['sek1-go']],
     ['g2048', '2048', ['sek1-g2048']],
+    ['nonogramm', 'Nonogramme', ['sek1-nonogramm']],
     ['gang', 'Der endlose Gang', ['endloser-gang-v1']],
     ['escape', 'Escape', ['boxengasse-escape-v1']],
     ['galton', 'Galtonberg', ['kette-m-v2', 'kette-m-v2-oberstufe']],
