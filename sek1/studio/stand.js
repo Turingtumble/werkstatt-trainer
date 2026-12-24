@@ -33,5 +33,5 @@ window.STAND = {
  "studio/berlin.html": "8ab9a88b74",
  "studio/nrw.html": "5a64630a9f",
  "studio/sorpesee.html": "4a9820ba6d",
- "schulgelaende.html": "bf86b0685b"
+ "schulgelaende.html": "049ff12fcb"
 };
