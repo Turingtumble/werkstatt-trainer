@@ -139,6 +139,18 @@ a.link{display:inline-block}
 #sTipp{position:absolute;right:calc(14px + env(safe-area-inset-right));top:calc(14px + env(safe-area-inset-top));background:rgba(8,11,30,.78);border-color:#ffc94d;color:#ffe2a0}
 .notizen li.vers{background:#f2ead9;border-radius:8px;padding:8px 10px;border-bottom:0;margin-top:6px;font-weight:600}
 @media (max-height:520px){.chat.zwei{display:grid;grid-template-columns:minmax(0,250px) minmax(0,1fr);gap:14px;align-items:start}.chat.zwei .msg{margin:0;max-width:none}.rahmen{width:min(92vw,(100vh - 118px)*1.5)}}
+/* Rückmeldung 1.0: Farbe, Zeichen und Wort zusammen, damit es auch ohne Farbsehen klar ist */
+#rm{position:fixed;left:50%;top:max(14px,env(safe-area-inset-top));z-index:60;transform:translate(-50%,-140%);display:flex;align-items:center;gap:12px;padding:10px 24px 10px 12px;border-radius:99px;color:#fff;font-family:Inter,sans-serif;font-weight:800;font-size:clamp(22px,2.6vw,30px);line-height:1.1;white-space:nowrap;box-shadow:0 6px 26px rgba(0,0,0,.45);border:3px solid #fff;pointer-events:none;opacity:0;transition:transform .28s cubic-bezier(.2,1.5,.5,1),opacity .2s}
+#rm:empty{display:none}#rm.an{transform:translate(-50%,0);opacity:1}
+#rm i{font-style:normal;display:grid;place-items:center;width:1.5em;height:1.5em;border-radius:50%;background:#fff}
+#rm.gut{background:#1c7c3e}#rm.gut i{color:#1c7c3e}#rm.weh{background:#b3261e}#rm.weh i{color:#b3261e}#rm.halb{background:#8f5a00}#rm.halb i{color:#8f5a00}
+#ovc.rm-gut header{background:#1c7c3e;color:#fff}#ovc.rm-gut header h2::before{content:'✓ '}#ovc.rm-gut{box-shadow:0 0 0 4px #1c7c3e}
+#ovc.rm-weh .leo,#ovc.rm-weh .wichtig{background:#fde7e3;color:#4a1610;box-shadow:inset 6px 0 0 #b3261e;border-radius:10px;padding:8px 12px 8px 16px}
+#ovc.rm-weh .leo::before,#ovc.rm-weh .wichtig::before{content:'✗ Noch nicht. ';color:#b3261e;font-weight:800}
+#ovc.rm-halb .leo{background:#fdf0d3;color:#4a3200;box-shadow:inset 6px 0 0 #c98200;padding-left:16px}
+#ovc.rm-weh:not(:has(.leo,.wichtig)) header{background:#b3261e;color:#fff}#ovc.rm-weh:not(:has(.leo,.wichtig)) header h2::before{content:'✗ '}#ovc.rm-halb:not(:has(.leo)) header{background:#8f5a00;color:#fff}
+#ovc button.rm-x{background:#fbe3df;color:#7a2a20;border-color:#b3261e;box-shadow:none}#ovc button.rm-x::before{content:'✗ ';font-weight:800;color:#b3261e}
+@media (prefers-reduced-motion:reduce){#rm{transition:none}}
 </style>
 </head>
 <body>
@@ -205,7 +217,7 @@ const sfx={init(){if(AC){if(AC.state==='suspended')AC.resume();return}try{AC=new
   tone(f,d,type,v){if(!AC||!S.ton)return;const o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.value=v||0.06;g.gain.exponentialRampToValueAtTime(0.0001,AC.currentTime+d);o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+d)},
   noise(d,v,f){if(!AC||!S.ton)return;const b=AC.createBuffer(1,Math.ceil(AC.sampleRate*d),AC.sampleRate),x=b.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=(Math.random()*2-1)*Math.pow(1-i/x.length,1.5);const n=AC.createBufferSource();n.buffer=b;const fl=AC.createBiquadFilter();fl.type='lowpass';fl.frequency.value=f||800;const g=AC.createGain();g.gain.value=v||0.3;n.connect(fl);fl.connect(g);g.connect(AC.destination);n.start()},
   schritt(){sfx.noise(0.07,0.05,420)},ok(){[660,880].forEach((f,i)=>setTimeout(()=>sfx.tone(f,0.18,'triangle',0.07),i*90))},foto(){sfx.noise(0.05,0.25,5200);setTimeout(()=>sfx.noise(0.06,0.18,3800),90)},
-  win(){[523,659,784,1046].forEach((f,i)=>setTimeout(()=>sfx.tone(f,0.35,'triangle',0.08),i*120))},weg(){[330,294,247].forEach((f,i)=>setTimeout(()=>sfx.tone(f,0.45,'triangle',0.07),i*240))},gleit(f,g,d,type,v){if(!AC||!S.ton)return;const o=AC.createOscillator(),q=AC.createGain(),t=AC.currentTime;o.type=type||'sine';o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(g,t+d);q.gain.value=v||0.05;q.gain.exponentialRampToValueAtTime(0.0001,t+d);o.connect(q);q.connect(AC.destination);o.start(t);o.stop(t+d)},tick(){sfx.tone(980,0.05,'square',0.02)}};
+  win(){[523,659,784,1046].forEach((f,i)=>setTimeout(()=>sfx.tone(f,0.35,'triangle',0.08),i*120))},weg(){[330,294,247].forEach((f,i)=>setTimeout(()=>sfx.tone(f,0.45,'triangle',0.07),i*240))},gleit(f,g,d,type,v){if(!AC||!S.ton)return;const o=AC.createOscillator(),q=AC.createGain(),t=AC.currentTime;o.type=type||'sine';o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(g,t+d);q.gain.value=v||0.05;q.gain.exponentialRampToValueAtTime(0.0001,t+d);o.connect(q);q.connect(AC.destination);o.start(t);o.stop(t+d)},tick(){sfx.tone(980,0.05,'square',0.02)},weh(){sfx.tone(180,0.2,'square',0.03)}};
 
 // ---------- Kamerafahrten ----------
 let CS=null;
@@ -281,6 +293,37 @@ const TAST=(()=>{const R=$('ovc'),unten=new Set(),vorher=new Set();let el=null,a
   R.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')setz(null)});
   return{neu,taste,stelle,liste,get el(){return el}}})();
 
+
+// ================= Rückmeldung 1.0: Richtig, Noch nicht, Fast. Gemeinsamer Baustein, Beschreibung in sek1-bausteine/rueckmeldung.md =================
+// Braucht $('ovc') und offen aus kern.js, dazu rueckmeldung.css. Nur aufrufen, wo es wirklich richtig oder falsch gibt, nie im freien Gespräch.
+const RM=(()=>{const o=$('ovc'),p=document.createElement('div');p.id='rm';p.setAttribute('role','status');p.setAttribute('aria-live','polite');document.body.appendChild(p);
+  const versucht={},W={gut:['✓','Richtig!'],weh:['✗','Noch nicht'],halb:['~','Fast!']};let knopf='',ende=0,neu=0;
+  const wahl=b=>b&&b.closest('main')&&!b.closest('.regler,[data-ohne-rm]')&&!b.hasAttribute('data-tipp');
+  // Vor jeder Antwort merken, welche es war; ein altes „Noch nicht“ verschwindet, sobald weiter überlegt wird
+  o.addEventListener('click',e=>{const b=e.target.closest('button');knopf=wahl(b)?b.textContent:'';o.classList.remove('rm-weh','rm-halb');p.classList.remove('an')},true);
+  const marken=()=>{const v=versucht[offen];if(v)o.querySelectorAll('main button').forEach(b=>{if(wahl(b)&&!b.classList.contains('rm-x')&&v.has(b.textContent)){b.classList.add('rm-x');b.setAttribute('aria-label',b.textContent+', schon versucht, war es nicht')}})};
+  new MutationObserver(marken).observe(o,{childList:true});
+  const zeig=(art,wort)=>{const k=knopf,war=offen;if(art==='weh'&&k)(versucht[war]=versucht[war]||new Set()).add(k);if(art==='gut')delete versucht[war];
+    p.className='';p.innerHTML='<i aria-hidden="true">'+W[art][0]+'</i>'+(wort||W[art][1]);void p.offsetWidth;p.className='an '+art;clearTimeout(ende);ende=setTimeout(()=>{p.className=art},art==='gut'?2400:1900);
+    // Das Fenster wird oft erst nach dem Aufruf neu gebaut, darum einen Moment später einfärben
+    clearTimeout(neu);neu=setTimeout(()=>{if(!offen)return;marken();if(art==='gut'&&(o.classList.contains('talk')||offen===war&&!o.querySelector('header')))return;o.classList.remove('rm-gut','rm-weh','rm-halb');o.classList.add('rm-'+art)},0)};
+  return{gut:w=>zeig('gut',w),weh:w=>zeig('weh',w),halb:w=>zeig('halb',w)}})();
+
+// ================= SCHATTEN 1.0 · ruhige Sonnenschatten ohne Springen (Baustein für three.js r128) =================
+// Zwei Ursachen für springende Schatten werden behoben:
+// 1. Harter Rand: Wandert der Schattenbereich mit, tauchen Schatten an seinem Rand stückweise auf. Hier laufen sie am Rand weich aus.
+// 2. Zittern: Der Bereich wird nur in ganzen Bildpunkten der Schattenkarte verschoben, gemessen im Bild der Sonne statt in Weltachsen.
+// Einbau: Datei VOR dem ersten Bild laden. const SF=SCHATTEN(SONNE,{abstand:190}); danach je Bild SF(x,z,halb) statt SONNE.position/target zu setzen.
+// In Kamerafahrten je Einstellung einen festen Punkt nehmen, nicht der Kamera folgen: Was sich nicht bewegt, kann nicht springen.
+const SCHATTEN=(()=>{const C=THREE.ShaderChunk,n='shadowmap_pars_fragment',i=C[n].indexOf('float getShadow('),j=C[n].indexOf('return shadow;',i);
+  if(i>=0&&j>i&&!C[n].includes('sRand'))C[n]=C[n].slice(0,j)+'vec2 sRand=min(shadowCoord.xy,1.0-shadowCoord.xy);return mix(1.0,shadow,smoothstep(0.0,0.07,min(sRand.x,sRand.y)));'+C[n].slice(j+14);
+  const r=new THREE.Vector3(),u=new THREE.Vector3(),s=new THREE.Vector3(),oben=new THREE.Vector3(0,1,0);
+  // richtung: Vektor zur Sonne (Länge 1), wird bei jedem Aufruf neu gelesen
+  return(sonne,o)=>{const richtung=o.richtung,ab=o.abstand||190,k=sonne.shadow.camera;let alt=0;
+    return(x,z,halb)=>{if(halb!==alt){alt=halb;k.left=k.bottom=-halb;k.right=k.top=halb;k.updateProjectionMatrix()}
+      const e=2*halb/sonne.shadow.mapSize.x;s.copy(richtung).normalize();r.crossVectors(oben,s).normalize();u.crossVectors(s,r);
+      const a=r.x*x+r.z*z,b=u.x*x+u.z*z;sonne.target.position.set(x,0,z).addScaledVector(r,Math.round(a/e)*e-a).addScaledVector(u,Math.round(b/e)*e-b);
+      sonne.position.copy(sonne.target.position).addScaledVector(s,ab);sonne.target.updateMatrixWorld()}}})();
 
 // ================= London · Daten des Kerns (South Bank / Westminster) =================
 // Alles, was die Stadt ausmacht, steht hier als Daten – der Aufbau (london_bau.js, london.js) liest nur diese Tabellen.
@@ -702,8 +745,9 @@ function setTod(tod,cam){tod=((tod%24)+24)%24;E.tod=tod;const a=(tod-6)/12*Math.
   WU.uDayL.value=day*(1-0.3*r)+tw*0.15;const dp=mixA([0.008,0.012,0.022],[0.135,0.235,0.245],Math.min(1,day+tw*0.25));WU.uDeep.value.setRGB(dp[0],dp[1],dp[2]);
   const bk=mixA([0.3,0.24,0.2],[0.47,0.44,0.4],day);WU.uBankC.value.setRGB(bk[0]*(0.6+0.4*sc[0]),bk[1]*(0.6+0.4*sc[1]),bk[2]*(0.6+0.4*sc[2]));
   moon.material.color.setScalar(0.62+0.38*night);moon.material.opacity=0.55+0.45*night-0.35*r;halo.material.opacity=night*0.55*(1-r)}
+const SR=new V3(0,1,0),SF=SCHATTEN(sun,{richtung:SR,abstand:220});
 function follow(cam,fx,fz){dome.position.copy(cam.position);moon.position.copy(cam.position).addScaledVector(E.moonDir,1150);halo.position.copy(moon.position);
-  if(E.lightDir){sun.position.set(fx+E.lightDir.x*220,E.lightDir.y*220,fz+E.lightDir.z*220);sun.target.position.set(fx,0,fz)}
+  if(E.lightDir){SR.copy(E.lightDir);SF(fx,fz,90)}
   glow.mat.uniforms.uPx.value=renderer.domElement.height/(2*Math.tan(cam.fov*Math.PI/360))}
 function regen(dt,an){E.rain=an;const z=an?1:0;E.rainK=(E.rainK||0)+Math.max(-dt*0.5,Math.min(dt*0.5,z-(E.rainK||0)))}
 return{E,SU,setTod,follow,regen,glow,pools,streaks,wasser,sun,hemi,get water(){return water}};
@@ -1478,7 +1522,7 @@ return{scene,car,R,K,D,frei,sky,LIFE,WELT,GR,MAPC,MO,weg,setze,schritt,TEMPO,get
 })();
 LON.setze(LON.car.x,LON.car.z,LON.car.th);
 
-// Goldspur 2.5 (23.12.2026): Goldstaub mit Sternchen wie 2.4, dazu ein zartes Bodenband, das ruhig zum Ziel fließt. Eine Spur für alle Welten, auch für den runden Mond.
+// Goldspur 2.5.1 (23.12.2026): Goldstaub mit Sternchen wie 2.4, dazu ein zartes Bodenband, das ruhig zum Ziel fließt. Eine Spur für alle Welten, auch für den runden Mond. 2.5.1 = 2.5 plus Feld stufen, ohne das Feld gleich.
 // Eigenständiger Baustein, braucht nur three.js r128 (globale Variable THREE).
 // 2.5: Auf dunklem Boden leuchtet das Band, auf hellem tönt es ihn golden (Licht auf hellem Pflaster sieht man nicht). Es beginnt gut einen Meter vor der Figur, ist auf Treppen aus und weicht Wänden aus.
 // 2.4: blasser, langsamer Goldstaub mit aufblitzenden Sternchen, der vor der Figur in Wegrichtung schwebt und zum Ziel zieht.
@@ -1499,6 +1543,7 @@ LON.setze(LON.car.x,LON.car.z,LON.car.th);
 //   schimmer 1     Stärke des Bodenbands, 0 = aus (sieht dann aus wie 2.4)
 //   bandvorn 1.1   so viele Meter vor der Figur beginnt das Band; auf dem kleinen Mond negativ, weil der Horizont dort alles verdeckt, was vor der Figur liegt
 //   boden          Helligkeit des Bodens, 0 = dunkel (leuchtet) bis 1 = helles Pflaster (tönt bernsteinfarben). Vorgabe: tag
+//   stufen 0       1 für Welten, die am Ende in Farbstufen gezeichnet werden (Schulgelände): Band und Funken färben hellen Grund, ohne ihn dunkler zu machen, sonst entstehen graue Flecken
 //   abbild(x, z, h, aus)   nur für gewölbte Böden (Mond): schreibt zum Wegpunkt x, z und der Höhe h über dem Boden den Ort in der Welt nach aus[0..2]
 //   blick()                nur mit abbild: Blickrichtung der Kamera in Wegkoordinaten als [x, z]
 //   tief 0.18, hoch 0.7    Höhe über dem Boden, etwa von tief bis tief + hoch, in Metern     wippen 0.05     Auf und Ab in Metern
@@ -1535,10 +1580,10 @@ function richten(n){for(let i=0;i<n;i++){const a=pkt[Math.max(0,i-1)],b=pkt[Math
 const pos=new Float32Array(N1*9),dat=new Float32Array(N1*12),bandG=new THREE.BufferGeometry(),ix=[];for(let i=1;i<N1;i++)for(const k of[0,1]){const q=i*3+k;ix.push(q-3,q-2,q,q-2,q+1,q)}
 bandG.setIndex(ix);bandG.setAttribute('position',new THREE.BufferAttribute(pos,3).setUsage(THREE.DynamicDrawUsage));bandG.setAttribute('dat',new THREE.BufferAttribute(dat,4).setUsage(THREE.DynamicDrawUsage));
 const misch={transparent:true,depthWrite:false,blending:THREE.CustomBlending,blendEquation:THREE.AddEquation,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor};
-const U={zeit:{value:0},an:{value:0},lang:{value:LANG},px:{value:1},tag:{value:0},schimmer:{value:0},fein:{value:1},vorn:{value:2.2},funk:{value:1},hell:{value:0},bv:{value:1}};
+const U={zeit:{value:0},an:{value:0},lang:{value:LANG},px:{value:1},tag:{value:0},schimmer:{value:0},fein:{value:1},vorn:{value:2.2},funk:{value:1},hell:{value:0},bv:{value:1},stufen:{value:0}};
 const bandM=new THREE.ShaderMaterial(Object.assign({uniforms:U,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4,
   vertexShader:'attribute vec4 dat;varying vec4 d;void main(){d=dat;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader:`precision highp float;uniform float zeit,an,lang,hell,schimmer,bv;varying vec4 d;
+  fragmentShader:`precision highp float;uniform float zeit,an,lang,hell,schimmer,bv,stufen;varying vec4 d;
 float h(vec2 p){p=fract(p*vec2(.1031,.1130));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x*37.);}
 float korn(vec2 p,float g){vec2 z=floor(p),f=fract(p)-.5;float r=h(z);f+=(vec2(h(z+7.),h(z+19.))-.5)*.5;return smoothstep(.34,.08,length(f))*step(g,r)*(.5+.5*sin(zeit*(1.+2.*r)+r*40.));}
 void main(){float x=abs(d.x),fl=d.y+zeit*1.15;
@@ -1547,6 +1592,8 @@ void main(){float x=abs(d.x),fl=d.y+zeit*1.15;
   float k=korn(vec2(fl*7.,d.x*4.6),.55)+korn(vec2(fl*13.+5.,d.x*8.+3.),.62);
   float ein=smoothstep(bv,bv+2.6,d.z)*(1.-smoothstep(lang*.55,lang,d.z))*an*d.w*schimmer;
   float a=q*(.20+.46*kopf)*ein,g=k*(1.-x)*(.3+.7*kopf)*ein;
+  // Färbt nur und lässt die Helligkeit des Bodens stehen: Diese Ausgabe wird mit dem Boden malgenommen (siehe lege)
+  if(stufen>.5){float f=min(.72,a*1.35);gl_FragColor=vec4(vec3(1.34,.96,.40)*f+vec3(.12,.11,.08)*min(1.,g*1.6),f);return;}
   // Dunkler Boden: leuchtet, deckt kaum. Heller Boden: tönt bernsteinfarben, denn Licht auf Hellem sieht man nicht
   vec4 n=vec4(mix(vec3(1.,.62,.2),vec3(1.,.80,.42),kopf*q)*a*1.05+vec3(1.,.86,.55)*g*.6,a*.35+g*.3);
   float t=min(1.,a*1.25);vec4 m=vec4(vec3(.93,.68,.28)*t,t);float u=min(1.,g*.8);m=vec4(vec3(1.,.93,.70)*u,u)+m*(1.-u);
@@ -1559,9 +1606,10 @@ const pp=new Float32Array(NA*3),pa=new Float32Array(NA*3),punktG=new THREE.Buffe
 const punktM=new THREE.ShaderMaterial(Object.assign({uniforms:U,
   vertexShader:`attribute vec3 sg;uniform float px,tag,fein;varying float a,b,g;void main(){vec4 v=modelViewMatrix*vec4(position,1.);a=sg.x*smoothstep(1.2,2.8,-v.z);b=sg.z;
   float k=clamp(sg.y*px*1.2/-v.z,(2.4+1.3*tag)*fein,11.*fein),s=max(k,min(k*(1.+4.5*b),(4.+(16.+5.*tag)*b)*fein));g=s/k;gl_PointSize=s;gl_Position=projectionMatrix*v;}`,
-  fragmentShader:`precision highp float;uniform float an,tag;varying float a,b,g;void main(){vec2 p=(gl_PointCoord-.5)*2.;float r=length(p),q=r*g;
+  fragmentShader:`precision highp float;uniform float an,tag,stufen;varying float a,b,g;void main(){vec2 p=(gl_PointCoord-.5)*2.;float r=length(p),q=r*g;
   float staub=smoothstep(1.,.1,q),rand=max(0.,1.-r);
   vec2 l=abs(p);float stern=(exp(-l.x*17.)*pow(max(0.,1.-l.y),2.2)+exp(-l.y*17.)*pow(max(0.,1.-l.x),2.2)*.75)*b,kern=exp(-r*r*70.)*b,hof=rand*rand*rand*b;
+  if(stufen>.5){float f=min(.74,staub*.9+hof*.7);gl_FragColor=vec4(vec3(1.34,.96,.40)*f+vec3(1.,.95,.75)*min(1.,stern*.85+kern*.8),f)*a*an;return;}
   // Nacht: leuchtet auf, kaum deckend. Tag: Champagnerfarbener Staub deckt zart; der Stern ist fast weiß und liegt in einem weichen goldenen Hof, damit er sich auch vom hellen Pflaster abhebt
   vec4 n=vec4(vec3(1.,.80,.48)*staub*.8+vec3(1.,.72,.36)*hof*.35+vec3(1.,.94,.80)*(stern+kern),staub*.32+stern*.5+kern);
   float d=staub*.8,h=min(1.,hof*1.1),w=min(1.,stern*1.15+kern);vec4 t=vec4(vec3(.86,.62,.27)*d,d);t=vec4(vec3(.92,.67,.29)*h,h)+t*(1.-h);t=vec4(vec3(1.,.97,.86)*w,w)+t*(1.-w);
@@ -1579,7 +1627,7 @@ const blitz=t=>{const u=((zeit/t.p+t.e)%1)*t.p;return u<.12?st(u/.12):u<.6?Math.
 let zeit=0,an=0;const hoch=i=>pkt[i][1]+(halb[i]?.24:.06);
 function lege(dt,weg,p,tag){zeit=Math.max(0,zeit+dt);if(!weg||weg.length<3)W=null;else if(!W||W.P!==weg){if(o.abbild&&W&&band.visible){altRest=W.ges-s0-tempoW*dt}else{neu=true;ph=0}const lauft=tempoW;W=bereite(weg);s0=0;let b=1e9;weg.forEach((q,i)=>{const d=Math.hypot(q[0]-p[0],q[2]-p[2])+Math.abs(q[1]-p[1])*2;if(d<b){b=d;s0=W.L[i]}});sAlt=altRest===null?null:s0;tempoW=altRest===null?0:lauft;if(band.visible===false)an=0}
   const w=W&&lageStuetz(p);if(!w||w.n<7){an=wk=0;sAlt=null;band.visible=punkte.visible=false;return}
-  an=Math.min(1,an+dt*2.2);band.visible=punkte.visible=true;const SM=O('schimmer',1),TI=O('tief',.18)-.06,HO=O('hoch',.7),WI=O('wippen',.05),GR=O('groesse',1),TE=O('tempo',1),PU=O('puls',.4),SR=O('streuung',.58);bandM.visible=SM>0;U.schimmer.value=SM;U.hell.value=O('boden',tag||0);if(o.blick){const b=o.blick();blick[0]=b[0];blick[1]=b[1]}const n=w.n,ges=lauf[n-1],lang=Math.min(LANG,ges);U.zeit.value=zeit%4000;U.an.value=an;U.tag.value=tag||0;U.lang.value=ges<LANG?ges*1.35:LANG;U.px.value=o.renderer.domElement.height*.9;U.fein.value=o.renderer.getPixelRatio();
+  an=Math.min(1,an+dt*2.2);band.visible=punkte.visible=true;const SM=O('schimmer',1),TI=O('tief',.18)-.06,HO=O('hoch',.7),WI=O('wippen',.05),GR=O('groesse',1),TE=O('tempo',1),PU=O('puls',.4),SR=O('streuung',.58);bandM.visible=SM>0;U.schimmer.value=SM;U.hell.value=O('boden',tag||0);U.stufen.value=o.stufen&&U.hell.value>.5?1:0;bandM.blendSrc=punktM.blendSrc=U.stufen.value?THREE.DstColorFactor:THREE.OneFactor;if(o.blick){const b=o.blick();blick[0]=b[0];blick[1]=b[1]}const n=w.n,ges=lauf[n-1],lang=Math.min(LANG,ges);U.zeit.value=zeit%4000;U.an.value=an;U.tag.value=tag||0;U.lang.value=ges<LANG?ges*1.35:LANG;U.px.value=o.renderer.domElement.height*.9;U.fein.value=o.renderer.getPixelRatio();
   const VO=Math.min(O('vorn',2.2),Math.max(.7,w.rest*.36)),EIN=Math.min(1.8,.4+w.rest*.22),AUS=Math.min(1,w.rest/9),DE=O('deckung',1),FU=O('funkeln',1);U.vorn.value=VO;U.bv.value=Math.min(O('bandvorn',1.1),VO*.5);
   // Der Schwarm fliegt mit: So bleibt er vor der Figur, statt ihr entgegenzukommen
   if(dt>0){const v=sAlt===null?0:cl((s0-sAlt)/dt,0,8);tempoW+=(v-tempoW)*Math.min(1,dt*4);sAlt=s0}
@@ -2008,7 +2056,7 @@ function malSkizze(c){const g=c.getContext('2d'),W=c.width,H=c.height,m=S.m,kl=k
 // ---------- Stadtplan zum Messen ----------
 const klein=()=>Math.min(innerWidth,innerHeight)<520||innerWidth<760;
 const MA={x:-169,z:-52,b:300,h:160};   // Ausschnitt; Linien alle 60 Spielmeter = 100 m, eine Linie liegt genau auf dem Turm
-function planM(){const m=S.m;let w=m.abst||0;fenster('karte','<header><h2>Stadtplan</h2>'+(m.ph>1?tippKnopf:'')+'<button class="btn zwei" data-zu>Schließen</button></header><main class="kartm"><canvas id="kc" width="1500" height="800"></canvas><div><p class="regel">1 Kästchen ist 100 m breit.</p>'+(m.ph>1?'<p><b>Wie weit ist es von der Kamera bis zum Turm?</b></p><div class="regler"><button id="aM" data-start>−</button><output id="aO"></output><button id="aP">+</button></div><button class="btn" id="aOk">Ins Notizbuch schreiben</button>':'<p>Die Kamera steht am Ostufer, der Turm auf der anderen Seite.</p>')+'</div></main>',{k:'breit',auf:1});
+function planM(){const m=S.m;let w=m.abst||0;fenster('karte','<header><h2>Stadtplan</h2>'+(m.ph>1?tippKnopf:'')+'<button class="btn zwei" data-zu>Schließen</button></header><main class="kartm"><canvas id="kc" width="1500" height="800"></canvas><div><p class="regel">1 Kästchen ist 100 m breit.</p>'+(m.ph>1?'<p><b>Wie weit ist es von der Kamera bis zum Turm?</b></p><div class="regler"><button id="aM" data-start>−</button><output id="aO"></output><button id="aP">+</button></div><p class="wichtig hide" id="aW">Zähl die Kästchen auf der gestrichelten Linie noch mal, von der Kamera bis zum Turm. Eins ist 100 m breit.</p><button class="btn" id="aOk">Ins Notizbuch schreiben</button>':'<p>Die Kamera steht am Ostufer, der Turm auf der anderen Seite.</p>')+'</div></main>',{k:'breit',auf:1});
   const g=$('kc').getContext('2d'),q=1500/MA.b,X=x=>(x-MA.x)*q,Y=z=>(z-MA.z)*q;g.imageSmoothingQuality='high';g.drawImage(LON.MAPC,(MA.x+LON.MO[0])*2,(MA.z+LON.MO[1])*2,MA.b*2,MA.h*2,0,0,1500,800);const F=klein()?1.75:1;g.strokeStyle='rgba(30,50,110,.42)';g.lineWidth=2.5;for(let x=TURM[0]-60;x<MA.x+MA.b;x+=60){g.beginPath();g.moveTo(X(x),0);g.lineTo(X(x),800);g.stroke()}for(let z=TURM[1]-60;z<=MA.z+MA.h;z+=60){g.beginPath();g.moveTo(0,Y(z));g.lineTo(1500,Y(z));g.stroke()}
   const t=(s,x,y,f,c)=>{g.font='700 '+f*F+'px Inter,sans-serif';g.textAlign='center';g.textBaseline='middle';g.lineWidth=8*F;g.strokeStyle='rgba(255,252,244,.94)';g.strokeText(s,x,y);g.fillStyle=c||'#2a2118';g.fillText(s,x,y)};
   if(m.ph>1){g.setLineDash([22,14]);for(const[f,b]of[['#2f2000',15],['#ffc94d',9]]){g.strokeStyle=f;g.lineWidth=b;g.beginPath();g.moveTo(X(TURM[0]),Y(24));g.lineTo(X(KAM[0]),Y(24));g.stroke()}g.setLineDash([])}
@@ -2016,7 +2064,8 @@ function planM(){const m=S.m;let w=m.abst||0;fenster('karte','<header><h2>Stadtp
   punktB(g,X(55.5),Y(7.5),19*F,'#fff','☂️',22*F);punktB(g,X(69),Y(46.2),19*F,'#fff','🧶',22*F);punktB(g,X(70),Y(F>1?63:59),19*F,'#fff','🪜',22*F);
   {const x=X(TURM[0]),y=750;g.fillStyle='rgba(255,252,244,.94)';g.fillRect(x-20,y-(F>1?80:62),340,F>1?104:84);g.fillStyle='#2a2118';g.fillRect(x,y-8,60*q,8);for(const u of[0,60*q])g.fillRect(x+u-2,y-20,4,32);g.font='700 '+(F>1?46:28)+'px Inter,sans-serif';g.textAlign='center';g.fillText('100 m',x+150,y-(F>1?46:38))}
   {g.save();g.translate(X(LON.car.x),Y(LON.car.z));g.rotate(Math.PI-LON.car.th);g.beginPath();g.moveTo(0,-22);g.lineTo(15,17);g.lineTo(0,9);g.lineTo(-15,17);g.closePath();g.fillStyle='#d3322b';g.fill();g.lineWidth=4;g.strokeStyle='#fff';g.stroke();g.restore()}
-  zuKnopf();if(m.ph<2)return;const z=()=>{$('aO').textContent=w?w+' m':'? m';$('aOk').disabled=!w},d=x=>{w=clamp(w+x,50,900);sfx.tick();z()};$('aM').onclick=()=>d(-50);$('aP').onclick=()=>d(50);z();$('ovc').querySelector('[data-tipp]').onclick=()=>tipp('abst',()=>planM());$('aOk').onclick=()=>{m.abst=w;save();closeOv();sfx.ok();toast('Ins Notizbuch geschrieben','Kamera bis Turm: '+w+' m',3.2);zeigUI();setTimeout(()=>{if(zustand==='mission'&&!busy()&&m.ph===2&&!m.hut&&m.fakt)rede('Jetzt haben wir alle Zahlen. Im Notizbuch ist Platz zum Rechnen.',6,'Ella')},3300)}}
+  zuKnopf();if(m.ph<2)return;const z=()=>{$('aO').textContent=w?w+' m':'? m';$('aOk').disabled=!w},d=x=>{w=clamp(w+x,50,900);$('aW').classList.add('hide');sfx.tick();z()};$('aM').onclick=()=>d(-50);$('aP').onclick=()=>d(50);z();$('ovc').querySelector('[data-tipp]').onclick=()=>tipp('abst',()=>planM());$('aOk').onclick=()=>{if(w!==TURMWEG){sfx.weh();$('aW').classList.remove('hide');$('ovc').dispatchEvent(new Event('click'));RM.weh();return}   // der leere Klick sorgt dafür, dass der Knopf selbst kein ✗ bekommt
+    m.abst=w;save();closeOv();sfx.ok();RM.gut();toast('Ins Notizbuch geschrieben','Kamera bis Turm: '+w+' m',3.2);zeigUI();setTimeout(()=>{if(zustand==='mission'&&!busy()&&m.ph===2&&!m.hut&&m.fakt)rede('Jetzt haben wir alle Zahlen. Im Notizbuch ist Platz zum Rechnen.',6,'Ella')},3300)}}
 // ---------- Durch die Kamera schauen ----------
 // Teleobjektiv: der Turm füllt das Bild, damit man sieht, ob die Mütze passt
 const FOV=34,ZIELH=44;let FO=null,fotoWunsch=null;   // FO: Zustand hinter der Kamera
@@ -2062,11 +2111,13 @@ const zahl=v=>String(Math.round(v*10)/10).replace('.',',');
 function dumpf(){if(!AC||!S.ton)return;LON.LIFE.glocke(92,.09,2.2);sfx.noise(.25,.12,240)}
 async function ernst(){const m=S.m,d=FO.d,u=urteil(d,m.hut,stangeCm());FO.laeuft=true;m.marke=d;m.v++;save();uhrTakt(0);let url=null,geknipst=false;const mz0=MZ;
   await cutscene([{dur:3.2,subs:[[0,'Rhys',['Achtung, Stange kommt!','Und hoch!','Diesmal aber.'][Math.min(2,m.v-1)]]],start(){sfx.gleit(180,420,1.1,'triangle',.03)},cam(k){const q=clamp(k*2.4,0,1);FO.hoch=1-Math.pow(1-q,3)*Math.cos(q*5);stelleRhys();fotoSicht();if(k>.72&&!geknipst){geknipst=true;blitz();if(u.s!=='ok')knips(u.s==='unscharf',b=>url=b)}},end(){FO.hoch=1;stelleRhys();if(!geknipst){geknipst=true;if(u.s!=='ok')knips(u.s==='unscharf',b=>url=b)}}}]);
-  if(u.s==='ok')return finale(u);
+  if(u.s==='ok'){sfx.ok();RM.gut();return finale(u)}
   await cutscene(gag(u));NPC.taube.visible=false;NPC.rhys.rotation.x=0;nahG.st.rotation.z=0;while(!url){fotoWunsch&&bild();if(!url)await new Promise(r=>setTimeout(r,30))}
-  m.fehl=u.s;m.letzt={d,hut:m.hut,st:u.st,b:u.b,h:u.h,s:u.s};save();FO.laeuft=false;fotoZu();ergebnis(u,url,m.v>1&&m.abst&&m.abst!==TURMWEG&&u.s!=='unscharf'?()=>rede('Miss den Abstand auf dem Stadtplan lieber noch mal nach. Vielleicht liegt es gar nicht an Mütze und Stange.',7,'Ella'):null)}
+  {const f=fastRichtig(u);sfx.weh();f?RM.halb(f):RM.weh()}m.fehl=u.s;m.letzt={d,hut:m.hut,st:u.st,b:u.b,h:u.h,s:u.s};save();FO.laeuft=false;fotoZu();ergebnis(u,url,m.v>1&&m.abst&&m.abst!==TURMWEG&&u.s!=='unscharf'?()=>rede('Miss den Abstand auf dem Stadtplan lieber noch mal nach. Vielleicht liegt es gar nicht an Mütze und Stange.',7,'Ella'):null)}
+// Stimmt eins von beiden schon, wird das gesagt
+const fastRichtig=u=>u.s==='unscharf'?'':u.b>=.9&&u.b<=1.12?'Fast! Die Mütze passt':u.h>=.93&&u.h<=1.07?'Fast! Die Stange passt':'';
 function ergebnis(u,url,zu){const m=S.m,d=u.d,[a,b,c]=FEHL[u.s](u);
-  fenster('erg','<header><h2>'+a+'</h2></header><main class="ergm"><img class="foto" src="'+url+'" alt="Dein Foto"><div><p class="gross">'+b+'</p><p>'+c+'</p>'+(u.s==='unscharf'?'':'<p class="regel">Auf dem Foto wirkt die Mütze so breit wie '+zahl(u.b*TURMBREIT)+' m am Turm'+(m.fakt?' (der Turm ist 12 m breit)':'')+'. '+(u.st?'Ihr Rand sitzt '+zahl(u.h*DACHKANTE)+' m über der Kamera'+(m.fakt?' (er gehört auf 66 m, direkt über die Uhr)':'')+'.':'Sie hängt auf Höhe der Kamera.')+'</p>')+'<p class="klein">'+d+'-Meter-Marke · Mütze '+m.hut+' cm · Stange '+(u.st?meterT(u.st):'keine')+'</p></div></main><footer>'+tippKnopf+'<button class="btn zwei" id="eN">Ins Notizbuch</button><button class="btn" id="eW" data-start>Weiter</button></footer>',{k:'breit',auf:1,zu});const tk=$('ovc').querySelector('[data-tipp]');tk.onclick=()=>{nachZu=null;tipp(u.s==='unscharf'?'foto':u.s,()=>ergebnis(u,url,zu))};if(m.v>1)leuchte(tk);$('eW').onclick=closeOv;$('eN').onclick=()=>{nachZu=null;closeOv();notizbuch(()=>ergebnis(u,url,zu))}}
+  fenster('erg','<header><h2>'+a+'</h2></header><main class="ergm"><img class="foto" src="'+url+'" alt="Dein Foto"><div><p class="gross">'+b+'</p><p>'+c+'</p>'+(u.s==='unscharf'?'':'<p class="regel">Auf dem Foto wirkt die Mütze so breit wie '+zahl(u.b*TURMBREIT)+' m am Turm'+(m.fakt?' (der Turm ist 12 m breit)':'')+'. '+(u.st?'Ihr Rand sitzt '+zahl(u.h*DACHKANTE)+' m über der Kamera'+(m.fakt?' (er gehört auf 66 m, direkt über die Uhr)':'')+'.':'Sie hängt auf Höhe der Kamera.')+'</p>')+'<p class="klein">'+d+'-Meter-Marke · Mütze '+m.hut+' cm · Stange '+(u.st?meterT(u.st):'keine')+'</p></div></main><footer>'+tippKnopf+'<button class="btn zwei" id="eN">Ins Notizbuch</button><button class="btn" id="eW" data-start>Weiter</button></footer>',{k:'breit '+(fastRichtig(u)?'rm-halb':'rm-weh'),auf:1,zu});const tk=$('ovc').querySelector('[data-tipp]');tk.onclick=()=>{nachZu=null;tipp(u.s==='unscharf'?'foto':u.s,()=>ergebnis(u,url,zu))};if(m.v>1)leuchte(tk);$('eW').onclick=closeOv;$('eN').onclick=()=>{nachZu=null;closeOv();notizbuch(()=>ergebnis(u,url,zu))}}
 // Vier kleine Szenen, je nachdem, was nicht passt
 function gag(u){const mx=FO.x,yH=KAM[1]+Math.max(u.st/100,.02),zoom=(k,y,f)=>{fotoSicht(1);camera.fov=lerp(FOV,f,sm(clamp(k*2,0,1)));camera.updateProjectionMatrix();camAt(V(...KAM),V(TURM[0],lerp(ZIELH,y,sm(clamp(k*2,0,1))),TURM[1]))};
   if(u.s==='tief'&&!u.st)return[{dur:4.6,subs:[[0,'Rhys','Höher komme ich nicht.'],[2.3,'Ella','Dann trägt der Turm jetzt einen Gürtel.']],cam(k){zoom(k,22,20)}}];
@@ -2262,6 +2313,7 @@ window.__L={LON,UFER,O,ORTSLISTE,BAHN,strecke,bestes,abend,planZeit,neuerAbend,p
 @media(max-height:420px){#ov:not(.werk){padding-top:4px;padding-bottom:4px}#ov:not(.werk) #ovc{max-height:calc(100dvh - 8px)}#ovc header{padding:3px 12px}#ovc h2{font-size:18px}#ovc header .btn{padding:5px 12px;min-height:40px}#ovc footer{padding:4px 12px}#ovc footer .btn{padding:6px 14px;min-height:42px}#ovc main{padding:6px 12px!important;font-size:15px;line-height:1.35}#ovc p{margin:0 0 5px}#ovc .gross{font-size:15.5px;line-height:1.3;margin:0 0 5px}#ovc .regel{padding:5px 10px;margin:0 0 5px}#ovc .liste{gap:6px;margin:0 0 5px}#ovc .liste .btn{padding:6px 12px;line-height:1.25}#ovc .klein{line-height:1.3}}
 @media(max-width:620px) and (orientation:portrait) and (max-height:700px){#ovc header{padding-top:7px;padding-bottom:7px}#ovc footer{padding-top:7px;padding-bottom:7px}}
 @media(max-height:700px){#ovc .msg img{max-height:32vh;width:auto;max-width:100%}}
+@media(max-width:1000px){body:not(.touch):not(.knapp) #rede{left:12px;transform:none;max-width:min(620px,calc(100vw - 204px));font-size:15px;line-height:1.3;padding:6px 13px}}
 </style>
 <script>
 // KNOPFLEISTE 1.0 · Knöpfe, die in einem rollenden Fenster unter dem Rand liegen, stehen zusätzlich fest an dessen unterem Rand.

@@ -2054,7 +2054,7 @@ function applyRes(){if(!renderer)return;const q=QS[OPT.q]||QS.hoch;renderer.setP
   camera.fov=OPT.fov;camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();scene.fog.far=q.far;scene.fog.near=q.far*.45;
   const on=q.sh>0;if(renderer.shadowMap.enabled!==on||(on&&sun.shadow.mapSize.x!==q.sh)){renderer.shadowMap.enabled=on;sun.castShadow=on;if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}if(on)sun.shadow.mapSize.set(q.sh,q.sh);Object.values(MAT).forEach(m=>m.needsUpdate=true)}}
 function initThree(){
-  const cv=$('#cv');renderer=new THREE.WebGLRenderer({canvas:cv,antialias:false,powerPreference:'high-performance'});renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+  const cv=$('#cv');renderer=new THREE.WebGLRenderer({canvas:cv,antialias:false,powerPreference:'high-performance'});renderer.shadowMap.type=THREE.PCFSoftShadowMap;schattenShader();
   scene=new THREE.Scene();scene.background=new THREE.Color(0x8cc6ff);scene.fog=new THREE.Fog(0x8cc6ff,60,140);
   camera=new THREE.PerspectiveCamera(OPT.fov,innerWidth/innerHeight,.05,400);camera.rotation.order='YXZ';
   amb=new THREE.AmbientLight(0xffffff,.45);scene.add(amb);hemi=new THREE.HemisphereLight(0xbfe3ff,0x5a4a30,.25);scene.add(hemi);
@@ -2094,6 +2094,21 @@ function refreshLabels(){STATIONS.forEach(s=>{if(s.spr){s.spr.material.map.dispo
 
 /* ================= Tag & Nacht ================= */
 const C_DAY=new THREE.Color(0x8cc6ff),C_NIGHT=new THREE.Color(0x0a0f24),C_SET=new THREE.Color(0xff9a5a),C_W=new THREE.Color(0x1c4fa0),tmpC=new THREE.Color();
+/* Ruhige Schatten: eigene, feste Richtung in 16 Stufen je Tag. Das Sonnenlicht selbst wandert weiter stufenlos. */
+const SCH={stufe:null,tod:null,kraft:1,s:new THREE.Vector3(),r:new THREE.Vector3(),u:new THREE.Vector3(),licht:{matrixWorld:new THREE.Matrix4(),target:{matrixWorld:new THREE.Matrix4()}}};
+function schattenShader(){const C=THREE.ShaderChunk,n='shadowmap_pars_fragment',i=C[n].indexOf('float getShadow('),j=C[n].indexOf('return shadow;',i);
+  if(i>=0&&j>i&&!C[n].includes('sRand'))C[n]=C[n].slice(0,j)+'vec2 sRand=min(shadowCoord.xy,1.0-shadowCoord.xy);return mix(1.0,shadow,shadowRadius*smoothstep(0.0,0.06,min(sRand.x,sRand.y)));'+C[n].slice(j+14)}
+function schattenTakt(tod,dt){
+  const neu=Math.floor(tod*16)%16,sprung=SCH.tod==null||Math.abs(tod-SCH.tod)>.03;SCH.tod=tod;
+  if(SCH.stufe==null||sprung){SCH.stufe=neu;SCH.kraft=1}
+  else if(neu!==SCH.stufe){SCH.kraft-=dt/1.2;if(SCH.kraft<=0){SCH.kraft=0;SCH.stufe=neu}}
+  else SCH.kraft=Math.min(1,SCH.kraft+dt/1.2);
+  const ph=2*Math.PI*((SCH.stufe+.5)/16-.25),s=SCH.s.set(Math.cos(ph),Math.sin(ph),.35).normalize();if(s.y<0)s.negate();
+  const r=SCH.r.set(0,1,0).cross(s).normalize(),u=SCH.u.copy(s).cross(r),q=128/(sun.shadow.mapSize.x||1024),a=Math.round((P.x*r.x+P.y*r.y+P.z*r.z)/q)*q,b=Math.round((P.x*u.x+P.y*u.y+P.z*u.z)/q)*q,c=Math.round(P.x*s.x+P.y*s.y+P.z*s.z);
+  const z=SCH.licht.target.matrixWorld.elements,l=SCH.licht.matrixWorld.elements;
+  for(let k=0;k<3;k++){const v=r.getComponent(k)*a+u.getComponent(k)*b+s.getComponent(k)*c;z[12+k]=v;l[12+k]=v+s.getComponent(k)*90}
+  sun.shadow.radius=SCH.kraft*SCH.kraft*(3-2*SCH.kraft);
+  if(!sun.shadow.ruhig){sun.shadow.ruhig=true;const f=sun.shadow.updateMatrices;sun.shadow.updateMatrices=function(){f.call(this,SCH.licht)}}}
 function sky(dt){
   if(OPT.cycle&&FORCETOD==null)S.tod=(S.tod+dt/720)%1;const tod=FORCETOD!=null?FORCETOD:OPT.cycle?S.tod:.42;
   const ph=2*Math.PI*(tod-.25),sy=Math.sin(ph),dir=new THREE.Vector3(Math.cos(ph),sy,.35).normalize();
@@ -2101,7 +2116,7 @@ function sky(dt){
   tmpC.copy(C_NIGHT).lerp(C_DAY,day).lerp(C_SET,set*.45);const under=getB(Math.floor(camera.position.x),Math.floor(camera.position.y),Math.floor(camera.position.z))===9;
   scene.background.copy(tmpC);scene.fog.color.copy(under?C_W:tmpC);const q=QS[OPT.q]||QS.hoch;scene.fog.near=under?1:q.far*.45;scene.fog.far=under?20:q.far;$('#uw').style.opacity=under?.28:0;
   sun.intensity=.12+.72*day;amb.intensity=.32+.22*day;hemi.intensity=.12+.2*day;sun.color.setRGB(1,.85+.15*(1-set),.7+.3*(1-set));
-  const lp=sy>-.05?dir:dir.clone().negate();{/* Schattenraster */const q=128/(sun.shadow.mapSize.x||1024),s=lp.clone().normalize(),r=new THREE.Vector3(0,1,0).cross(s);if(r.lengthSq()<1e-6)r.set(1,0,0);r.normalize();const u=s.clone().cross(r),a=P.x*r.x+P.y*r.y+P.z*r.z,b=P.x*u.x+P.y*u.y+P.z*u.z;sun.target.position.set(P.x,P.y,P.z).addScaledVector(r,Math.round(a/q)*q-a).addScaledVector(u,Math.round(b/q)*q-b);sun.position.copy(sun.target.position).addScaledVector(s,90)}
+  const lp=sy>-.05?dir:dir.clone().negate();sun.position.set(P.x,P.y,P.z).addScaledVector(lp,90);sun.target.position.set(P.x,P.y,P.z);schattenTakt(tod,dt);
   sunMesh.position.copy(camera.position).addScaledVector(dir,220);sunMesh.lookAt(camera.position);moonMesh.position.copy(camera.position).addScaledVector(MOOND,220);moonMesh.lookAt(camera.position);moonMesh.material.opacity=.34+.66*(1-day);
   stars.position.copy(camera.position);stars.material.opacity=Math.max(0,1-day*1.6);clouds.material.emissive.setScalar(.06+.48*day);clouds.material.color.setScalar(.35+.65*day);
 }

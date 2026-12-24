@@ -1,20 +1,22 @@
 // Erzeugt von bauen.mjs, nicht von Hand ändern
 window.STAND = {
  "studio/formel.html": "8e66a548ca",
- "studio/block.html": "59dd105941",
+ "studio/block.html": "89c8ccd23c",
  "mondsprung.html": "cdcbfe034c",
  "querpass.html": "f3b8c06827",
  "studio/gang.html": "e5cd06b174",
  "studio/escape.html": "62bacf9d7b",
  "studio/parabel.html": "ab5b97b0e6",
  "mond.html": "8d20434e8c",
- "london-zug.html": "f84f7d9cac",
- "chester.html": "3100deb5dd",
- "sorpekapelle.html": "6cf49d2c4f",
- "doetinchem.html": "9956e3d52d",
- "nimes.html": "05d53558b1",
- "reichstag.html": "3d8649fc4b",
- "montevideo.html": "1e4d90db6a",
+ "london-zug.html": "23f9bcca67",
+ "chester.html": "bdf1fe8056",
+ "sorpekapelle.html": "7c2720b9d6",
+ "doetinchem.html": "56017ba433",
+ "nimes.html": "dd34b91a9f",
+ "reichstag.html": "51e55362a2",
+ "montevideo.html": "a26a259867",
+ "studio/freiwurf.html": "3677f59eb8",
+ "studio/festessen.html": "42d37be86e",
  "studio/drehmaschine.html": "8b4c40d292",
  "studio/rampe.html": "6f3940aca9",
  "studio/galton.html": "297535f7a1",
@@ -22,5 +24,5 @@ window.STAND = {
  "studio/berlin.html": "8ab9a88b74",
  "studio/nrw.html": "5a64630a9f",
  "studio/sorpesee.html": "c29b35445e",
- "schulgelaende.html": "e6b7ee1b7e"
+ "schulgelaende.html": "00e67f414d"
 };
