@@ -57,6 +57,12 @@ footer{margin:28px 0 36px;font-size:.88rem;color:var(--leise)}
 footer a{color:inherit}
 @media (max-width:420px){nav a{padding:8px 7px;font-size:.86rem}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+/* Rätsel des Tages: Streifen ganz oben (studio/tagesraetsel-start.js) */
+.tr{display:flex;align-items:center;gap:16px;margin:0 0 20px;padding:12px 16px;border:2px solid var(--akzent);border-radius:14px;background:var(--card);color:inherit;text-decoration:none;max-width:720px}
+.tr:hover{filter:brightness(1.1)}.tr-b{flex:0 0 92px;height:92px;border-radius:8px;background:#173348}.tr-b svg{display:block;width:100%;height:100%}
+.tr-t{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.35}.tr-t small{color:var(--leise);font-size:.9rem}.tr-t strong{color:var(--akzent);font-size:1.25rem}.tr-t>span{font-size:.97rem}
+.tr-k{padding:10px 18px;border-radius:10px;background:var(--akzent);color:#1d1503}
+@media (max-width:520px){.tr{gap:12px;padding:10px}.tr-b{flex-basis:76px;height:76px}.tr-k{display:none}}
 </style>
 <link rel="stylesheet" href="studio/filter.css?v=1">
 </head>
@@ -69,6 +75,7 @@ footer a{color:inherit}
 <a id="zurschule" href="spiel.html?s=schule">Zum Schulgelände</a>
 <button type="button" id="sichern">💾 Spielstand speichern oder laden</button>
 </header>
+<div class="innen" id="tagesraetsel"></div>
 <section class="innen" id="filter" aria-label="Inhalte suchen"></section>
 <nav id="sprungleiste" aria-label="Bereiche"><div class="innen" id="sprung"></div></nav>
 <main class="innen">
@@ -91,7 +98,7 @@ footer a{color:inherit}
 </main>
 <script>
 // Immer frisch laden: Mit einer alten Liste aus dem Zwischenspeicher fehlen neue Spiele
-for (const f of ['liste', 'inhalte', 'stufen', 'suche', 'speicher']) document.write('<script src="studio/' + f + '.js?' + Date.now() + '"><\/script>');
+for (const f of ['liste', 'inhalte', 'stufen', 'suche', 'speicher', 'tagesraetsel-start']) document.write('<script src="studio/' + f + '.js?' + Date.now() + '"><\/script>');
 </script>
 <script>
 document.getElementById('sichern').onclick = () => SEK1_SPEICHER.oeffne();
