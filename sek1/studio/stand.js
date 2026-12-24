@@ -8,6 +8,7 @@ window.STAND = {
  "studio/wuerfel.html": "5593782681",
  "studio/schach.html": "43e735d023",
  "studio/go.html": "e172a3f4f5",
+ "studio/viererlei.html": "7203313e85",
  "studio/g2048.html": "6f9945a407",
  "studio/nonogramm.html": "d1e84c5ffd",
  "studio/tagesraetsel.html": "8e3c7ea9c8",

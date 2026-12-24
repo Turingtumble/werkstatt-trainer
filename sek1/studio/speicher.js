@@ -29,6 +29,7 @@ window.SEK1_SPEICHER = (() => {
     ['wuerfel', 'Zauberwürfel', ['sek1-wuerfel']],
     ['schach', 'Schach', ['sek1-schach']],
     ['go', 'Go', ['sek1-go']],
+    ['viererlei', 'Viererlei', ['sek1-viererlei']],
     ['g2048', '2048', ['sek1-g2048']],
     ['nonogramm', 'Nonogramme', ['sek1-nonogramm']],
     ['tagesraetsel', 'Rätsel des Tages', ['sek1-tagesraetsel']],
