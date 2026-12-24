@@ -143,16 +143,19 @@ header.top{padding:6px 16px;gap:2px 14px}header.top h1{font-size:17px}#v-partie>
 header.top{padding:6px 24px}
 main{max-width:none;padding:12px 24px}
 footer,.lnav,.lsec>h3{display:none}
-.view{--hoch:max(220px,calc(100dvh - var(--tap) - 38px));--brett:min(var(--hoch),calc(58vw - 90px));--spalte:max(calc(var(--brett) + 62px),calc(50vw - 24px))}
+.view{--hoch:max(220px,calc(100dvh - var(--tap) - 38px));--brett:min(var(--hoch),calc(58vw - 90px));--spalte:max(var(--brett),calc(50vw - 24px))}
 .view.on{display:grid;grid-template-columns:minmax(0,1fr) var(--spalte);column-gap:clamp(20px,2.4vw,44px);align-content:start;align-items:start;min-height:var(--hoch)}
 .hero,.duo,#lessons,.lsec,.lcard.an,.lcard.an>div{display:contents}
 .lcard:not(.an){display:none}
 .view>*,.hero>*,.duo>*,.lcard>div>*{grid-column:1;max-width:900px;width:100%}
 #heroBoard,#paBoard,#heBoard,#lineBoard,#pzBoard,#checkBoard,.lcard .bslot{grid-column:2;grid-row:1/20;max-width:none;position:sticky;top:12px}
-/* Brett und Knopf nebeneinander, in 3D nutzt das Bild die ganze Spalte */
+/* in 3D nutzt das Bild die ganze Spalte */
 .bhost,.m-touch .bhost{max-width:none;margin:0;display:flex;gap:10px;justify-content:flex-end;align-items:flex-start}
 .bwrap{width:var(--brett);height:var(--brett);flex:none}.bwrap.is3d{flex:1 1 0;width:auto;aspect-ratio:auto}
-.btool{width:52px;flex:none;margin:0;justify-content:center}.t3{width:52px;min-height:46px;padding:4px;font-weight:600}
+.btool{display:contents}
+/* 3D-Knopf rechts in der Zeile der Überschrift */
+.view .t3{grid-column:1;grid-row:1;justify-self:end;align-self:start;width:auto;min-height:44px;padding:4px 18px;font-size:16px;font-weight:600;border:2px solid light-dark(var(--wal),#e0a860);z-index:1}
+.view>h2,.hero>div:first-child{grid-row:1}.view h2{padding-right:9.5rem}
 .btool .who:empty{display:none}.btool .who{position:absolute;left:10px;bottom:10px;background:var(--card);padding:6px 12px;border-radius:8px;z-index:2}
 h2,.hero h2{font-size:clamp(24px,2.5vw,46px);margin-bottom:6px}
 .sub{margin-bottom:14px;max-width:none}
@@ -184,6 +187,7 @@ h2{margin-bottom:8px}.chips{gap:4px}.chips button,.m-touch .chips button{min-hei
 }
 /* Handy quer: Aufgabe zuerst, Auswahl darunter */
 @media(min-width:821px) and (max-height:520px){
+.view .t3{min-height:28px;padding:0 10px;font-size:13px}
 #v-aufgaben>.panel,#lineChips{order:5;margin-top:14px!important}#v-aufgaben>.duo>.panel{order:1}#v-aufgaben>h2,#v-eroeffnungen>h2,#v-lernen>h2{display:none}.fb{min-height:3.1em}
 }
 /* sehr großer Bildschirm: Schrift wächst mit */
@@ -205,7 +209,7 @@ h3{font-size:25px}.goal{font-size:22px}.fb,.cap{font-size:20px}.row>button,#pzOp
  </div>
  <ul class="howto">
   <li><b>Ziehen:</b> Tippe zuerst die Figur an, dann das Zielfeld.</li>
-  <li><b>3D:</b> „3D“ am Brett schaltet auf ein drehbares Brett um. <span class="hint3d"></span></li>
+  <li><b>3D:</b> „Brett in 3D“ schaltet auf ein drehbares Holzbrett um. <span class="hint3d"></span></li>
   <li><b>Pfeile:</b> grün gut für dich, rot Gefahr, blau Plan oder Idee.</li>
   <li><b>Fortschritt:</b> wird nur in diesem Browser gespeichert, nicht im Internet.</li>
  </ul>
@@ -1591,8 +1595,9 @@ vec3 maserung(vec3 p){
 let current3d=null;
 class Board{
  constructor(host,o={}){this.flip=!!o.flip;this.onSquare=o.onSquare||null;this.is3d=false;this.st={f:'8/8/8/8/8/8/8/8',hl:[],a:[],sel:null,z:[],s:null};
-  host.innerHTML='<div class="bhost"><div class="bwrap"><div class="b2"></div><svg viewBox="0 0 8 8" aria-hidden="true"></svg><div class="b3"><span class="b3tip"></span><div class="b3bar"><button data-k="home">Ansicht</button><button data-k="top">Von oben</button></div></div></div><div class="btool"><span class="who"></span><button class="t3" aria-pressed="false">3D</button></div></div>';
+  host.innerHTML='<div class="bhost"><div class="bwrap"><div class="b2"></div><svg viewBox="0 0 8 8" aria-hidden="true"></svg><div class="b3"><span class="b3tip"></span><div class="b3bar"><button data-k="home">Ansicht</button><button data-k="top">Von oben</button></div></div></div><div class="btool"><span class="who"></span><button class="t3" aria-pressed="false">Brett in 3D</button></div></div>';
   this.root=host.querySelector('.bhost');this.wrap=host.querySelector('.bwrap');this.grid=host.querySelector('.b2');this.svg=host.querySelector('svg');this.slot=host.querySelector('.b3');this.btn=host.querySelector('.t3');this.who=host.querySelector('.who');
+  {const gr=matchMedia('(min-width:821px)'),leiste=this.btn.parentNode,links=host.closest('.lcard')||host.closest('.view'),setz=()=>gr.matches?links.prepend(this.btn):leiste.append(this.btn);setz();gr.addEventListener('change',setz);}
   this.slot.querySelector('.b3tip').textContent=MODE==='touch'?'Ein Finger dreht, zwei Finger zoomen':'Ziehen dreht, Mausrad zoomt';
   this.grid.addEventListener('click',e=>{const d=e.target.closest('[data-q]');if(d&&this.onSquare)this.onSquare(d.dataset.q);});
   this.btn.onclick=()=>this.set3d(!this.is3d);
@@ -1603,7 +1608,7 @@ class Board{
  set(st,animate){this.st=Object.assign({hl:[],a:[],sel:null,z:[],s:null},st);this.render(animate);}
  set3d(on,quiet){if(on){if(!V3.ok||!V3.attach(this)){this.msg('3D wird von diesem Browser nicht unterstützt.');return;}current3d=this;}
   else{V3.detach(this);if(current3d===this)current3d=null;}
-  this.is3d=on;this.wrap.classList.toggle('is3d',on);this.btn.setAttribute('aria-pressed',on);this.btn.textContent=on?'2D':'3D';this.render();}
+  this.is3d=on;this.wrap.classList.toggle('is3d',on);this.btn.setAttribute('aria-pressed',on);this.btn.textContent=on?'Flaches Brett':'Brett in 3D';this.render();}
  render(animate){if(this.is3d){V3.update(this,animate);return;}
   const s=parse(this.st.f),fl=this.flip;let h='';
   for(let ri=0;ri<8;ri++)for(let ci=0;ci<8;ci++){const r=fl?ri+1:8-ri,c=fl?7-ci:ci,q=F[c]+r,p=s[q],light=(c+r)%2===0;

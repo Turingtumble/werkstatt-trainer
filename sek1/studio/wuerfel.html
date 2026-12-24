@@ -473,8 +473,8 @@ try{
   const pts=[];for(let i=0;i<=24;i++)pts.push(pt(s*(-w+2*w*i/24)));
   arrow=new T.Group();arrow.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts),40,.075,10),mArrow));
   const cone=new T.Mesh(new T.ConeGeometry(.23,.46,20),mArrow);cone.position.copy(pt(s*(w+.09)));cone.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),t.clone().multiplyScalar(s*Math.cos(w+.09)).addScaledVector(c,-Math.sin(w+.09)).normalize());arrow.add(cone);root.add(arrow)};
- const now={y:.6,p:.5},goal={y:.6,p:.5};
- const draw=()=>{const half=Math.tan(14*Math.PI/180),d=2.72/(half*Math.min(1,cam.aspect))+.5;cam.position.set(Math.sin(now.y)*Math.cos(now.p)*d,Math.sin(now.p)*d,Math.cos(now.y)*Math.cos(now.p)*d);cam.lookAt(0,0,0);ren.render(scene,cam)};
+ const now={y:.6,p:.5,z:1},goal={y:.6,p:.5,z:1};const zoom=f=>{goal.z=Math.max(.65,Math.min(1.6,goal.z*f));kick()};
+ const draw=()=>{const half=Math.tan(14*Math.PI/180),d=Math.max(4.6,(2.72/(half*Math.min(1,cam.aspect))+.5)/now.z);cam.position.set(Math.sin(now.y)*Math.cos(now.p)*d,Math.sin(now.p)*d,Math.cos(now.y)*Math.cos(now.p)*d);cam.lookAt(0,0,0);ren.render(scene,cam)};
  const size=()=>{const w=view.clientWidth,h=view.clientHeight;if(!w||!h)return;ren.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix();draw()};
  const roV=new ResizeObserver(size);roV.observe(view);
  gl={recolor,colors,reset,layer,turn,snap,apply,setArrow,dropArrow,draw,now,goal,
@@ -484,17 +484,18 @@ try{
  const pick=e=>{cam.updateMatrixWorld();ray.setFromCamera(ndc(e),cam);const h=ray.intersectObjects(cubes.map(g=>g.children[0]))[0];if(!h)return null;const n=h.face.normal.clone().transformDirection(h.object.matrixWorld),a=n.toArray(),i=a.map(Math.abs).indexOf(Math.max(...a.map(Math.abs)));const w=[0,0,0];w[i]=Math.sign(a[i]);return{n:new T.Vector3(...w),i,p:h.point.clone(),c:h.object.parent.position.toArray().map(Math.round),x:e.clientX,y:e.clientY}};
  const swipe=(o,e)=>{const b=view.getBoundingClientRect(),d=new T.Vector2(e.clientX-o.x,e.clientY-o.y);let best=null;for(let i=0;i<3;i++){if(i==o.i)continue;const t=axis[i].clone(),q=p=>{const v=p.clone().project(cam);return new T.Vector2((v.x+1)/2*b.width,(1-v.y)/2*b.height)};const s=q(o.p.clone().add(t.clone().multiplyScalar(.5))).sub(q(o.p));const f=d.dot(s)/s.length();if(!best||Math.abs(f)>Math.abs(best.f))best={f,t}}
   const ax=new T.Vector3().crossVectors(o.n,best.t.multiplyScalar(Math.sign(best.f))).toArray(),a=ax.findIndex(v=>Math.abs(v)>.5),q=Math.sign(ax[a]),l=o.c[a];if(!l)return null;const f=Object.keys(C.AX).find(f=>C.AX[f][0]==a&&C.AX[f][1]==l);return f+(C.AX[f][2]==q?'':"'")};
- let grab=null;
- view.addEventListener('pointerdown',e=>{view.setPointerCapture(e.pointerId);grab=canTurn()?pick(e):null;drag=[e.clientX,e.clientY]});
- view.addEventListener('pointermove',e=>{if(!drag)return;if(grab){if(Math.hypot(e.clientX-grab.x,e.clientY-grab.y)<16)return;const m=swipe(grab,e);grab=drag=null;if(m)userTurn(m);return}goal.y=now.y-=(e.clientX-drag[0])*.009;goal.p=now.p=Math.max(-1.45,Math.min(1.45,now.p+(e.clientY-drag[1])*.009));drag=[e.clientX,e.clientY];kick();frontLabel()});
- for(const n of['pointerup','pointercancel'])view.addEventListener(n,()=>drag=grab=null);
+ let grab=null;const fing=new Map(),weit=()=>{const[a,b]=[...fing.values()];return Math.max(20,Math.hypot(a[0]-b[0],a[1]-b[1]))};let zwei=0;
+ view.addEventListener('wheel',e=>{e.preventDefault();const w=e.deltaY*(e.deltaMode==1?33:e.deltaMode==2?400:1);zoom(Math.exp(-Math.max(-160,Math.min(160,w))*(e.ctrlKey?.01:.0012)))},{passive:false});
+ view.addEventListener('pointerdown',e=>{view.setPointerCapture(e.pointerId);if(e.pointerType=='touch'){fing.set(e.pointerId,[e.clientX,e.clientY]);if(fing.size>1){drag=grab=null;zwei=fing.size==2?weit():0;return}}grab=canTurn()?pick(e):null;drag=[e.clientX,e.clientY]});
+ view.addEventListener('pointermove',e=>{if(fing.has(e.pointerId)){fing.set(e.pointerId,[e.clientX,e.clientY]);if(zwei){const w=weit();zoom(w/zwei);zwei=w;return}}if(!drag)return;if(grab){if(Math.hypot(e.clientX-grab.x,e.clientY-grab.y)<16)return;const m=swipe(grab,e);grab=drag=null;if(m)userTurn(m);return}goal.y=now.y-=(e.clientX-drag[0])*.009;goal.p=now.p=Math.max(-1.45,Math.min(1.45,now.p+(e.clientY-drag[1])*.009));drag=[e.clientX,e.clientY];kick();frontLabel()});
+ for(const n of['pointerup','pointercancel'])view.addEventListener(n,e=>{drag=grab=null;zwei=0;fing.delete(e.pointerId)});
 }catch(e){view.insertAdjacentHTML('afterbegin','<p style="padding:20px 16px">Das 3D-Modell konnte hier nicht geladen werden. Züge und Erklärungen funktionieren trotzdem.</p>')}
 
 // ---------- Ablauf ----------
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;let raf=0,last=0;
 function kick(){if(!raf&&gl){last=performance.now();raf=requestAnimationFrame(tick)}}
 function tick(t){raf=0;const dt=Math.max(0,Math.min(60,t-last));last=t;let more=false;const{now,goal}=gl,e=calm?1:1-Math.exp(-dt/130);
- for(const q of['y','p']){const d=goal[q]-now[q];if(Math.abs(d)>.001){now[q]+=d*e;more=true}else now[q]=goal[q]}
+ for(const q of['y','p','z']){const d=goal[q]-now[q];if(Math.abs(d)>.001){now[q]+=d*e;more=true}else now[q]=goal[q]}
  if(anim){more=true;anim.t+=dt;const u=calm?1:Math.min(1,anim.t/anim.d),s=u*u*(3-2*u);gl.turn(anim.g,anim.m.a,(s-anim.s)*anim.m.q*Math.PI/2);anim.s=s;if(u>=1){gl.snap(anim.g);const f=anim.end;anim=null;f()}}
  gl.draw();if(more)raf=raf||requestAnimationFrame(tick)}
 const cur=()=>STEPS[step],mv=(i,j)=>parse(C.abs(STEPS[i].m[j],STEPS[i].f)),yaw=()=>CYC.indexOf(cur().f)*Math.PI/2+cur().v*.58;
@@ -542,7 +543,7 @@ $('sprev').onclick=()=>go(k?step:step-1,0);$('snext').onclick=()=>go(step+1,0);
 $('phase').onclick=e=>{const b=e.target.closest('button');if(b){go(+b.dataset.i,0);tab('loesen')}};
 $('again').onclick=()=>{go(0,0);tab('loesen')};$('orig').onclick=()=>{load(START0,STEPS0);tab('loesen')};
 $('moves').onclick=e=>{const b=e.target.closest('button');if(b)go(step,+b.dataset.j)};
-$('home').onclick=()=>{if(inGame()&&gl){const T=2*Math.PI;let d=(.58-gl.now.y)%T;if(d>Math.PI)d-=T;if(d<-Math.PI)d+=T;gl.goal.y=gl.now.y+d;gl.goal.p=.5;kick();front='F';paintGame()}else home()};
+$('home').onclick=e=>{if(e&&gl)gl.goal.z=1;if(inGame()&&gl){const T=2*Math.PI;let d=(.58-gl.now.y)%T;if(d>Math.PI)d-=T;if(d<-Math.PI)d+=T;gl.goal.y=gl.now.y+d;gl.goal.p=.5;kick();front='F';paintGame()}else home()};
 
 // ---------- Frei spielen ----------
 const LEVEL=[['Nur letzte Ecken drehen','Sehr leicht, eine Formel genügt',7],['Obere Ebene lösen','Leicht, die unteren zwei Ebenen sind fertig',4],['Ab der mittleren Ebene','Mittel, die weiße Ebene ist fertig',2],['Ganz verdreht','Schwer, du beginnst bei null',0]];
@@ -555,7 +556,7 @@ function play(m,undo){if(anim||!game)return;const a=parse(m);hint=null;turnTo(a,
 function paintGame(){const g=game,done=g&&g.state==C.SOLVED;$('g-new').hidden=!!g;$('g-on').hidden=!g;$('rest').textContent=!g?'Frei spielen':done?'Gelöst!':g.hist.length==1?'1 Zug':`${g.hist.length} Züge`;
  $('hold').innerHTML=`<i style="background:${HEX[C.CEN[front]]}"></i>${NM[C.CEN[front]]} vorn, <i style="background:#fff"></i>Weiß unten`;
  if(g){$('undo').disabled=!g.hist.length;$('hint').disabled=$('teach').disabled=!!done;$('hint').textContent=hint?hint.n<2?'Mehr Hilfe':'Neuer Tipp':'Tipp';
-  $('g-t').textContent=done?`Du hast den Würfel in ${g.hist.length} Zügen gelöst.`:hint?hint.t:'Wisch über eine Ebene, um sie zu drehen, oder nutze die Tasten. Neben dem Würfel wischst du die Ansicht.';
+  $('g-t').textContent=done?`Du hast den Würfel in ${g.hist.length} Zügen gelöst.`:hint?hint.t:'Wisch über eine Ebene, um sie zu drehen, oder nutze die Tasten. Neben dem Würfel wischst du die Ansicht, mit Mausrad oder zwei Fingern zoomst du.';
   if(gl){gl.focus(hint&&hint.x||[]);if(!anim)gl.setArrow(hint&&hint.n>1&&hint.m?parse(hint.m):null,gl.goal.y,.5);kick()}}save()}
 // Hilfe in drei Stufen: Lage, Formel, Zug
 function getHint(){const g=game;if(anim)return;let p=g.plan,r=null;if(p)r=C.rejoin(g.state,p.start,p.steps);
