@@ -38,7 +38,8 @@
   .facts b{color:var(--acc)}
   .happen{background:#10213a;border-left:3px solid var(--cy);padding:8px 12px;border-radius:6px;font-size:14px;margin:8px 0}
   .feedback{min-height:22px;font-weight:600}
-  .feedback.bad{color:var(--bad)} .feedback.ok{color:var(--ok)}
+  .feedback.bad{color:#fff;background:#b3261e;border-radius:8px;padding:9px 12px;margin:6px 0}.feedback.bad::before{content:'✗ Noch nicht. ';font-weight:800} .feedback.ok{color:var(--ok)}
+  #radio b.gut{display:inline-block;background:#1c7c3e;color:#fff;border-radius:99px;padding:3px 12px;margin-right:8px;font-size:17px}
   #hud{position:fixed;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:flex-start;padding:10px 12px;pointer-events:none;font-size:14px;padding-top:max(10px,env(safe-area-inset-top))}
   #hud .l{max-width:55%}
   #hud .bar{height:4px;background:#1c2432;border-radius:2px;margin-top:6px;width:220px;max-width:100%}
@@ -643,7 +644,7 @@ function chooseModule(m,z,n,lab){
 }
 function moduleResult(){
   const f=G.modFlight; G.modFlight=null;
-  if(f.ok){ G.moduleSolvedRun.add(f.m.id); save.solved[f.m.id]=(save.solved[f.m.id]||0)+1; persist(); sfx('ok'); radio(fmt(f.d)+' m. Sauber gelandet.'); audioSync(); }
+  if(f.ok){ G.moduleSolvedRun.add(f.m.id); save.solved[f.m.id]=(save.solved[f.m.id]||0)+1; persist(); sfx('ok'); radio('<b class="gut">✓ Richtig!</b>'+fmt(f.d)+' m. Sauber gelandet.'); audioSync(); }
   else {
     G.wrong[f.m.id]=(G.wrong[f.m.id]||0)+1;
     const msg = f.d<f.m.zone[0] ? `Stufe ${f.lab}: ${fmt(f.d)} m. Zu kurz, die Landefläche beginnt bei ${fmt(f.m.zone[0])} m.` : `Stufe ${f.lab}: ${fmt(f.d)} m. Zu weit, ab ${fmt(f.m.zone[1])} m ist Fels.`;
