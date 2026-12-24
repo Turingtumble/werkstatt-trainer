@@ -14,6 +14,7 @@ header{flex:0 0 auto;display:flex;align-items:center;gap:8px;background:var(--ba
 header a,header button{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 10px;border:1px solid #35495a;border-radius:8px;background:#1b2e3c;color:var(--text);font:inherit;text-decoration:none;cursor:pointer;white-space:nowrap}
 header a:hover,header button:hover{border-color:var(--accent)}
 header a:focus-visible,header button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+#sichern.jetzt{border-color:var(--accent);color:var(--accent)}
 #zurueck.beta{background:var(--accent);border-color:var(--accent);color:#1d1503;font-weight:650}
 #zurueck.beta:hover,#zurueck.beta:focus-visible{border-color:var(--text);outline-color:var(--text)}
 #titel{flex:1 1 auto;min-width:0;text-align:center;font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -45,6 +46,7 @@ dialog button:focus-visible,.panne button:focus-visible{outline:2px solid var(--
 <a href="./" id="zurueck">← Zum Studio</a>
 <button type="button" id="menue" hidden>☰ Menü</button>
 <div id="titel"></div>
+<button type="button" id="sichern" title="Spielstand als Datei speichern oder laden" aria-label="Spielstand speichern oder laden">💾<span class="lang">Spielstand</span></button>
 <button type="button" id="neu" title="Spiel neu laden" aria-label="Spiel neu laden">↻<span class="lang">Neu laden</span></button>
 <button type="button" id="voll" title="Vollbild" aria-label="Vollbild" hidden>⛶<span class="lang">Vollbild</span></button>
 </header>
@@ -79,6 +81,7 @@ dialog button:focus-visible,.panne button:focus-visible{outline:2px solid var(--
 // Immer frisch laden: Mit einer alten Liste aus dem Zwischenspeicher fehlen neue Spiele
 document.write('<script src="studio/liste.js?' + Date.now() + '"><\/script>');
 document.write('<script src="studio/stand.js?' + Date.now() + '"><\/script>');
+document.write('<script src="studio/speicher.js?' + Date.now() + '"><\/script>');
 </script>
 <script>
 const angabe = new URLSearchParams(location.search), id = angabe.get('s');
@@ -206,6 +209,11 @@ function frage(titel, text, ja, tun) {
   $('frage').onclose = () => { if (gehen) return tun(weiter); weiter(); rahmen.contentWindow.focus() }; // auch bei Esc
   $('frage').showModal();
 }
+// ---------- Spielstand als Datei (studio/speicher.js). Das Spiel hält an, solange das Fenster offen ist. Das Menü im Schulgelände öffnet dasselbe Fenster über parent.SEK1_SPEICHER.
+SEK1_SPEICHER.halt = () => { let w = null; try { if (rahmen) w = anhalten() } catch (e) { } return () => { zeigeSichern(); if (w) w(); if (rahmen) rahmen.contentWindow.focus() } };
+$('sichern').onclick = () => SEK1_SPEICHER.oeffne();
+const zeigeSichern = () => { const j = SEK1_SPEICHER.faellig(); $('sichern').className = j ? 'jetzt' : ''; $('sichern').querySelector('.lang').textContent = j ? 'Jetzt sichern?' : 'Spielstand' };
+zeigeSichern(); setInterval(zeigeSichern, 60000);
 const GESPEICHERT = 'Eine laufende Runde endet. Was schon gespeichert ist, bleibt auf diesem Gerät.';
 const zeigeTutoren = () => { if (!spiel) return; $('titel').textContent = '✓ KI-Tutoren bereit'; setTimeout(() => { if (!$('titel').classList.contains('esc')) $('titel').textContent = spiel.name }, 6000) };
 if (spiel) {
