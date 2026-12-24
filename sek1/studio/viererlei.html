@@ -26,11 +26,13 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}button:focus-visible,c
 #knoepfe small{display:block;font-weight:500;font-size:14px;color:var(--leise)}#knoepfe .haupt{background:var(--haupt);color:var(--haupttinte);font-weight:750}#knoepfe .haupt small{color:#4b5a2a}#knoepfe .haupt:hover:not(:disabled){background:#ffe978}
 #dia{position:fixed;inset:0;background:#031b1ecc;display:grid;place-items:center;padding:8px;z-index:20}#dia>div{background:#0d4f56;border-radius:18px;padding:16px 20px;width:min(520px,100%);max-height:100%;display:flex;flex-direction:column;gap:12px}#diaT{overflow:auto;min-height:0}#diaT h2{margin:0 0 8px;font-size:22px}#diaT ul{margin:0;padding-left:20px}#diaT li{margin:0 0 6px}#diaT textarea{width:100%;height:110px;font:inherit;user-select:text;-webkit-user-select:text}#diaL{min-height:42px;margin-top:8px;padding:0 16px;border-radius:12px;background:var(--knopf);font-weight:600}#diaZu{min-height:46px;border-radius:12px;background:var(--haupt);color:var(--haupttinte);font-weight:750;flex:none}#dia{--tk-h:46px}
 @media (min-width:1300px) and (min-height:760px){#app{grid-template-columns:430px minmax(0,1fr);gap:16px 0;padding-top:20px;padding-bottom:22px;padding-left:24px}#tisch{margin:-20px 0 -22px 20px}#rede{font-size:20px}#karte canvas{width:148px;height:148px}#karte b{font-size:21px}}
+#rede .kennung{font-size:46px;font-weight:750;letter-spacing:.03em;line-height:1.1;margin:0 0 8px;color:var(--haupt);user-select:text;-webkit-user-select:text}
+#knoepfe .kenn{display:flex;gap:9px}.kenn input{flex:1;min-width:0;min-height:52px;border:0;border-radius:12px;padding:0 14px;font:inherit;font-size:18px;font-weight:600;background:var(--papier);color:var(--tinte);text-transform:uppercase;user-select:text;-webkit-user-select:text}.kenn input::placeholder{text-transform:none;font-weight:450;color:#6b7273}.kenn button{padding:0 18px!important}
 /* Hochkant: Tisch in der Mitte, Knöpfe unten am Daumen */
 @media (max-aspect-ratio:1/1){#app{grid-template:"kopf" auto "spieler" auto "tisch" minmax(0,1fr) "mitte" auto "knoepfe" auto/minmax(0,1fr);gap:8px;padding:max(6px,env(safe-area-inset-top)) max(9px,env(safe-area-inset-right)) max(9px,env(safe-area-inset-bottom)) max(9px,env(safe-area-inset-left))}#tisch{margin:0 -9px}#mitte{flex-direction:row;align-items:center;justify-content:flex-start}#rede{flex:1}html.vb #kopf{margin-right:36px}}
-@media (max-width:560px) and (max-aspect-ratio:1/1){#mitte{gap:9px;min-height:78px}#rede{font-size:16px;line-height:1.3}#rede h1{font-size:28px;margin:0 0 3px}#rede h2{font-size:18.5px;margin:0 0 2px}#rede p{margin:0 0 4px}#rede small{font-size:14px}#titel{font-size:15px}.sp{padding:3px 9px}.sp b{font-size:15.5px}.sp span{font-size:13.5px}#knoepfe{gap:6px}#knoepfe button{min-height:44px;font-size:15.5px;padding:3px 6px}#knoepfe small{font-size:13px}#kopf{min-height:40px;padding:3px}#kopf button{min-height:38px}#karte{padding:4px 9px 4px 4px;gap:8px;max-width:52%}#karte canvas{width:70px;height:70px}#karte b{font-size:14.5px;line-height:1.22}#karte small{font-size:12.5px}#rede .nq,#knoepfe .gross{display:none}#bGerade{right:9px;bottom:4px;min-height:36px;font-size:14px}}
+@media (max-width:560px) and (max-aspect-ratio:1/1){#mitte{gap:9px;min-height:78px}#rede{font-size:16px;line-height:1.3}#rede h1{font-size:28px;margin:0 0 3px}#rede h2{font-size:18.5px;margin:0 0 2px}#rede p{margin:0 0 4px}#rede small{font-size:14px}#titel{font-size:15px}.sp{padding:3px 9px}.sp b{font-size:15.5px}.sp span{font-size:13.5px}#knoepfe{gap:6px}#knoepfe button{min-height:44px;font-size:15.5px;padding:3px 6px}#knoepfe small{font-size:13px}#rede .kennung{font-size:34px;margin:0 0 3px}.kenn input{min-height:44px}#kopf{min-height:40px;padding:3px}#kopf button{min-height:38px}#karte{padding:4px 9px 4px 4px;gap:8px;max-width:52%}#karte canvas{width:70px;height:70px}#karte b{font-size:14.5px;line-height:1.22}#karte small{font-size:12.5px}#rede .nq,#knoepfe .gross{display:none}#bGerade{right:9px;bottom:4px;min-height:36px;font-size:14px}}
 /* Handy quer: niedrig */
-@media (max-height:520px) and (min-aspect-ratio:1/1){#app{grid-template-columns:minmax(290px,40%) minmax(0,1fr);gap:6px 0;padding-top:6px;padding-bottom:7px;padding-left:max(10px,env(safe-area-inset-left))}#tisch{margin:-6px 0 -7px 8px}#kopf{min-height:38px;padding:3px}#kopf button{min-height:36px}#kopf .rund{width:36px}#titel{font-size:15.5px}#mitte{flex-direction:row;align-items:center;justify-content:flex-start;gap:9px}#rede{flex:1;font-size:15.5px;line-height:1.27}#rede h1{font-size:26px;margin:0 0 2px}#rede h2{font-size:17.5px;margin:0 0 2px}#rede p{margin:0 0 3px}#rede small{font-size:13.5px}.sp{padding:2px 9px}.sp b{font-size:15px;line-height:1.25}.sp span{font-size:13px}#knoepfe{gap:5px}#knoepfe button{min-height:39px;font-size:15px;padding:1px 6px}#knoepfe small{font-size:12.5px}#karte{padding:4px 9px 4px 4px;gap:7px}#karte canvas{width:62px;height:62px}#karte b{font-size:14px;line-height:1.2}#karte small{font-size:12px}#rede .nq,#knoepfe .gross{display:none}#dia{--tk-h:23px;padding:4px}#dia>div{padding:9px 14px;gap:7px;width:min(640px,100%)}#diaT h2{font-size:18px;margin:0 0 3px}#dia .tk-g button{line-height:1}#diaT li{margin:0 0 2px;font-size:15px;line-height:1.28}#diaZu{min-height:38px}#diaL{min-height:34px;margin-top:3px}}
+@media (max-height:520px) and (min-aspect-ratio:1/1){#app{grid-template-columns:minmax(290px,40%) minmax(0,1fr);gap:6px 0;padding-top:6px;padding-bottom:7px;padding-left:max(10px,env(safe-area-inset-left))}#tisch{margin:-6px 0 -7px 8px}#rede .kennung{font-size:32px;margin:0 0 2px}.kenn input{min-height:39px;font-size:16px}#kopf{min-height:38px;padding:3px}#kopf button{min-height:36px}#kopf .rund{width:36px}#titel{font-size:15.5px}#mitte{flex-direction:row;align-items:center;justify-content:flex-start;gap:9px}#rede{flex:1;font-size:15.5px;line-height:1.27}#rede h1{font-size:26px;margin:0 0 2px}#rede h2{font-size:17.5px;margin:0 0 2px}#rede p{margin:0 0 3px}#rede small{font-size:13.5px}.sp{padding:2px 9px}.sp b{font-size:15px;line-height:1.25}.sp span{font-size:13px}#knoepfe{gap:5px}#knoepfe button{min-height:39px;font-size:15px;padding:1px 6px}#knoepfe small{font-size:12.5px}#karte{padding:4px 9px 4px 4px;gap:7px}#karte canvas{width:62px;height:62px}#karte b{font-size:14px;line-height:1.2}#karte small{font-size:12px}#rede .nq,#knoepfe .gross{display:none}#dia{--tk-h:23px;padding:4px}#dia>div{padding:9px 14px;gap:7px;width:min(640px,100%)}#diaT h2{font-size:18px;margin:0 0 3px}#dia .tk-g button{line-height:1}#diaT li{margin:0 0 2px;font-size:15px;line-height:1.28}#diaZu{min-height:38px}#diaL{min-height:34px;margin-top:3px}}
 @media (max-height:520px) and (min-aspect-ratio:1/1) and (max-width:740px){#knoepfe button{font-size:14px;padding:1px 3px}#kopf button{padding:0 9px}}
 </style></head><body>
 <div id="app">
@@ -276,7 +278,7 @@ const WELT = (() => {
   R.setPixelRatio(DPR);
 
   // ---------- Ansicht ----------
-  let dreh = 0, neig = .92, zielDreh = null, breit = true, B = 1, H = 1, schmutz = true, letzte = 0; const NORMAL = () => breit ? .98 : 1.04; let neigIst = 0;
+  let bereit = false, dreh = 0, neig = .92, zielDreh = null, breit = true, B = 1, H = 1, schmutz = true, letzte = 0; const NORMAL = () => breit ? .98 : 1.04; let neigIst = 0;
   const aus = () => HALB * (Math.abs(Math.cos(dreh)) + Math.abs(Math.sin(dreh)));
   // Platz einer Figur neben dem Brett. Breit: hell links, dunkel rechts. Hochkant: große hinten, kleine vorn. Dreht sich das Brett, rücken alle zur Seite
   const lager = p => { const d = p & 1, g = p >> 1 & 1, e = p >> 2 & 1, k = p >> 3 & 1, a = aus(); if (breit) return [(d ? 1 : -1) * (a + .44 + (d ? e : 1 - e) * .8), [1.5, .55, -.45, -1.45][g * 2 + (1 - k)] * 1.04]; return [(d * 4 + e * 2 + k - 3.5) * .74 + (d - .5) * .1, (g ? -1 : 1) * (a + .5)] };
@@ -289,7 +291,7 @@ const WELT = (() => {
     if (nur) return d;
     K.position.set(0, hoch[1] * ty + vor[1] * d, hoch[2] * ty + vor[2] * d); K.lookAt(0, hoch[1] * ty, hoch[2] * ty); K.aspect = B / H; K.updateProjectionMatrix(); K.updateMatrixWorld();
   }
-  function groesse() { const r = halter.getBoundingClientRect(); if (r.width < 2 || r.height < 2) return; B = r.width; H = r.height; const vorher = breit, dr = dreh; dreh = 0; breit = true; const d1 = kamera(true); breit = false; breit = d1 <= kamera(true); dreh = dr; if (breit !== vorher || !neigIst) neig = NORMAL(); R.setSize(B, H, false); schmutz = true }
+  function groesse() { const r = halter.getBoundingClientRect(); if (r.width < 2 || r.height < 2) return; B = r.width; H = r.height; const vorher = breit, dr = dreh; dreh = 0; breit = true; const d1 = kamera(true); breit = false; breit = d1 <= kamera(true); dreh = dr; if (breit !== vorher || !neigIst) neig = NORMAL(); R.setSize(B, H, false); schmutz = true; if (bereit) bild() } // sofort zeichnen, sonst blitzt ein leeres Bild auf
   new ResizeObserver(groesse).observe(halter);
 
   let FEST = null; const uhr = () => FEST === null ? performance.now() : FEST, ruhig = matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -308,7 +310,7 @@ const WELT = (() => {
     if (geist.visible) { const [x, z] = ort(geist.userData.f), c = Math.cos(dreh), s = Math.sin(dreh); geist.position.set(x * c + z * s, FELDOBEN, z * c - x * s); geist.rotation.y = dreh }
     schmutz = false; R.render(S, K); while (warte.length) warte.shift()();
   }
-  const kreis = () => { requestAnimationFrame(kreis); if (FEST === null) bild() }; requestAnimationFrame(kreis);
+  bereit = true; const kreis = () => { requestAnimationFrame(kreis); if (FEST === null) bild() }; requestAnimationFrame(kreis);
 
   // ---------- Treffen: Feld oder Figur unter dem Finger ----------
   const strahl = new THREE.Raycaster(), v2 = new THREE.Vector2();
@@ -336,12 +338,229 @@ const WELT = (() => {
 })();
 </script>
 <script>
+// ================= LIVE 1.0 · zwei Rechner, ein Raum =================
+// Browser-Baustein zu live.php auf dem Schulserver. Ohne Server läuft das Spiel weiter, der Aufruf meldet nur e.code 'server'.
+// Anleitung: /mnt/project-files/sek1-live/LIESMICH.md
+(() => {
+  if (window.LIVE) return;
+  const SERVER = 'https://hbk-digital.de/I40/live/live.php';
+  const KENNUNG = /^[A-Z]{3,8}-[1-9]\d$/;
+  const TEXT = {
+    server: 'Der Schulserver ist gerade nicht erreichbar.',
+    unbekannt: 'Diesen Raum gibt es nicht (mehr).',
+    kennung: 'Das ist keine gültige Kennung.',
+    voll: 'In diesem Raum sind schon zwei.',
+    belegt: 'Diese Kennung ist gerade vergeben.',
+    fassung: 'Ihr habt verschiedene Fassungen des Spiels. Ladet beide die Seite neu.',
+    'anderes-spiel': 'Diese Kennung gehört zu einem anderen Spiel.',
+    'zu-viel': 'Zu viele Versuche. Wartet zehn Minuten.',
+    ausgebucht: 'Gerade sind alle Räume belegt.',
+    ersetzt: 'Das Spiel läuft in einem anderen Fenster weiter.',
+    'verlauf-voll': 'Die Runde ist zu lang geworden.',
+    schreiben: 'Der Schulserver kann nichts speichern.',
+    herkunft: 'Von dieser Seite aus ist die Verbindung nicht erlaubt.',
+    verlassen: 'Raum verlassen.'
+  };
+  const fehler = (code, warte) => Object.assign(new Error(TEXT[code] || 'Die Verbindung hat nicht geklappt.'), { code, warte });
+  const warte = ms => new Promise(r => setTimeout(r, ms));
+
+  async function frage(q, zeit = 6000) {
+    const ab = new AbortController(), uhr = setTimeout(() => ab.abort(), zeit);
+    let a;
+    try {
+      // Text statt JSON als Inhaltsart: so entfällt die Vorabfrage des Browsers
+      const r = await fetch(window.LIVE_SERVER || SERVER, { method: 'POST', body: JSON.stringify(q), headers: { 'Content-Type': 'text/plain' }, credentials: 'omit', cache: 'no-store', signal: ab.signal });
+      a = await r.json();
+    } catch (e) { throw fehler('server') } finally { clearTimeout(uhr) }
+    if (!a || typeof a.zeit !== 'number') throw fehler('server');
+    if (!a.ok) throw fehler(a.fehler, a.warte);
+    return a;
+  }
+
+  // ---------- Nur erwartete Daten ----------
+  // [0,9] Zahl von bis · Boolean · RegExp · ['auf','zu'] eins davon · { liste: Regel, max } · Funktion(wert) → ja/nein · 'name?' darf fehlen
+  function passt(w, regel) {
+    if (regel === Boolean) return typeof w === 'boolean';
+    if (regel instanceof RegExp) return typeof w === 'string' && regel.test(w);
+    if (typeof regel === 'function') return !!regel(w);
+    if (Array.isArray(regel)) return typeof regel[0] === 'number' ? typeof w === 'number' && w >= regel[0] && w <= regel[1] : regel.includes(w);
+    if (regel && regel.liste) return Array.isArray(w) && w.length <= (regel.max || 100) && w.every(x => passt(x, regel.liste));
+    return false;
+  }
+  function erlaubt(d, felder) {
+    if (typeof felder === 'function') return !!felder(d);
+    if (!felder || !d || typeof d !== 'object' || Array.isArray(d)) return false;
+    const namen = Object.keys(felder);
+    return namen.every(n => { const k = n.replace('?', ''); return Object.hasOwn(d, k) ? passt(d[k], felder[n]) : n.endsWith('?') })
+      && Object.keys(d).every(k => namen.includes(k) || namen.includes(k + '?'));
+  }
+
+  const merkort = spiel => 'sek1-live-' + spiel;
+  function merken(spiel, w) { try { w ? sessionStorage.setItem(merkort(spiel), JSON.stringify(w)) : sessionStorage.removeItem(merkort(spiel)) } catch (e) { } }
+  function gemerkt(spiel) { try { return JSON.parse(sessionStorage.getItem(merkort(spiel))) } catch (e) { return null } }
+
+  function raum(o, wer, erste) {
+    const regeln = o.regeln || {}, post = [], ich = { kennung: wer.kennung, platz: wer.platz, marke: wer.marke };
+    let nr = 0, rev = 0, k = erste.k, partner = false, status = 'verbunden', grund = '';
+    let lageNeu = null, lageUhr = 0, lageZuletzt = 0, lageGesehen = '', standNeu = null, sendet = false, lahm = 0, fehlversuche = 0;
+    let versatz = 0, besteRunde = Infinity, wecken = () => { };
+    const ruf = (f, ...a) => { try { f && f(...a) } catch (e) { console.error('LIVE:', e) } };
+    const melde = () => ruf(o.aufStatus, { status, partner, grund });
+
+    function setze(s, g = '') { if (status === 'ende' || (s === status && g === grund)) return; status = s; grund = g; if (s !== 'verbunden') partner = false; melde() }
+    function schluss(g) { if (status === 'ende') return; merken(o.spiel, null); setze('ende', g); wecken(); removeEventListener('pagehide', zumachen); removeEventListener('online', los); removeEventListener('pageshow', los) }
+    function uhrStellen(a, von) { const rund = Date.now() - von; if (rund < besteRunde) { besteRunde = rund; versatz = a.zeit - (von + rund / 2) } }
+
+    function lies(a) { // jede Antwort beginnt spätestens bei nr + 1, doppelte fallen heraus
+      if (status === 'ende') return;
+      fehlversuche = 0;
+      if (a.k > k) return schluss('ersetzt'); // ein zweites Fenster sendet für diesen Platz
+      rev = Math.max(rev, a.rev);
+      while (post.length && post[0][0] <= a.k) post.shift();
+      const da = !!a.partner;
+      if (status !== 'verbunden' || da !== partner) { status = 'verbunden'; grund = ''; partner = da; melde() }
+      if (a.stand && a.stand.nr > nr) {
+        const d = JSON.parse(a.stand.d); nr = a.stand.nr;
+        if (!regeln.stand || erlaubt(d, regeln.stand)) ruf(o.aufStand, d); else console.warn('LIVE: Stand verworfen');
+      }
+      for (const [n, platz, typ, roh, zeit] of a.neu) {
+        if (n <= nr || status === 'ende') continue;
+        nr = n;
+        const daten = JSON.parse(roh);
+        if (typ !== 'lage' && typ !== 'stand' && Object.hasOwn(regeln, typ) && erlaubt(daten, regeln[typ])) ruf(o.aufNachricht, { nr, platz, ich: platz === ich.platz, typ, daten, zeit });
+        else console.warn('LIVE: Nachricht verworfen', typ);
+      }
+      if (a.lage && a.lage !== lageGesehen) {
+        lageGesehen = a.lage; const d = JSON.parse(a.lage);
+        if (erlaubt(d, regeln.lage)) ruf(o.aufLage, d); else console.warn('LIVE: Lage verworfen');
+      }
+    }
+    function daneben(e) { // true: noch einmal versuchen
+      if (e.code !== 'server') { schluss(e.code); return false }
+      if (++fehlversuche > 1) setze('getrennt', 'server'); // ein einzelner Aussetzer bleibt unbemerkt
+      return status !== 'ende';
+    }
+    const pause = ms => new Promise(r => { const u = setTimeout(r, ms); wecken = () => { clearTimeout(u); r() } });
+    const los = () => wecken();
+    const abstand = () => Math.min(8000, 500 * 2 ** Math.min(fehlversuche, 5)) * (.8 + Math.random() * .4);
+
+    async function hoeren() {
+      while (status !== 'ende') {
+        try {
+          const a = await frage({ was: 'holen', ...ich, seit: nr, rev, lahm: lahm > 1 }, 10000);
+          lies(a);
+          if (a.gehalten === false) await pause(document.hidden ? 4000 : partner ? 700 : 2000);
+        } catch (e) { if (!daneben(e)) return; await pause(abstand()) }
+      }
+    }
+    async function senden() {
+      if (sendet || status === 'ende') return;
+      sendet = true;
+      while (status !== 'ende' && (post.length || lageNeu !== null || standNeu)) {
+        const q = { was: 'senden', ...ich, seit: nr, n: post.slice(0, 12), lahm: lahm > 1 }, l = lageNeu, s = standNeu, von = Date.now();
+        if (l !== null) q.lage = l;
+        if (s) q.stand = s;
+        try {
+          const a = await frage(q);
+          if (lageNeu === l) lageNeu = null;
+          if (standNeu === s) standNeu = null;
+          // Braucht das Senden lange, während das Hören offen ist, hat der Server zu wenige Leitungen: ab dann kurz nachfragen
+          if (Date.now() - von > 1500) lahm++; else uhrStellen(a, von)
+          lies(a);
+          if (a.fehl === 'zu-schnell') await warte(400);
+          else if (a.fehl === 'verlauf-voll') schluss('verlauf-voll');
+          else if (a.fehl) { console.warn('LIVE: vom Server abgelehnt, erste offene Nachricht:', post[0]); schluss('inhalt') }
+        } catch (e) { lahm++; if (!daneben(e)) break; await warte(abstand()) }
+      }
+      sendet = false;
+    }
+    function zumachen() { try { navigator.sendBeacon(window.LIVE_SERVER || SERVER, JSON.stringify({ was: 'weg', ...ich })) } catch (e) { } }
+
+    addEventListener('pagehide', zumachen); addEventListener('online', los); addEventListener('pageshow', los);
+    merken(o.spiel, ich);
+    setTimeout(() => { lies(erste); melde(); hoeren() }, 0); // erst nachdem der Aufrufer den Raum in der Hand hat
+
+    return {
+      kennung: ich.kennung, platz: ich.platz,
+      get partner() { return partner }, get status() { return status }, get grund() { return grund }, get offen() { return post.length },
+      jetzt: () => Date.now() + versatz,
+      sende(typ, daten = {}) { // false: nicht angenommen
+        if (status === 'ende' || post.length >= 200) return false;
+        if (typ === 'lage' || typ === 'stand' || !Object.hasOwn(regeln, typ) || !erlaubt(daten, regeln[typ])) { console.warn('LIVE: passt nicht zu den Regeln', typ, daten); return false }
+        post.push([++k, typ, JSON.stringify(daten)]);
+        senden(); return true;
+      },
+      lage(daten) {
+        if (status === 'ende') return false;
+        if (!erlaubt(daten, regeln.lage)) { console.warn('LIVE: Lage passt nicht zu den Regeln', daten); return false }
+        lageNeu = JSON.stringify(daten);
+        if (!lageUhr) lageUhr = setTimeout(() => { lageUhr = 0; lageZuletzt = Date.now(); senden() }, Math.max(0, lageZuletzt + 450 - Date.now()));
+        return true;
+      },
+      merke(stand) { if (status === 'ende') return false; standNeu = { nr, d: JSON.stringify(stand) }; senden(); return true },
+      verlasse() { if (status === 'ende') return; const q = { was: 'raus', ...ich }; schluss('verlassen'); frage(q).catch(() => { }) }
+    };
+  }
+
+  const grund = o => ({ spiel: o.spiel, fassung: o.fassung || 1 });
+  // Großzügig lesen: „kran 38“ → KRAN-38
+  const lies = t => { const m = String(t || '').toUpperCase().replace(/[^A-Z0-9]/g, '').match(/^([A-Z]+)(\d\d)$/), k = m && m[1] + '-' + m[2]; return k && KENNUNG.test(k) ? k : null };
+
+  window.LIVE = {
+    fassung: '1.0', KENNUNG, TEXT, lies, frage,
+    erreichbar: () => frage({ was: 'hallo' }, 4000).then(() => true, () => false),
+    async oeffnen(o) {
+      const q = { was: 'oeffnen', ...grund(o) };
+      if (o.kennung) { q.kennung = lies(o.kennung); if (!q.kennung) throw fehler('kennung') }
+      const a = await frage(q); return raum(o, a, a);
+    },
+    async beitreten(o) {
+      const kennung = lies(o.kennung); if (!kennung) throw fehler('kennung');
+      const a = await frage({ was: 'beitreten', ...grund(o), kennung }); return raum(o, a, a);
+    },
+    gemerkt: spiel => { const w = gemerkt(spiel); return w ? w.kennung : null },
+    async zurueckkehren(o) { // nach dem Neuladen im selben Fenster auf denselben Platz; null: nichts offen
+      const w = gemerkt(o.spiel); if (!w) return null;
+      try { return raum(o, w, await frage({ was: 'holen', ...w, seit: 0, halte: false })) }
+      catch (e) { if (e.code === 'server') throw e; merken(o.spiel, null); return null }
+    }
+  };
+})();
+</script>
+<script>
+// ================= NETZ: Partie an zwei Rechnern. Reiner Zustand ohne Anzeige, ändert sich nur durch Nachrichten, die bei beiden in gleicher Reihenfolge ankommen =================
+// c zählt jede angenommene Nachricht. Wer mit einem alten c kommt (beide tippen gleichzeitig), wird bei beiden gleich übergangen.
+const NETZ = (() => {
+  const REGELN = { start: { a: ['zwei', 'koop'], q: Boolean, n: [1, 9999] }, geb: { p: [0, 15], c: [0, 99999] }, setz: { f: [0, 15], c: [0, 99999] }, bitte: { c: [0, 99999] }, ja: { c: [0, 99999] }, nein: { c: [0, 99999] }, zur: { c: [0, 99999] }, lage: { w: [-1, 15], f: [-1, 15] },
+    stand: s => !!s && ['zwei', 'koop'].includes(s.a) && typeof s.q === 'boolean' && [s.n, s.c].every(x => Number.isInteger(x) && x >= 0) && (s.d === 0 || s.d === 1) };
+  const neu = () => ({ n: 0, c: 0, a: 'zwei', q: false, b: Array(16).fill(-1), h: -1, ph: 'geben', d: 0, alt: [], sieger: null, bitte: -1 });
+  const frisch = s => Object.assign(s, { b: Array(16).fill(-1), h: -1, ph: 'geben', d: s.n & 1 ? 0 : 1, alt: [], sieger: null, bitte: -1 });
+  const bild = s => ({ b: s.b.slice(), h: s.h, ph: s.ph, d: s.d }), zurueck = (s, a) => Object.assign(s, { b: a.b, h: a.h, ph: a.ph, d: a.d, sieger: null, bitte: -1 });
+  const kannBitten = (s, pl) => s.a === 'zwei' && s.bitte < 0 && s.alt.some(a => a.d === pl);
+  // sieger: null läuft, -1 keiner, 0 oder 1. Gibt zurück, ob die Nachricht gilt
+  function tu(s, pl, typ, x) {
+    if (typ === 'start') { if (x.n !== s.n + 1 || (s.n ? s.sieger === null : pl !== 0)) return false; s.n = x.n; s.a = x.a; s.q = x.q; frisch(s); s.c++; return true }
+    if (!s.n || x.c !== s.c) return false;
+    if (typ === 'geb') { if (s.sieger !== null || s.ph !== 'geben' || s.d !== pl || !Number.isInteger(x.p) || s.b.includes(x.p)) return false; s.alt.push(bild(s)); s.h = x.p; s.ph = 'setzen'; s.d = 1 - pl; s.bitte = -1 }
+    else if (typ === 'setz') { if (s.sieger !== null || s.ph !== 'setzen' || s.d !== pl || !Number.isInteger(x.f) || s.b[x.f] >= 0) return false; s.alt.push(bild(s)); s.b[x.f] = s.h; s.h = -1; s.ph = 'geben'; s.bitte = -1; if (VIER.gewinn(s.b, s.q).length) s.sieger = s.a === 'koop' ? -1 : pl; else if (!s.b.includes(-1)) s.sieger = -1 }
+    else if (typ === 'zur') { if (s.a !== 'koop' || !s.alt.length) return false; zurueck(s, s.alt.pop()) }
+    else if (typ === 'bitte') { if (!kannBitten(s, pl)) return false; s.bitte = pl }
+    else if (typ === 'ja') { if (s.bitte !== 1 - pl) return false; let a; do a = s.alt.pop(); while (a.d !== s.bitte); zurueck(s, a) }
+    else if (typ === 'nein') { if (s.bitte !== 1 - pl) return false; s.bitte = -1 }
+    else return false;
+    s.c++; return true;
+  }
+  return { REGELN, FASSUNG: 1, neu, tu, kannBitten, merk: s => ({ a: s.a, q: s.q, n: s.n, c: s.c, d: s.d }), ausMerk: m => frisch(Object.assign(neu(), { a: m.a, q: m.q, n: m.n, c: m.c })) };
+})();
+if (typeof module !== 'undefined') module.exports = NETZ;
+</script>
+<script>
 // ================= SPIEL: Ablauf, Anzeige, Spielstand =================
 (() => {
   const V = VIER, W = WELT, $ = s => document.querySelector(s), el = (t, k, h) => { const e = document.createElement(t); if (k) e.className = k; if (h !== undefined) e.innerHTML = h; return e };
   if (!W) { $('#titel').textContent = 'Viererlei'; $('#rede').innerHTML = '<h2>Hier fehlt die 3D-Grafik</h2><p>Dieser Browser zeigt gerade keine 3D-Bilder. In einem anderen Browser klappt es meistens.</p>'; return }
   // ---------- Spielstand, Schlüssel und Felder nie umbenennen ----------
-  const KEY = 'sek1-viererlei', START = '2026-12-24', LEER = () => ({ v: 1, partie: null, partien: 0, siege: [0, 0, 0], merk: [0, 0, 0, 0], koop: 0, gelernt: 0, ton: 1, quadrat: 0, beginn: 0, etappen: [0, 0, 0], tage: {} });
+  const KEY = 'sek1-viererlei', START = '2026-12-24', LEER = () => ({ v: 1, partie: null, partien: 0, siege: [0, 0, 0], merk: [0, 0, 0, 0], koop: 0, gelernt: 0, ton: 1, quadrat: 0, beginn: 0, etappen: [0, 0, 0], tage: {}, live: null });
   const S = LEER(); try { const r = JSON.parse(localStorage.getItem(KEY)); if (r && typeof r === 'object') for (const k in S) if (r[k] !== undefined && r[k] !== null && Array.isArray(S[k]) === Array.isArray(r[k]) && (k === 'partie' || typeof r[k] === typeof S[k]) && (!Array.isArray(S[k]) || r[k].length === S[k].length)) S[k] = r[k] } catch (e) { }
   const brettOk = b => Array.isArray(b) && b.length === 16 && b.every(p => Number.isInteger(p) && p >= -1 && p < 16) && new Set(b.filter(p => p >= 0)).size === b.filter(p => p >= 0).length;
   const handOk = z => z && brettOk(z.b) && Number.isInteger(z.h) && z.h >= -1 && z.h < 16 && !(z.h >= 0 && z.b.includes(z.h)) && (z.ph === 'geben' ? z.h < 0 : z.ph === 'setzen' && z.h >= 0) && (z.d === 0 || z.d === 1);
@@ -361,7 +580,7 @@ const WELT = (() => {
   let ort = 'menue', wahl = -1, tippe = 0, lauf = 0, zeitgeber = 0, denkt = false, T = null, LE = null, fok = 5;
   const rede = h => { $('#rede').innerHTML = h };
   const karte = (p, ueber) => { const k = $('#karte'); k.classList.toggle('hide', p < 0); if (p < 0) return; const w = worte(p); k.innerHTML = ''; const t = el('div', '', `<small>${ueber}</small><b>${w[0]}, ${w[1]},<br>${w[2]},<br>${w[3]}</b>`), c = document.createElement('canvas'); c.width = c.height = 200; c.getContext('2d').drawImage(W.BILD[p], 0, 0); k.append(c, t) };
-  const knoepfe = l => { const k = $('#knoepfe'); k.innerHTML = ''; for (const [text, tun, art, zu] of l.filter(Boolean)) { const b = el('button', art || '', text); b.disabled = !!zu; b.onclick = tun; k.append(b) } };
+  const knoepfe = l => { const k = $('#knoepfe'); k.innerHTML = ''; for (const e of l.filter(Boolean)) { if (e.nodeType) { k.append(e); continue } const [text, tun, art, zu] = e; const b = el('button', art || '', text); b.disabled = !!zu; b.onclick = tun; k.append(b) } };
   const spielerleiste = p => { const s = $('#spieler'); s.innerHTML = ''; if (!p) return; const n = NAMEN(p), z = p.z, tut = z.ph === 'geben' ? 'sucht eine Figur aus' : 'setzt'; n.forEach((x, i) => s.append(el('div', 'sp' + (!p.ende && z.d === i ? ' dran' : ''), `<b>${x}</b><span>${p.ende ? (p.art === 'koop' ? 'fertig' : p.ende.sieger === i ? 'gewonnen' : p.ende.sieger < 0 ? 'unentschieden' : 'verloren') : z.d === i ? (i === 0 && p.art === 'comp' ? (z.ph === 'geben' ? 'suchst eine Figur aus' : 'setzt') .replace('setzt', 'du setzt') : tut) : 'wartet'}</span>`))) };
   const kopf = (titel, menue) => { $('#titel').textContent = titel; $('#bMenu').classList.toggle('hide', menue); let drin = false; try { drin = parent !== window && !!parent.SCHULE } catch (e) { } $('#bRaus').classList.toggle('hide', !(menue && drin)); $('#bTon').textContent = S.ton ? '♪' : '♪̸'; $('#bTon').title = S.ton ? 'Ton ist an' : 'Ton ist aus'; $('#bTon').style.opacity = S.ton ? 1 : .5 };
   const halt = () => { lauf++; clearTimeout(zeitgeber); denkt = false; wahl = -1; tippe = 0 };
@@ -374,7 +593,7 @@ const WELT = (() => {
     halt(); ort = 'menue'; T = LE = null; kopf('Viererlei', true); spielerleiste(null); karte(-1); W.stelle(DEKO);
     rede(`<h1>Viererlei</h1><p>Bring vier Figuren in eine Reihe, die etwas gemeinsam haben. Der Haken: Welche Figur du setzt, sucht dein Gegner aus.</p><p class="nq"><small>Zieh am Tisch, dann dreht sich das Brett.</small></p>`);
     const p = S.partie, t = S.tage[TAG.heute()], neu = !S.gelernt && !S.partien;
-    knoepfe([p && ['Partie weiterspielen', () => { spiel() }, 'haupt v'], neu && !p && ['So geht’s<small>drei kurze Züge</small>', () => lernen(0), 'haupt v'], ['Gegen den Computer', auswahl, neu || p ? '' : 'haupt'], ['Stellung des Tages' + (t && t.f ? ' ✓' : ''), () => tag(TAG.heute())], ['Zu zweit<br>gegeneinander', () => neuePartie('zwei')], ['Zu zweit<br>gemeinsam', koopStart], !(neu && !p) && ['So geht’s', () => lernen(0), 'v gross']]);
+    knoepfe([p && ['Partie weiterspielen', () => { spiel() }, 'haupt v'], neu && !p && ['So geht’s<small>drei kurze Züge</small>', () => lernen(0), 'haupt v'], ['Gegen den Computer', auswahl, neu || p ? '' : 'haupt'], ['Stellung des Tages' + (t && t.f ? ' ✓' : ''), () => tag(TAG.heute())], ['Zu zweit<small>an einem Rechner oder an zweien</small>', zuZweit, 'v'], LIVE.gemerkt('viererlei') && [`Zurück in den Raum ${LIVE.gemerkt('viererlei')}`, netzHeim, 'v'], !(neu && !p) && ['So geht’s', () => lernen(0), 'v gross']]);
   }
   function auswahl() {
     halt(); ort = 'auswahl'; kopf('Gegner', false); spielerleiste(null); karte(-1); W.stelle(DEKO);
@@ -387,7 +606,7 @@ const WELT = (() => {
     knoepfe([['Los', () => neuePartie('koop'), 'haupt v'], [`2 × 2 Felder zählen auch: ${S.quadrat ? 'ja' : 'nein'}`, () => { S.quadrat ^= 1; sichern(); koopStart() }, 'v']]);
   }
   function regeln() {
-    dialog(`<h2>Regeln in Kurzform</h2><ul><li>16 Figuren, jede gibt es nur einmal: hell oder dunkel, groß oder klein, rund oder eckig, mit oder ohne Kugel.</li><li>Dein Gegner gibt dir eine Figur. Du stellst sie auf ein freies Feld.</li><li>Dann suchst du eine Figur für ihn aus.</li><li>Wer die vierte Figur in eine Reihe setzt, in der alle vier etwas gemeinsam haben, gewinnt. Waagerecht, senkrecht oder schräg. Wem die anderen drei gehören, ist egal, sie gehören niemandem.</li><li>Auf Wunsch zählen auch vier Figuren in einem Block aus 2 × 2 Feldern.</li></ul><button id="diaL">In drei Zügen zeigen</button>`); $('#diaL').onclick = () => { dialogZu(); lernen(0) };
+    dialog(`<h2>Regeln in Kurzform</h2><ul><li>16 Figuren, jede gibt es nur einmal: hell oder dunkel, groß oder klein, rund oder eckig, mit oder ohne Kugel.</li><li>Dein Gegner gibt dir eine Figur. Du stellst sie auf ein freies Feld.</li><li>Dann suchst du eine Figur für ihn aus.</li><li>Wer die vierte Figur in eine Reihe setzt, in der alle vier etwas gemeinsam haben, gewinnt. Waagerecht, senkrecht oder schräg. Wem die anderen drei gehören, ist egal, sie gehören niemandem.</li><li>Auf Wunsch zählen auch vier Figuren in einem Block aus 2 × 2 Feldern.</li></ul><button id="diaL">In drei Zügen zeigen</button>`); $('#diaL').onclick = () => { dialogZu(); lernen(0) }; $('#diaL').classList.toggle('hide', !!NL);
   }
 
   // ---------- Partie ----------
@@ -437,7 +656,7 @@ const WELT = (() => {
   }
   function zuruecknehmen() { const p = jetzt(); if (!p) return; const comp = p.art === 'comp'; let a = null; while (p.alt.length) { a = p.alt.pop(); if (!comp || a.d === 0) break; a = null } if (!a) { if (FERTIG) return; return } halt(); delete p.ende; delete p.neu; p.z = a; S.partie = p; FERTIG = null; sichern(); W.stelle(a.b); weiter() }
   function tipp() {
-    const p = P(), z = p.z, L = V.linien(p.quadrat); if (!dran()) return; tippe++;
+    const p = NL ? { z: NL.s, quadrat: NL.s.q, art: NL.s.a } : P(), z = p.z, L = V.linien(p.quadrat); if (NL ? !netzDran() : !dran()) return; tippe++;
     if (z.ph === 'geben') { const R = V.rest(z.b), s = V.liste(R & ~V.gefahr(z.b, L)), n = V.anzahl(R);
       if (s.length === n) return rede('<p>Gerade kann mit keiner Figur etwas passieren. Freie Auswahl.</p>'); if (!s.length) return rede('<p>Hm. Mit jeder Figur, die noch da ist, geht eine Reihe zu. Gib eine her und schau unschuldig.</p>');
       if (tippe === 1) return rede(`<p>Harmlos ${s.length === 1 ? 'ist' : 'sind'} noch ${s.length} von ${n} Figuren. Schau, wo schon drei in einer Reihe stehen. <small>Noch ein Tipp zeigt sie.</small></p>`); W.sicher(s); return rede(`<p>Die mit dem grünen Ring ${s.length === 1 ? 'ist' : 'sind'} harmlos.</p>`) }
@@ -468,7 +687,7 @@ const WELT = (() => {
   function lernen(i) {
     halt(); ort = 'lernen'; T = null; const s = SCHRITTE[i]; LE = { i, b: s.b.slice(), h: s.h, fertig: false }; kopf(`Zug ${i + 1} von 3`, false); spielerleiste(null); W.stelle(s.b); W.hebe(s.h); karte(s.h, 'Du setzt'); rede(s.frage); lernKnopf();
   }
-  function lernKnopf() { const { i, fertig } = LE; knoepfe(fertig ? (i < 2 ? [['Weiter', () => lernen(i + 1), 'haupt v']] : [['Gegen den Computer', auswahl, 'haupt'], ['Zu zweit', () => neuePartie('zwei')]]) : [i === 2 && ['Diese geben', () => lernGib(wahl), 'haupt v', wahl < 0], ['Überspringen', () => i < 2 ? lernen(i + 1) : (S.gelernt = 1, sichern(), auswahl()), 'v']]) }
+  function lernKnopf() { const { i, fertig } = LE; knoepfe(fertig ? (i < 2 ? [['Weiter', () => lernen(i + 1), 'haupt v']] : [['Gegen den Computer', auswahl, 'haupt'], ['Zu zweit', zuZweit]]) : [i === 2 && ['Diese geben', () => lernGib(wahl), 'haupt v', wahl < 0], ['Überspringen', () => i < 2 ? lernen(i + 1) : (S.gelernt = 1, sichern(), auswahl()), 'v']]) }
   function lernGut(felder) { LE.fertig = true; if (LE.i === 2) { S.gelernt = 1; sichern() } karte(-1); if (felder) { W.leuchte(felder); W.sieg(felder) } rede(SCHRITTE[LE.i].gut); lernKnopf(); ton(300, .35); ton(380, .35, .13) }
   function lernSetz(f) { const l = lauf; denkt = true; W.setze(LE.h, f, () => { if (l !== lauf) return; denkt = false; ton(180, .5); const b = LE.b.slice(); b[f] = LE.h; const g = V.gewinn(b); if (g.length) return lernGut(g[0].felder); rede(SCHRITTE[LE.i].falsch); spaeter(() => { W.stelle(LE.b); W.hebe(LE.h) }, 700) }) }
   function lernGib(q) { if (q < 0) return; const f = V.siegfelder(LE.b, q)[0]; wahl = -1; if (f === undefined) { W.hebe(q); return lernGut() } const l = lauf; denkt = true; karte(-1); lernKnopf(); W.setze(q, f, () => { if (l !== lauf) return; ton(180, .5); W.leuchte([8, 9, 10, 11]); rede(SCHRITTE[2].falsch); spaeter(() => { denkt = false; W.stelle(LE.b) }, 1500) }) }
@@ -497,26 +716,92 @@ const WELT = (() => {
   function kalender() { dialog('<h2>Andere Tage</h2><div id="kal"></div>', 'Schließen'); TAG.kalender($('#kal'), { start: START, tag: T ? T.d : TAG.heute(), stand: d => { const e = S.tage[d]; return !e ? '' : e.f ? 'fertig' : e.n ? 'offen' : '' }, waehle: d => { dialogZu(); tag(d) } }) }
   async function verschicken() { const e = S.tage[T.d], text = `Schichtwechsel: Viererlei, Stellung vom ${TAG.kurz(T.d)}\n${e.n === 1 ? 'Auf Anhieb gelöst.' : `Im ${e.n}. Versuch gelöst.`}\n${TAG.link('viererlei', T.d)}`, r = await TAG.teile(text); if (r === 'kopiert') dialog('<h2>Kopiert</h2><p>Der Text liegt in der Zwischenablage, die Lösung steht nicht drin.</p>'); else if (r === 'nein') { dialog('<h2>Zum Kopieren</h2><textarea readonly></textarea>'); $('#diaT textarea').value = text; $('#diaT textarea').select() } }
 
+  // ---------- An zwei Rechnern (Baustein sek1-live). Zustand ändert nur aufNachricht, die Anzeige zeichnet ihm hinterher ----------
+  let NL = null; // { r, s, je, post, anim, gesagt, sperre }
+  const SERVERWEG = 'Der Server für zwei Rechner antwortet gerade nicht. An einem Rechner geht alles wie immer.';
+  const netzWahl = (l, mehr) => ({ spiel: 'viererlei', fassung: NETZ.FASSUNG, regeln: NETZ.REGELN, ...mehr,
+    aufNachricht: m => { const vor = l.s.h; if (m.platz === 1) l.je = true; if (!NETZ.tu(l.s, m.platz, m.typ, m.daten)) return; if (m.typ === 'start' && m.ich && l.s.n > 1) l.r.merke(NETZ.merk(l.s)); l.post.push({ typ: m.typ, ich: m.ich, f: m.daten.f, h: vor }); if (l.post.length === 1) setTimeout(() => netzNeues(l), 0) },
+    aufStand: d => { l.s = NETZ.ausMerk(d); l.je = true; l.post.push({ typ: 'stand' }, { typ: 'stand' }); setTimeout(() => netzNeues(l), 0) },
+    aufLage: d => { if (l !== NL || ort !== 'live' || l.anim || l.s.sieger !== null || l.s.d === l.r.platz) return; if (l.s.ph === 'geben') W.hebe(d.w >= 0 && !l.s.b.includes(d.w) ? d.w : -1); else d.f >= 0 && l.s.b[d.f] < 0 ? W.geist(l.s.h, d.f) : W.geist(-1) },
+    aufStatus: s => { if (l !== NL) return; if (s.partner) l.je = true; if (s.status === 'ende') { NL = null; if (s.grund !== 'verlassen') { menue(); dialog(`<h2>Der Raum ist zu</h2><p>${LIVE.TEXT[s.grund] || 'Die Verbindung wurde beendet.'}</p>`) } return } if (!l.anim) netzZeige() } });
+  function zuZweit() {
+    halt(); ort = 'zuzweit'; kopf('Zu zweit', false); spielerleiste(null); karte(-1); W.stelle(DEKO);
+    rede('<h2>Wo sitzt ihr?</h2><p>Gegeneinander sucht jeder dem anderen die Figur aus. Gemeinsam versucht ihr, alle 16 aufs Brett zu bringen, ohne dass eine Reihe entsteht.</p>');
+    knoepfe([['Ein Rechner,<br>gegeneinander', () => neuePartie('zwei')], ['Ein Rechner,<br>gemeinsam', koopStart], ['An zwei Rechnern<small>jeder an seinem</small>', () => netzStart(), 'haupt v']]);
+  }
+  function netzStart(meldung, kenn = '') {
+    halt(); ort = 'netzstart'; kopf('An zwei Rechnern', false); spielerleiste(null); karte(-1); W.stelle(DEKO);
+    rede(meldung ? `<h2>Das klappt gerade nicht</h2><p>${meldung}</p>` : '<h2>Einer öffnet, einer kommt dazu</h2><p>Wer einen Raum öffnet, bekommt eine Kennung. Der andere tippt sie hier ein.</p>');
+    const f = el('form', 'v kenn', '<input id="kennung" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="14" placeholder="z. B. KRAN-38" aria-label="Kennung vom anderen"><button type="submit">Mitspielen</button>'); f.onsubmit = e => { e.preventDefault(); const k = $('#kennung').value; if (!k.trim()) return $('#kennung').focus(); netzRein(w => LIVE.beitreten({ ...w, kennung: k })) };
+    if (kenn && !meldung) rede(`<h2>Du bist eingeladen</h2><p>Die Kennung steht schon im Feld. Ein Tipp auf „Mitspielen“, dann geht es los.</p>`); f.querySelector('input').value = kenn;
+    knoepfe([['Raum öffnen,<br>gegeneinander', () => netzAuf('zwei')], ['Raum öffnen,<br>gemeinsam', () => netzAuf('koop')], f, [`2 × 2 Felder zählen auch: ${S.quadrat ? 'ja' : 'nein'}`, () => { S.quadrat ^= 1; sichern(); netzStart() }, 'v']]);
+  }
+  const netzAuf = a => netzRein(w => LIVE.oeffnen(w), r => r.sende('start', { a, q: !!S.quadrat, n: 1 }));
+  async function netzRein(wie, dann, still) {
+    const l = { r: null, s: NETZ.neu(), je: false, post: [], anim: false }, w = netzWahl(l), n = lauf; const getippt = $('#kennung') ? $('#kennung').value : ''; if (!still) { $('#knoepfe').querySelectorAll('button,input').forEach(b => { b.disabled = true }); rede('<p>Moment, ich frage den Server.</p>') }
+    try { const r = await wie(w); if (!r) return false; if (n !== lauf) { r.verlasse(); return false } l.r = r; NL = l; FERTIG = null; if (dann) dann(r); halt(); ort = 'live'; T = LE = null; W.stelle(l.s.b); netzZeige(); return true }
+    catch (e) { if (n === lauf) { const t = e.code === 'server' ? SERVERWEG : (e.message || SERVERWEG) + (e.warte ? ` Noch ${e.warte} Sekunden.` : ''); still ? dialog(`<h2>Kein Weg in den Raum</h2><p>${t}</p>`) : netzStart(t, getippt) } return false }
+  }
+  function netzNeues(l) {
+    if (l !== NL || l.anim || !l.post.length) return; const q = l.post.splice(0), e = q[0]; wahl = -1; l.sperre = false; l.gesagt = q.length === 1 && e.typ === 'nein' && l.s.bitte < 0 && !e.ich ? 'Der andere möchte lieber weiterspielen.' : '';
+    if (q.length === 1 && e.typ === 'setz') { l.anim = true; W.leuchte([]); W.sicher([]); karte(-1); return W.setze(e.h, e.f, () => { if (l !== NL) return; ton(e.h & 2 ? 150 : 200, .55); l.anim = false; if (l.post.length) netzNeues(l); else netzZeige() }) }
+    if (q.length === 1 && e.typ === 'geb') ton(250, .3); netzZeige();
+  }
+  const netzDran = () => { const l = NL; return !!l && ort === 'live' && l.je && !l.anim && !l.sperre && l.s.sieger === null && l.r.status === 'verbunden' && l.s.d === l.r.platz && l.s.bitte < 0 };
+  const netzSende = (typ, x) => { if (NL.sperre) return; if (NL.r.sende(typ, { ...x, c: NL.s.c })) { NL.sperre = true; const l = NL, c = l.s.c; setTimeout(() => { if (l === NL && l.s.c === c && l.r.status === 'verbunden' && !l.r.offen) { l.sperre = false; if (!l.anim) netzZeige() } }, 4000) } };
+  let lageAlt = ''; const netzLage = (w, f) => { if (!netzDran()) return; const t = w + '/' + f; if (t !== lageAlt) { lageAlt = t; NL.r.lage({ w, f }) } };
+  function netzZeige() {
+    const l = NL; if (!l || ort !== 'live') return; const s = l.s, r = l.r, ich = r.platz, koop = s.a === 'koop', ER = koop ? 'Partner' : 'Gegner', er = koop ? 'dein Partner' : 'dein Gegner', mein = s.d === ich; kopf(r.kennung, false); tippe = 0; lageAlt = '';
+    if (W.FIG.some(f => f.feld !== s.b.indexOf(f.p))) W.stelle(s.b); W.geist(-1); W.sicher([]);
+    if (!s.n || !l.je) { spielerleiste(null); karte(-1); W.hebe(-1); W.leuchte([]); rede(`<h2>Deine Kennung</h2><p class="kennung">${r.kennung}</p><p>${r.status === 'getrennt' ? 'Verbindung weg. Ich versuche es weiter.' : 'Der andere tippt das am zweiten Rechner ein. Es geht von selbst los.'}</p>`); return knoepfe([['Link verschicken', netzLink], ['Abbrechen', netzWeg]]) }
+    const tut = s.ph === 'geben' ? 'sucht eine Figur aus' : 'setzt', fertig = s.sieger !== null, wort = i => !fertig ? null : koop ? 'fertig' : s.sieger < 0 ? 'unentschieden' : s.sieger === i ? 'gewonnen' : 'verloren', leiste = $('#spieler'); leiste.innerHTML = '';
+    leiste.append(el('div', 'sp' + (!fertig && mein ? ' dran' : ''), `<b>Du</b><span>${wort(ich) || (mein ? (s.ph === 'geben' ? 'suchst eine Figur aus' : 'du setzt') : 'wartest')}</span>`), el('div', 'sp' + (!fertig && !mein ? ' dran' : ''), `<b>${ER}</b><span>${!r.partner && r.status === 'verbunden' ? 'ist gerade weg' : wort(1 - ich) || (mein ? 'wartet' : tut)}</span>`));
+    const stoer = r.status === 'getrennt' ? '<p>Verbindung weg. Ich versuche es weiter, hier geht nichts verloren.</p>' : !r.partner ? `<p>Der andere ist weg. Mit ${r.kennung} kommt er zurück.</p>` : '';
+    if (fertig) return netzEnde(l, stoer);
+    W.leuchte([]); const hand = s.ph === 'setzen'; W.hebe(hand ? s.h : mein ? wahl : -1); karte(hand ? s.h : mein ? wahl : -1, hand ? (mein ? 'Du setzt' : `${ER} setzt`) : 'Ausgesucht');
+    if (s.bitte === 1 - ich) { rede(`<p>Der andere möchte den letzten Zug zurücknehmen.</p>${stoer}`); return knoepfe([['Ist gut', () => netzSende('ja'), 'haupt'], ['Nein', () => netzSende('nein')]]) }
+    const drauf = s.b.filter(p => p >= 0).length, los = drauf < 2 && s.q ? ' 2 × 2 zählt auch.' : '';
+    rede(stoer || `<p>${l.gesagt ? l.gesagt + ' ' : ''}${s.bitte === ich ? 'Ich habe gefragt. Mal sehen, ob du darfst.' : mein ? (hand ? `Die ist für dich. Tipp auf ein freies Feld.${los}` : wahl >= 0 ? `Soll ${er} die bekommen?` : `Such eine Figur für ${koop ? 'deinen Partner' : 'deinen Gegner'} aus. ${drauf < 3 ? 'Noch ist jede harmlos.' : koop ? 'Eine, die nirgends vier Gleiche macht.' : 'Am besten eine, mit der nichts anzufangen ist.'}`) : hand ? `${ER} überlegt, wohin damit.` : `${ER} sucht dir eine Figur aus.`}</p>`); netzKnoepfe();
+  }
+  function netzKnoepfe() { const l = NL, s = l.s, ich = l.r.platz, an = l.r.status === 'verbunden' && !l.sperre; knoepfe([s.ph === 'geben' && s.d === ich && ['Diese geben', () => netzGib(wahl), 'haupt v', !netzDran() || wahl < 0], ['Tipp', tipp, '', !netzDran()], ['Zurücknehmen', netzZurueck, '', !an || !(s.a === 'koop' ? s.alt.length : l.r.partner && NETZ.kannBitten(s, ich))]]) }
+  const netzZurueck = () => netzSende(NL.s.a === 'koop' ? 'zur' : 'bitte', {}), netzGib = p => { if (netzDran() && p >= 0) { netzSende('geb', { p }); netzKnoepfe() } };
+  function netzSetz(f) { if (!netzDran()) return; const h = NL.s.h; netzSende('setz', { f }); W.geist(h, f); netzKnoepfe() }
+  function netzEnde(l, stoer) {
+    const s = l.s, ich = l.r.platz, g = V.gewinn(s.b, s.q), felder = [...new Set(g.flatMap(x => x.felder))], voll = s.b.filter(p => p >= 0).length, neu = !(S.live && S.live.k === l.r.kennung && S.live.n >= s.n); karte(-1); W.hebe(-1); W.leuchte(felder);
+    if (l.gezeigt !== s.c) { l.gezeigt = s.c; if (felder.length) { W.sieg(felder); [0, .13, .26, .39].forEach((t, i) => ton(260 + i * 60, .35, t)) } }
+    if (neu) { S.live = { k: l.r.kennung, n: s.n }; S.partien++; if (s.a === 'koop' && !g.length) S.koop++; S.etappen = [1, S.etappen[1], S.etappen[2]]; sichern() }
+    const nah = g.length === 1 ? alleGleich(g[0].merkmale) : 'Gleich mehrere Reihen auf einmal.';
+    rede((s.a === 'koop' ? g.length ? `<h2>Da ist sie, die Reihe</h2><p>${nah} ${voll} von 16 Figuren standen schon. Zurücknehmen darf jeder von euch.</p>` : '<h2>Geschafft, alle 16</h2><p>Keine Reihe, nirgends. Und das über zwei Rechner.</p>' : !g.length ? '<h2>Unentschieden</h2><p>Alle 16 Figuren stehen, und keine vier haben sich gefunden. Das ist seltener als ein Sieg.</p>' : s.sieger === ich ? `<h2>Gewonnen</h2><p>${nah} Die letzte Figur war ein Geschenk von drüben.</p>` : `<h2>Der andere gewinnt</h2><p>${nah} Die letzte Figur kam von dir.</p>`) + (s.bitte === 1 - ich ? '<p>Der andere möchte den letzten Zug zurücknehmen.</p>' : s.bitte === ich ? '<p>Ich habe gefragt, ob du zurücknehmen darfst.</p>' : stoer));
+    const an = l.r.status === 'verbunden' && !l.sperre; if (s.bitte === 1 - ich) return knoepfe([['Ist gut', () => netzSende('ja'), 'haupt', !an], ['Nein', () => netzSende('nein'), '', !an]]);
+    knoepfe([['Noch eine', () => { NL.r.sende('start', { a: s.a, q: s.q, n: s.n + 1 }); NL.sperre = true; netzZeige() }, 'haupt v', !an], ['Zurücknehmen', netzZurueck, '', !an || !(s.a === 'koop' ? s.alt.length : l.r.partner && NETZ.kannBitten(s, ich))], ['Übersicht', netzFrage]]);
+  }
+  function netzWeg() { const l = NL; NL = null; if (l) l.r.verlasse(); menue() }
+  function netzFrage() { if (!NL) return menue(); if (!NL.je) return netzWeg(); dialog(`<h2>Raum verlassen?</h2><p>Der andere sitzt dann allein da.</p><button id="diaL">Verlassen</button>`, 'Weiterspielen'); $('#diaL').onclick = () => { dialogZu(); netzWeg() } }
+  // Einladung als Link: spiel.html?s=viererlei&live=KRAN-38, wie beim Schach
+  async function netzLink() { const t = `Schichtwechsel: Viererlei an zwei Rechnern, Kennung ${NL.r.kennung}\nhttps://turingtumble.github.io/werkstatt-trainer/sek1/spiel.html?s=viererlei&live=${NL.r.kennung}`, r = await TAG.teile(t); if (r === 'kopiert') dialog('<h2>Kopiert</h2><p>Schick den Link dem anderen. Bei ihm steht die Kennung dann schon im Feld.</p>'); else if (r === 'nein') { dialog('<h2>Zum Kopieren</h2><textarea readonly></textarea>'); $('#diaT textarea').value = t; $('#diaT textarea').select() } }
+  const einladung = () => { const orte = [location]; try { if (parent !== window) orte.push(parent.location) } catch (e) { } for (const o of orte) try { const m = /[?&#]live=([A-Za-z]+-?\d\d)(?:&|$|#)/.exec(o.search + o.hash); if (m && LIVE.lies(m[1])) return LIVE.lies(m[1]) } catch (e) { } return '' };
+  const netzHeim = () => netzRein(w => LIVE.zurueckkehren(w), null, true);
+
   // ---------- Bedienung ----------
-  const lage = () => ort === 'spiel' ? (dran() ? { ph: P().z.ph, b: P().z.b, h: P().z.h } : null) : ort === 'lernen' && !LE.fertig && !denkt ? { ph: LE.h < 0 ? 'geben' : 'setzen', b: LE.b, h: LE.h } : ort === 'tag' && !T.fertig && !denkt ? { ph: T.schritt, b: T.b, h: T.h } : null;
-  function aufFeld(f) { const L = lage(); if (!L || L.ph !== 'setzen') return; if (L.b[f] >= 0) return rede('<p>Da steht schon eine. Ein leeres Feld muss es sein.</p>'); W.geist(-1); ort === 'spiel' ? setzen(f) : ort === 'tag' ? tagSetz(f) : lernSetz(f) }
-  function aufFigur(p, gleich) { const L = lage(); if (!L || L.b.includes(p)) return; if (L.ph !== 'geben') { if (p !== L.h) rede('<p>Die Figur steht schon fest, die hat der andere ausgesucht. Du bestimmst nur das Feld.</p>'); return } const doppelt = wahl === p; if (doppelt && !gleich) return ort === 'spiel' ? geben(p) : ort === 'tag' ? tagGib(p) : lernGib(p); wahl = p; W.hebe(p); ton(330, .18); if (ort === 'spiel') anzeige(); else { karte(p, 'Ausgesucht'); ort === 'tag' ? tagKnopf() : lernKnopf() } }
+  const lage = () => ort === 'live' ? (netzDran() ? { ph: NL.s.ph, b: NL.s.b, h: NL.s.h } : null) : ort === 'spiel' ? (dran() ? { ph: P().z.ph, b: P().z.b, h: P().z.h } : null) : ort === 'lernen' && !LE.fertig && !denkt ? { ph: LE.h < 0 ? 'geben' : 'setzen', b: LE.b, h: LE.h } : ort === 'tag' && !T.fertig && !denkt ? { ph: T.schritt, b: T.b, h: T.h } : null;
+  function aufFeld(f) { const L = lage(); if (!L || L.ph !== 'setzen') return; if (L.b[f] >= 0) return rede('<p>Da steht schon eine. Ein leeres Feld muss es sein.</p>'); W.geist(-1); ort === 'live' ? netzSetz(f) : ort === 'spiel' ? setzen(f) : ort === 'tag' ? tagSetz(f) : lernSetz(f) }
+  function aufFigur(p, gleich) { const L = lage(); if (!L || L.b.includes(p)) return; if (L.ph !== 'geben') { if (p !== L.h) rede('<p>Die Figur steht schon fest, die hat der andere ausgesucht. Du bestimmst nur das Feld.</p>'); return } const doppelt = wahl === p; if (doppelt && !gleich) return ort === 'live' ? netzGib(p) : ort === 'spiel' ? geben(p) : ort === 'tag' ? tagGib(p) : lernGib(p); wahl = p; W.hebe(p); ton(330, .18); if (ort === 'live') { netzLage(p, -1); netzZeige() } else if (ort === 'spiel') anzeige(); else { karte(p, 'Ausgesucht'); ort === 'tag' ? tagKnopf() : lernKnopf() } }
   function tippAuf(x, y) { const L = lage(); if (!L) return; if (L.ph === 'setzen') { const f = W.treffer(x, y, 'feld'); if (f >= 0) return aufFeld(f); const p = W.treffer(x, y, 'figur'); if (p >= 0) aufFigur(p) } else { const p = W.treffer(x, y, 'figur'); if (p >= 0) aufFigur(p) } }
   const cv = $('#brett'); let zug = null;
   const gerade = () => $('#bGerade').classList.toggle('hide', !W.schief);
   cv.addEventListener('pointerdown', e => { if (zug || e.button) return; zug = { id: e.pointerId, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, weit: false }; try { cv.setPointerCapture(e.pointerId) } catch (x) { } });
-  cv.addEventListener('pointermove', e => { if (zug && e.pointerId === zug.id) { if (!zug.weit && Math.hypot(e.clientX - zug.x0, e.clientY - zug.y0) > 9) { zug.weit = true; zug.x = e.clientX; zug.y = e.clientY; W.geist(-1) } if (zug.weit) { W.drehe((e.clientX - zug.x) * .0075, (e.clientY - zug.y) * .005); zug.x = e.clientX; zug.y = e.clientY; gerade() } return } if (e.pointerType !== 'mouse') return; const L = lage(); if (!L) { cv.style.cursor = 'grab'; return W.geist(-1) } if (L.ph === 'setzen') { const f = W.treffer(e.clientX, e.clientY, 'feld'); if (f >= 0 && L.b[f] < 0) { W.geist(L.h, f); cv.style.cursor = 'pointer' } else { W.geist(-1); cv.style.cursor = 'grab' } } else cv.style.cursor = W.treffer(e.clientX, e.clientY, 'figur') >= 0 ? 'pointer' : 'grab' });
+  cv.addEventListener('pointermove', e => { if (zug && e.pointerId === zug.id) { if (!zug.weit && Math.hypot(e.clientX - zug.x0, e.clientY - zug.y0) > 9) { zug.weit = true; zug.x = e.clientX; zug.y = e.clientY; W.geist(-1) } if (zug.weit) { W.drehe((e.clientX - zug.x) * .0075, (e.clientY - zug.y) * .005); zug.x = e.clientX; zug.y = e.clientY; gerade() } return } if (e.pointerType !== 'mouse') return; const L = lage(); if (!L) { cv.style.cursor = 'grab'; return W.geist(-1) } if (L.ph === 'setzen') { const f = W.treffer(e.clientX, e.clientY, 'feld'); if (f >= 0 && L.b[f] < 0) { W.geist(L.h, f); if (NL) netzLage(-1, f); cv.style.cursor = 'pointer' } else { W.geist(-1); cv.style.cursor = 'grab' } } else cv.style.cursor = W.treffer(e.clientX, e.clientY, 'figur') >= 0 ? 'pointer' : 'grab' });
   const los = e => { if (!zug || e.pointerId !== zug.id) return; const z = zug; zug = null; if (e.type === 'pointerup' && !z.weit) tippAuf(e.clientX, e.clientY) }; cv.addEventListener('pointerup', los); cv.addEventListener('pointercancel', los); cv.addEventListener('pointerleave', () => { if (!zug) W.geist(-1) });
   $('#bGerade').onclick = () => { W.gerade(); $('#bGerade').classList.add('hide') };
   cv.addEventListener('keydown', e => { const L = lage(), r = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key], ok = e.key === 'Enter' || e.key === ' '; if (!L || !r && !ok) return; e.preventDefault();
     if (L.ph === 'setzen') { if (ok) return aufFeld(fok); fok = (fok & 3) + r[0] >= 0 && (fok & 3) + r[0] < 4 && (fok >> 2) + r[1] >= 0 && (fok >> 2) + r[1] < 4 ? fok + r[0] + 4 * r[1] : fok; L.b[fok] < 0 ? W.geist(L.h, fok) : W.geist(-1); return }
     if (ok) { if (wahl >= 0) aufFigur(wahl); return } const l = V.liste(V.rest(L.b)), i = l.indexOf(wahl); aufFigur(l[(i + (r[0] + r[1] > 0 ? 1 : -1) + (i < 0 && r[0] + r[1] < 0 ? 1 : 0) + l.length) % l.length], true) });
-  addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (!$('#dia').classList.contains('hide')) return dialogZu(); if (ort !== 'menue') menue() });
-  $('#bMenu').onclick = menue; $('#bRegeln').onclick = regeln; $('#diaZu').onclick = dialogZu; $('#dia').onclick = e => { if (e.target === $('#dia')) dialogZu() };
+  addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (!$('#dia').classList.contains('hide')) return dialogZu(); if (NL) netzFrage(); else if (ort !== 'menue') menue() });
+  $('#bMenu').onclick = netzFrage; $('#bRegeln').onclick = regeln; $('#diaZu').onclick = dialogZu; $('#dia').onclick = e => { if (e.target === $('#dia')) dialogZu() };
   $('#bTon').onclick = () => { S.ton ^= 1; sichern(); kopf($('#titel').textContent, ort === 'menue'); ton() }; $('#bRaus').onclick = () => { sichern(); parent.postMessage({ viererlei: 1, typ: 'zurueck' }, '*') };
   TAG.beiWechsel(() => { if (ort === 'menue') menue() });
-  window.__VIER = { S, P, lage, T: () => T, LE: () => LE, FERTIG: () => FERTIG, W, V, denkt: () => denkt, stellung };
-  W.groesse(); const d = TAG.ausAdresse(START); d ? tag(d) : menue();
+  window.__VIER = { S, P, lage, T: () => T, LE: () => LE, FERTIG: () => FERTIG, W, V, denkt: () => denkt, stellung, NL: () => NL };
+  W.groesse(); const d = TAG.ausAdresse(START); d ? tag(d) : menue(); if (!d) { const e = einladung(), g = LIVE.gemerkt('viererlei'); if (g && (!e || e === g)) netzHeim(); else if (e) netzStart('', e) }
 })();
 </script>
 <script>

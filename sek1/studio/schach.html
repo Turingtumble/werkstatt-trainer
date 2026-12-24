@@ -120,7 +120,11 @@ footer{color:var(--mut);font-size:13px;text-align:center;padding:10px 16px 28px}
 /* Partie und Stellung des Tages */
 [hidden]{display:none!important}
 #paNeu .keys{display:block;margin:0 0 4px}#paPc .chips{margin-bottom:10px}
-#paBeute>div{display:flex;align-items:center;min-height:34px;font-size:14px;color:var(--mut)}#paBeute b{width:5.2em;font-weight:600}#paBeute .fig{width:30px;height:30px;margin-right:-8px}#paBeute i{font-style:normal;font-weight:700;margin-left:16px;color:var(--ink)}
+#paBeute>div{display:flex;align-items:center;min-height:34px;font-size:14px;color:var(--mut)}#paBeute b{min-width:5.2em;margin-right:.6em;font-weight:600}#paBeute .fig{width:30px;height:30px;margin-right:-8px}#paBeute i{font-style:normal;font-weight:700;margin-left:16px;color:var(--ink)}
+/* An zwei Rechnern */
+#paLive p{margin:0}#paLive .chips{margin-bottom:10px}#paForm label{display:block;margin-bottom:4px}#paCode{width:9em;min-height:46px;font:inherit;font-size:20px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:4px 12px}#paCode::placeholder{color:var(--mut);opacity:.55;font-weight:400}#paNochmal{margin-top:10px}
+#paKennung{font-size:clamp(40px,4.6vw,84px);line-height:1.1;letter-spacing:.03em;user-select:all}#paWarte p{margin:0}
+#v-partie .netz,#paBitte{margin:0;padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card)}#v-partie .netz{border-left:5px solid #d08a1c}#paBitte{border-left:5px solid #2f6fdb}#paBitte p{margin:0 0 8px}
 #paAuto{display:flex;gap:10px;align-items:center;font-size:15px;color:var(--mut);cursor:pointer}#paAuto input{width:22px;height:22px;flex:none;accent-color:var(--wal)}
 #paListe{margin:0;padding:8px 12px 8px 3.2em;max-height:11.5em;overflow:auto;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:15px;line-height:1.8}#paListe:empty{display:none}#paListe li>span{display:inline-block;width:6em}
 #heKal{max-width:420px;--akzent:light-dark(#9a5a1c,#e0a860);--tk-h:46px}#heKal .tk-g button,#heKal .tk-k button{border-color:var(--line);background:var(--card);min-height:0}#heKal .tk-k button{min-height:36px;padding:2px 10px}#heKal .tk-g .heute{border-color:var(--akzent)}#heKal .tk-g .hier{background:var(--line)}
@@ -131,7 +135,7 @@ footer{color:var(--mut);font-size:13px;text-align:center;padding:10px 16px 28px}
 main{padding-top:10px}
 /* knapper Kopf, damit Brett und Aufgabe zusammen ins Bild passen; vor der Partie steht die Auswahl oben */
 header.top{padding:6px 16px;gap:2px 14px}header.top h1{font-size:17px}#v-partie>.sub,#v-heute>.sub{display:none}.view>h2{font-size:23px;margin-bottom:8px}
-#v-partie .duo{display:flex;flex-direction:column;gap:14px;align-items:stretch}#v-partie .duo>.panel:has(#paNeu:not([hidden])){order:-1}#v-heute .duo,#v-aufgaben .duo,#v-eroeffnungen .duo{gap:8px}
+#v-partie .duo{display:flex;flex-direction:column;gap:14px;align-items:stretch}#v-partie .duo>.panel:has(>:is(#paNeu,#paWarte):not([hidden])){order:-1}#v-heute .duo,#v-aufgaben .duo,#v-eroeffnungen .duo{gap:8px}
 }
 /* großer Bildschirm: links alles zum Lesen und Drücken, rechts das Brett so groß wie möglich */
 @media(min-width:821px){
@@ -207,19 +211,36 @@ h3{font-size:25px}.goal{font-size:22px}.fb,.cap{font-size:20px}.row>button,#pzOp
  </ul>
 </section>
 <section class="view" id="v-partie">
- <h2>Partie</h2><p class="sub">Zu zweit an einem Gerät oder gegen den Computer. Alle Regeln gelten, das Spiel passt auf.</p>
+ <h2>Partie</h2><p class="sub">Zu zweit oder gegen den Computer. Alle Regeln gelten, das Spiel passt auf.</p>
  <div class="duo"><div id="paBoard"></div>
   <div class="panel">
    <div id="paNeu" class="panel">
     <div><span class="keys">Wer spielt?</span><div class="chips" id="paArt"></div></div>
     <div id="paPc"><span class="keys">Der Computer spielt</span><div class="chips" id="paStufe"></div><span class="keys">Du spielst</span><div class="chips" id="paFarbe"></div></div>
+    <div id="paLive">
+     <p id="paServer" aria-live="polite"></p><button id="paNochmal" hidden>Noch einmal versuchen</button>
+     <div id="paRaum" class="panel" hidden>
+      <div><span class="keys">Neuer Raum, du spielst</span><div class="chips" id="paFarbe2"></div><button id="paOeffne" class="pri">Raum öffnen</button></div>
+      <form id="paForm"><label class="keys" for="paCode">Kennung vom anderen</label><div class="row"><input id="paCode" placeholder="KRAN-38" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="14"><button id="paMit">Mitspielen</button></div></form>
+      <p id="paLiveFb" aria-live="polite"></p>
+      <p class="keys">Über den Schulserver gehen nur die Kennung und eure Züge, keine Namen.</p>
+     </div>
+    </div>
     <div class="row"><button id="paLos" class="pri">Partie starten</button><button id="paDoch" hidden>Doch weiterspielen</button></div>
+   </div>
+   <div id="paWarte" class="panel" hidden>
+    <span class="keys">Deine Kennung</span><b id="paKennung"></b>
+    <p>Der andere tippt das am zweiten Rechner ein. Es geht von selbst los.</p>
+    <p class="netz" aria-live="polite" hidden></p>
+    <div class="row"><button id="paLink" class="pri">Link verschicken</button><button id="paAbbruch">Abbrechen</button></div>
    </div>
    <div id="paSpiel" class="panel">
     <div class="meta"><h3 id="paDran" aria-live="polite"></h3><span class="tag" id="paWer"></span></div>
     <p class="fb" id="paFb" aria-live="polite"></p>
+    <p class="netz" aria-live="polite" hidden></p>
+    <div id="paBitte" aria-live="polite" hidden><p></p><div class="row"><button id="paJa" class="pri">Ist gut</button><button id="paNein">Nein</button></div></div>
     <div id="paBeute"><div></div><div></div></div>
-    <div class="row"><button id="paZurueck">Zug zurück</button><button id="paDreh">Brett drehen</button><button id="paEnde">Neue Partie</button></div>
+    <div class="row"><button id="paZurueck">Zug zurück</button><button id="paDreh">Brett drehen</button><button id="paEnde">Neue Partie</button><button id="paNoch" class="pri">Noch eine</button><button id="paRemis">Remis anbieten</button><button id="paAuf">Aufgeben</button><button id="paRaus">Raum verlassen</button></div>
     <label id="paAuto"><input type="checkbox"> Brett nach jedem Zug drehen, für zwei, die sich gegenübersitzen</label>
     <ol id="paListe" aria-label="Züge der Partie"></ol>
    </div>
@@ -1767,6 +1788,195 @@ window.TAG = (() => {
   return { heute, plus, abstand, wtag, wochentag, kurz, lang, zufall, ausAdresse, link, beiWechsel, teile, kalender, echt };
 })();
 
+// ================= LIVE 1.0 · zwei Rechner, ein Raum =================
+// Browser-Baustein zu live.php auf dem Schulserver. Ohne Server läuft das Spiel weiter, der Aufruf meldet nur e.code 'server'.
+// Anleitung: /mnt/project-files/sek1-live/LIESMICH.md
+(() => {
+  if (window.LIVE) return;
+  const SERVER = 'https://hbk-digital.de/I40/live/live.php';
+  const KENNUNG = /^[A-Z]{3,8}-[1-9]\d$/;
+  const TEXT = {
+    server: 'Der Schulserver ist gerade nicht erreichbar.',
+    unbekannt: 'Diesen Raum gibt es nicht (mehr).',
+    kennung: 'Das ist keine gültige Kennung.',
+    voll: 'In diesem Raum sind schon zwei.',
+    belegt: 'Diese Kennung ist gerade vergeben.',
+    fassung: 'Ihr habt verschiedene Fassungen des Spiels. Ladet beide die Seite neu.',
+    'anderes-spiel': 'Diese Kennung gehört zu einem anderen Spiel.',
+    'zu-viel': 'Zu viele Versuche. Wartet zehn Minuten.',
+    ausgebucht: 'Gerade sind alle Räume belegt.',
+    ersetzt: 'Das Spiel läuft in einem anderen Fenster weiter.',
+    'verlauf-voll': 'Die Runde ist zu lang geworden.',
+    schreiben: 'Der Schulserver kann nichts speichern.',
+    herkunft: 'Von dieser Seite aus ist die Verbindung nicht erlaubt.',
+    verlassen: 'Raum verlassen.'
+  };
+  const fehler = (code, warte) => Object.assign(new Error(TEXT[code] || 'Die Verbindung hat nicht geklappt.'), { code, warte });
+  const warte = ms => new Promise(r => setTimeout(r, ms));
+
+  async function frage(q, zeit = 6000) {
+    const ab = new AbortController(), uhr = setTimeout(() => ab.abort(), zeit);
+    let a;
+    try {
+      // Text statt JSON als Inhaltsart: so entfällt die Vorabfrage des Browsers
+      const r = await fetch(window.LIVE_SERVER || SERVER, { method: 'POST', body: JSON.stringify(q), headers: { 'Content-Type': 'text/plain' }, credentials: 'omit', cache: 'no-store', signal: ab.signal });
+      a = await r.json();
+    } catch (e) { throw fehler('server') } finally { clearTimeout(uhr) }
+    if (!a || typeof a.zeit !== 'number') throw fehler('server');
+    if (!a.ok) throw fehler(a.fehler, a.warte);
+    return a;
+  }
+
+  // ---------- Nur erwartete Daten ----------
+  // [0,9] Zahl von bis · Boolean · RegExp · ['auf','zu'] eins davon · { liste: Regel, max } · Funktion(wert) → ja/nein · 'name?' darf fehlen
+  function passt(w, regel) {
+    if (regel === Boolean) return typeof w === 'boolean';
+    if (regel instanceof RegExp) return typeof w === 'string' && regel.test(w);
+    if (typeof regel === 'function') return !!regel(w);
+    if (Array.isArray(regel)) return typeof regel[0] === 'number' ? typeof w === 'number' && w >= regel[0] && w <= regel[1] : regel.includes(w);
+    if (regel && regel.liste) return Array.isArray(w) && w.length <= (regel.max || 100) && w.every(x => passt(x, regel.liste));
+    return false;
+  }
+  function erlaubt(d, felder) {
+    if (typeof felder === 'function') return !!felder(d);
+    if (!felder || !d || typeof d !== 'object' || Array.isArray(d)) return false;
+    const namen = Object.keys(felder);
+    return namen.every(n => { const k = n.replace('?', ''); return Object.hasOwn(d, k) ? passt(d[k], felder[n]) : n.endsWith('?') })
+      && Object.keys(d).every(k => namen.includes(k) || namen.includes(k + '?'));
+  }
+
+  const merkort = spiel => 'sek1-live-' + spiel;
+  function merken(spiel, w) { try { w ? sessionStorage.setItem(merkort(spiel), JSON.stringify(w)) : sessionStorage.removeItem(merkort(spiel)) } catch (e) { } }
+  function gemerkt(spiel) { try { return JSON.parse(sessionStorage.getItem(merkort(spiel))) } catch (e) { return null } }
+
+  function raum(o, wer, erste) {
+    const regeln = o.regeln || {}, post = [], ich = { kennung: wer.kennung, platz: wer.platz, marke: wer.marke };
+    let nr = 0, rev = 0, k = erste.k, partner = false, status = 'verbunden', grund = '';
+    let lageNeu = null, lageUhr = 0, lageZuletzt = 0, lageGesehen = '', standNeu = null, sendet = false, lahm = 0, fehlversuche = 0;
+    let versatz = 0, besteRunde = Infinity, wecken = () => { };
+    const ruf = (f, ...a) => { try { f && f(...a) } catch (e) { console.error('LIVE:', e) } };
+    const melde = () => ruf(o.aufStatus, { status, partner, grund });
+
+    function setze(s, g = '') { if (status === 'ende' || (s === status && g === grund)) return; status = s; grund = g; if (s !== 'verbunden') partner = false; melde() }
+    function schluss(g) { if (status === 'ende') return; merken(o.spiel, null); setze('ende', g); wecken(); removeEventListener('pagehide', zumachen); removeEventListener('online', los); removeEventListener('pageshow', los) }
+    function uhrStellen(a, von) { const rund = Date.now() - von; if (rund < besteRunde) { besteRunde = rund; versatz = a.zeit - (von + rund / 2) } }
+
+    function lies(a) { // jede Antwort beginnt spätestens bei nr + 1, doppelte fallen heraus
+      if (status === 'ende') return;
+      fehlversuche = 0;
+      if (a.k > k) return schluss('ersetzt'); // ein zweites Fenster sendet für diesen Platz
+      rev = Math.max(rev, a.rev);
+      while (post.length && post[0][0] <= a.k) post.shift();
+      const da = !!a.partner;
+      if (status !== 'verbunden' || da !== partner) { status = 'verbunden'; grund = ''; partner = da; melde() }
+      if (a.stand && a.stand.nr > nr) {
+        const d = JSON.parse(a.stand.d); nr = a.stand.nr;
+        if (!regeln.stand || erlaubt(d, regeln.stand)) ruf(o.aufStand, d); else console.warn('LIVE: Stand verworfen');
+      }
+      for (const [n, platz, typ, roh, zeit] of a.neu) {
+        if (n <= nr || status === 'ende') continue;
+        nr = n;
+        const daten = JSON.parse(roh);
+        if (typ !== 'lage' && typ !== 'stand' && Object.hasOwn(regeln, typ) && erlaubt(daten, regeln[typ])) ruf(o.aufNachricht, { nr, platz, ich: platz === ich.platz, typ, daten, zeit });
+        else console.warn('LIVE: Nachricht verworfen', typ);
+      }
+      if (a.lage && a.lage !== lageGesehen) {
+        lageGesehen = a.lage; const d = JSON.parse(a.lage);
+        if (erlaubt(d, regeln.lage)) ruf(o.aufLage, d); else console.warn('LIVE: Lage verworfen');
+      }
+    }
+    function daneben(e) { // true: noch einmal versuchen
+      if (e.code !== 'server') { schluss(e.code); return false }
+      if (++fehlversuche > 1) setze('getrennt', 'server'); // ein einzelner Aussetzer bleibt unbemerkt
+      return status !== 'ende';
+    }
+    const pause = ms => new Promise(r => { const u = setTimeout(r, ms); wecken = () => { clearTimeout(u); r() } });
+    const los = () => wecken();
+    const abstand = () => Math.min(8000, 500 * 2 ** Math.min(fehlversuche, 5)) * (.8 + Math.random() * .4);
+
+    async function hoeren() {
+      while (status !== 'ende') {
+        try {
+          const a = await frage({ was: 'holen', ...ich, seit: nr, rev, lahm: lahm > 1 }, 10000);
+          lies(a);
+          if (a.gehalten === false) await pause(document.hidden ? 4000 : partner ? 700 : 2000);
+        } catch (e) { if (!daneben(e)) return; await pause(abstand()) }
+      }
+    }
+    async function senden() {
+      if (sendet || status === 'ende') return;
+      sendet = true;
+      while (status !== 'ende' && (post.length || lageNeu !== null || standNeu)) {
+        const q = { was: 'senden', ...ich, seit: nr, n: post.slice(0, 12), lahm: lahm > 1 }, l = lageNeu, s = standNeu, von = Date.now();
+        if (l !== null) q.lage = l;
+        if (s) q.stand = s;
+        try {
+          const a = await frage(q);
+          if (lageNeu === l) lageNeu = null;
+          if (standNeu === s) standNeu = null;
+          // Braucht das Senden lange, während das Hören offen ist, hat der Server zu wenige Leitungen: ab dann kurz nachfragen
+          if (Date.now() - von > 1500) lahm++; else uhrStellen(a, von)
+          lies(a);
+          if (a.fehl === 'zu-schnell') await warte(400);
+          else if (a.fehl === 'verlauf-voll') schluss('verlauf-voll');
+          else if (a.fehl) { console.warn('LIVE: vom Server abgelehnt, erste offene Nachricht:', post[0]); schluss('inhalt') }
+        } catch (e) { lahm++; if (!daneben(e)) break; await warte(abstand()) }
+      }
+      sendet = false;
+    }
+    function zumachen() { try { navigator.sendBeacon(window.LIVE_SERVER || SERVER, JSON.stringify({ was: 'weg', ...ich })) } catch (e) { } }
+
+    addEventListener('pagehide', zumachen); addEventListener('online', los); addEventListener('pageshow', los);
+    merken(o.spiel, ich);
+    setTimeout(() => { lies(erste); melde(); hoeren() }, 0); // erst nachdem der Aufrufer den Raum in der Hand hat
+
+    return {
+      kennung: ich.kennung, platz: ich.platz,
+      get partner() { return partner }, get status() { return status }, get grund() { return grund }, get offen() { return post.length },
+      jetzt: () => Date.now() + versatz,
+      sende(typ, daten = {}) { // false: nicht angenommen
+        if (status === 'ende' || post.length >= 200) return false;
+        if (typ === 'lage' || typ === 'stand' || !Object.hasOwn(regeln, typ) || !erlaubt(daten, regeln[typ])) { console.warn('LIVE: passt nicht zu den Regeln', typ, daten); return false }
+        post.push([++k, typ, JSON.stringify(daten)]);
+        senden(); return true;
+      },
+      lage(daten) {
+        if (status === 'ende') return false;
+        if (!erlaubt(daten, regeln.lage)) { console.warn('LIVE: Lage passt nicht zu den Regeln', daten); return false }
+        lageNeu = JSON.stringify(daten);
+        if (!lageUhr) lageUhr = setTimeout(() => { lageUhr = 0; lageZuletzt = Date.now(); senden() }, Math.max(0, lageZuletzt + 450 - Date.now()));
+        return true;
+      },
+      merke(stand) { if (status === 'ende') return false; standNeu = { nr, d: JSON.stringify(stand) }; senden(); return true },
+      verlasse() { if (status === 'ende') return; const q = { was: 'raus', ...ich }; schluss('verlassen'); frage(q).catch(() => { }) }
+    };
+  }
+
+  const grund = o => ({ spiel: o.spiel, fassung: o.fassung || 1 });
+  // Großzügig lesen: „kran 38“ → KRAN-38
+  const lies = t => { const m = String(t || '').toUpperCase().replace(/[^A-Z0-9]/g, '').match(/^([A-Z]+)(\d\d)$/), k = m && m[1] + '-' + m[2]; return k && KENNUNG.test(k) ? k : null };
+
+  window.LIVE = {
+    fassung: '1.0', KENNUNG, TEXT, lies, frage,
+    erreichbar: () => frage({ was: 'hallo' }, 4000).then(() => true, () => false),
+    async oeffnen(o) {
+      const q = { was: 'oeffnen', ...grund(o) };
+      if (o.kennung) { q.kennung = lies(o.kennung); if (!q.kennung) throw fehler('kennung') }
+      const a = await frage(q); return raum(o, a, a);
+    },
+    async beitreten(o) {
+      const kennung = lies(o.kennung); if (!kennung) throw fehler('kennung');
+      const a = await frage({ was: 'beitreten', ...grund(o), kennung }); return raum(o, a, a);
+    },
+    gemerkt: spiel => { const w = gemerkt(spiel); return w ? w.kennung : null },
+    async zurueckkehren(o) { // nach dem Neuladen im selben Fenster auf denselben Platz; null: nichts offen
+      const w = gemerkt(o.spiel); if (!w) return null;
+      try { return raum(o, w, await frage({ was: 'holen', ...w, seit: 0, halte: false })) }
+      catch (e) { if (e.code === 'server') throw e; merken(o.spiel, null); return null }
+    }
+  };
+})();
+
 // ---------- Schachregeln, Computergegner und Mattsuche. Ohne Seite, läuft auch in einem Worker und in node. ----------
 // Brett: 0x88, Weiß positiv: 1 Bauer, 2 Springer, 3 Läufer, 4 Turm, 5 Dame, 6 König. Züge: { v, n, p?: Umwandlung }
 function schachregeln(){
@@ -1857,10 +2067,10 @@ function schachregeln(){
  function wehrt(s,n){let best=null;for(const m of zuege(s)){const x=s.b[m.n]?1:0;const u=zieh(s,m);let d=n+1;for(let i=1;i<=n;i++)if(mattzuege(s,i).length){d=i;break;}zurueck(s,m,u);const w=d*10+x;if(!best||w>best.w)best={m,w,rettung:d>n};}return best;}
  return {lade,fen,brettFen,zuege,zieh,zurueck,uci,finde,sagt,stellung,ende,imSchach,denke,mattzuege,mussMatt,wehrt,name,feld,wert};
 }
-// ---------- PARTIE: zu zweit an einem Gerät oder gegen den Computer ----------
+// ---------- PARTIE: zu zweit an einem Gerät, an zwei Rechnern (fern.js) oder gegen den Computer ----------
 const SR=schachregeln();
 const STUFEN=[[1,'locker'],[2,'mittel'],[3,'stark']];
-const GRUND={matt:'Schachmatt!',patt:'Patt, also Remis.',material:'Remis. Mit so wenig Figuren kann niemand mehr mattsetzen.',fuenfzig:'Remis nach 50 Zügen ohne Schlagen und ohne Bauernzug.',dreimal:'Remis, dieselbe Stellung war dreimal da.'};
+const GRUND={matt:'Schachmatt!',patt:'Patt, also Remis.',material:'Remis. Mit so wenig Figuren kann niemand mehr mattsetzen.',fuenfzig:'Remis nach 50 Zügen ohne Schlagen und ohne Bauernzug.',dreimal:'Remis, dieselbe Stellung war dreimal da.',remis:'Ihr habt euch auf Remis geeinigt.'};
 const bildF=(w,p)=>'<span class="fig f'+(w>0?'w':'b')+' pnbrqk'[p]+'"></span>';
 // Rechnet in einem eigenen Faden, damit das Brett flüssig bleibt; geht das nicht, dann eben hier
 const denker=(()=>{let w=null,nr=0;const offen={};
@@ -1868,43 +2078,104 @@ const denker=(()=>{let w=null,nr=0;const offen={};
   w.onmessage=e=>{const f=offen[e.data[0]];delete offen[e.data[0]];if(f)f(e.data[1]);};w.onerror=()=>{w=null;for(const k in offen){const f=offen[k];delete offen[k];f(null);}};}catch(e){w=null;}
  return (f,st,sch)=>new Promise(gut=>{const hier=()=>setTimeout(()=>{const s=SR.lade(f),m=SR.denke(s,st,sch);gut(m&&SR.uci(m));},30);if(!w)return hier();const n=++nr;offen[n]=u=>u?gut(u):hier();w.postMessage([n,f,st,sch]);});})();
 const PA=(()=>{const START='rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
- let k=Object.assign({art:'zwei',stufe:1,farbe:'w',ich:'w',auto:0,z:null},store.partie),s=SR.lade(START),lauf=[],da={},sel=null,ziele=[],aus='',denkt=0,wahl=!k.z,umw=null;
+ let k=Object.assign({art:'zwei',stufe:1,farbe:'w',ich:'w',auto:0,z:null},store.partie),s=SR.lade(START),lauf=[],da={},sel=null,ziele=[],aus='',denkt=0,wahl=!k.z,umw=null,vorher=null,L=null,server='';
  const bd=new Board($('#paBoard'),{onSquare:q=>tipp(q)});
- const merke=()=>{store.partie=k;save();};
- const amZug=()=>s.w>0?'w':'b',pcDran=()=>k.art==='pc'&&!aus&&amZug()!==k.ich;
- function neuRechnen(){s=SR.lade(START);lauf=[];da={[SR.stellung(s)]:1};for(const u of k.z||[]){const m=SR.finde(s,u);if(!m)break;zieh(m);}aus=lauf.length?SR.ende(s,da[SR.stellung(s)]):'';}
+ const merke=()=>{store.partie=Object.assign({},k);save();};
+ const amZug=()=>s.w>0?'w':'b',pcDran=()=>!L&&k.art==='pc'&&!aus&&amZug()!==k.ich;
+ const bereit=()=>L.w>=0&&L.da,farbe=p=>p===L.w?'w':'b',ich=()=>farbe(L.r.platz),dran=()=>bereit()&&!aus&&L.status!=='ende'&&amZug()===ich(),ruht=()=>L?!dran():pcDran();
+ function neuRechnen(){s=SR.lade(START);lauf=[];da={[SR.stellung(s)]:1};for(const u of (L?L.z:k.z)||[]){const m=SR.finde(s,u);if(!m)break;zieh(m);}aus=lauf.length?SR.ende(s,da[SR.stellung(s)]):'';}
  function zieh(m){const t=SR.sagt(s,m),x=m.ep?1:Math.abs(s.b[m.n]);lauf.push({u:SR.uci(m),t,x,w:s.w});SR.zieh(s,m);const c=SR.stellung(s);da[c]=(da[c]||0)+1;}
- function blick(){if(k.art==='pc')return k.ich==='b';return k.auto&&!aus?s.w<0:!!k.dreh;}
- function male(anim){const l=lauf[lauf.length-1];bd.flip=blick();bd.set({f:SR.brettFen(s),hl:l?[l.u.slice(0,2),l.u.slice(2,4)]:[],sel,z:ziele.map(m=>SR.name(m.n)),s:!wahl&&SR.imSchach(s)?SR.name(s.k[s.w]):null},anim);
-  $('#paNeu').hidden=!wahl;$('#paSpiel').hidden=wahl;$('#paPc').hidden=k.art!=='pc';$('#paDoch').hidden=!(k.z&&k.z.length);
-  $('#paWer').textContent=k.art==='pc'?'Computer: '+STUFEN[k.stufe-1][1]:'Zu zweit';
+ function blick(){if(L)return L.w>=0&&(ich()==='b')!==L.dreh;if(k.art==='pc')return k.ich==='b';return k.auto&&!aus?s.w<0:!!k.dreh;}
+ function male(anim){const l=lauf[lauf.length-1];bd.flip=blick();bd.set({f:SR.brettFen(s),hl:L&&L.weg||(l?[l.u.slice(0,2),l.u.slice(2,4)]:[]),sel:sel||(L&&!dran()&&L.fremd&&L.fremd.n===lauf.length&&L.fremd.q)||null,z:ziele.map(m=>SR.name(m.n)),s:(L||!wahl)&&SR.imSchach(s)?SR.name(s.k[s.w]):null},anim);
+  $('#paNeu').hidden=!!L||!wahl;$('#paWarte').hidden=!L||bereit();$('#paSpiel').hidden=L?!bereit():wahl;$('#paPc').hidden=k.art!=='pc';$('#paLive').hidden=k.art!=='live';$('#paLos').hidden=k.art==='live';$('#paDoch').hidden=!(k.z&&k.z.length);
+  $('#paWer').textContent=L?'Raum '+L.r.kennung:k.art==='pc'?'Computer: '+STUFEN[k.stufe-1][1]:'Zu zweit';
   const wer=s.w>0?'Weiß':'Schwarz';
-  $('#paDran').textContent=aus?(aus==='matt'?(k.art==='pc'?(amZug()===k.ich?'Der Computer gewinnt':'Du gewinnst!'):(s.w>0?'Schwarz':'Weiß')+' gewinnt!'):'Unentschieden'):k.art==='pc'?(pcDran()?'Der Computer überlegt …':'Du bist am Zug'):wer+' ist am Zug';
-  $('#paAuto').hidden=k.art==='pc';$('#paAuto input').checked=!!k.auto;$('#paDreh').hidden=k.art==='pc'||!!k.auto;$('#paZurueck').disabled=!lauf.length||(k.art==='pc'&&!lauf.some(z=>(z.w>0?'w':'b')===k.ich));
+  $('#paDran').textContent=L?!bereit()?'':aus?aus==='matt'||aus==='auf'?(aus==='matt'?amZug():L.v)===ich()?'Der andere gewinnt':'Du gewinnst!':'Unentschieden':dran()?'Du bist am Zug':'Der andere ist am Zug':aus?(aus==='matt'?(k.art==='pc'?(amZug()===k.ich?'Der Computer gewinnt':'Du gewinnst!'):(s.w>0?'Schwarz':'Weiß')+' gewinnt!'):'Unentschieden'):k.art==='pc'?(pcDran()?'Der Computer überlegt …':'Du bist am Zug'):wer+' ist am Zug';
+  $('#paAuto').hidden=!!L||k.art==='pc';$('#paAuto input').checked=!!k.auto;$('#paDreh').hidden=!L&&(k.art==='pc'||!!k.auto);$('#paZurueck').disabled=L?!!L.bitte||!bereit()||!hatGezogen(ich()):!lauf.length||(k.art==='pc'&&!hatGezogen(k.ich));maleLive();
   const punkte=[0,1,3,3,5,9],b=[1,-1].map(w=>lauf.filter(z=>z.w===w&&z.x).map(z=>z.x).sort((a,c)=>c-a)),vor=[...s.b].reduce((a,p,i)=>i&136?a:a+Math.sign(p)*(punkte[Math.abs(p)]||0),0);
-  [...$('#paBeute').children].forEach((e,i)=>{const w=i?-1:1;e.innerHTML='<b>'+(i?'Schwarz':'Weiß')+'</b>'+b[i].map(p=>bildF(-w,p)).join('')+(vor*w>0?'<i>+'+vor*w+'</i>':'');});
+  [...$('#paBeute').children].forEach((e,i)=>{const w=i?-1:1;e.innerHTML='<b>'+(i?'Schwarz':'Weiß')+(L&&bereit()&&(ich()==='b')===!!i?' (du)':'')+'</b>'+b[i].map(p=>bildF(-w,p)).join('')+(vor*w>0?'<i>+'+vor*w+'</i>':'');});
   const li=$('#paListe');li.innerHTML='';for(let i=0;i<lauf.length;i+=2){const e=document.createElement('li');e.innerHTML='<span></span><span></span>';e.children[0].textContent=lauf[i].t;if(lauf[i+1])e.children[1].textContent=lauf[i+1].t;li.appendChild(e);}li.scrollTop=li.scrollHeight;}
  function sag(t,a){const f=$('#paFb');f.textContent=t;f.className='fb'+(a?' '+a:'');}
- function lage(){if(aus)sag(GRUND[aus]+(aus==='matt'?' Der König kommt nicht mehr weg.':''),aus==='matt'?'ok':'');else if(SR.imSchach(s))sag(pcDran()?'Du gibst Schach.':'Schach! Der König muss in Sicherheit.','err');else if(!lauf.length)sag(pcDran()?'':'Tippe eine Figur an, dann das Zielfeld.');else{const l=lauf[lauf.length-1];sag('Zuletzt: '+(l.w>0?'Weiß ':'Schwarz ')+l.t);}}
- function mach(m){umwWeg();zieh(m);sel=null;ziele=[];k.z=lauf.map(z=>z.u);aus=SR.ende(s,da[SR.stellung(s)]);merke();male(true);lage();if(pcDran())pc();}
+ function lage(){if(L&&L.notiz)sag(L.notiz);else if(aus==='auf')sag(L.v===ich()?'Du hast aufgegeben.':'Der andere hat aufgegeben.',L.v===ich()?'':'ok');else if(aus)sag(GRUND[aus]+(aus==='matt'?' Der König kommt nicht mehr weg.':''),aus==='matt'?'ok':'');else if(SR.imSchach(s))sag(ruht()?'Du gibst Schach.':'Schach! Der König muss in Sicherheit.','err');else if(!lauf.length)sag(L?ich()==='w'?'Du spielst Weiß. Tippe eine Figur an, dann das Zielfeld.':'Du spielst Schwarz. Weiß beginnt.':pcDran()?'':'Tippe eine Figur an, dann das Zielfeld.');else{const l=lauf[lauf.length-1];sag('Zuletzt: '+(l.w>0?'Weiß ':'Schwarz ')+l.t);}}
+ function mach(m){umwWeg();if(L)return schick(m);zieh(m);sel=null;ziele=[];k.z=lauf.map(z=>z.u);aus=SR.ende(s,da[SR.stellung(s)]);merke();male(true);lage();if(pcDran())pc();}
  async function pc(){const n=++denkt,t0=Date.now(),u=await denker(SR.fen(s),k.stufe,da);await new Promise(r=>setTimeout(r,Math.max(0,650-(Date.now()-t0))));if(n!==denkt||!pcDran()||wahl)return;const m=SR.finde(s,u);if(m)mach(m);}
+ const hatGezogen=f=>lauf.some(z=>(z.w>0?'w':'b')===f);
+ function bisZug(f){let n=1;while(n<lauf.length&&(lauf[lauf.length-n].w>0?'w':'b')!==f)n++;return n;} // so viele Halbzüge zurück bis vor den letzten von f
  function umwWeg(){if(umw){umw.remove();umw=null;}}
  function umwandeln(l){umwWeg();umw=document.createElement('div');umw.className='umw';umw.setAttribute('role','dialog');umw.setAttribute('aria-label','Welche Figur soll der Bauer werden?');umw.innerHTML='<b>Der Bauer wird zu …</b><div></div>';
   for(const m of l){const e=document.createElement('button');e.innerHTML=bildF(s.w,m.p);e.setAttribute('aria-label',NAME[' pnbrqk'[m.p]]);e.onclick=()=>mach(m);umw.lastChild.appendChild(e);}bd.wrap.appendChild(umw);umw.querySelector('button').focus();}
- function tipp(q){if(wahl||aus||pcDran())return;umwWeg();const i=SR.feld(q),l=ziele.filter(m=>m.n===i);
+ function tipp(q){if(L?!dran()||L.weg:wahl||aus||pcDran())return;tippe(q);if(L&&!L.weg)L.r.lage({q:sel||'',n:lauf.length});}
+ function tippe(q){umwWeg();const i=SR.feld(q),l=ziele.filter(m=>m.n===i);
   if(sel&&l.length){if(l.length>1)umwandeln(l);else mach(l[0]);return;}
   if(s.b[i]*s.w>0&&sel!==q){sel=q;ziele=SR.zuege(s).filter(m=>m.v===i);male();if(!ziele.length)sag(SR.imSchach(s)?'Diese Figur kann das Schach nicht abwehren.':'Diese Figur kann gerade nicht ziehen.');else lage();return;}
   if(sel&&!(s.b[i]*s.w>0))sag('Dahin darf diese Figur nicht.');sel=null;ziele=[];male();}
- const wahlen=()=>{chips($('#paArt'),[['zwei','Zu zweit an diesem Gerät'],['pc','Gegen den Computer']],k.art,v=>{k.art=v;wahlen();male();});chips($('#paStufe'),STUFEN.map(x=>[''+x[0],x[1]]),''+k.stufe,v=>{k.stufe=+v;wahlen();});chips($('#paFarbe'),[['w','Weiß'],['b','Schwarz'],['?','Zufall']],k.farbe,v=>{k.farbe=v;wahlen();});};
- let vorher=null;
+ const wahlen=()=>{chips($('#paArt'),[['zwei','Zu zweit an diesem Gerät'],['live','An zwei Rechnern'],['pc','Gegen den Computer']],k.art,v=>{k.art=v;wahlen();male();if(v==='live'&&server!=='da')frage();});chips($('#paStufe'),STUFEN.map(x=>[''+x[0],x[1]]),''+k.stufe,v=>{k.stufe=+v;wahlen();});for(const e of ['#paFarbe','#paFarbe2'])chips($(e),[['w','Weiß'],['b','Schwarz'],['?','Zufall']],k.farbe,v=>{k.farbe=v;wahlen();});};
  $('#paLos').onclick=()=>{denkt++;k.ich=k.farbe==='?'?(Math.random()<.5?'w':'b'):k.farbe;k.z=[];k.dreh=0;wahl=false;vorher=null;sel=null;ziele=[];neuRechnen();merke();male();lage();if(pcDran())pc();};
- $('#paEnde').onclick=()=>{vorher=Object.assign({},k);wahl=true;denkt++;sel=null;ziele=[];umwWeg();wahlen();male();};
+ const auswahl=()=>{if(!wahl)vorher=Object.assign({},k);wahl=true;denkt++;sel=null;ziele=[];umwWeg();};
+ $('#paEnde').onclick=()=>{auswahl();wahlen();male();};
  $('#paDoch').onclick=()=>{if(vorher)Object.assign(k,vorher);vorher=null;wahl=false;male();lage();if(pcDran())pc();};
- $('#paZurueck').onclick=()=>{denkt++;umwWeg();const ich=k.ich==='w'?1:-1;let n=1;if(k.art==='pc')while(n<lauf.length&&lauf[lauf.length-n].w!==ich)n++;k.z=lauf.slice(0,-n).map(z=>z.u);sel=null;ziele=[];neuRechnen();merke();male();lage();if(pcDran())pc();};
- $('#paDreh').onclick=()=>{k.dreh=k.dreh?0:1;merke();male();};
+ $('#paZurueck').onclick=()=>{if(L)return L.r.sende('bitte',{was:'zurueck'});denkt++;umwWeg();const n=k.art==='pc'?bisZug(k.ich):1;k.z=lauf.slice(0,-n).map(z=>z.u);sel=null;ziele=[];neuRechnen();merke();male();lage();if(pcDran())pc();};
+ $('#paDreh').onclick=()=>{if(L){L.dreh=!L.dreh;return male();}k.dreh=k.dreh?0:1;merke();male();};
  $('#paAuto input').onchange=e=>{k.auto=+e.target.checked;merke();male();};
+ // ----- An zwei Rechnern (Baustein live.js): Jeder Zug geht über den Schulserver. Der Zustand ändert sich nur in nachricht(), dann sehen beide dasselbe. -----
+ // L: r Raum, w Platz mit Weiß, da ob der Zweite kam, z Züge, v wer aufgab, bitte offene Frage, fremd angetippte Figur des anderen, weg eigener Zug unterwegs
+ const ganz=n=>Number.isInteger(n)&&n>=0,UCI=/^[a-h][1-8][a-h][1-8][nbrq]?$/,FEHLT='Der Server für zwei Rechner antwortet gerade nicht. An einem Rechner geht alles wie immer.';
+ const REGELN={start:{w:n=>n===0||n===1},da:{},zug:{n:ganz,z:UCI},bitte:{was:['zurueck','remis','neu']},antwort:{nr:ganz,ja:Boolean},auf:{},lage:{q:/^([a-h][1-8])?$/,n:ganz},
+  stand:d=>!!d&&(d.w===0||d.w===1)&&Array.isArray(d.z)&&d.z.every(u=>UCI.test(u))&&['','auf','remis'].includes(d.a)&&['','w','b'].includes(d.v)&&(d.b===null||!!d.b&&ganz(d.b.nr)&&Object.hasOwn(FRAGT,d.b.was))};
+ async function verbinde(wie,kennung){ // wie: oeffnen, beitreten, zurueckkehren. false: es gab nichts zum Zurückkehren
+  const N={w:-1,da:false,z:[],v:'',bitte:null,notiz:'',fremd:null,weg:null,dreh:false,partner:false,status:'verbunden',grund:''};let neu=0,gesagt=0;
+  const zeig=()=>{if(neu||L!==N)return;neu=1;const vor=lauf.length;queueMicrotask(()=>{neu=0;if(L!==N)return;male(lauf.length===vor+1);if(bereit())lage();});};
+  const r=await LIVE[wie]({spiel:'schach',fassung:1,kennung,regeln:REGELN,aufNachricht:m=>{zeig();if(L===N)nachricht(m);},aufLage:l=>{N.fremd=l;zeig();},
+   aufStand:d=>{if(L!==N)return;zeig();N.w=d.w;N.da=true;N.z=d.z;N.v=d.v;N.bitte=d.b;neuRechnen();if(d.a)aus=d.a;},
+   aufStatus:x=>{Object.assign(N,x);zeig();queueMicrotask(()=>{if(L!==N)return;tiles();if(N.status!=='verbunden'||gesagt)return;gesagt=1; // hier ist der bisherige Verlauf schon gelesen
+     if(r.platz===0&&N.w<0)r.sende('start',{w:k.farbe==='?'?Math.random()*2|0:k.farbe==='w'?0:1});if(r.platz===1&&!N.da)r.sende('da');});}});
+  if(!r)return false;auswahl();k.art='live';N.r=r;L=N;server='da';neuRechnen();male();return true;}
+ function nachricht({nr,platz,ich:meine,typ,daten:d}){const b=L.bitte;L.notiz='';
+  if(typ==='start'){if(platz===0&&L.w<0)L.w=d.w;}
+  else if(typ==='da'){if(platz===1)L.da=true;}
+  else if(typ==='zug'){if(meine)L.weg=null;const m=bereit()&&!aus&&d.n===lauf.length&&farbe(platz)===amZug()&&SR.finde(s,d.z);
+   if(m){umwWeg();sel=null;ziele=[];zieh(m);L.z=lauf.map(z=>z.u);L.bitte=null;aus=SR.ende(s,da[SR.stellung(s)]);}}
+  else if(typ==='auf'){if(bereit()&&!aus){aus='auf';L.v=farbe(platz);L.bitte=null;}}
+  else if(typ==='bitte'){if(b){if(b.von!==platz&&b.was===d.was)erfuelle(b);}
+   else if(bereit()&&(d.was==='neu')===!!aus&&(d.was!=='zurueck'||hatGezogen(farbe(platz))))L.bitte={nr,von:platz,was:d.was};}
+  else if(typ==='antwort'&&b&&b.nr===d.nr){if(!d.ja){L.bitte=null;if(b.von!==platz&&!meine)L.notiz='Der andere hat Nein gesagt.';}else if(b.von!==platz)erfuelle(b);}
+  if(nr%150===0)sichern();}
+ function erfuelle(b){L.bitte=null;umwWeg();sel=null;ziele=[];L.weg=null;
+  if(b.was==='remis')aus='remis';
+  else if(b.was==='zurueck'){L.z=L.z.slice(0,-bisZug(farbe(b.von)));neuRechnen();L.notiz='Der Zug ist zurückgenommen.';}
+  else{L.w=1-L.w;L.z=[];L.v='';neuRechnen();sichern();}}
+ // Der Stand ersetzt alte Nachrichten, damit der Raum auch nach vielen Partien nicht voll wird
+ const sichern=()=>{if(L.r.platz===0&&bereit())L.r.merke({w:L.w,z:L.z,a:aus==='auf'||aus==='remis'?aus:'',v:L.v,b:L.bitte});};
+ function schick(m){sel=null;ziele=[];if(L.r.sende('zug',{n:lauf.length,z:SR.uci(m)}))L.weg=[SR.name(m.v),SR.name(m.n)];else sag('Der Zug ging nicht raus. Versuch es noch einmal.','err');male();}
+ const FRAGT={zurueck:['Der andere möchte seinen letzten Zug zurücknehmen.','Du möchtest deinen letzten Zug zurücknehmen. Der andere muss zustimmen.'],remis:['Der andere bietet Remis an.','Du hast Remis angeboten.'],neu:['Der andere möchte noch eine Partie, mit getauschten Farben.','Du möchtest noch eine Partie. Der andere muss zustimmen.']};
+ function maleLive(){const vorbei=!!L&&L.status==='ende',b=L&&!vorbei&&L.bitte;
+  $('#paEnde').hidden=!!L;$('#paZurueck').hidden=!!L&&(!!aus||vorbei);$('#paRemis').hidden=$('#paAuf').hidden=!L||!!aus||vorbei;$('#paNoch').hidden=!L||!aus||vorbei;$('#paRaus').hidden=!L;$('#paRemis').disabled=$('#paNoch').disabled=!!b;
+  $('#paBitte').hidden=!b;if(b){const mein=b.von===L.r.platz;$('#paBitte p').textContent=FRAGT[b.was][+mein];$('#paJa').hidden=mein;$('#paNein').textContent=mein?'Doch nicht':'Nein';}
+  const n=!L?'':vorbei?LIVE.TEXT[L.grund]||'Die Verbindung ist zu Ende.':L.status==='getrennt'?'Verbindung weg. Ich versuche es weiter.':bereit()&&!L.partner?'Der andere ist weg. Mit '+L.r.kennung+' kommt er zurück.':'';
+  for(const e of document.querySelectorAll('#v-partie .netz')){e.textContent=n;e.hidden=!n;}
+  if(L)$('#paKennung').textContent=L.r.kennung;
+  $('#paServer').textContent=server==='frage'?'Ich frage den Server …':server==='weg'?FEHLT:'';$('#paServer').hidden=server==='da';$('#paNochmal').hidden=server!=='weg';$('#paRaum').hidden=server!=='da';}
+ async function frage(){if(server==='frage')return;server='frage';$('#paLiveFb').textContent='';male();
+  try{if(LIVE.gemerkt('schach')&&await verbinde('zurueckkehren'))return;server=await LIVE.erreichbar()?'da':'weg';}catch(e){server='weg';}male();}
+ async function raum(wie){const kn=[$('#paOeffne'),$('#paMit')],fb=$('#paLiveFb');kn.forEach(e=>e.disabled=true);fb.textContent='';
+  try{await verbinde(wie,wie==='beitreten'?$('#paCode').value:undefined);$('#paCode').value='';}
+  catch(e){if(e.code==='server'){server='weg';male();}else fb.textContent=(e.code==='kennung'?'So sieht eine Kennung aus: KRAN-38.':LIVE.TEXT[e.code]||'Das hat nicht geklappt.')+(e.code==='voll'&&e.warte?' Bist du gerade herausgefallen? Dann versuch es in '+e.warte+' Sekunden noch einmal.':'');}
+  kn.forEach(e=>e.disabled=false);}
+ function raus(){const alt=L;L=null;alt.r.verlasse();sel=null;ziele=[];umwWeg();neuRechnen();wahlen();sag('');male();tiles();}
+ // Knopf, der einmal nachfragt
+ function sicher(e,frage,tun){const text=e.textContent;let uhr=0;const zu=()=>{clearTimeout(uhr);uhr=0;e.textContent=text;};e.onclick=()=>{if(uhr||L.status==='ende'){zu();tun();}else{e.textContent=frage;uhr=setTimeout(zu,4000);}};}
+ $('#paOeffne').onclick=()=>raum('oeffnen');$('#paForm').onsubmit=e=>{e.preventDefault();raum('beitreten');};$('#paNochmal').onclick=frage;$('#paAbbruch').onclick=raus;
+ sicher($('#paRaus'),'Wirklich verlassen?',raus);sicher($('#paAuf'),'Wirklich aufgeben?',()=>L.r.sende('auf'));
+ $('#paRemis').onclick=()=>L.r.sende('bitte',{was:'remis'});$('#paNoch').onclick=()=>L.r.sende('bitte',{was:'neu'});
+ $('#paJa').onclick=()=>L.bitte&&L.r.sende('antwort',{nr:L.bitte.nr,ja:true});$('#paNein').onclick=()=>L.bitte&&L.r.sende('antwort',{nr:L.bitte.nr,ja:false});
+ $('#paLink').onclick=async()=>{const e=$('#paLink'),r=await TAG.teile('Schach an zwei Rechnern, Raum '+L.r.kennung+'\nhttps://turingtumble.github.io/werkstatt-trainer/sek1/spiel.html?s=schach&live='+L.r.kennung);if(r==='kopiert'){e.textContent='Kopiert';setTimeout(()=>e.textContent='Link verschicken',2000);}};
+ // Link mit Kennung (spiel.html?s=schach&live=KRAN-38 oder #live=KRAN-38): nur das Feld ausfüllen, dazukommen muss man selbst
+ const ausLink=(()=>{const orte=[location];try{if(parent!==window&&/\/spiel\.html$/.test(parent.location.pathname))orte.push(parent.location);}catch(e){}
+  for(const o of orte)for(const t of (o.hash.slice(1)+'&'+o.search.slice(1)).split('&')){const m=/^live=(.+)$/.exec(t);if(m)return LIVE.lies(m[1])||'';}return '';})();
+ const kommt=!!(ausLink||LIVE.gemerkt('schach'));
+ if(kommt){auswahl();k.art='live';$('#paCode').value=ausLink;frage();}
  wahlen();neuRechnen();if(wahl)sag('');else lage();male();if(!wahl&&pcDran())pc();
- return {bd,stand:()=>k.z&&k.z.length&&!aus?'Partie läuft, '+Math.ceil(lauf.length/2)+'. Zug':'Zu zweit oder gegen den Computer'};})();
+ return {bd,fern:kommt,stand:()=>L&&L.status!=='ende'?'Raum '+L.r.kennung+' ist offen':k.z&&k.z.length&&!aus?'Partie läuft, '+Math.ceil(lauf.length/2)+'. Zug':'Zu zweit oder gegen den Computer'};})();
 // ---------- STELLUNG DES TAGES ----------
 const VORRAT=[["1rb2k2/3p2bB/4p3/Q7/2Np1q2/1P1P4/P3K2P/R2R2r1 b - - 6 29","g1g2",2],["r3r2k/7P/p3b3/1p2N3/5p1Q/4N1R1/4q3/3R2K1 w - - 0 45","h4f6",2],["6kb/7p/4p1pP/3pP3/1n1P1B2/2Q1PB2/2R1K3/rq6 b - - 1 45","b1f1",2],["1k3r2/2p3pp/BpP5/p3r3/6bP/4q3/PPP5/RK5R b - - 1 26","e3e1",2],["8/7k/4R1p1/2p1B2p/p1Pb3N/P1nB4/1r3P2/6K1 w - - 10 66","e6e7",3],["1q2k3/8/p3p3/2r1np2/6p1/4P1NP/3K1P1R/1R6 b - - 3 40","b8b1",3],["3q1k2/1bp5/rpn1p1Q1/pN4N1/P1pP1P2/4P1P1/1P6/R3K3 w Q - 4 28","g6f7",1],["2krr3/pp4p1/3b1p2/2p2b1p/P2p4/Q2n4/1P1P3P/RN1K4 b - - 5 27","d3f2",2],["6k1/8/2P3p1/pp6/4p2P/1Pn5/P4q2/R6K b - - 0 38","c3e2",2],["1k2r3/p6p/8/1P3p1P/2qpP3/Pr3P2/3K4/R2QR3 b - - 5 43","b3b2",2],["8/1p4k1/3p4/4b1p1/1pP1P1b1/8/4n1BR/7K b - - 3 50","e2g3",2],["8/7p/1Bp2k2/3p4/1P6/P4q2/2n2P1K/8 b - - 11 46","c2e1",3],["1k6/p1b5/Qp5p/3p1p2/P2P1PbP/3P2r1/3N2r1/2R2K2 b - - 2 34","g2g1",3],["6kb/7p/4p1pP/3pP3/1n1P1B2/2Q1PB2/2RK4/r4q2 b - - 3 46","f1e1",1],["5r2/pp3p1k/q4B2/4PnP1/2P5/1rNB4/P2Q2R1/2K5 w - - 0 32","g2h2",2],["r3r1kb/8/1p4P1/p1pp2qQ/P7/2P1P3/1P1N1P2/R4K2 w - - 0 29","h5h7",2],["3R1b1r/q1k3p1/r6p/p1p2B2/P1p1QP1P/8/1P3K2/n1Bb4 w - - 10 36","d8c8",2],["1k2r3/2p3pp/bpq4n/5p1N/P7/Pr3P2/1B4BP/1K5R b - - 1 31","c6c3",2],["7k/p3r3/p6p/2p1P3/2P1p1P1/2KP2NP/q3B3/4R3 b - - 6 45","e7b7",3],["4B3/6bk/4Np1p/7P/2n1P3/8/3p4/1R4K1 w - - 1 49","e8g6",3],["rn1q1b1r/p1pp2p1/b3p3/1pk3Bp/4Q3/2N4B/PPP2P1P/3RK1NR w K - 4 15","g5e3",1],["8/6P1/4pN2/k4p2/3p1P2/4q3/p7/5K1R b - - 5 78","e3d2",2],["r4bN1/7k/1rp4N/4P3/p4P2/q7/6QK/3R4 w - - 1 63","g8f6",2],["7R/2R5/4p1k1/3pP3/3P2P1/1N3K2/8/2q5 w - - 2 65","b3c1",2],["6k1/8/1p6/p4p1p/n1P2P1P/8/4rn2/K7 b - - 0 43","a4c3",2],["5r2/2p3k1/1p6/p3p1p1/N1P5/1P1n4/P6P/4n1K1 b - - 3 44","f8f2",3],["8/1p4r1/8/pRp1kp2/P1Pp4/1P6/4K3/2r5 b - - 19 61","e5e4",3],["6kr/3N3p/3qp3/pbp3p1/3PK1P1/1B3P2/P4Q1P/1NR5 b - - 0 35","d6f4",1],["8/2p3pp/2n5/p2k4/8/pPK5/1r6/8 b - - 1 43","c6e5",2],["1rqk1br1/p1nb1p2/1p6/2p1BP1p/P1Pp3P/1P1P2P1/3NQ3/R3KB1R w KQ - 1 20","e5f6",2],["8/3B2pk/1p2p3/p2p3p/P6P/1PB3P1/4rr2/1RK5 b - - 1 34","f2f1",2],["3r2k1/3rp1b1/1q2p1Q1/p2pP1P1/P2P4/2P1B3/8/3R2KR w - - 1 40","d1f1",2],["2k4r/1pr4p/5q1n/1B1Ppn2/PPN5/2P2K2/3Q1PP1/1R4R1 b - - 0 37","f5d4",3],["3rk3/8/1p1p1pr1/p1pNn3/P1P1P3/RP1P3K/2R5/8 b - - 8 48","e8f7",3],["4k2r/4b1p1/1R2Kp1p/B7/6P1/1P1q1P1P/5P2/R7 b k - 4 40","d3d7",1],["4k2r/p5p1/6np/2bPNp1Q/P3pP2/6K1/1P4P1/R1B3q1 b k - 9 34","c5f2",2],["1QB5/2p3pr/1pk5/3Np2p/7P/bP1P1qP1/P2R3R/1K6 b - - 0 33","f3f1",2],["r1r5/p7/N1k1Pp1p/2b3p1/4P1P1/P3B2P/8/1RR3K1 w - - 1 34","e3c5",2],["q2k1b1r/pr1npQp1/8/2p3Np/8/8/PPPP1P1P/R1B1K2R w KQ - 1 15","g5e6",2],["1R6/2p5/2k5/1p3n2/1P1p4/8/3r1r2/2K5 b - - 1 52","f5e3",3],["1n5k/R7/3p3B/3B4/4p3/1PK3P1/P1P2P2/8 w - - 0 34","h6g5",3],["2k5/4n1r1/2n2p1p/2Q1p2q/P1p1P3/2P5/NP3Rb1/3R2K1 b - - 1 37","h5h1",1],["8/2k5/bp1bP3/p1pP3P/5p2/8/PR1Q3K/5q2 b - - 3 50","f4f3",2],["1q2k3/8/p3p3/5p2/6p1/3KPnNP/2r2P1R/1R6 b - - 7 42","b8c8",2],["1r1k2nr/pqp1p2p/1p3pp1/1Q1P4/5N1P/2N5/PPP3P1/2KR3R w - - 1 17","f4e6",2],["5k1r/4nBp1/2b3P1/1p3p1p/r6P/P1PQ1N1n/8/5K2 w - - 3 38","d3d8",2],["3r4/6p1/1k2p3/3pPpNP/3P1P2/4K1PR/1r6/8 b - - 4 43","d8a8",3],["8/4B2k/8/1p3r2/1Pp2b2/P7/2K3p1/8 b - - 3 55","g2g1q",3],["rq4k1/2p1p3/1p3n1Q/3p1B2/pn1PP3/2N5/PPP5/R2K4 w - - 1 32","f5e6",1],["r7/5k2/p7/3p1PpP/4qP2/2P5/1pRK4/8 b - - 2 43","b2b1q",2],["4k1N1/p1p1P3/P7/1P1PK2P/8/8/8/8 w - - 1 64","e5e6",2],["2rr2k1/2p1bpp1/2Q5/p6p/4n2P/P3P1P1/1P1P1q2/1RBK2R1 b - - 1 21","d8d2",2],["rnbQ1b2/3p1p1r/2p1p2p/p1k3p1/2P5/2N5/PP3PPP/2KR1B1R w - - 4 18","a2a3",2],["3Qb2r/k7/1p2B3/p1p2P2/2P5/1PK1B2q/P7/8 w - - 4 35","d8c7",3],["8/3n4/1p2k1n1/2pR4/2Pp1r2/R2P4/1r6/4K3 b - - 7 63","f4h4",3],["1B3k1r/8/4p1Q1/2p2p2/4qP2/P7/2P3PP/5K1R w - - 3 40","b8d6",1],["6k1/8/6p1/4n2p/P6P/6P1/2p2r2/3n3K b - - 4 42","e5f3",2],["3rkb1r/2Q1p2p/8/3p1qp1/pB1P4/P1N2P2/2P4P/4RK2 w k - 0 29","e1e7",2],["r6k/1p1R4/p5R1/2p1P3/P1n2P1p/5N1P/1P4P1/2K5 w - - 4 35","f3g5",2],["2kr2r1/1bpq3p/4p3/p5p1/3p2Pb/NP2B2B/1RPKP3/Q7 b - - 1 29","d4e3",2],["1q1r3k/1r3p1P/3p4/p1pPpP2/P3P1NQ/3P2P1/3R4/2K5 w - - 7 68","h4f6",3],["6k1/4p3/2p1b2p/1B1pP2P/p4qp1/P7/6K1/8 b - - 1 40","g4g3",3],["rn2q2r/3n3p/1pP3pb/8/2B1k2P/B3P3/PQ4P1/RN3RK1 w - - 4 28","b2d4",1],["2k4r/1pr4p/7n/1n1Pp3/PPN2q2/2P4K/2Q2PP1/1R4R1 b - - 3 40","f4g4",2],["1rbbQ3/6kp/1r2P3/pp1p4/1q1N1PPp/5N2/2R1R3/6K1 w - - 10 46","d4f5",2],["rn3rBk/pb6/1p2p1Q1/2p3p1/7q/5PP1/PPP1N3/1R3K1R w - - 6 26","h1h4",2],["6r1/1p6/1N3Q2/pB4pk/P7/5NPq/1Pn4P/6KR w - - 1 37","b5e8",2],["1k1r4/p7/Pp1p4/1Q1P3p/1p1rP1pP/2b3P1/6BK/8 w - - 0 43","b5c6",3],["r6k/1R6/4p3/3p1p2/2PP1n2/5BP1/5P2/5K2 b - - 0 50","a8a1",3],["5k2/8/4R3/3p1p1P/2nP1P2/2p1P2Q/1q6/3K4 b - - 2 56","b2d2",1],["7k/p6p/8/3p4/PP2p3/2P3N1/3r1qPP/RK5Q b - b3 0 36","d2b2",2],["k6r/3R2p1/1q1Q4/2p2P1p/p4P1P/P5P1/1P6/6K1 w - - 0 53","d6b6",2],["k3b2r/2Q5/1p2B3/p1p2P2/2P5/1PK1B2q/P7/8 w - - 6 36","e6d5",2],["rnb2rk1/1q4p1/2pbp3/p4p1p/2PP1P2/3BQNP1/P2B3P/2KR3R b - - 2 19","d6a3",2],["4R3/1r2PB1k/7P/p7/P5P1/3P4/8/K6R w - - 1 57","e8h8",3],["5k1B/8/8/4Pb1p/7P/1p4P1/4r3/7K b - - 1 73","b3b2",3],["6r1/2k1P3/pp2r2p/3p3P/3P1R2/RP5q/2P2K2/3Q4 b - - 2 32","h3g2",1],["2k5/p7/2p3p1/2bbB1P1/5P2/2P3KP/r7/1R6 b - - 0 37","a2g2",2],["1k6/p1b5/Qp5p/3p1p2/P2P1PbP/3P2r1/3N1K2/2R3r1 b - - 4 35","g3g2",2],["8/1R6/2pb1p2/k2p1r2/P2B3P/3K4/1P4P1/R7 w - - 7 43","b2b4",2],["1kr5/1p2n3/p2p2p1/3Ppp2/4P3/3Pb1P1/P1r3BP/RK2R3 b - - 5 33","e3d4",2],["5k2/5p2/3N4/2p1p3/2P1P1pq/P1RP3p/2B2n2/6K1 b - - 19 54","f2h1",3],["5k2/5p2/b4Pq1/7p/1pP5/1P6/1B5K/8 b - - 1 52","a6b7",3],["3k1r2/p2b3R/2n3pp/4p3/2B5/PPP3P1/3P2KP/R1B1q3 b - - 4 29","f8f2",1],["r1b3Q1/1pp4R/p2b1kp1/3q1p2/4pP2/3nP1P1/3PK3/6N1 w - - 5 37","g8g7",2],["rn2kb1r/p2pp1pp/b1p2pq1/1B6/2N5/4RN1P/PP1B1PP1/3QK2R w Kkq - 2 19","c4d6",2],["1Qnk1rq1/p4p2/Pp6/2p2B2/P1P3P1/8/8/RK6 w - - 5 46","b8b7",2],["rn1r3k/1qp2Qpp/2n5/1pP1N1N1/p6P/P3P3/1BP2PP1/1R3K1R w - - 1 19","e5g6",2],["8/6pk/1R1n4/p3pP2/P3P2P/RP6/4r1r1/5K2 b - - 4 41","d6e4",3],["8/p7/8/1P4p1/P3k3/r6p/8/4K3 b - - 1 60","a3a2",3],["2r2k2/8/1Q2p2r/p1pP1p2/P5p1/1PP2q2/8/1RR3K1 b - - 3 37","h6h1",1],["6kr/R7/6p1/P4pPp/5P2/7r/1R5K/8 w - - 2 33","h2h3",2],["3q1b1r/r3kppp/1p1p4/pBp1p3/4PPnP/2N1B2N/PP4P1/3RK2R w K - 4 15","c3d5",2],["5rk1/1p5p/rp1p2p1/8/3n1pQP/P1NP4/KPq4P/R4B1R b - - 4 28","a6a3",2],["6k1/p1p3bp/2n3p1/5p2/p4P1P/RnPb2P1/KP4rN/7R b - - 5 34","c6b4",2],["8/2k5/bp1bP3/p1pP3P/2q2p2/8/PR1Q2K1/8 b - - 1 49","c4f1",3],["1k1r3r/p3n3/3p4/2pP2Pp/1pP4P/1b2pB2/8/2qQK2R b - - 3 34","b3d1",3],["r4rk1/7p/1pn1p2n/p2p1p1P/1pP5/3PKR2/PB1Q3q/RN1B4 b - - 0 24","h6g4",1],["8/6pk/1R6/p3pP2/P3n2P/1P6/4rr2/R5K1 b - - 1 43","f2g2",2],["2B1Qb1r/1pk5/5pp1/2p4p/rqN3PP/1p1P4/4RP2/2BK4 w - - 2 30","c1f4",2],["8/2b1B2k/8/1p3r2/1Pp5/P7/6p1/2K5 b - - 1 54","f5f2",2],["1k4nr/r1p1b2p/1q6/1Q1Bp2P/8/4P3/P2B1PP1/R3K2R w KQ - 3 23","b5e8",2],["8/B7/4P3/1P5p/k6P/1R6/2P3P1/5K2 w - - 0 53","a7c5",3],["3r4/2R5/6k1/P2pPpP1/PB1b1P2/3B4/2P3P1/5K2 w - - 2 36","g2g4",3],["3rr3/P5R1/2kp1n2/4p3/P6p/N2Q3P/7K/q7 w - - 4 42","d3b5",1],["2kr4/3r4/1Qn5/2P1pN2/p7/5P2/4B3/B3K3 w - - 5 45","e2a6",2],["kr6/2b5/8/7b/2p3n1/2n1N2p/2BR1P2/2K1R3 b - - 1 75","c3a2",2],["r2Q4/pk6/1p5p/1Pp5/q4PP1/P2Br3/7P/3RR1K1 w - - 2 34","d3e4",2],["8/p7/1p3k1P/1P6/K4PP1/2r1p3/3rB3/4R2R b - - 0 55","d2d4",2],["8/2p5/2n2B2/4p3/2k4p/4Pp1P/p6K/8 b - - 1 60","a2a1q",3],["r1r3k1/6p1/2b1p3/RppqP3/3p1P2/1P1N3P/1BPPR3/Q5K1 b - - 2 31","d5h1",3],["2r1k2r/2p3pp/R7/5Q1P/1bPp4/1P2qP2/6P1/3K1BNR b k - 1 22","e3d2",1],["8/1k6/1p4p1/p1p3P1/P1P3P1/2K1p3/3r1p1p/8 b - - 1 70","f2f1q",2],["6k1/3r4/8/1p1pp3/2pb1pP1/2n4r/4B3/2R1RK2 b - - 3 47","h3g3",2],["5k2/1q6/4R3/3p1p1P/2nP1P2/2p1P2Q/8/2K5 b - - 0 55","b7b2",2],["7k/1b1n3p/2p1Q3/p2p4/3P4/q1N1P3/5rBP/3K2R1 b - - 2 42","a3a1",2],["rn5r/pb4pp/1p4k1/2p2p2/2PPpP2/PP4P1/RB2N2q/3Q1KR1 b - - 1 20","e4e3",3],["r3r1k1/8/1p3bPR/p1pp2qQ/P7/2P1P3/1P1N1P2/R4K2 w - - 0 28","h6h8",3],["1rk1r3/p4pb1/3p3p/1NpPpP2/2P1P1n1/3Q2N1/Pq4P1/3KR1R1 b - - 1 40","g4f2",1],["r4r1n/1b4k1/5p2/p1pn2p1/Pp2B1N1/1P3P2/8/BN2K2R w - - 1 56","h1h7",2],["8/R4P2/5r2/8/p2n4/P2k4/8/4K3 b - - 6 52","d4c2",2],["4k2r/rpp2ppp/p3P3/8/6nn/NP3P2/q3PP2/3QKB2 w k - 0 19","d1d7",2],["r1b4k/1p4pp/2qp4/2p1Q3/p6P/2Pp2P1/P1P5/R3R1K1 w - - 0 29","e5e8",2],["4k3/5p2/1p6/1r3p1p/2p4P/2P1pNP1/q1n1K3/2QR2R1 b - - 1 50","c2d4",3],["r6k/1b3Q2/p7/3Pp1P1/2P2n2/P7/1P4B1/5RK1 w - - 1 47","f1f4",3],["r5kr/1R6/n1N2R2/2p2B1p/2P5/bP6/6P1/3K4 w - - 2 40","f5e6",1],["3Q4/rk6/7p/p2N1p2/3nq3/6B1/5P1K/8 w - - 11 59","d8c7",2],["6k1/q4bb1/3pn1pp/1p1p1p2/1P1PpP2/2B3P1/r1PQP2N/2KR1B2 b - - 1 37","a2a1",2],["5k1r/7p/p7/2p2P2/Q1Bq1b1P/8/4K1P1/5R2 b - - 6 38","d4e3",2],["2r2n1k/p2rQB2/qp2p3/3pPp2/P6P/2N5/2PB1P2/2R1K3 w - - 1 37","e7f6",2],["N2R1b1r/1k5p/8/1B1p2p1/1Rp5/2P1P1P1/PB5P/6K1 w - - 2 37","b5c6",3],["3k4/2p5/1p5b/p1P3pb/P2P4/1P4q1/8/B4K2 b - - 1 45","h5f3",3],["5k1r/7p/p7/2p2P2/Q1B2b1P/4q3/6P1/3K1R2 b - - 8 39","e3d2",1],["1r1q2k1/p1p3p1/bpnp4/2bNp3/2P1PP2/1P1P3B/P2B3Q/2R1K3 w - - 3 23","h3e6",2],["8/8/5k2/p4p1p/Pp2pP1K/1P2P1P1/3rNR2/4r3 b - - 30 58","e1h1",2],["1k6/p2r4/PpQp4/3P3p/1p1rP1pP/2b3P1/6BK/8 w - - 2 44","c6d7",2],["6nr/1R4p1/2R5/1P1kpn1p/1r6/6P1/3NKP1P/8 w - - 3 33","b7d7",2],["qk3r1r/2p1b3/1pP1B3/1R2PP1p/2P5/pQ2B3/P6P/6K1 w - - 11 44","b5b6",3],["5r2/3P2k1/6N1/P3P1P1/P1BK4/8/8/8 w - - 0 63","g6f8",3],["4kb1Q/2p1pp2/2P1p2B/3nP3/8/1r1q4/5P2/nN2K2R b - - 37 59","a1c2",1],["r3r1k1/1p5p/p1pP1p1Q/q4P2/P1P1p3/2Nn3R/3P1P2/3R1K2 w - - 6 31","h3g3",2],["2k5/1p5p/6rb/p4p2/Pp1nrpnR/8/1P1K4/R1B5 b - - 3 38","g4f2",2],["8/2r3kp/4R1p1/8/P3p3/4P3/2r3PP/3K1B1R b - - 18 40","c2c1",2],["2r2k2/8/1Q2p2r/p1pP1p2/P5p1/1PP1q3/6K1/1RR5 b - - 1 36","e3f3",2],["R7/4p1k1/p3n3/5K2/1P3p2/P4P2/4r2r/8 b - - 9 43","h2g2",3],["3k4/6p1/8/4bP2/P2N2Pp/3p3r/1K6/2r5 b - - 0 51","d3d2",3],["1Q4nr/3k1p1p/6n1/2pp1q2/8/2P5/PP2B1PP/RNK1R3 w - - 3 33","e2b5",1],["r1b5/p7/1p3n2/5P1p/k2Np2P/1R6/P1R3P1/6K1 w - - 12 44","c2c4",2],["rn3rk1/1pp1p1bp/5q1p/3pN3/3P2Q1/2p3R1/P1P1P2P/3K1BR1 b - - 10 18","f6f1",2],["3k3r/1B4bp/3p3q/1Np1R3/2P5/1p2P2P/rP3PQ1/1K1R4 w - - 1 28","g2g5",2],["6k1/6p1/2p5/3br3/1P1p1r2/P1n3KR/2P5/2R5 b - - 3 42","c3e2",2],["2k5/p4Q2/P1p5/2P2p2/7p/P6P/r7/2R4K w - - 16 53","c1d1",3],["8/1k6/1pn1p3/p1p1p2b/P1P2Pp1/1PK1P3/1B4r1/6N1 b - - 1 32","c6b4",3],["r3r3/7k/p3bQ2/1p2N3/5p2/4N1R1/4q3/3R2K1 w - - 0 46","f6g7",1],["8/1qk5/6p1/8/6nP/r2N2PK/4P3/8 b - - 5 53","g4e3",2],["8/8/3p3p/p1kN1P2/Q2bP3/7N/8/7K w - - 0 46","h3f4",2],["3kr2r/2R2pb1/5p1p/p3nP2/4P1PP/Bq1P4/4B3/2Q2K1R w - - 1 35","c7c8",2],["4kbr1/1p2ppp1/p6p/4P2n/Pq2BP2/1P3Q1N/7P/3R1K1R w - - 5 26","e4c6",2],["r3k3/pp3R2/8/3B2R1/2p2P2/2P1P2q/2PQ4/5K2 w - - 5 39","d2g2",3],["3r4/1pk4r/5p2/p7/P4P2/1R3R1p/2Kp3N/8 b - - 0 43","d2d1q",3],["4rk2/1q2b3/3p2Q1/Pp5p/1B1NRP1P/8/P1P3P1/6K1 w - - 1 44","d4e6",1],["4k2r/p4p1p/3bq3/1P3n2/1Q6/3pPn1P/5P2/RNB2K1b b k - 0 31","f5d4",2],["7r/7p/5kp1/5p2/6r1/R1P2K2/P3P3/RN2b3 b - - 24 41","g4g3",2],["6k1/6p1/4r3/1p3p1p/3Pn2P/P7/5rPR/N2K4 b - - 1 42","e4c3",2],["8/8/p1p2k2/P4p2/4p2p/1N1rb3/4K1p1/8 b - - 1 50","g2g1q",2],["1k6/2R5/1P3N1P/5P2/4B3/P6p/5KrP/8 w - - 11 71","e4g2",3],["7k/5p2/2bb1p2/1ppNpP1p/p1P1P3/Pr3P1P/RP2K3/6R1 w - b6 0 27","d5f6",3],["2q3kr/4Q2p/5p1b/3Pp1pB/6P1/1R6/r3bP1P/3R2K1 w - - 1 32","e7f7",1],["7k/5p2/2bb1N2/1pp1pP1p/p1P1P3/P4P1P/Rr2K3/6R1 w - - 0 28","a2b2",2],["6k1/p5r1/1p1N4/1Pp5/P1P2P1b/4B3/6pK/2N1n3 b - - 0 54","e1f3",2],["1N6/p1n3r1/1p1kp1pn/b7/3PP2P/8/1B6/RK4R1 w - - 0 37","b2a3",2],["r3krQ1/pq2p3/2p1b3/2n1P1N1/4BB2/n7/7P/2KR3R w q - 7 26","e4g6",2],["5r1k/6R1/1R1p4/3P4/3B1P1p/P7/2b3PP/6K1 w - - 7 37","b6b7",3],["k7/2P1n3/5p2/K2p1P1B/p5P1/P7/4p3/1R6 w - - 0 58","a5a6",3],["r2Q4/pk6/1p5p/1Pp5/q3rPP1/P7/7P/3RR1K1 w - - 0 35","d1d7",1],["1n5k/pr3p2/5p2/PP5P/6Q1/2P5/N7/3R1K2 w - - 3 47","h5h6",2],["2rkqb1R/7Q/p2p4/2pP1Rp1/P1p1p3/2N1P3/1P4P1/2K5 w - g6 0 31","f5f8",2],["3rkbr1/p3p1p1/n7/1pq1N1P1/1p2P1Q1/2PR4/PB3P1P/2K2R2 w - - 8 26","d3d8",2],["qr6/rppbn3/6p1/p2B1k2/P1P2PNP/5QP1/2P5/3R1RK1 w - - 5 29","g4h6",2],["r3k1r1/6p1/p2p4/2pNpPqp/P2n3b/3P1P1P/1P1P2P1/1RBN1KR1 b q - 2 22","g5g3",3],["3k1br1/2p1p1p1/4Qn2/2PpN2p/3PbP2/4B2P/r3P3/2R1R1K1 w - h6 0 29","e5c6",3],["rq5r/pppk4/3p1Q2/3P2Bp/bP1N4/P2B4/2P4P/5K1R w - - 1 24","f6e6",1]];
 const HE=(()=>{const START='2026-12-01';let tag='',v=null,s=null,rest=0,sel=null,ziele=[],hl=[],zu=false,fertig=false,tippNr=0,falsch=false,uhr=0;
@@ -1948,6 +2219,6 @@ document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea,sele
   else if(h==='lernen'&&matchMedia('(min-width:821px)').matches){const a=lkarten.find(x=>x.el.classList.contains('an')).el;if(e.key==='ArrowRight')a.querySelector('.nx').click();else if(e.key==='ArrowLeft')a.querySelector('.pv').click();}
   else if(h==='eroeffnungen'&&k==='d')lineBoard.set3d(!lineBoard.is3d);});
 try{if(parent!==window&&parent.SCHULE){$('#ecke').hidden=false;$('#ecke').onclick=()=>parent.postMessage({schach:1,typ:'zurueck'},'*');}}catch(e){}
-filters();buildList(0);lineStart(0);lineProg();score();tiles();{const d=TAG.ausAdresse('2026-12-01');HE.lade(d||TAG.heute());if(d)ort='heute';}route();
+filters();buildList(0);lineStart(0);lineProg();score();tiles();{const d=TAG.ausAdresse('2026-12-01');HE.lade(d||TAG.heute());if(d)ort='heute';else if(PA.fern)ort='partie';}route();
 }
 </script></body></html>
