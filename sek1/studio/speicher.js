@@ -134,24 +134,32 @@ window.SEK1_SPEICHER = (() => {
     return neu;
   }
   // Schreibt alles oder nichts. Danach dürfen offene Spiele nichts mehr speichern, sonst legt das laufende Spiel beim Neuladen seinen alten Stand wieder darüber.
-  function schreibe(neu) {
+  // Andere Tabs sehen Änderungen am Speicher erst einen Moment später (gemessen: die Nachricht kann den letzten Schlüssel überholen). Darum erst „halt“, kurz warten, nachsehen, ob noch alles stimmt, dann „neu“.
+  async function schreibe(neu) {
     const alt = {}; for (const k in neu) alt[k] = roh(k);
     const setze = o => { for (const k in o) if (o[k] === null) LS().removeItem(k); for (const k in o) if (o[k] !== null) LS().setItem(k, o[k]) };
     try { setze(neu) } catch (e) { try { for (const k in neu) LS().removeItem(k); setze(alt) } catch (f) { } throw e }
     try { sessionStorage.removeItem('sek1-hemer-vor'); sessionStorage.setItem('studio-geladen', '1') } catch (e) { } // angefangener Ausflug nach Hemer
+    const P = window.Storage && window.Storage.prototype, setzen = P.setItem, weg = P.removeItem; stumm(window);
+    if (funk) funk.postMessage('halt');
+    for (let i = 0; i < 3; i++) {
+      await new Promise(f => setTimeout(f, 250));
+      const falsch = Object.keys(neu).filter(k => roh(k) !== neu[k]); if (!falsch.length) break;
+      try { for (const k of falsch) neu[k] === null ? weg.call(LS(), k) : setzen.call(LS(), k, neu[k]) } catch (e) { } // ein anderer Tab hat dazwischen gespeichert
+    }
     if (funk) funk.postMessage('neu');
-    stumm(window); location.reload();
+    location.reload();
   }
   function stumm(w) {
     try { const P = w.Storage.prototype, L = w.localStorage; for (const f of ['setItem', 'removeItem', 'clear']) { const echt = P[f]; P[f] = function (...a) { if (this !== L) return echt.apply(this, a) } } } catch (e) { }
     try { for (let i = 0; i < w.frames.length; i++) stumm(w.frames[i]) } catch (e) { }
   }
   // Andere offene Tabs mit dem Spiel laden den neuen Stand gleich mit
-  let funk = null; try { funk = new window.BroadcastChannel('schichtwechsel-stand'); funk.onmessage = () => { stumm(window); location.reload() } } catch (e) { }
+  let funk = null; try { funk = new window.BroadcastChannel('schichtwechsel-stand'); funk.onmessage = e => { stumm(window); if (e.data === 'neu') location.reload() } } catch (e) { }
   async function spieleEin(neu, ohneRueckweg) {
     const alt = {}; for (const k in neu) alt[k] = roh(k);
     if (!ohneRueckweg) try { await db('readwrite', s => s.put({ zeit: Date.now(), alt }, 'vorher')) } catch (e) { return 'rueckweg' }
-    try { schreibe(neu) } catch (e) { return 'voll' }
+    try { await schreibe(neu) } catch (e) { return 'voll' }
     return '';
   }
 
