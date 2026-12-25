@@ -342,24 +342,24 @@ const SECTIONS = [
        grund:8, boostMax:8, zone:[12,13],
        opts:[['1/4',1,4],['1/2',1,2],['3/4',3,4],['ganz',1,1]],
        happen:'<b>Bruchteil von einer Zahl:</b> 3/4 von 8 m: erst durch den Nenner teilen (8 : 4 = 2), dann mal den Zähler (2 · 3 = 6). Also 6 m.',
-       loesung:'Du brauchst 12 m. 8 m schafft der Grundsprung, also fehlen 4 m. 4 m von 8 m ist die Hälfte: Stufe 1/2.' })
+       loesung:'Zieh den Grundsprung von der Weite ab: 12 − 8. Das muss der Booster liefern. Welcher Teil von 8 m ist das?' })
      .ground(2).rock(1,1,1).ground(4).sample(1.5,2.8).spike(0.5,1).ground(4)
      .cp('Zweite Spalte').ground(4)
      .module({ id:'m2', title:'Zweite Spalte',
        text:'Neues Booster-Teil: voll gibt es jetzt 12 m dazu. Die Landefläche liegt 15 bis 16 m vor dir. Grundsprung weiter 8 m.',
        grund:8, boostMax:12, zone:[15,16],
        opts:[['1/3',1,3],['1/2',1,2],['2/3',2,3],['3/4',3,4]],
-       happen:'<b>Bruchteil:</b> 2/3 von 12 m: 12 : 3 = 4, dann 4 · 2 = 8 m. Nenner teilt, Zähler zählt.',
-       loesung:'15 bis 16 m minus 8 m Grundsprung: Der Booster muss 7 bis 8 m liefern. 1/2 von 12 = 6 (zu kurz), 2/3 von 12 = 8 (passt), 3/4 von 12 = 9 (zu weit).' })
+       happen:'<b>Bruchteil:</b> Beispiel 3/5 von 20 m: 20 : 5 = 4, dann 4 · 3 = 12 m. Nenner teilt, Zähler zählt.',
+       loesung:'15 bis 16 m minus 8 m Grundsprung: Der Booster muss 7 bis 8 m liefern. Rechne jede Stufe von 12 m aus und vergleiche. Die erste: 1/3 von 12 m sind 4 m, das ist zu kurz.' })
      .ground(2).gap(1.5).ground(2).plat(1.6,1,1).sample(1.5,3.2).spike(2,0.5).ground(4)
      .cp('Dritte Spalte').ground(4)
      .say('Messung der Nachbarreihe: 10 m, 12 m, 14 m breit. Die Spalte vor dir setzt das Muster fort.',0)
      .module({ id:'m3', title:'Dritte Spalte',
        text:'In der Nachbarreihe sind die Spalten 10 m, 12 m und 14 m breit. Die Spalte vor dir setzt das Muster fort, die Landefläche ist 1 m tief. Grundsprung 8 m, Booster jetzt voll 16 m.',
-       grund:8, boostMax:16, zone:[16,17],
+       grund:8, boostMax:16, zone:[16,17], offen:true,
        opts:[['3/8',3,8],['1/2',1,2],['5/8',5,8],['3/4',3,4]],
-       happen:'<b>Muster in Zahlenfolgen:</b> 10, 12, 14: jedes Mal +2. Das nächste Glied ist also 16.',
-       loesung:'Muster +2: die Spalte ist 16 m. 16 − 8 = 8 m fehlen. 8 m von 16 m ist die Hälfte: Stufe 1/2.' })
+       happen:'<b>Muster in Zahlenfolgen:</b> Schau, wie viel von einer Zahl zur nächsten dazukommt. Beispiel 5, 8, 11: jedes Mal +3, also geht es mit 14 weiter.',
+       loesung:'Setz das Muster um einen Schritt fort, dann hast du die Breite der Spalte. Davon geht der Grundsprung ab, den Rest liefert der Booster. Welcher Teil von 16 m ist dieser Rest?' })
      .ground(3).sample(0.5,2.6)
      .say('Drüben. Das Sprungmodul gehört jetzt dir.',1)
      .end(8);
@@ -618,7 +618,7 @@ function openModule(m){
   G.moduleActive=m; G.p.x=m.x; G.p.y=0; G.p.vy=0; G.p.onGround=true;
   $('modTitle').textContent='Sprungmodul · '+m.title;
   $('modText').textContent=m.text;
-  $('modFacts').innerHTML=`<span>Landefläche <b>${fmt(m.zone[0])} bis ${fmt(m.zone[1])} m</b></span><span>Grundsprung <b>${fmt(m.grund)} m</b></span><span>Booster voll <b>${fmt(m.boostMax)} m</b></span>`;
+  $('modFacts').innerHTML=`<span>Landefläche <b>${m.offen?'ab ? m, 1 m tief':fmt(m.zone[0])+' bis '+fmt(m.zone[1])+' m'}</b></span><span>Grundsprung <b>${fmt(m.grund)} m</b></span><span>Booster voll <b>${fmt(m.boostMax)} m</b></span>`;
   const o=$('modOpts'); o.innerHTML='';
   for(const [lab,z,n] of m.opts){ const b=document.createElement('button'); b.innerHTML=lab+'<small>Booster-Stufe</small>'; b.onclick=()=>chooseModule(m,z,n,lab); o.appendChild(b); }
   $('modFeedback').textContent=''; $('modFeedback').className='feedback';
@@ -647,7 +647,7 @@ function moduleResult(){
   if(f.ok){ G.moduleSolvedRun.add(f.m.id); save.solved[f.m.id]=(save.solved[f.m.id]||0)+1; persist(); sfx('ok'); radio('<b class="gut">✓ Richtig!</b>'+fmt(f.d)+' m. Sauber gelandet.'); audioSync(); }
   else {
     G.wrong[f.m.id]=(G.wrong[f.m.id]||0)+1;
-    const msg = f.d<f.m.zone[0] ? `Stufe ${f.lab}: ${fmt(f.d)} m. Zu kurz, die Landefläche beginnt bei ${fmt(f.m.zone[0])} m.` : `Stufe ${f.lab}: ${fmt(f.d)} m. Zu weit, ab ${fmt(f.m.zone[1])} m ist Fels.`;
+    const msg = f.d<f.m.zone[0] ? `Stufe ${f.lab}: ${fmt(f.d)} m. Zu kurz, die Landefläche beginnt ${f.m.offen?'weiter hinten':'bei '+fmt(f.m.zone[0])+' m'}.` : `Stufe ${f.lab}: ${fmt(f.d)} m. Zu weit, hinter ${f.m.offen?'der Landefläche':fmt(f.m.zone[1])+' m'} ist Fels.`;
     setTimeout(()=>{ openModule(f.m); const fb=$('modFeedback'); fb.textContent=msg; fb.className='feedback bad'; if(G.wrong[f.m.id]>=2) show('btnLoesung',true); },50);
   }
 }
@@ -809,8 +809,8 @@ function draw(dt){
     cx.beginPath(); cx.moveTo(sx(m.x),y); cx.lineTo(sx(m.x+m.zone[0]),y); cx.stroke();
     cx.fillStyle='rgba(126,224,138,.35)'; cx.fillRect(sx(m.x+m.zone[0]),sy(0)-4,(m.zone[1]-m.zone[0])*SCALE,8);
     cx.fillStyle='#ffd2a6'; cx.font='600 14px system-ui'; cx.textAlign='center';
-    cx.fillText(fmt(m.zone[0])+' m',(sx(m.x)+sx(m.x+m.zone[0]))/2,y-6);
-    cx.fillText(fmt(m.zone[0])+'–'+fmt(m.zone[1])+' m',sx(m.x+(m.zone[0]+m.zone[1])/2),sy(0)+22);
+    cx.fillText((m.offen?'?':fmt(m.zone[0]))+' m',(sx(m.x)+sx(m.x+m.zone[0]))/2,y-6);
+    if(!m.offen) cx.fillText(fmt(m.zone[0])+'–'+fmt(m.zone[1])+' m',sx(m.x+(m.zone[0]+m.zone[1])/2),sy(0)+22);
     cx.textAlign='left';
   }
   // Proben
