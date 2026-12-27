@@ -17,7 +17,7 @@ window.STAND = {
  "studio/parabel.html": "ab5b97b0e6",
  "mond.html": "dc92d0bf83",
  "london-zug.html": "a4ca81b6bc",
- "chester.html": "4002ff4e69",
+ "chester.html": "42fb2daf24",
  "sorpekapelle.html": "3186201e95",
  "doetinchem.html": "5df58d6913",
  "nimes.html": "e71eafe347",
@@ -33,5 +33,5 @@ window.STAND = {
  "studio/berlin.html": "8ab9a88b74",
  "studio/nrw.html": "5a64630a9f",
  "studio/sorpesee.html": "4a9820ba6d",
- "schulgelaende.html": "049ff12fcb"
+ "schulgelaende.html": "9a1da5c95f"
 };

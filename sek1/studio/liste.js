@@ -16,7 +16,7 @@
 //      Zurück führt von dort spiel.html?s=schule#rueck=<id>.
 window.STUDIO = {
   gruppen: [
-    { id: 'sofort', name: 'Sofort losspielen', satz: 'In etwa 10 Minuten angezockt. Gerechnet wird erst später oder nebenbei.' },
+    { id: 'sofort', name: 'Sofort losspielen', satz: 'In etwa 10 Minuten ausprobiert. Gerechnet wird erst später oder nebenbei.' },
     { id: 'spielecke', name: 'Spielecke', zeichen: '♟', satz: 'Nur eine Runde. Hier wird nicht gerechnet, versprochen.' },
     { id: 'aufbau', name: 'Aufbauspiele', satz: 'Hier brauchst du Zeit zum Reinkommen, etwa eine Stunde.' },
     { id: 'raetsel', name: 'Rätsel', satz: 'Genau hinsehen, nachrechnen, entscheiden.' },

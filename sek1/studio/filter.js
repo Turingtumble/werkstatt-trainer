@@ -29,13 +29,13 @@
       if (!k.length) return null;
       let imNamen = false, vorn = 0;
       if (frage.length) {
-        const gemeint = id => SUCHE.alle(frage, SUCHE.teile(W.get(id).name), grob), passt = k.filter(([id]) => SUCHE.alle(frage, W.get(id).worte, grob));
+        const gemeint = id => SUCHE.alle(frage, SUCHE.teile(W.get(id).name + ' ' + id), grob), passt = k.filter(([id]) => SUCHE.alle(frage, W.get(id).worte, grob));
         imNamen = SUCHE.alle(frage, e.worte, grob) || (!grob && frage.every(w => w.length >= 4) && SUCHE.alle(frage, e.text, false));
         if (!passt.length && !imNamen) return null;
         vorn = passt.some(x => !x[1] && gemeint(x[0])) || SUCHE.alle(frage, SUCHE.teile(e.name), grob) ? 4 : 0;
         if (passt.length) k = passt; else k = k.filter(x => !x[1]).concat(k.filter(x => x[1]));
       }
-      return { e, k, punkte: vorn + (k.some(x => !x[1]) ? 2 : 0) + (e.fuer && f.fuer === 'os' ? 1 : 0) + (k.some(([id]) => Z[id]) ? 1 : 0) };
+      return { e, k, punkte: vorn + (k.some(x => !x[1]) ? 2 : 0) + (e.fuer && f.fuer === 'os' ? 1 : 0) + (k.some(([id]) => Z[id]) ? 1 : 0) + (vorn && e.art === 'raum' ? 1 + (SUCHE.alle(frage, [SUCHE.teile(e.name)[0], ...SUCHE.teile(e.stufe.id)], grob) ? 1 : 0) : 0) };   // der Fachraum, der genau so heißt, steht oben
     }).filter(Boolean).sort((a, b) => b.punkte - a.punkte);
     let l = lauf(false); if (!l.length && frage.length && !bekannt(f.q, false)) l = lauf(true);   // Tippfehler nur raten, wenn das Wort sonst nichts bedeutet
     return l;

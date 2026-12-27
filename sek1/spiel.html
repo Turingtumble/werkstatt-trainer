@@ -142,7 +142,9 @@ function lade() {
 }
 // Direkt aus dem Filter der Startseite in einen Fachraum (raum=pythagoras) zu einer Mission (auftrag=mittelwert) oder zum Fenster eines Ortes (ort=werkstatt) auf dem Schulgelände.
 // Wer gezielt sucht, wartet nicht auf die Stufe davor: Der Fachraum öffnet auch bei gesperrter Stufe. Freigegeben oder gespeichert wird dabei nichts.
+let zielFertig = false;
 function oeffneZiel(f) {
+  if (zielFertig) return void (zielFertig = false);
   const raum = angabe.get('raum'), auftrag = angabe.get('auftrag'), ort = angabe.get('ort'); if (spiel.id !== 'schule' || !(raum || auftrag || ort)) return;
   try {
     const w = f.contentWindow, d = f.contentDocument, A = w.SCHULE, s = A.STUFEN.find(x => x.id === (raum || auftrag));
@@ -153,10 +155,13 @@ function oeffneZiel(f) {
     // Beim ersten Besuch wartet die Startkarte „Dein erster Tag“, bis der Fachraum wieder zu ist
     if (!neu) return;
     start.classList.add('hide');
+    // Zuerst läuft das Gespräch als eigener Rahmen (gesRaum), dann öffnet das Heft. Dazwischen ist kurz nichts offen, deshalb dreimal nachsehen.
+    let leer = 0;
     const warte = setInterval(() => {
       if (f !== rahmen) return clearInterval(warte);
-      if (d.querySelector('.ov:not(.hide)')) return;
-      clearInterval(warte); if (start.dataset.fest) { start.classList.remove('hide'); d.getElementById('top').inert = true }
+      if (d.querySelector('.ov:not(.hide)') || [...d.querySelectorAll('iframe.gesRaum')].some(r => r.checkVisibility ? r.checkVisibility({ visibilityProperty: true, opacityProperty: true }) : r.offsetHeight)) return void (leer = 0);
+      if (++leer < 3) return;
+      clearInterval(warte); zielFertig = true; lade(); // Die Figur steht jetzt im Gebäude. Der erste Tag beginnt aber draußen am Bus, also einmal frisch laden
     }, 200);
   } catch (e) { console.warn('Filter: Ziel nicht geöffnet', e) } // dann steht man wie sonst auf dem Schulgelände
 }

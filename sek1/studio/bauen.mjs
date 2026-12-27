@@ -99,13 +99,22 @@ for (const [id, quelle] of Object.entries(GAMES)) {
 }
 
 // Diese Seiten werden per QR-Code direkt geöffnet und hätten dann keinen Rückweg: Sie wechseln auf die Spielseite mit der Leiste.
-// Nicht im Hauptspiel, denn dort stecken Klasse und Bildungsgang in der Adresse.
 for (const id of ['mondsprung', 'querpass']) {
   const pfad = join(HIER, '..', id + '.html'), html = readFileSync(pfad, 'utf8');
   const zeile = `<script>if (top === self) location.replace('spiel.html?s=${id}')</script>`;
   if (html.includes(zeile)) continue;
   if (html.split('<head>').length !== 2) throw new Error(id + ': <head> nicht eindeutig');
   writeFileSync(pfad, html.replace('<head>', () => '<head>\n' + zeile));
+}
+
+// Auch der gedruckte QR-Code „Schulgelände“ zeigt auf die Spieldatei selbst. Nur die nackte Adresse wechselt: Mit # oder ? (Klasse, Bildungsgang, Rundgang) bleibt alles, wie es ist.
+{
+  const pfad = join(HIER, '../schulgelaende.html'), html = readFileSync(pfad, 'utf8');
+  const zeile = `<script>if (top === self && !location.hash && !location.search) location.replace('spiel.html?s=schule')</script>`, kopf = /^<!DOCTYPE html>\s*<html[^>]*><head>/i.exec(html);
+  if (!html.includes(zeile)) {
+    if (!kopf) throw new Error('schulgelaende: <head> nicht gefunden');
+    writeFileSync(pfad, kopf[0] + '\n' + zeile + html.slice(kopf[0].length));
+  }
 }
 
 // Für den Filter auf der Startseite (filter.js): Stufen, Fachräume und Blockwelt-Aufträge, so wie sie im Hauptspiel stehen, dazu, welche Einträge aus inhalte.js schon online sind.
