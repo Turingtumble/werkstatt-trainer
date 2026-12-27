@@ -1804,7 +1804,7 @@ async function kopieren(text, knopf) {
   let ok = true; try { await navigator.clipboard.writeText(text) } catch (e) { const f = document.createElement('textarea'); f.value = text; document.body.append(f); f.select(); ok = document.execCommand('copy'); f.remove() }
   const alt = knopf.dataset.alt || (knopf.dataset.alt = knopf.textContent); knopf.textContent = ok ? 'Kopiert ✓' : 'Bitte von Hand markieren'; setTimeout(() => { knopf.textContent = alt }, 1800);
 }
-const DATEN = '<p class="klar">Beim Verbinden erfahren beide Rechner die Internetadresse (IP) des anderen. Damit sie sich finden, fragt jeder einen Server von Cloudflare, wenn der nicht antwortet einen von Google. Auch die sehen dabei die Adresse. Danach läuft das Spiel direkt zwischen euch. Namen werden nicht übertragen, gespeichert wird nichts.</p>';
+const DATEN = '<p class="klar">Für dieses Spiel verbinden sich eure beiden Rechner direkt. Dabei sieht der andere Rechner deine Internetadresse (IP). Damit sich beide finden, fragt jeder einen Server von Cloudflare, ersatzweise von Google. Auch die sehen die Adresse. Mit Raumwort liegt sie außerdem höchstens 12 Stunden auf unserem Schulserver. Namen werden nicht gesendet. <a href="spiel.html?s=querpass">Lieber gegen Bots spielen</a></p>';
 const handy = matchMedia('(pointer:coarse)').matches && !matchMedia('(any-pointer:fine)').matches;
 function karteStart(meldungOben) {
   const ein = codeLesen(location.hash.startsWith('#e=') ? location.hash : ''), kaputt = location.hash.startsWith('#e=') && (!ein || ein.d.art !== 'frage'), geraet = handy ? '<p class="warn">Der Versuch braucht eine Tastatur. Öffne diesen Link bitte am Rechner.</p>' : '';
