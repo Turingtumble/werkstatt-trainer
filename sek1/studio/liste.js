@@ -22,6 +22,7 @@ window.STUDIO = {
     { id: 'raetsel', name: 'Rätsel', satz: 'Genau hinsehen, nachrechnen, entscheiden.' },
     { id: 'missionen', name: 'Missionen', satz: 'Du bist unterwegs und hast einen Auftrag.', leer: 'Die ersten Missionen sind noch in Arbeit und kommen später dazu.' },
     { id: 'ueben', name: 'Üben vor der Arbeit', satz: 'Unterrichtseinheiten mit Test, gut vor einer Klassenarbeit.' },
+    { id: 'blick', name: 'Blick voraus', satz: 'Keine Spiele, sondern Studien zur neuen Grafik. So könnte das Schulgelände einmal aussehen.' },
   ],
   spiele: [
     { id: 'formel', gruppe: 'sofort', name: 'Formel m', thema: 'Lineare Funktionen', kann: { linfkt: '', tabelle: 'Fahrten im Diagramm ablesen', lgs: 'Überholpunkt: zwei Geraden gleichsetzen' }, satz: 'Busausflug zur E-Kartbahn Hemer: Du fährst gegen drei andere Karts. In der Werkstatt schaltest du mit Rechnen neue Strecken frei.', datei: 'studio/formel.html', pause: { knopf: '#rpause', weiter: '#rgo', ausser: '#rgo' } },
@@ -62,6 +63,8 @@ window.STUDIO = {
     { id: 'sorpesee', gruppe: 'missionen', versteckt: true, name: 'Sorpesee', thema: 'Daten und Diagramme', kann: { boxplot: '' }, satz: 'Lieferungen vergleichen und ein Seefest planen. Hier fehlen noch Wegpfeile, schau öfter auf die Karte.', datei: 'studio/sorpesee.html', tasten: true, vorschau: true },
 
     { id: 'schule', name: 'Schulgelände in 3D', kopf: 'Schulgelände', thema: 'Alle Themen', satz: 'Dein erster Tag an der neuen Schule: Komm mit dem Bus an, lass dir von Lina den Weg zeigen und hol dir drei Stempel für deinen Laufzettel. Daran wird parallel weitergebaut.', datei: 'schulgelaende.html', ruck: 'Zur Schule', reise: { bild: '🚌', text: 'Zurück zur Schule …' }, tasten: true, geraet: 'am besten am PC, Laufen geht auch per Touch', vorschau: true },
+
+    { id: 'grafikinnenhof', gruppe: 'blick', name: 'Innenhof im Comicstil', thema: 'Grafikvergleich, keine Aufgaben', satz: 'Lauf über den Innenhof und vergleiche die bisherige Grafik mit dem neuen Comicstil, bei Sonne und nach dem Regen.', datei: 'studio/grafikinnenhof.html', tipp: 'Ruckelt es, drück „Rechner messen“ und schick uns die Werte.', tasten: true, geraet: 'nur am PC, mit Grafikkarte' },
   ],
   draussen: [
     { id: 'betrieb', name: 'Hönne-Werk', thema: 'Betriebstag in Factory Sim', adresse: 'https://turingtumble.github.io/werkstatt-trainer/factory-sim/?von=schule', von: ['schule'] },
