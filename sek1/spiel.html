@@ -131,7 +131,7 @@ function lade() {
   buehne.querySelectorAll('iframe').forEach(f => f.remove());
   const f = document.createElement('iframe'), h = $('hinweis');
   if (ersterStart && spiel.reise && (heim || rueck)) { h.className = 'reise'; h.innerHTML = '<span aria-hidden="true"></span><div></div>'; const r = rueck && spiel.rueckreise || spiel.reise; h.firstChild.textContent = r.bild; h.lastChild.textContent = r.text }
-  f.title = spiel.name; f.allow = 'accelerometer; gyroscope; gamepad; fullscreen; autoplay';
+  f.title = spiel.name; f.allow = 'accelerometer; gyroscope; gamepad; fullscreen; autoplay; clipboard-write';
   clearTimeout(uhr); uhr = setTimeout(() => melde('Das Spiel lädt ungewöhnlich lange.', 'Vielleicht ist das WLAN gerade langsam. Du kannst noch warten oder neu laden.'), 15000);
   f.onload = () => {
     clearTimeout(uhr);
