@@ -19,7 +19,7 @@ iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 </head>
 <body>
 <div id="lade" role="status"><b>Rundgang über das Schulgelände</b><i aria-hidden="true"></i><span id="text">Wird geladen, etwa 11 MB. Im WLAN geht es am schnellsten.</span><button type="button" id="neu" hidden>Neu laden</button></div>
-<script>document.write('<script src="studio/stand.js?' + Date.now() + '"><\/script>')</script>
+<script>for (const d of ['stand', 'vollbild']) document.write('<script src="studio/' + d + '.js?' + Date.now() + '"><\/script>')</script>
 <script>
 // Eingang für Besucher am Tag der offenen Tür: nur das Schulgelände mit #rundgang, ohne Studio-Leiste. Der Rundgang speichert nichts auf dem Gerät.
 const DATEI = 'schulgelaende.html', $ = i => document.getElementById(i);
@@ -32,10 +32,11 @@ function lade() {
   f.onload = () => { clearTimeout(uhr);
     let da = false; try { da = !!f.contentWindow.RUNDGANG } catch (e) { }
     if (!da) return panne('Der Rundgang konnte nicht geladen werden. Prüfe die Internetverbindung.');
-    $('lade').hidden = true; f.contentWindow.focus() };
+    $('lade').hidden = true; f.contentWindow.focus(); VOLLBILD.lausche(f.contentWindow) };
   f.src = DATEI + (window.STAND && STAND[DATEI] ? '?v=' + STAND[DATEI] : '') + '#rundgang'; document.body.appendChild(f);
 }
 $('neu').onclick = lade; lade();
+VOLLBILD.angebot(document.body, () => { const f = document.querySelector('iframe'); if (f) f.contentWindow.focus() });
 </script>
 </body>
 </html>
