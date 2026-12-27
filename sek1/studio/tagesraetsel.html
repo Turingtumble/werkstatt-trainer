@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Rätsel des Tages · Schichtwechsel</title><meta name="claude:search" content="Tägliches Knobelspiel auf Deutsch: gelochte, farbige Bleche per Ziehen so stapeln, dass der Stapel wie die Vorlage aussieht. Mit Drehen, Tipps und Kalender zum Nachholen. Dunkler Tisch mit bunten Blechen.">
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Rätsel des Tages · HönneLab: School Sim</title><meta name="claude:search" content="Tägliches Knobelspiel auf Deutsch: gelochte, farbige Bleche per Ziehen so stapeln, dass der Stapel wie die Vorlage aussieht. Mit Drehen, Tipps und Kalender zum Nachholen. Dunkler Tisch mit bunten Blechen.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231b2a33'/%3E%3Cpath d='M6 6h14v6h-8v8H6z' fill='%23f2b632'/%3E%3Cpath d='M26 26H12v-6h8v-8h6z' fill='%232f9c95'/%3E%3C/svg%3E">
 <style>
 /* Lexend, SIL Open Font License 1.1, (c) The Lexend Project Authors (github.com/googlefonts/lexend). Auf deutsche Zeichen gekürzt, dieselbe Schrift wie im Schach-Trainer */
@@ -378,7 +378,7 @@ window.SCHICHTBILD = (() => {
   }
 
   // ---------- Ergebnis verschicken, ohne Lösung
-  const ergebnis = () => `Schichtwechsel: Rätsel des Tages, ${TAG.kurz(d)}\n${Z.g ? 'Gelöst mit ' + Z.g + ' Griffen.' + (Z.g <= R.k ? ' Weniger geht nicht.' : ' ' + R.k + ' wären drin.') : 'Gelöst.'}\n${TAG.link('tagesraetsel', d)}`;
+  const ergebnis = () => `HönneLab: Rätsel des Tages, ${TAG.kurz(d)}\n${Z.g ? 'Gelöst mit ' + Z.g + ' Griffen.' + (Z.g <= R.k ? ' Weniger geht nicht.' : ' ' + R.k + ' wären drin.') : 'Gelöst.'}\n${TAG.link('tagesraetsel', d)}`;
   async function verschicke() {
     const w = await TAG.teile(ergebnis());
     if (w === 'kopiert') sagt('Kopiert. Jetzt einfügen, wo du magst. Die Lösung steht nicht drin.'); else if (w === 'geteilt') sagt('Ist raus. Die Lösung steht nicht drin.');

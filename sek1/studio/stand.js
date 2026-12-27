@@ -1,17 +1,17 @@
 // Erzeugt von bauen.mjs, nicht von Hand ändern
 window.STAND = {
  "studio/formel.html": "9ddc68ed43",
- "studio/block.html": "feca2f0111",
+ "studio/block.html": "922944390b",
  "mondsprung.html": "f9ab3d583a",
  "querpass.html": "4f7d906a3d",
  "nachtschicht.html": "be13a8c455",
  "studio/wuerfel.html": "1d272880dc",
- "studio/schach.html": "a3e59ddab6",
+ "studio/schach.html": "d6bc42eaa8",
  "studio/go.html": "e172a3f4f5",
- "studio/viererlei.html": "430c843ea8",
+ "studio/viererlei.html": "39ec3bc2c3",
  "studio/g2048.html": "6f9945a407",
  "studio/nonogramm.html": "d1e84c5ffd",
- "studio/tagesraetsel.html": "017538e5e1",
+ "studio/tagesraetsel.html": "5a2a26d2ca",
  "studio/gang.html": "e5cd06b174",
  "studio/escape.html": "62bacf9d7b",
  "studio/parabel.html": "ab5b97b0e6",
@@ -23,7 +23,7 @@ window.STAND = {
  "nimes.html": "e71eafe347",
  "reichstag.html": "f736358eb2",
  "montevideo.html": "44ea8e8202",
- "studio/freiwurf.html": "c28a5cedda",
+ "studio/freiwurf.html": "f7b68822c5",
  "studio/festessen.html": "82df39bf0d",
  "studio/drehmaschine.html": "d310eda708",
  "studio/rampe.html": "001291a927",
@@ -32,6 +32,6 @@ window.STAND = {
  "studio/offroad.html": "813f145b25",
  "studio/berlin.html": "8ab9a88b74",
  "studio/nrw.html": "5a64630a9f",
- "studio/sorpesee.html": "4a9820ba6d",
- "schulgelaende.html": "9a1da5c95f"
+ "studio/sorpesee.html": "0cd5475beb",
+ "schulgelaende.html": "201f0f7e24"
 };

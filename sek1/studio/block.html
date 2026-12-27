@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Blockwelt – Bauen und Messen</title>
-<meta name="claude:search" content="Eine begehbare 3D-Würfelwelt als Mathe-Lernspiel zu Zuordnungen, Geometrie und Messen. Man baut und baut ab, fliegt, löst Missionen und Rätsel mit Antwortfeldern und optionalem Taschenrechner. Nachts kommen Zombies, und jeder Schlag wirkt nur, wenn man die Rechenaufgabe des Zombies richtig löst. In Bauaufträgen rechnet man zuerst den Materialbedarf aus, baut dann und vergleicht am Ende Plan und Ergebnis. Pixelige Blockgrafik im Stil von Sandbox-Bauspielen.">
+<meta name="claude:search" content="Eine begehbare 3D-Würfelwelt als Mathe-Lernspiel zu Zuordnungen, Geometrie und Messen. Man baut und baut ab, fliegt, löst Missionen und Rätsel mit Antwortfeldern und optionalem Taschenrechner. Nachts kommen Zombies, und zwei kurze Kopfrechenaufgaben besiegen einen. In Bauaufträgen rechnet man zuerst den Materialbedarf aus, baut dann und vergleicht am Ende Plan und Ergebnis. Pixelige Blockgrafik im Stil von Sandbox-Bauspielen.">
 
 <style>
 /* VOICE: Abenteuer im Blockstil, ruhige Anzeige, Aufgabentexte gut lesbar
@@ -452,7 +452,7 @@ body.touch:has(#zfight[style*="block"]) :is(#links,#mini,#toasts){opacity:0}
 <div id="touch"><div id="joy"><div id="joyk"></div></div><button class="tb" id="tbV" type="button" aria-label="Ansicht">👁</button><button class="tb" id="tbF" type="button" aria-label="Fliegen">🕊</button><button class="tb" id="tbD" type="button" aria-label="Runter">▼</button><button class="tb" id="tbMB" type="button" aria-label="Messband">📏</button><button class="tb" id="tbE" type="button" aria-label="Aktion">✋</button><button class="tb" id="tbP" type="button" aria-label="Setzen">▣</button><button class="tb" id="tbB" type="button" aria-label="Abbauen">⛏</button><button class="tb big" id="tbJ" type="button" aria-label="Springen">⤒</button></div>
 <div class="hud" id="hint"></div>
 <div class="ov show" id="ov"><div class="panel" id="panel">
-  <p class="eb">Schichtwechsel</p>
+  <p class="eb">HönneLab: School Sim</p>
   <h1>Blockwelt</h1>
   <p>Bauen und Messen – eine begehbare Würfelwelt.</p>
   <p id="loadmsg"><b>Welt wird erzeugt …</b></p>
@@ -2840,8 +2840,8 @@ function openOpt(){
   openOv(`${started?XB:''}<p class="eb">Einstellungen</p><h2>Grafik, Schrift, Maus</h2>
   <div class="card"><h3>Grafik</h3>${seg('q',[['ultra','Ultra – Schatten 4K, weite Sicht'],['hoch','Hoch'],['sparsam','Sparsam (ohne Schatten)']])}<p class="small" style="margin-top:8px">Die Klötzchen sind Absicht. Bildschirm: ${screen.width} × ${screen.height}, Skalierung ${Math.round(devicePixelRatio*100)} %</p></div>
   <div class="card"><h3>Tageszeit</h3>${seg('cycle',[[true,'Tag & Nacht wechseln (12 Minuten)'],[false,'Immer Tag']])}</div>
-  <div class="card"><h3>Zombies in der Nacht</h3>${seg('zombies',[[true,'an'],[false,'aus']])}<p class="small" style="margin-top:8px">Nachts kommen Zombies an die Oberfläche. Schlagkraft ⚡ gibt es nur in der Blitzrunde (B): kurze Wiederholungsaufgaben unter Zeitdruck – je schneller und richtiger, desto mehr. Fackeln halten Zombies fern, bei Sonnenaufgang zerfallen sie zu Staub. Bei „Immer Tag“ gibt es keine.</p></div>
-  <div class="card"><h3>Zeit in der Blitzrunde</h3>${seg('blitzT',[[1,'normal (6 / 12 / 20 s)'],[1.5,'mehr Zeit (×1,5)'],[2,'doppelte Zeit'],[0,'ohne Zeitdruck']])}<p class="small" style="margin-top:8px">Ohne Zeitdruck zählt nur die Richtigkeit (jede richtige Antwort ⚡⚡) – gut bei Rechenangst.</p></div>
+  <div class="card"><h3>Zombies in der Nacht</h3>${seg('zombies',[[true,'an'],[false,'aus']])}<p class="small" style="margin-top:8px">Nachts kommen Zombies an die Oberfläche. Zwei kurze Kopfrechenaufgaben besiegen einen. Wer will, holt sich in der Blitzrunde (B) Schlagkraft ⚡, dann reicht eine. Fackeln halten Zombies fern, bei Sonnenaufgang zerfallen sie zu Staub. Bei „Immer Tag“ gibt es keine.</p></div>
+  <div class="card"><h3>Zeit in der Blitzrunde und bei Zombies</h3>${seg('blitzT',[[1,'normal (6 / 12 / 20 s)'],[1.5,'mehr Zeit (×1,5)'],[2,'doppelte Zeit'],[0,'ohne Zeitdruck']])}<p class="small" style="margin-top:8px">Ein Zombie wartet beim Rechnen 20 Sekunden, bevor er zuschlägt, mit mehr Zeit entsprechend länger. Ohne Zeitdruck wartet er immer, und in der Blitzrunde zählt nur die Richtigkeit (jede richtige Antwort ⚡⚡).</p></div>
   <div class="card"><h3>Taschenrechner bei Aufgaben</h3>${seg('rechner',[[true,'erlaubt'],[false,'aus']])}<p class="small" style="margin-top:8px">Wenn eine Aufgabe ein Antwortfeld hat, erscheint unten rechts der Knopf „🧮 Taschenrechner“.</p></div>
   <div class="card"><h3>Schriftgröße der Fenster</h3>${seg('ui',[[1,'Normal'],[1.15,'Groß'],[1.3,'Größer'],[1.5,'Sehr groß']])}</div>
   <div class="card"><h3>Sichtfeld</h3>${seg('fov',[[65,'65°'],[75,'75°'],[90,'90°'],[100,'100°']])}</div>
@@ -3246,7 +3246,7 @@ function openMap(){const pr=Sek1.profil()||'startfreigabe',fest=Sek1.profilFest(
   $('#xnew').onclick=()=>{const b=$('#xnew');if(!b.dataset.sure){b.dataset.sure='1';b.textContent='Wirklich? Bauten und Inventar gehen verloren – nochmal klicken';return}wipeLocal()}}
 const CTRLT=`<div class="keys"><span>🕹 links</span><span>laufen (ganz nach vorn drücken: sprinten)</span><span>👆 wischen</span><span>umschauen</span><span>⤒</span><span>springen, schwimmen, am Seil klettern</span><span>⛏</span><span>halten: Block abbauen · mit Messband: Punkt setzen</span><span>▣</span><span>Block setzen</span><span>✋</span><span>Aktion: mit Leuten reden, Station öffnen</span><span>📏</span><span>Messband an/aus</span><span>Leiste unten</span><span>Block wählen (antippen)</span><span>🕊 / 👁</span><span>Fliegen an/aus · Außenansicht</span><span>Zombie im Visier</span><span>Ergebnis seiner Rechnung auf dem Ziffernfeld tippen, 👊 = Schlag (nur richtig gerechnet wirkt er)</span><span>☰ Menü</span><span>🧱 Bauaufträge · ⚡ Aufwärmrunde für Schlagkraft</span></div>`;
 function openStart(){const has=IDX.cur&&readProfile(IDX.cur);let old=false;try{old=!!localStorage.getItem('blockwelt2-index')}catch(e){}
-  openOv(`<p class="eb">Schichtwechsel</p><h1>Blockwelt</h1><h3 style="margin:6px 0 12px">Bauen und Messen</h3>
+  openOv(`<p class="eb">HönneLab: School Sim</p><h1>Blockwelt</h1><h3 style="margin:6px 0 12px">Bauen und Messen</h3>
   <p>Eine große Würfelwelt zum Erkunden, Abbauen und Bauen. In den Missionen formt deine Rechnung die Welt: Was du ausrechnest, wird genau so gebaut – ob es hält, siehst du dann selbst.</p>
   <div class="row"><button class="btn" id="sgo" type="button">${has?'Weiterspielen':'Neues Spiel beginnen'}</button><button class="btn ghost" id="sopt" type="button">Einstellungen</button></div>
   ${Sek1.speicherOk()?'':'<p class="fb show bad">Dieser Browser erlaubt hier kein Speichern. Du kannst spielen, aber der Stand geht beim Schließen verloren – notiere dir am Ende den Spielstand-Code (Menü).</p>'}
@@ -3265,7 +3265,7 @@ function zCss(){const st=document.createElement('style');st.textContent=`
 #herz i.off{filter:grayscale(1) brightness(.45)}#herz.low i:not(.off){animation:blink .5s infinite alternate}
 #hurt{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .35s;background:radial-gradient(ellipse at center,transparent 45%,rgba(200,40,40,.55));z-index:5}
 #zfight{left:10px;bottom:150px;width:min(430px,46vw);background:#101820e6;border:3px solid #6fcf2e;border-radius:12px;padding:8px 14px;display:none;color:#fff;font-family:system-ui,sans-serif}
-#zfight .zpad{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}#zfight .zpad button{font:700 22px system-ui;padding:10px 0;border-radius:10px;border:2px solid #6fcf2e;background:#1d2b36;color:#fff;touch-action:none}#zfight .zpad .zgo{grid-column:span 3;background:#3ddc84;color:#062}#zfight .zhd{display:flex;gap:10px;align-items:baseline;color:#c8f7a0}#zfight .zhd span{margin-left:auto;color:#ffe066;font-size:14px}#zfight .zq{font-size:19px;font-weight:700;margin:6px 0}#zfight .zin{font-size:22px}#zfight .zin b{display:inline-block;min-width:3em;border-bottom:2px solid #fff;text-align:center}#zfight .zin i{animation:blink .6s infinite alternate;font-style:normal}#zfight .zhelp{font-size:13px;opacity:.75;margin-top:4px}#zfight .zmsg{margin-top:6px;padding:4px 8px;border-radius:6px;font-size:15px}#zfight .zmsg.ok{background:#2e7d32aa}#zfight .zmsg.bad{background:#b23b3baa}
+#zfight .zpad{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}#zfight .zpad button{font:700 22px system-ui;padding:10px 0;border-radius:10px;border:2px solid #6fcf2e;background:#1d2b36;color:#fff;touch-action:none}#zfight .zpad .zgo{grid-column:span 3;background:#3ddc84;color:#062}#zfight .zhd{display:flex;gap:10px;align-items:baseline;color:#c8f7a0}#zfight .zhd span{margin-left:auto;color:#ffe066;font-size:14px}#zfight .zq{font-size:28px;line-height:1.2;font-weight:700;margin:6px 0}#zfight .zin{font-size:22px}#zfight .zin b{display:inline-block;min-width:3em;border-bottom:2px solid #fff;text-align:center}#zfight .zin i{animation:blink .6s infinite alternate;font-style:normal}#zfight .zhelp{font-size:13px;opacity:.75;margin-top:4px}#zfight .zmsg{margin-top:6px;padding:4px 8px;border-radius:6px;font-size:15px}#zfight .zmsg.ok{background:#2e7d32aa}#zfight .zmsg.bad{background:#b23b3baa}
 body.ovopen #hurt{opacity:0!important}
 body.touch #herz .kraft.leer{display:none}
 .tb::after{content:attr(aria-label);position:absolute;left:50%;bottom:-7px;transform:translateX(-50%);font:700 10.5px/1.2 system-ui,sans-serif;color:#fff;background:#000b;border-radius:5px;padding:1px 5px;white-space:nowrap;pointer-events:none}
@@ -3301,11 +3301,21 @@ function zStuck(dt){if(fly||ovOpen||!P.ground){ZB.stuckT=0;return}const x=Math.f
 
 /* ---------- Zombie-Figur (eigene Gestaltung, Blockstil, nicht gruselig-blutig) ---------- */
 const ZM={};function zMat(c){return ZM[c]||(ZM[c]=new THREE.MeshLambertMaterial({color:c,map:stoffTex()}))}
-const ZNAME=['Vorzeichen-Zombie','Achsen-Zombie','Ablese-Zombie','Formel-Zombie','Dreisatz-Zombie','Umkehr-Zombie','Zuordnungs-Zombie','Knobel-Zombie',,,'Flächen-Zombie','Quader-Zombie','Maßstab-Zombie','Term-Zombie','Spiegel-Zombie','Pyramiden-Zombie','Schatten-Zombie'];
-const ZCOL=[0x8a4f86,0x4f7f86,0x86744f,0x3f6fa8,0x9a5a2e,0x2f8a6a,0x6a6a6a,0xa83f4f,0,0,0x5a7a2a,0x7a5a9a,0x2a6a8a,0xa8843f,0x8a2a5a,0xb09a3a,0x3a3a5a];
-function zTopic(){try{const p=bzPool(),W=p.w.reduce((a,b)=>a+b,0);let r=Math.random()*W;for(let j=0;j<p.ks.length;j++){r-=p.w[j];if(r<=0)return p.ks[j]}return p.ks[0]}catch(e){return 4}}
+/* Kopfrechnen im Kampf: kurze Aufgaben ohne Text, ohne Dreisatz und ohne negative Ergebnisse. Jeder Zombie bleibt bei seiner Rechenart.
+   n = Name, c = Farbe, f = Aufgabe {q, a, sol}. Die Themen der Missionen und der Wiederholung (BZGEN, S.kOk) bleiben davon unberührt. */
+const ZART=[
+ {n:'Plus-Zombie',c:0x4f7f86,f:()=>{const a=ri(12,59),b=ri(3,30);return {q:`${a} + ${b}`,a:a+b,sol:`${a} + ${b} = ${a+b}.`}}},
+ {n:'Minus-Zombie',c:0x8a4f86,f:()=>{const b=ri(3,20),a=b+ri(8,60);return {q:`${a} − ${b}`,a:a-b,sol:`${a} − ${b} = ${a-b}.`}}},
+ {n:'Mal-Zombie',c:0x9a5a2e,f:()=>{const a=ri(2,9),b=ri(3,9);return {q:`${a} · ${b}`,a:a*b,sol:`${a} · ${b} = ${a*b}.`}}},
+ {n:'Geteilt-Zombie',c:0x2f8a6a,f:()=>{const b=ri(2,9),c=ri(3,9);return {q:`${b*c} : ${b}`,a:c,sol:`${b*c} : ${b} = ${c}, denn ${b} · ${c} = ${b*c}.`}}},
+ {n:'Doppel-Zombie',c:0xa83f4f,f:()=>{if(Math.random()<.5){const a=ri(6,45);return {q:`das Doppelte von ${a}`,a:2*a,sol:`2 · ${a} = ${2*a}.`}}const a=ri(6,45);return {q:`die Hälfte von ${2*a}`,a,sol:`${2*a} : 2 = ${a}.`}}},
+ {n:'Prozent-Zombie',c:0x3f6fa8,f:()=>{if(Math.random()<.5){const a=ri(2,30);return {q:`10 % von ${a*10}`,a,sol:`10 % ist ein Zehntel: ${a*10} : 10 = ${a}.`}}const a=ri(2,10)*5;return {q:`50 % von ${2*a}`,a,sol:`50 % ist die Hälfte: ${2*a} : 2 = ${a}.`}}}];
+const ZHP=2;   /* so viele richtige Antworten braucht ein Zombie */
+const zName=m=>(m&&ZART[m.k]||ZART[0]).n;
+function zTopic(){return ri(0,ZART.length-1)}
+function zKopf(k,alt){const g=ZART[k]||ZART[ri(0,ZART.length-1)];let it,n=0;do it=g.f();while(alt&&it.q===alt&&n++<20);return it}
 function mkZombie(x,y,z,k){if(k==null)k=zTopic();const g=new THREE.Group(),box=(w,h,d,c,px,py,pz,par)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),zMat(c));m.position.set(px,py,pz);m.castShadow=true;(par||g).add(m);return m};
-  const skin=0xb7aecb,shirt=ZCOL[k]||0x4f7f86,patch=0xd8c79a,pants=0x4a4640,shoe=0x2e2a28;
+  const skin=0xb7aecb,shirt=(ZART[k]||ZART[0]).c,patch=0xd8c79a,pants=0x4a4640,shoe=0x2e2a28;
   const legs=[-1,1].map(s=>{const p=new THREE.Group();p.position.set(s*.13,.72,0);box(.24,.72,.26,pants,0,-.36,0,p);box(.25,.12,.3,shoe,0,-.66,.02,p);g.add(p);return p});
   const torso=box(.52,.66,.3,shirt,0,1.05,0);box(.18,.16,.31,patch,.12,1.18,0);box(.52,.08,.31,0x3b2a1b,0,.76,0);
   const arms=[-1,1].map(s=>{const p=new THREE.Group();p.position.set(s*.36,1.3,0);box(.2,.62,.22,shirt,0,-.18,0,p);box(.19,.22,.21,skin,0,-.52,0,p);p.rotation.x=s<0?-1.2:-.75;g.add(p);return p});
@@ -3313,7 +3323,7 @@ function mkZombie(x,y,z,k){if(k==null)k=zTopic();const g=new THREE.Group(),box=(
   box(.54,.14,.54,shirt,0,.5,0,head);box(.4,.14,.4,shirt,0,.63,-.03,head);box(.16,.16,.16,patch,.02,.76,-.06,head);box(.55,.06,.55,patch,0,.42,0,head);                // struppige Haare
   [-1,1].forEach(s=>{box(.13,.13,.02,0x2c2740,s*.12,.27,.255,head);box(.06,.07,.02,0xffe08a,s*.12,.265,.262,head)}); // Augen
   box(.14,.05,.02,0x5b4f74,0,.1,.255,head);                                                        // Mund
-  scene.add(g);return {g,legs,arms,head,x,y,z,ty:y,vy:0,k,hp:3,maxhp:3,hitT:0,flash:0,atk:0,yaw:0,ph:Math.random()*6,kx:0,kz:0,groan:3+Math.random()*6,stuck:0,dead:0}}
+  scene.add(g);return {g,legs,arms,head,x,y,z,ty:y,vy:0,k,hp:ZHP,maxhp:ZHP,hitT:0,flash:0,atk:0,yaw:0,denk:0,ph:Math.random()*6,kx:0,kz:0,groan:3+Math.random()*6,stuck:0,dead:0}}
 function zLightNear(x,y,z){for(const i of LSET){const lx=i%WX,lz=Math.floor(i/WX)%WZ;if(Math.abs(lx-x)<7&&Math.abs(lz-z)<7)return true}return false}
 function zSpawn(){for(let k=0;k<20;k++){const a=Math.random()*6.283,r=16+Math.random()*14,x=Math.floor(P.x+Math.cos(a)*r),z=Math.floor(P.z+Math.sin(a)*r);
     if(x<3||z<3||x>WX-4||z>WZ-4)continue;if(Math.hypot(x-SPAWN[0],z-SPAWN[2])<14)continue;if(typeof inSite==='function'&&inSite(x,z))continue;
@@ -3330,8 +3340,10 @@ const zFree=(x,y,z)=>{for(const[dx,dz]of[[-.25,-.25],[.25,-.25],[-.25,.25],[.25,
 function zStep(m,dt,now){const dx=P.x-m.x,dz=P.z-m.z,d=Math.hypot(dx,dz);
   m.hitT=Math.max(0,m.hitT-dt);m.atk=Math.max(0,m.atk-dt);m.flash=Math.max(0,m.flash-dt);
   let mvx=m.kx,mvz=m.kz;m.kx*=Math.pow(.02,dt);m.kz*=Math.pow(.02,dt);
-  if(OPT.blitzT===0&&m===ZB.foc){m.hitT=Math.max(m.hitT,.1)}
-  if(m.hitT<=0&&d>.85&&d<40){m.yaw=Math.atan2(dx,dz);const sp=1.75;mvx+=dx/d*sp;mvz+=dz/d*sp;m.ph+=dt*7}else m.ph*=.9;
+  /* Wer gerade seine Rechnung zeigt, bleibt vor dir stehen und lässt Zeit zum Rechnen (zDenk). Die anderen warten mit Abstand. */
+  const duell=ZB.foc&&ZB.list.includes(ZB.foc)&&Math.hypot(ZB.foc.x-P.x,ZB.foc.z-P.z)<7,dran=duell&&m===ZB.foc;if(dran)m.denk+=dt;
+  const wart=dran?m.denk<zDenk():duell,halt=dran&&wart?2:duell&&!dran?5:.85;
+  if(d<40)m.yaw=Math.atan2(dx,dz);if(m.hitT<=0&&d>halt&&d<40){const sp=1.75;mvx+=dx/d*sp;mvz+=dz/d*sp;m.ph+=dt*7}else m.ph*=.9;
   const nx=m.x+mvx*dt,nz=m.z+mvz*dt;let moved=false;
   if(zFree(nx,m.y,m.z)){m.x=nx;moved=true}else if(m.vy===0&&zFree(m.x,m.y+1.05,m.z)&&zFree(nx,m.y+1.05,m.z)){m.vy=6.4}
   if(zFree(m.x,m.y,nz)){m.z=nz;moved=true}else if(m.vy===0&&zFree(m.x,m.y+1.05,m.z)&&zFree(m.x,m.y+1.05,nz)){m.vy=6.4}
@@ -3340,7 +3352,7 @@ function zStep(m,dt,now){const dx=P.x-m.x,dz=P.z-m.z,d=Math.hypot(dx,dz);
   const wy=getB(Math.floor(m.x),Math.floor(m.y+.3),Math.floor(m.z));if(wy===52){zRemove(m,true);return}
   m.stuck=moved?0:m.stuck+dt;if(m.stuck>12&&d>20){zRemove(m,true);return}
   // Angriff
-  if(d<1.05&&Math.abs(P.y-m.y)<1.4&&m.atk<=0&&m.hitT<=0){m.atk=1.3;zHurt(dx/d,dz/d)}
+  if(d<1.05&&Math.abs(P.y-m.y)<1.4&&m.atk<=0&&m.hitT<=0&&!wart){m.atk=1.3;m.denk=0;zHurt(dx/d,dz/d)}
   // Darstellung
   const sw=Math.sin(m.ph)*.6;m.legs[0].rotation.x=sw;m.legs[1].rotation.x=-sw;
   m.arms.forEach((a,i)=>a.rotation.x=(i?-.75:-1.2)+Math.sin(now/400+i*1.7)*.12+(m.atk>1.05?-.5:0));
@@ -3348,6 +3360,7 @@ function zStep(m,dt,now){const dx=P.x-m.x,dz=P.z-m.z,d=Math.hypot(dx,dz);
   m.g.position.set(m.x,m.y,m.z);m.g.rotation.y=m.yaw;
   const fl=m.flash>0;m.g.traverse(o=>{if(o.isMesh){if(fl&&!o.userData.c0){o.userData.c0=o.material;o.material=zMat(0xffffff)}else if(!fl&&o.userData.c0){o.material=o.userData.c0;o.userData.c0=null}}});
   m.groan-=dt;if(m.groan<=0){m.groan=5+Math.random()*8;if(d<14)zGroan(d)}}
+const zDenk=()=>OPT.blitzT===0?Infinity:20*(OPT.blitzT||1);   /* Sekunden Ruhe je Aufgabe */
 function zGroan(d){if(mute)return;const v=.05*(1-d/16);beep(95+Math.random()*25,.45,'sawtooth',Math.max(.01,v));setTimeout(()=>beep(80+Math.random()*15,.35,'sawtooth',Math.max(.008,v*.8)),260)}
 function zHurt(nx,nz){ZB.hp=Math.max(0,ZB.hp-1);ZB.lastHit=performance.now();zHearts();beep(180,.12,'square',.07);setTimeout(()=>beep(120,.15,'square',.06),90);
   P.vy=Math.max(P.vy,5.5);const kb=.9;if(!hits(P.x+nx*kb,P.y+.1,P.z+nz*kb)){P.x+=nx*kb;P.z+=nz*kb}
@@ -3363,32 +3376,34 @@ function zAimUpdate(){ZB.aim=null;ZB.aimMob=null;if(ovOpen||CINE||MB.on)return;c
   for(const m of ZB.list){const t=zRayBox(o,ZRV,m.x,m.y,m.z,.38,1.95);if(t>=0&&t<best){best=t;ZB.aim=m}}
   if(!ZB.aim)for(const m of MOBS){if(!m.g.visible)continue;const T=MT[m.type];const t=zRayBox(o,ZRV,m.x,m.y,m.z,Math.max(T.b[0],T.b[2])/2+.1,T.l+T.b[1]+.2);if(t>=0&&t<best){best=t;ZB.aimMob=m}}}
 /* Mathe als Werkzeug: Jeder Zombie trägt eine Rechnung zu seinem Thema. Ein Schlag wirkt nur mit dem richtigen Ergebnis.
-   Schnell (Zeitgrenze wie in der Blitzrunde) = +1 Schaden, ⚡ aus der Blitzrunde = +1 Schaden. Falsch = kein Schaden, der Zombie wächst. */
-function zNewTask(m){m.task=Object.assign({k:m.k},BZGEN[m.k]?BZGEN[m.k]():BZGEN[4]());m.tT=null}
+   Zwei richtige Antworten besiegen ihn, mit ⚡ aus der Blitzrunde reicht eine. Tempo zählt nicht. Falsch = Lösung ansehen, neue Aufgabe, sonst nichts. */
+function zNewTask(m){m.task=zKopf(m.k,m.task&&m.task.q);m.denk=0}
 function zPunch(enter){const now=performance.now();if(now-ZB.punchT<380)return !!(ZB.aim||ZB.aimMob);
-  let m=ZB.aim;if(!m&&enter&&ZB.foc&&Math.hypot(ZB.foc.x-P.x,ZB.foc.z-P.z)<3.4)m=ZB.foc;
+  let m=ZB.aim;if(ZB.foc&&ZB.list.includes(ZB.foc)&&(m||enter)&&ZB.inp&&Math.hypot(ZB.foc.x-P.x,ZB.foc.z-P.z)<7)m=ZB.foc;
   if(enter&&!m){if(ZB.foc&&now-(ZB.farT||0)>2500){ZB.farT=now;ZB.msg={ok:false,t:now,txt:'Zu weit weg – geh näher an den Zombie heran.'}}return false}
   ZB.punchT=now;ZB.swing=1;camera.getWorldDirection(ZRV);const kx=ZRV.x,kz=ZRV.z,kl=Math.hypot(kx,kz)||1;
   if(m){m.hitT=.45;const v=ZB.inp.trim();
-    if(!v){m.kx=kx/kl*4;m.kz=kz/kl*4;beep(120,.1,'triangle',.05);ZB.msg={ok:false,t:now,txt:'Ohne Rechnung nur ein Schubser. Tippe zuerst das Ergebnis ein.'};return true}
-    m.kx=kx/kl*7;m.kz=kz/kl*7;if(m.vy===0)m.vy=4;zAnswer(m,v,now);ZB.inp='';return true}
+    if(!v){m.kx=kx/kl*4;m.kz=kz/kl*4;beep(120,.1,'triangle',.05);if(!(ZB.msg&&now-ZB.msg.t<2500))ZB.msg={ok:false,t:now,txt:'Ohne Rechnung nur ein Schubser. Tippe zuerst das Ergebnis ein.'};return true}
+    zAnswer(m,v,now);ZB.inp='';return true}
   if(ZB.aimMob){const a=ZB.aimMob;a.yaw=Math.atan2(kz,kx);a.walk=true;a.t=2.5;a.y+=.35;beep(400,.06,'triangle',.04);return true}
   return false}
-function zAnswer(m,v,now){if(!m.task)zNewTask(m);const it=m.task,x=parseNum(v),ok=!isNaN(x)&&Math.abs(x-it.a)<.001,T=bzT(it.k),s=m.tT?(now-m.tT)/1000:99;kMark(it.k,ok);
-  if(ok){const fast=!T.off&&s<=T.fast,kr=bzCh()>0;if(kr)S.kraft=bzCh()-1;const dmg=1+(fast?1:0)+(kr?1:0);m.hp-=dmg;m.flash=.15;flugPlus(5);
+function zAnswer(m,v,now){if(!m.task)zNewTask(m);const it=m.task,x=parseNum(v),ok=!isNaN(x)&&Math.abs(x-it.a)<.001;
+  if(ok){const kr=m.hp>1&&bzCh()>0;if(kr)S.kraft=bzCh()-1;const dmg=1+(kr?1:0);m.hp-=dmg;m.flash=.15;flugPlus(5);
+    const dx=m.x-P.x,dz=m.z-P.z,l=Math.hypot(dx,dz)||1;m.kx=dx/l*7;m.kz=dz/l*7;if(m.vy===0)m.vy=4;
     beep(150,.08,'square',.07);setTimeout(()=>beep(220+dmg*80,.08,'triangle',.05),40);
-    ZB.msg={ok:true,t:now,txt:`Treffer! ${'■'.repeat(dmg)} −${dmg}${fast?' · schnell gerechnet':''}${kr?' · ⚡ eingesetzt':''}`};
-    if(m.hp<=0){zRemove(m,true);S.zombies=(S.zombies||0)+1;addXP(3);beep(660,.1,'sine');setTimeout(()=>beep(880,.14,'sine'),100);toast(`💨 ${ZNAME[m.k]||'Zombie'} zerfällt zu Staub! (${S.zombies} besiegt) · +3 XP`);ZB.foc=null}else zNewTask(m)}
-  else{if(m.hp<6){m.hp++;m.maxhp=Math.max(m.maxhp,m.hp);m.g.scale.setScalar(1+.08*(m.maxhp-3))}sBad();
-    ZB.msg={ok:false,t:now,long:true,txt:`Daneben – richtig wäre ${it.mc?it.mc[it.a]:fmt(it.a)}. ${it.sol} Der Zombie wird stärker.`};zNewTask(m)}
+    if(m.hp<=0){for(let i=0;i<10;i++)zPuff(m.x,m.y+.4+Math.random()*1.4,m.z,0xffd85a);zRemove(m,true);S.zombies=(S.zombies||0)+1;addXP(3);[660,880,1180].forEach((f,i)=>setTimeout(()=>beep(f,.14,'sine'),i*100));
+      ZB.msg={ok:true,t:now,sieg:true,txt:`<b>${zName(m)} besiegt!</b> ${kr?'Eine Aufgabe und ⚡ haben gereicht. ':''}+3 XP · Nummer ${S.zombies}`};ZB.foc=null}
+    else{ZB.msg={ok:true,t:now,txt:'Treffer! Noch eine Aufgabe, dann ist er Staub.'};zNewTask(m)}}
+  else{sBad();ZB.msg={ok:false,t:now,long:true,txt:`Nicht ganz: ${it.sol} Hier kommt eine neue.`};zNewTask(m)}
   zHearts();save()}
-function zFocus(now){if(ZB.aim){if(ZB.foc!==ZB.aim){ZB.foc=ZB.aim;ZB.inp=''}ZB.focT=now}
-  else if(ZB.foc&&(!ZB.list.includes(ZB.foc)||now-ZB.focT>4000||Math.hypot(ZB.foc.x-P.x,ZB.foc.z-P.z)>9))ZB.foc=null;
-  const m=ZB.foc;if(m){if(!m.task)zNewTask(m);if(!m.tT)m.tT=now}
+function zFocus(now){const da=ZB.foc&&ZB.list.includes(ZB.foc)?Math.hypot(ZB.foc.x-P.x,ZB.foc.z-P.z):99,fest=da<7&&(ZB.inp||ZB.foc.hp<ZB.foc.maxhp);
+  let ziel=ZB.aim;if(!ziel&&da>7){let bd=4.5;for(const m of ZB.list){const d=Math.hypot(m.x-P.x,m.z-P.z);if(d<bd&&Math.abs(m.y-P.y)<2){bd=d;ziel=m}}}   /* steht einer vor dir, musst du ihn nicht genau anvisieren */
+  if(fest)ZB.focT=now;else if(ziel){if(ZB.foc!==ziel){ZB.foc=ziel;ZB.inp=''}ZB.focT=now}
+  else if(ZB.foc&&(!ZB.list.includes(ZB.foc)||now-ZB.focT>12000||Math.hypot(ZB.foc.x-P.x,ZB.foc.z-P.z)>9))ZB.foc=null;
+  const m=ZB.foc;if(m){if(!m.task)zNewTask(m)}
   const el=$('#zfight');if(!m&&!(ZB.msg&&now-ZB.msg.t<3000)){if(el.style.display!=='none')el.style.display='none';return}
-  const T=m?bzT(m.k):null,s=m?(now-m.tT)/1000:0,left=T&&!T.off?Math.max(0,Math.ceil(T.fast-s)):0;
-  const msg=ZB.msg&&now-ZB.msg.t<(ZB.msg.long?6000:2500)?`<div class="zmsg ${ZB.msg.ok?'ok':'bad'}">${ZB.msg.txt}</div>`:'';
-  const h=(m?`<div class="zhd"><b>${ZNAME[m.k]||'Zombie'}</b> ${'■'.repeat(Math.max(0,m.hp))}${'□'.repeat(Math.max(0,m.maxhp-m.hp))}<span>${left?`schnell: noch ${left} s`:''}${bzCh()?` · ⚡ ${bzCh()}`:''}</span></div><div class="zq">${m.task.q}</div><div class="zin">Ergebnis: <b>${esc(ZB.inp)||'&nbsp;'}</b><i>▌</i></div>${TOUCH?`<div class="zpad">${['7','8','9','⌫','4','5','6','-','1','2','3',',','0'].map(k=>`<button type="button" data-zk="${k}">${k}</button>`).join('')}<button type="button" data-zk="P" class="zgo">👊 Schlag</button></div>`:'<div class="zhelp">Zahl tippen (Komma, Minus) · <kbd>Enter</kbd> oder Linksklick = Schlag · <kbd>⌫</kbd> löschen</div>'}`:'')+msg;
+  const msg=ZB.msg&&now-ZB.msg.t<(ZB.msg.long?6000:ZB.msg.sieg?3000:2500)?`<div class="zmsg ${ZB.msg.ok?'ok':'bad'}">${ZB.msg.txt}</div>`:'';
+  const h=(m?`<div class="zhd"><b>${zName(m)}</b> ${'■'.repeat(Math.max(0,m.hp))}${'□'.repeat(Math.max(0,m.maxhp-m.hp))}<span>${m.hp>1?bzCh()?`⚡ ${bzCh()} · 1 Aufgabe reicht`:`noch ${m.hp} Aufgaben`:'noch 1 Aufgabe'}</span></div><div class="zq">${m.task.q}</div><div class="zin">Ergebnis: <b>${esc(ZB.inp)||'&nbsp;'}</b><i>▌</i></div>${TOUCH?`<div class="zpad">${['7','8','9','⌫','4','5','6','-','1','2','3',',','0'].map(k=>`<button type="button" data-zk="${k}">${k}</button>`).join('')}<button type="button" data-zk="P" class="zgo">👊 Schlag</button></div>`:'<div class="zhelp">Zahl tippen, dann <kbd>Enter</kbd> oder Linksklick</div>'}`:'')+msg;
   if(el._h!==h){el._h=h;el.innerHTML=h}el.style.display='block';
   if(TOUCH&&!el._pad){el._pad=1;el.style.pointerEvents='auto';el.style.bottom='auto';el.style.top='64px';el.style.zIndex=6;const tap=e=>{const b=e.target.closest('[data-zk]');e.preventDefault();e.stopPropagation();if(!b||!ZB.foc)return;const k=b.dataset.zk;ZB.focT=performance.now();
     if(k==='⌫')ZB.inp=ZB.inp.slice(0,-1);else if(k==='P'){if(ZB.inp)zPunch(true);else ZB.msg={ok:false,t:performance.now(),txt:'Tippe zuerst das Ergebnis ein.'}}else if(ZB.inp.length<8)ZB.inp+=k;zFocus(performance.now())};
@@ -3410,10 +3425,10 @@ function zTick(dt,now){if(!scene)return;if(!ZB.el)zCss();
   zStuck(dt);
   // Herzen erholen sich, wenn man eine Weile nicht getroffen wurde
   const night=DAY<.3,dawn=DAY>.45;
-  if(night&&!ZB.nightMsg&&OPT.cycle){ZB.nightMsg=true;ZB.dawnMsg=false;toast('🌙 Es wird Nacht – Zombies kommen raus! Jeder Zombie trägt eine Rechnung: Ergebnis tippen, dann zuschlagen. Fackeln halten Zombies fern.')}
+  if(night&&!ZB.nightMsg&&OPT.cycle){ZB.nightMsg=true;ZB.dawnMsg=false;toast('🌙 Es wird Nacht – Zombies kommen raus! Zwei kurze Kopfrechenaufgaben, dann ist einer besiegt: Ergebnis tippen, Enter. Fackeln halten Zombies fern.')}
   if(dawn&&ZB.list.length){ZB.list.slice().forEach(m=>zRemove(m,true));if(!ZB.dawnMsg){ZB.dawnMsg=true;toast('☀️ Die Sonne geht auf – die Zombies zerfallen zu Staub. Deine Herzen sind wieder voll.')}ZB.hp=ZB.max;zHearts()}
   if(dawn)ZB.nightMsg=false;
-  if(night){ZB.spawnT-=dt;const cap=P.y<G-6?2:5;if(ZB.spawnT<=0){ZB.spawnT=6+Math.random()*6;if(ZB.list.length<cap)zSpawn()}}
+  if(night){ZB.spawnT-=dt;const cap=P.y<G-6?2:3;if(ZB.spawnT<=0){ZB.spawnT=8+Math.random()*7;if(ZB.list.length<cap)zSpawn()}}
   for(const m of ZB.list.slice()){if(Math.hypot(m.x-P.x,m.z-P.z)>60){zRemove(m,false);continue}zStep(m,dt,now)}
   zAimUpdate();zFocus(now);
   ZB._md=mdown[0];if(mdown[0]&&(ZB.aim||ZB.aimMob))zPunch();}
@@ -3474,7 +3489,7 @@ setTimeout(rcInit,0);
 /* Idee: Gegen Zombies kämpft man mit Schlagkraft (⚡). Die gibt es in der Blitzrunde: 5 kurze Aufgaben
    zu Themen, die man schon einmal richtig gelöst hat (Wiederholung), unter Zeitdruck.
    Richtig und schnell = viel Schlagkraft, richtig und langsam = wenig, falsch = keine (mit Lösung).
-   Jeder Schlag kostet 1 ⚡ und nimmt dem Zombie 1 von 3 Lebenspunkten. Ohne ⚡ schubst man ihn nur weg.
+   Die Blitzrunde ist optional: Ein Zombie ist auch ohne ⚡ nach zwei Kopfrechenaufgaben besiegt, mit 1 ⚡ nach einer.
    Richtige Antworten heilen außerdem ein halbes Herz. */
 const BZ={on:false,last:-1e9,items:[],i:0,res:[],t0:0,raf:0,timer:null};
 const BZN=5;
@@ -3537,16 +3552,16 @@ function bzPool(){const ok=S.kOk||{},bad=S.kBad||{},ks=Object.keys(BZGEN).map(Nu
 function bzPick(n,fk){const p=bzPool(),out=[];let lastK=-1;for(let i=0;i<n;i++){let k,tries=0;if(fk!=null&&BZGEN[fk]&&fk!==6&&i%2===0){k=fk;lastK=k;out.push(Object.assign({k},BZGEN[k]()));continue}do{let r=Math.random()*p.w.reduce((a,b)=>a+b,0);k=p.ks[0];for(let j=0;j<p.ks.length;j++){r-=p.w[j];if(r<=0){k=p.ks[j];break}}}while(k===lastK&&p.ks.length>1&&tries++<6);lastK=k;out.push(Object.assign({k},BZGEN[k]()))}return {items:out,neu:p.neu}}
 
 /* ---------- Ablauf ---------- */
-function openBlitz(why,foe){if((ovOpen&&why!=='wach')||!started||CINE)return;BZ.mode=why;BZ.foe=foe||null;BZ.n=why==='wach'?1:BZN;const P0=bzPick(BZ.n,foe?foe.k:null);BZ.items=P0.items;BZ.i=0;BZ.res=[];BZ.on=true;BZ.last=performance.now();
-  if(why==='wach'){bzNext();return}
+function openBlitz(why,foe){if((ovOpen&&why!=='wach')||!started||CINE)return;BZ.mode=why;BZ.foe=null;foe=null;BZ.n=why==='wach'?1:BZN;const P0=bzPick(BZ.n,foe?foe.k:null);BZ.items=P0.items;BZ.i=0;BZ.res=[];BZ.on=true;BZ.last=performance.now();
+  if(why==='wach'){BZ.items=[zKopf()];bzNext();return}
   const T=bzT(0);
-  openOv(`<div class="blitz"><p class="eb">⚡ Blitzrunde${P0.neu?' · Grundlagen':' · Wiederholung'}</p><h2>${why==='zombie'&&foe?`${ZNAME[foe.k]} kommt näher!`:'Aufwärmrunde: Schlagkraft aufladen'}</h2>
-   <p>${BZ.n} kurze Aufgaben${foe?' – jede zweite zum Thema des Zombies':''}${P0.neu?' zum Aufwärmen':' zu Themen, die du schon geschafft hast'}. <b>Schnell und richtig</b> gibt am meisten Schlagkraft:<br>
-   ${T.off?'Ohne Zeitdruck: jede richtige Antwort ⚡⚡.':`bis ${Math.round(T.fast)} s ⚡⚡⚡ · bis ${Math.round(T.ok)} s ⚡⚡ · danach ⚡ (Textaufgaben: 50 % mehr Zeit). Läuft die Zeit ab, gibt es nur keine Schlagkraft.`} Jede richtige Antwort heilt außerdem ein halbes Herz und gibt 10 s Flugzeit. ${foe?`Jeder Fehler macht den ${ZNAME[foe.k]} stärker.`:'Fehler kommen bald noch einmal dran.'}</p>
+  openOv(`<div class="blitz"><p class="eb">⚡ Blitzrunde${P0.neu?' · Grundlagen':' · Wiederholung'}</p><h2>Aufwärmrunde: Schlagkraft aufladen</h2>
+   <p>${BZ.n} kurze Aufgaben${P0.neu?' zum Aufwärmen':' zu Themen, die du schon geschafft hast'}. <b>Schnell und richtig</b> gibt am meisten Schlagkraft:<br>
+   ${T.off?'Ohne Zeitdruck: jede richtige Antwort ⚡⚡.':`bis ${Math.round(T.fast)} s ⚡⚡⚡ · bis ${Math.round(T.ok)} s ⚡⚡ · danach ⚡ (Textaufgaben: 50 % mehr Zeit). Läuft die Zeit ab, gibt es nur keine Schlagkraft.`} Jede richtige Antwort heilt außerdem ein halbes Herz und gibt 10 s Flugzeit. Fehler kommen bald noch einmal dran.</p>
    <div class="row"><button class="btn" id="bzgo" type="button">Los! (Enter)</button></div></div>`,{nolose:true});
   const go=$('#bzgo');go.onclick=bzNext;setTimeout(()=>go.focus(),30)}
 function bzNext(){const it=BZ.items[BZ.i];if(!it)return bzEnd();const T=bzT(it.k);
-  openOv(`<div class="blitz"><p class="eb">${BZ.mode==='wach'?'💤 Aufwachen':'⚡ Blitzrunde · Aufgabe '+(BZ.i+1)+' von '+BZ.n} · ${bzName(it.k)}</p>${BZ.mode==='wach'?'<h2>Die Zombies haben dich erwischt!</h2><p>Du liegst am Startpunkt. Löse diese Wiederholungsaufgabe, dann wachst du auf. Ohne Zeitdruck.</p>':''}
+  openOv(`<div class="blitz"><p class="eb">${BZ.mode==='wach'?'💤 Aufwachen':'⚡ Blitzrunde · Aufgabe '+(BZ.i+1)+' von '+BZ.n} · ${BZ.mode==='wach'?'Kopfrechnen':bzName(it.k)}</p>${BZ.mode==='wach'?'<h2>Die Zombies haben dich erwischt!</h2><p>Du liegst am Startpunkt. Eine kurze Kopfrechenaufgabe, dann wachst du auf. Ohne Zeitdruck.</p>':''}
    <div class="bzdots">${BZ.items.map((_,j)=>`<i class="${j<BZ.i?(BZ.res[j].ch?'ok':'no'):j===BZ.i?'cur':''}">${j<BZ.i?'⚡'.repeat(BZ.res[j].ch)||'✗':''}</i>`).join('')}</div>
    ${T.off?'':'<div class="bzbar"><i id="bzbar"></i></div>'}<div class="bzq">${it.q}</div>
    ${it.mc?`<div class="row bzmc">${it.mc.map((o,j)=>`<button class="btn ghost" type="button" data-j="${j}">${j+1}) ${o}</button>`).join('')}</div>`:`<div class="ansrow"><input class="in wide" id="bzin" inputmode="text" autocomplete="off" aria-label="Antwort"><button class="btn" id="bzok" type="button">OK</button></div>`}
@@ -3559,31 +3574,28 @@ function bzAnswer(v){if(BZ.done)return;BZ.done=true;cancelAnimationFrame(BZ.raf)
   const it=BZ.items[BZ.i],T=bzT(it.k),s=(performance.now()-BZ.t0)/1000;let ok;
   if(v==null)ok=false;else if(it.mc)ok=v===it.a;else{const x=parseNum(v);ok=!isNaN(x)&&Math.abs(x-it.a)<.001}
   const ch=BZ.mode==='wach'?0:ok?(T.off?2:s<=T.fast?3:s<=T.ok?2:1):0;BZ.res.push({ok,ch,s,it,v});kMark(it.k,ok);
-  if(ok){S.kraft=Math.min(bzMax(),bzCh()+ch);flugPlus(10);if(BZ.mode!=='wach')ZB.hp=Math.min(ZB.max,ZB.hp+.5);sOk()}else{sBad();const f=BZ.foe;if(v!=null&&f&&ZB.list.includes(f)&&f.hp<6){f.hp++;f.maxhp=Math.max(f.maxhp,f.hp);BZ.res[BZ.res.length-1].stark=true}}
+  if(ok){S.kraft=Math.min(bzMax(),bzCh()+ch);flugPlus(10);if(BZ.mode!=='wach')ZB.hp=Math.min(ZB.max,ZB.hp+.5);sOk()}else{sBad();}
   S.blitz=S.blitz||{runden:0,richtig:0,schnell:0,aufgaben:0};S.blitz.aufgaben++;if(ok)S.blitz.richtig++;if(ch===3)S.blitz.schnell++;
   const fb=$('#bzfb');fb.className='fb show '+(ok?'ok':'bad');
   const rt=it.mc?it.mc[it.a]:F(it.a);
   fb.innerHTML=ok?(BZ.mode==='wach'?'<b>Richtig!</b> <span>Du bist wieder wach.</span>':`<b>Richtig${T.off?'':' in '+s.toFixed(1).replace('.',',')+' s'}!</b> ${'⚡'.repeat(ch)} <span>${T.off?'':ch===3?'Blitzschnell!':ch===2?'Gut!':'Richtig, aber langsam.'}</span>`)
-    :`<b>${v==null?'Zeit abgelaufen.':'Leider nicht.'}</b> <span>Richtig: <b>${rt}</b>. ${it.sol}${BZ.res[BZ.res.length-1].stark?` <b>Der ${ZNAME[BZ.foe.k]} wird stärker (+1 Lebenspunkt).</b>`:''}${BZ.mode==='wach'?' Versuch es mit einer neuen Aufgabe.':''}</span>`;
+    :`<b>${v==null?'Zeit abgelaufen.':'Leider nicht.'}</b> <span>Richtig: <b>${rt}</b>. ${it.sol}${BZ.mode==='wach'?' Versuch es mit einer neuen Aufgabe.':''}</span>`;
   $('#panel').querySelectorAll('input,[data-j]').forEach(x=>x.disabled=true);
   const row=document.createElement('div');row.className='row';row.innerHTML=`<button class="btn" type="button" id="bzw">${BZ.mode==='wach'?(ok?'Aufwachen (Enter)':'Neue Aufgabe (Enter)'):BZ.i+1<BZ.n?'Weiter (Enter)':'Auswertung (Enter)'}</button>`;fb.after(row);
-  const w=$('#bzw');w.onclick=()=>{if(BZ.mode==='wach'){if(ok){BZ.on=false;save();closeOv(true);toast('Du bist wieder wach. Deine Sachen hast du noch, die Hälfte deiner Schlagkraft auch.')}else{BZ.items=bzPick(1).items;BZ.res=[];BZ.i=0;bzNext()}return}BZ.i++;bzNext()};setTimeout(()=>w.focus(),ok?20:300);zHearts()}
-function bzEnd(){BZ.on=false;S.blitz.runden++;const stark=BZ.res.filter(x=>x.stark).length;const sum=BZ.res.reduce((a,r)=>a+r.ch,0),r=BZ.res.filter(x=>x.ok).length,wrong=BZ.res.filter(x=>!x.ok);save();zHearts();
-  openOv(`<div class="blitz"><p class="eb">⚡ Blitzrunde geschafft</p><h2>${r} von ${BZ.n} richtig · +${sum} ⚡</h2>${stark?`<p>Durch ${stark} Fehler ist der ${ZNAME[BZ.foe.k]} stärker geworden (jetzt ${BZ.foe.hp} Lebenspunkte).</p>`:''}
-   <p>Deine Schlagkraft: <b>${bzCh()} ⚡</b> (höchstens ${bzMax()}). Jeder richtig gerechnete Schlag gegen einen Zombie setzt 1 ⚡ ein und trifft dann doppelt.</p>
+  const w=$('#bzw');w.onclick=()=>{if(BZ.mode==='wach'){if(ok){BZ.on=false;save();closeOv(true);toast('Du bist wieder wach. Deine Sachen hast du noch, die Hälfte deiner Schlagkraft auch.')}else{BZ.items=[zKopf()];BZ.res=[];BZ.i=0;bzNext()}return}BZ.i++;bzNext()};setTimeout(()=>w.focus(),ok?20:300);zHearts()}
+function bzEnd(){BZ.on=false;S.blitz.runden++;const sum=BZ.res.reduce((a,r)=>a+r.ch,0),r=BZ.res.filter(x=>x.ok).length,wrong=BZ.res.filter(x=>!x.ok);save();zHearts();
+  openOv(`<div class="blitz"><p class="eb">⚡ Blitzrunde geschafft</p><h2>${r} von ${BZ.n} richtig · +${sum} ⚡</h2>
+   <p>Deine Schlagkraft: <b>${bzCh()} ⚡</b> (höchstens ${bzMax()}). Mit 1 ⚡ besiegst du einen Zombie schon nach einer Aufgabe statt nach zwei.</p>
    ${wrong.length?`<div class="card"><h3>Das üben wir bald noch einmal</h3>${wrong.map(x=>`<p style="margin:4px 0"><b>${bzName(x.it.k)}:</b> ${strip(x.it.q.replace(/<br>/g,' '))} → <b>${x.it.mc?x.it.mc[x.it.a]:F(x.it.a)}</b></p>`).join('')}<p class="small">Fehler kommen in den nächsten Blitzrunden häufiger dran.</p></div>`:'<p>Alles richtig – stark!</p>'}
    <div class="row"><button class="btn" id="bzend" type="button">In die Welt (Enter)</button>${sum<6?'<button class="btn ghost" id="bzmore" type="button">Noch eine Runde</button>':''}</div></div>`,{nolose:true});
   const e=$('#bzend');e.onclick=()=>closeOv(true);setTimeout(()=>e.focus(),30);const m=$('#bzmore');if(m)m.onclick=()=>{ovOpen=false;openBlitz('mehr')}}
 
-/* Automatisch, wenn ein Zombie nahe kommt und kaum Schlagkraft da ist */
-function bzAuto(){if(BZ.on||ovOpen||!started||CINE||!zOn())return;if(bzCh()>=3)return;if(performance.now()-BZ.last<45000)return;
-  const f=ZB.list.find(m=>Math.hypot(m.x-P.x,m.z-P.z)<11&&Math.abs(m.y-P.y)<4);if(f)openBlitz('zombie',f)}
 (function(){const st=document.createElement('style');st.textContent=`
 .blitz .bzq{font:700 clamp(22px,3.2vw,32px)/1.3 system-ui,sans-serif;margin:14px 0}.blitz .bzt{border-collapse:collapse;margin-top:8px;font-size:22px}.blitz .bzt td,.blitz .bzt th{border:2px solid #333;padding:4px 12px;text-align:center}
 .bzbar{height:12px;background:#0002;border:2px solid #222;border-radius:6px;overflow:hidden}.bzbar i{display:block;height:100%;width:100%;background:#6fcf2e}
 .bzdots{display:flex;gap:6px;margin:8px 0}.bzdots i{min-width:34px;height:28px;border:2px solid #333;border-radius:6px;display:grid;place-items:center;font-style:normal;font-size:13px;background:#0001}.bzdots i.cur{border-color:#4f86ff;background:#4f86ff33}.bzdots i.ok{background:#6fcf2e55}.bzdots i.no{background:#e8573d44}
 #herz .kraft{margin-left:10px;font:700 17px system-ui,sans-serif;color:#ffe066;text-shadow:2px 2px #000;white-space:nowrap}#herz .kraft.leer{color:#ff9a9a}`;document.head.append(st)})();
-addEventListener('keydown',e=>{if(e.code==='KeyB'&&!ovOpen&&started&&!CINE&&zOn()){let f=null,bd=20;ZB.list.forEach(m=>{const d=Math.hypot(m.x-P.x,m.z-P.z);if(d<bd){bd=d;f=m}});openBlitz('taste',f)}});
+addEventListener('keydown',e=>{if(e.code==='KeyB'&&!ovOpen&&started&&!CINE&&zOn())openBlitz('taste',null)});
 
 /* Missionen zählen als gelöste Kompetenzen (für die Wiederholung) */
 const MISK={schmiede:4,bewaesserung:5,fackelweg:13,schatzkarte:12,glashaendler:10,zisterne:11,spiegeltor:14,bergtreppe:10,schluchtbruecke:11,mosaikplatz:13,wachturm:16,pyramidendach:15};
