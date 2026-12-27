@@ -14,11 +14,12 @@ header{flex:0 0 auto;display:flex;align-items:center;gap:8px;background:var(--ba
 header a,header button{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 10px;border:1px solid #35495a;border-radius:8px;background:#1b2e3c;color:var(--text);font:inherit;text-decoration:none;cursor:pointer;white-space:nowrap}
 header a:hover,header button:hover{border-color:var(--accent)}
 header a:focus-visible,header button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
-#sichern.jetzt{border-color:var(--accent);color:var(--accent)}
+#sichern.jetzt,#voll.ruft{border-color:var(--accent);color:var(--accent)}
 #zurueck.beta{background:var(--accent);border-color:var(--accent);color:#1d1503;font-weight:650}
 #zurueck.beta:hover,#zurueck.beta:focus-visible{border-color:var(--text);outline-color:var(--text)}
 #titel{flex:1 1 auto;min-width:0;text-align:center;font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #titel.esc{color:var(--accent)}
+@media (max-width:820px){#voll.ruft{background:var(--accent);color:#1d1503}}
 main{flex:1 1 auto;position:relative;min-height:0}
 iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#0b141b}
 #hinweis{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:24px;color:var(--muted)}
@@ -86,6 +87,7 @@ dialog button:focus-visible,.panne button:focus-visible{outline:2px solid var(--
 document.write('<script src="studio/liste.js?' + Date.now() + '"><\/script>');
 document.write('<script src="studio/stand.js?' + Date.now() + '"><\/script>');
 document.write('<script src="studio/speicher.js?' + Date.now() + '"><\/script>');
+document.write('<script src="studio/vollbild.js?' + Date.now() + '"><\/script>');
 </script>
 <script>
 const angabe = new URLSearchParams(location.search), id = angabe.get('s');
@@ -115,7 +117,7 @@ if (spiel) {
     oeffne(k, nr) { // nr: Figurnummer 1 bis 6, reist nur zu fremden Seiten mit
       const z = ziele.find(s => s.id === k); if (!z) return false;
       if (!z.adresse) location.assign(adresse(z, spiel.id) + (spiel.von && !heim ? '&ab=studio' : ''));
-      else { const u = new URL(z.adresse, location.href); if (/^[1-6]$/.test(nr)) u.searchParams.set('figur', nr); location.assign(u) }
+      else { const u = new URL(z.adresse, location.href); if (/^[1-6]$/.test(nr)) u.searchParams.set('figur', nr); VOLLBILD.zuFactorySim(); location.assign(u) }
       return true;
     },
   };
@@ -151,17 +153,20 @@ function oeffneZiel(f) {
     const start = d.getElementById('ovW'), neu = !!start.dataset.fest;
     if (!raum) { if (neu) return; return s ? w.starte(s) : A.zeigeOrt(ort) }   // Neue kommen erst mit dem Bus an
     if (!s || !A.LERN[s.nr]) return;
+    const lina = d.getElementById('ovWahl'); if (lina) lina.classList.add('hide'); // hat sich beim Laden schon geöffnet
     A.lernStart(s);
+    // Solange der Fachraum offen ist, öffnet das Schulgelände keine Fenster von selbst. Sonst legt sich „Womit willst du anfangen?“ über Gespräch und Heft.
+    w.SEK1_OHNE_CHECK = 1;
     // Beim ersten Besuch wartet die Startkarte „Dein erster Tag“, bis der Fachraum wieder zu ist
-    if (!neu) return;
-    start.classList.add('hide');
+    if (neu) { start.classList.add('hide'); delete start.dataset.fest } // ohne fest gibt das Startbild die Kamera frei, sonst läuft das Gespräch vor dem Flug über die Schule
     // Zuerst läuft das Gespräch als eigener Rahmen (gesRaum), dann öffnet das Heft. Dazwischen ist kurz nichts offen, deshalb dreimal nachsehen.
     let leer = 0;
     const warte = setInterval(() => {
       if (f !== rahmen) return clearInterval(warte);
       if (d.querySelector('.ov:not(.hide)') || [...d.querySelectorAll('iframe.gesRaum')].some(r => r.checkVisibility ? r.checkVisibility({ visibilityProperty: true, opacityProperty: true }) : r.offsetHeight)) return void (leer = 0);
       if (++leer < 3) return;
-      clearInterval(warte); zielFertig = true; lade(); // Die Figur steht jetzt im Gebäude. Der erste Tag beginnt aber draußen am Bus, also einmal frisch laden
+      clearInterval(warte); if (!neu) return void delete w.SEK1_OHNE_CHECK;
+      zielFertig = true; lade(); // Die Figur steht jetzt im Gebäude. Der erste Tag beginnt aber draußen am Bus, also einmal frisch laden
     }, 200);
   } catch (e) { console.warn('Filter: Ziel nicht geöffnet', e) } // dann steht man wie sonst auf dem Schulgelände
 }
@@ -180,6 +185,7 @@ document.addEventListener('visibilitychange', () => { if (rahmen) merke(!documen
 function belausche(f) {
   const w = f.contentWindow, d = f.contentDocument;
   for (const art of ['pointerdown', 'keydown']) w.addEventListener(art, () => { gespielt = true }, true);
+  VOLLBILD.lausche(w);
   // Die Blockwelt fängt die Maus ein. Dann ist kein Knopf erreichbar, also sagt die Leiste, wie man sie befreit.
   d.addEventListener('pointerlockchange', () => { $('titel').classList.toggle('esc', !!d.pointerLockElement); d.pointerLockElement ? $('titel').textContent = 'Raus? Esc-Taste drücken' : zeigeOrt() });
 }
@@ -291,11 +297,13 @@ if (spiel) {
   // ---------- Vollbild: Der Knopf liegt in der Leiste, also außerhalb des Spiels, und bleibt darum auch über Dialogen und Rätselfenstern frei
   const voll = document.getElementById('voll');
   const zeigeVoll = (zeichen, wort) => { voll.hidden = false; voll.firstChild.data = zeichen; voll.querySelector('.lang').textContent = voll.title = wort; voll.setAttribute('aria-label', wort) };
-  if (document.fullscreenEnabled) {
-    const stand = () => document.fullscreenElement ? zeigeVoll('✕', 'Vollbild aus') : zeigeVoll('⛶', 'Vollbild');
+  if (VOLLBILD.geht) {
+    // Aus: Der Knopf nennt sich ausführlich und ist hervorgehoben, damit man ihn auch nach dem Verlassen des Vollbilds ohne Suchen findet (Hannes 27.12.)
+    const stand = () => { const an = VOLLBILD.an(); an ? zeigeVoll('✕', 'Vollbild aus') : zeigeVoll('⛶', 'Vollbild'); voll.classList.toggle('ruft', !an) };
     voll.onmousedown = e => e.preventDefault(); // Die Tastatur bleibt beim Spiel, sonst schaltet die Leertaste das Vollbild wieder aus
-    voll.onclick = () => { const p = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); if (p) p.catch(() => { }) };
+    voll.onclick = VOLLBILD.schalten;
     document.addEventListener('fullscreenchange', stand); stand();
+    VOLLBILD.lausche(window); VOLLBILD.angebot($('titel'), () => { if (rahmen) rahmen.contentWindow.focus() });
   } else if (window !== window.top) { // Als kleines Bild in einer anderen Seite, die kein Vollbild erlaubt (Lernplattform): eigener Tab
     zeigeVoll('↗', 'Groß öffnen'); voll.onclick = () => window.open(location.href, '_blank', 'noopener');
   }
