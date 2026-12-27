@@ -71,6 +71,7 @@ const ERSETZEN = [
 // [Spiel]: Prüfsumme der herausgelösten Fassung, auf der die neuere beruht. Ändert sie sich, muss jemand entscheiden:
 // Steckt der neue Stand jetzt im Hauptspiel, die Zeile löschen. Sonst die neuere Fassung auf die neue Vorlage übertragen und die Prüfsumme anpassen.
 const VORAUS = {
+  formel: 'b0beb12599113b5a', // K24: Start-Tafel neben der Streckenwahl, im Hauptspiel ab 2.16
 };
 
 // Seit dem 22.12.2026 nicht mehr im Studio. Im Hauptspiel können sie noch stecken, eine eigene Seite bekommen sie nicht.

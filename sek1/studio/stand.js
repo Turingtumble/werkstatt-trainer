@@ -1,9 +1,9 @@
 // Erzeugt von bauen.mjs, nicht von Hand ändern
 window.STAND = {
- "studio/formel.html": "b0beb12599",
+ "studio/formel.html": "9ddc68ed43",
  "studio/block.html": "feca2f0111",
  "mondsprung.html": "f9ab3d583a",
- "querpass.html": "30e05a0402",
+ "querpass.html": "4f7d906a3d",
  "nachtschicht.html": "be13a8c455",
  "studio/wuerfel.html": "1d272880dc",
  "studio/schach.html": "a3e59ddab6",

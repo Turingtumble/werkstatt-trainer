@@ -176,8 +176,25 @@ function belausche(f) {
   const w = f.contentWindow, d = f.contentDocument;
   for (const art of ['pointerdown', 'keydown']) w.addEventListener(art, () => { gespielt = true }, true);
   // Die Blockwelt fängt die Maus ein. Dann ist kein Knopf erreichbar, also sagt die Leiste, wie man sie befreit.
-  d.addEventListener('pointerlockchange', () => { $('titel').textContent = d.pointerLockElement ? 'Raus? Esc-Taste drücken' : spiel.name; $('titel').classList.toggle('esc', !!d.pointerLockElement) });
+  d.addEventListener('pointerlockchange', () => { $('titel').classList.toggle('esc', !!d.pointerLockElement); d.pointerLockElement ? $('titel').textContent = 'Raus? Esc-Taste drücken' : zeigeOrt() });
 }
+// ---------- Kopfzeile: Sie nennt, wo man gerade ist (Hannes 27.12.). Im Schulgelände stecken viele Spiele; dort stand bisher überall „Schulgelände in 3D“.
+function wo() {
+  const name = spiel.kopf || spiel.name;
+  try {
+    const w = rahmen.contentWindow, d = rahmen.contentDocument, da = e => !!e && e.getBoundingClientRect().height > 0 && w.getComputedStyle(e).visibility !== 'hidden';
+    // Ein Spiel oder Gespräch im Spiel füllt das Bild: der Titel seines Fensters
+    const innen = [...d.querySelectorAll('iframe[title]')].find(f => da(f) && f.offsetHeight > w.innerHeight * .6); if (innen) return innen.title;
+    if (spiel.id === 'schule') {
+      const E = w.SCHULE.E(); if (da(d.getElementById('ovE')) && E && E.s) return E.s.name; // Übung im Fachraum: das Thema
+      if (w.SCHULE.frei.innen()) return d.querySelector('#frIn span').firstChild.data.replace(/^[^\p{L}]+/u, '') || name; // Schild „N-Gebäude · Erdgeschoss“
+    }
+  } catch (e) { }
+  return name;
+}
+let ruhe = 0; // bis dahin steht eine andere Meldung in der Kopfzeile
+function zeigeOrt() { if (!rahmen || $('titel').classList.contains('esc') || Date.now() < ruhe) return; const t = wo(); if ($('titel').textContent !== t) $('titel').textContent = t }
+setInterval(zeigeOrt, 500);
 
 // ---------- Handy drehen: iPhone-Browser außer Safari melden dem Spiel beim Drehen noch die alte Größe und danach nichts mehr (WebKit-Fehler 267545).
 // Das Bild blieb dann hochkant und wurde in die Breite gezogen. Darum sagen wir dem Spiel nach dem Drehen noch viermal Bescheid. Gilt für alle Spiele, am PC nie.
@@ -238,10 +255,10 @@ $('sichern').onclick = () => SEK1_SPEICHER.oeffne();
 const zeigeSichern = () => { const j = SEK1_SPEICHER.faellig(); $('sichern').className = j ? 'jetzt' : ''; $('sichern').querySelector('.lang').textContent = j ? 'Jetzt sichern?' : 'Spielstand' };
 zeigeSichern(); setInterval(zeigeSichern, 60000);
 const GESPEICHERT = 'Eine laufende Runde endet. Was schon gespeichert ist, bleibt auf diesem Gerät.';
-const zeigeTutoren = () => { if (!spiel) return; $('titel').textContent = '✓ KI-Tutoren bereit'; setTimeout(() => { if (!$('titel').classList.contains('esc')) $('titel').textContent = spiel.name }, 6000) };
+const zeigeTutoren = () => { if (!spiel) return; $('titel').textContent = '✓ KI-Tutoren bereit'; ruhe = Date.now() + 6000 };
 if (spiel) {
   document.title = spiel.name + ' · Schichtwechsel';
-  document.getElementById('titel').textContent = spiel.name;
+  document.getElementById('titel').textContent = spiel.kopf || spiel.name;
   if (window.SEK1_TUTOREN) zeigeTutoren();
   try { localStorage.removeItem('sek1-studio') } catch (e) { } // frühere Marke „angespielt“
   $('zurueck').href = heimweg; if (heim) $('zurueck').textContent = '← ' + heim.ruck;
