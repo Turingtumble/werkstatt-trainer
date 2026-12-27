@@ -2208,7 +2208,7 @@ const HE=(()=>{const START='2026-12-01';let tag='',v=null,s=null,rest=0,sel=null
  $('#heTipp').onclick=()=>{if(zu||fertig)return;if(falsch)neu();const g=rest?SR.mattzuege(s,rest)[0]:null;if(!g)return;const u=SR.zieh(s,g),sch=SR.imSchach(s);SR.zurueck(s,g,u);const n=NAME[' pnbrqk'[Math.abs(s.b[g.v])]];
   const T=[sch?'Such nach einem Schachgebot.':'Der richtige Zug gibt noch gar kein Schach. Er nimmt dem König Felder weg.',n==='Dame'?'Es zieht die Dame.':'Es zieht der '+n+'.',n==='König'?'Der König selbst macht den Weg frei.':'Es ist die Figur auf '+SR.name(g.v)+'.'];sag('Tipp '+(tippNr+1)+' von 3: '+T[tippNr]);if(tippNr<2)tippNr++;};
  $('#heNeu').onclick=()=>neu();
- $('#heTeil').onclick=async()=>{const n=akte().n,t='Schichtwechsel: Schach, Stellung vom '+TAG.kurz(tag)+'\nMatt in '+v.n+', '+(n===1?'gleich im ersten Versuch gelöst.':'im '+n+'. Versuch gelöst.')+'\n'+TAG.link('schach',tag),r=await TAG.teile(t);
+ $('#heTeil').onclick=async()=>{const n=akte().n,t='HönneLab: Schach, Stellung vom '+TAG.kurz(tag)+'\nMatt in '+v.n+', '+(n===1?'gleich im ersten Versuch gelöst.':'im '+n+'. Versuch gelöst.')+'\n'+TAG.link('schach',tag),r=await TAG.teile(t);
   if(r==='kopiert')sag('Kopiert. Jetzt einfach irgendwo einfügen.','ok');else if(r==='nein'){const f=$('#heText');f.value=t;f.hidden=false;f.focus();f.select();}};
  $('#heWechsel').onclick=()=>{$('#heWechsel').hidden=true;lade(TAG.heute());};
  TAG.beiWechsel(d=>{if(tag!==d)$('#heWechsel').hidden=false;kopf();tiles();});
