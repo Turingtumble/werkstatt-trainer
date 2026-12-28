@@ -1,6 +1,6 @@
 // Erzeugt von bauen.mjs, nicht von Hand ändern
 window.STAND = {
- "studio/formel.html": "c36e04fa2f",
+ "studio/formel.html": "cbd9dd63cc",
  "studio/block.html": "922944390b",
  "mondsprung.html": "f9ab3d583a",
  "querpass.html": "4f7d906a3d",
