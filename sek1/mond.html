@@ -95,6 +95,16 @@ body.finger #tun{bottom:calc(66px + env(safe-area-inset-bottom));max-width:44vw}
 #sprung iframe{width:100%;height:100%;border:0;display:block}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 .offen{margin:0 0 12px;padding-left:20px;line-height:1.45}.offen li::marker{color:var(--gold)}
+
+/* ================= Sparsames Menü beim Laufen (Baustein 1.0, 28.12.2026), nur PC. Plätze, Wörter und Tasten wie im Schulgelände ================= */
+body.spar #links #bMenu{pointer-events:auto;display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 10px;border:0;border-radius:9px;background:rgba(23,32,45,.88);color:#fff;font:650 13.5px/1 Inter,sans-serif;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.25);cursor:pointer}
+body.spar #links #bMenu:hover{background:#26344a}body.spar #bMenu svg{width:17px;height:17px}body.spar #bMenu kbd,#tK kbd{background:#f2b705;color:#17202d;border-radius:4px;padding:2px 6px;font:700 11.5px/1.2 Inter,sans-serif;margin-left:2px}
+body.spar.sp-rat #links #bMenu{background:#fff1c9;color:#17202d}
+body.spar #links{flex-direction:row;gap:8px}body.spar #teile{gap:5px}body.spar .teil{width:36px;height:36px;border-radius:9px;border-width:1.5px}body.spar .teil svg{width:22px;height:22px}
+body.spar #globus,body.spar #bTon,body.spar #bFrag{display:none}
+body.spar #hud:has(#funk.an) #bFrag:not(.weg){display:block;position:fixed;left:min(calc(50% + 326px),calc(100% - 88px));bottom:26px;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--gold);background:var(--panel);font-weight:700;font-size:15px}
+@media(max-width:760px){body.spar #hud:has(#funk.an) #bFrag:not(.weg){bottom:92px}}
+body.spar #rechts .ausgang{min-height:36px;border-width:1px;border-radius:9px;font-size:13.5px}
 </style>
 </head>
 <body>
@@ -164,9 +174,9 @@ function MAUSBLICK(o) {
     // Beim Freigeben setzt der Browser den Zeiger an die alte Stelle zurück. Ruckelt das Bild gerade, kommt das noch als große Bewegung an: zurücknehmen.
     if (!jz && jetzt() - letzt[2] < 250 && Math.max(Math.abs(letzt[0]), Math.abs(letzt[1])) > 30) o.dreh(-letzt[0] * TEMPO_X, -letzt[1] * TEMPO_Y); letzt[2] = -1e9;
     if (jz) { war = true; fehl = 0; fing = zuletzt = jetzt(); if (!lenkt()) return loesen(); if (W.n < 3 && !gesagt) { gesagt = true; W.n++; merke(); sag('Die Maus lenkt jetzt deinen Blick. Esc oder Rechtsklick gibt den Zeiger frei.') } }
-    else if (selbst) { selbst = false; wunsch = lenkt() } else { wunsch = false; frei0 = jetzt(); if (W.n < 4 && lenkt()) { if (W.n === 3) W.n++; merke(); sag('Zeiger frei. Ein Klick ins Bild, und die Maus lenkt wieder.') } } ui() }, true);
+    else if (selbst) { selbst = false; wunsch = lenkt() } else { wunsch = false; frei0 = jetzt(); if (o.los && document.hasFocus()) o.los(); else if (W.n < 4 && lenkt()) { if (W.n === 3) W.n++; merke(); sag('Zeiger frei. Ein Klick ins Bild, und die Maus lenkt wieder.') } } ui() }, true);
   // Gefangene Maus: Bewegung lenkt, Klick handelt, Rechtsklick gibt frei. Alle anderen Lauscher bekommen davon nichts, sonst träfen sie die Stelle, an der der Zeiger verschwand.
-  function gefangen(e) { if (!an() || (e.pointerType && e.pointerType !== 'mouse')) { if (e.type === 'contextmenu' && jetzt() < stumm) e.preventDefault(); return } e.stopImmediatePropagation(); if (e.type !== 'pointerdown' && e.type !== 'pointerup' && e.type !== 'pointermove') e.preventDefault();
+  function gefangen(e) { if (!e.isTrusted) return; if (!an() || (e.pointerType && e.pointerType !== 'mouse')) { if (e.type === 'contextmenu' && jetzt() < stumm) e.preventDefault(); return } e.stopImmediatePropagation(); if (e.type !== 'pointerdown' && e.type !== 'pointerup' && e.type !== 'pointermove') e.preventDefault();
     if (e.type === 'mousemove') { const x = e.movementX || 0, y = e.movementY || 0, g = Math.max(Math.abs(x), Math.abs(y)), ms = Math.max(1, e.timeStamp - zuletzt); if (g) zuletzt = e.timeStamp;
       if (g > 150 && g / ms > 15) return;                                   // so schnell ist keine Hand: Chrome meldet unter Windows ab und zu einen einzelnen Riesensprung. Nach einem langen Bild ist ein großer Weg dagegen echt
       if (!g || raus || !o.darf()) return; bewegt = jetzt(); letzt = [x, y, bewegt]; o.dreh(x * TEMPO_X, y * TEMPO_Y) }
@@ -181,6 +191,7 @@ function MAUSBLICK(o) {
     if (wunsch) { if (t - seit > 90 && t > sperre) fang() } else if (t - seit > 2500) { hin = 1; sag('Klick ins Bild, dann lenkt die Maus deinen Blick.') } })();
   return { get an() { return an() }, get lenkt() { return lenkt() }, get da() { return da && geht }, frisch: ms => an() && jetzt() - bewegt < (ms || 700),
     um() { W.a = W.a === 'ziehen' ? 'lenkt' : 'ziehen'; merke(); wunsch = W.a === 'lenkt'; if (wunsch) war = true; else loesen(); ui(); return W.a },
+    will() { if (lenkt()) wunsch = war = true },
     // Für die Zeile mit den Tasten und den Umschalter im Menü
     zeile: () => lenkt() ? (an() ? 'Umsehen: Maus (Esc: Zeiger frei)' : 'Umsehen: ins Bild klicken') : 'Umsehen: Maus ziehen', wahl: () => lenkt() ? 'Umsehen: Maus lenkt' : 'Umsehen: Maus ziehen' } }
 /* Gestrandet auf dem Mond – Kern: Helfer, Spielstand, Eingabe */
@@ -1306,10 +1317,10 @@ function funkLauf(dt){funkT-=dt;if(funkT<=0){const t=schlange.shift();if(t){$('f
 let gefT=0;function gross(a,b){$('gefunden').innerHTML=a+(b?`<small>${b}</small>`:'');$('gefunden').classList.add('an');gefT=3.4}
 
 // ---------- Tafel ----------
-function tafel(titel,html,knoepfe){phase('tafel');$('tafel').firstElementChild.classList.toggle('weit',titel==='Mondkarte');$('tT').textContent=titel;$('tI').innerHTML=html;$('tK').innerHTML='';knoepfe.forEach(([t,f],i)=>{const b=document.createElement('button');b.className='kn'+(i?' b':'');b.textContent=t;b.onclick=()=>{ton.start();zeig('tafel',false);f()};$('tK').append(b)});zeig('tafel',true);$('tK').firstChild.focus({preventScroll:true})}
+function tafel(titel,html,knoepfe){phase('tafel');$('tafel').firstElementChild.classList.toggle('weit',titel==='Mondkarte');$('tT').textContent=titel;$('tI').innerHTML=html;$('tK').innerHTML='';knoepfe.forEach(([t,f],i)=>{const b=document.createElement('button');b.className='kn'+(i?' b':'');b.textContent=t;if(/ <kbd>[A-Z]<\/kbd>$/.test(t))b.innerHTML=t;b.onclick=()=>{ton.start();zeig('tafel',false);f()};$('tK').append(b)});zeig('tafel',true);$('tK').firstChild.focus({preventScroll:true})}
 const uhr=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
 const STEUER=()=>FINGER?'<p>Links am Kreis laufen, rechts springen. Mit dem Finger über das Bild wischen, um dich umzusehen.</p>':'<p><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> oder Pfeiltasten: laufen<br><kbd>Leertaste</kbd>: springen<br><kbd>E</kbd>: Aktion<br>'+(MAUS.lenkt?'Maus: umsehen, erst ins Bild klicken, Esc gibt den Zeiger frei':'Maus gedrückt halten und ziehen: umsehen')+'</p>';
-function pause(){sichern();tafel('Pause',STEUER()+'<p>Oben links siehst du, welche Teile noch fehlen. Keine Idee, wohin? Oben rechts gibt es Tipps, und auf dem Mondglobus kannst du jeden Ort antippen.</p>'+(WELT.LOHN.doppel?'<p>In der Luft noch einmal springen: Doppelsprung.</p>':'')+(FINGER?'<p>Kein Ton? Schalte ihn oben rechts einmal aus und wieder an.</p>':''),[['Weiter',()=>phase('spiel')],...(MAUS.da?[[MAUS.wahl(),()=>{MAUS.um();pause()}]]:[]),['Zurück zur Schule',verlassen],['Von vorn beginnen',()=>tafel('Wirklich von vorn?','<p>Deine gefundenen Teile und die Zeit werden gelöscht.'+(STATION.stand?' Deine Station bleibt stehen.':'')+'</p>',[['Nein, weiterspielen',()=>phase('spiel')],['Ja, neu landen',neu]])]])}
+function pause(){sichern();SPARSAM.ruhig();tafel(FINGER?'Pause':'Menü',STEUER()+(FINGER?'<p>Oben links siehst du, welche Teile noch fehlen. Keine Idee, wohin? Oben rechts gibt es Tipps, und auf dem Mondglobus kannst du jeden Ort antippen.</p>':'<p>Oben links siehst du, welche Teile noch fehlen. Keine Idee, wohin? Nimm einen Tipp oder klick auf der Mondkarte einen Ort an.</p>')+(WELT.LOHN.doppel?'<p>In der Luft noch einmal springen: Doppelsprung.</p>':'')+(FINGER?'<p>Kein Ton? Schalte ihn oben rechts einmal aus und wieder an.</p>':''),[['Weiter',()=>phase('spiel')],...SPARSAM.knoepfe(),...(MAUS.da?[[MAUS.wahl(),()=>{MAUS.um();pause()}]]:[]),['Zurück zur Schule',verlassen],['Von vorn beginnen',()=>tafel('Wirklich von vorn?','<p>Deine gefundenen Teile und die Zeit werden gelöscht.'+(STATION.stand?' Deine Station bleibt stehen.':'')+'</p>',[['Nein, weiterspielen',()=>phase('spiel')],['Ja, neu landen',neu]])]])}
 // ---------- Ausgang: geht immer, auch ohne die drei Teile ----------
 // In der Studio-Spielseite steht der Rückweg schon in deren Leiste (#zurueck), dann entfällt der eigene Knopf.
 const STUDIO=(()=>{try{return parent!==self&&parent.document.getElementById('zurueck')}catch(e){return null}})();
@@ -1333,7 +1344,7 @@ let aktion=null;function tunText(t,f){aktion=f||null;zeig('tun',!!t);if(t){const
 function tun(){if(aktion){const f=aktion;f()}}
 $('tun').onclick=()=>{ton.start();tun()};
 // Maus lenkt den Blick (27.12.2026)
-const MAUS=MAUSBLICK({bild:$('gl'),hud:'#hud,#touch',darf:()=>spielt()&&!FINGER,dreh:(x,y)=>{BLICK.dy-=x;BLICK.neig=clamp(BLICK.neig-y*.8,-.35,1)},tu:()=>{ton.start();tun()},sag:t=>funk(t)});
+const MAUS=MAUSBLICK({bild:$('gl'),hud:'#hud,#touch',darf:()=>spielt()&&!FINGER,dreh:(x,y)=>{BLICK.dy-=x;BLICK.neig=clamp(BLICK.neig-y*.8,-.35,1)},tu:()=>{ton.start();tun()},los:()=>SPARSAM.los(),sag:t=>funk(t)});
 
 // ---------- Entfernungen ----------
 const dZu=d=>WELT.P.p.angleTo(d)*WELT.R;
@@ -1346,7 +1357,18 @@ const TIPP={flosse:'Stell dich an die Rakete und lauf auf die Erde zu, bis hinte
  duese:'Stell dich an die Rakete, schau zur Erde und lauf nach links, bis ein großer Krater violett schimmert.'};
 function fragen(){const n=naechstes();if(!n){WELT.ziel=WELT.dRakete;funk('Du hast alles. Die Goldspur führt dich zurück zur Rakete.',true);return}
   if(HINW.k===n.k&&HINW.stufe>=1){HINW.stufe=2;WELT.ziel=zielOrt(n.k);funk('Folge der Goldspur auf dem Boden.',true)}else{HINW.k=n.k;HINW.stufe=1;funk(TIPP[n.k]+' Noch ein Tipp zeigt dir den Weg.',true)}HINW.t=0}
-$('bFrag').onclick=e=>{e.currentTarget.blur();fragen()};$('bTon').onclick=e=>{e.currentTarget.blur();tonAn(!TON)};$('bMenu').onclick=pause;
+$('bFrag').onclick=e=>{e.currentTarget.blur();fragen()};$('bTon').onclick=e=>{e.currentTarget.blur();tonAn(!TON)};$('bMenu').onclick=()=>pause();
+// ================= Sparsames Menü beim Laufen (Baustein 1.0, 28.12.2026) =================
+// Nur PC: Beim Laufen stehen da „Menü“ [Tab] und die drei Raketenteile, klein. Mondkarte [M], Tipp [T] und Ton liegen im Menü. #bMenu bleibt derselbe Knopf, die Leiste der Schülerseite erkennt daran, ob gespielt wird.
+const SPARSAM=(()=>{const B=document.body.classList,M=$('bMenu'),R=$('rechts'),wort=M.textContent;let frei=-1e9,rat=0,war=null;
+  function takt(){const a=!FINGER;if(a!==war){war=a;B.toggle('spar',a);if(a){$('links').prepend(M);R.append($('bHeim'));M.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span id="spM">Menü</span><kbd>Tab</kbd>'}else{R.append(M);$('links').prepend($('bHeim'));M.textContent=wort}}
+    if(!a)return;const r=performance.now()<rat,t=r?'Tipp im Menü':'Menü';B.toggle('sp-rat',r);if($('spM').textContent!==t)$('spM').textContent=t}
+  addEventListener('keydown',e=>{if(FINGER||e.ctrlKey||e.metaKey||e.altKey||FILM)return;if(e.code==='Escape'&&performance.now()-frei<350){e.preventDefault();e.stopImmediatePropagation();return}
+    const auf=PHASE==='tafel'?$('tT').textContent:'';if(e.code==='Tab'&&(spielt()||auf==='Menü')){e.preventDefault();e.stopImmediatePropagation();if(e.repeat)return;if(auf){$('tK').firstChild.click();MAUS.will()}else pause()}
+    else if(e.code==='KeyM'&&!e.repeat){if(spielt())KARTE.auf();else if(auf==='Mondkarte'){$('tK').firstChild.click();MAUS.will()}}else if(e.code==='KeyT'&&!e.repeat&&spielt()&&!S.fertig)fragen()},true);
+  setInterval(takt,150);takt();
+  return{los(){if(FINGER||!spielt())return;frei=performance.now();pause()},rat(){rat=performance.now()+90000},ruhig(){rat=0},
+    knoepfe:()=>FINGER?[]:[['Mondkarte <kbd>M</kbd>',()=>KARTE.auf()],...(S.fertig?[]:[['Tipp <kbd>T</kbd>',()=>{phase('spiel');fragen()}]]),['Ton: '+(TON?'an':'aus'),()=>{tonAn(!TON);pause()}]]}})();
 
 // ---------- Fund ----------
 const REST=['Alles da','Noch eins','Noch zwei','Noch drei'];
@@ -1411,7 +1433,7 @@ function filmEnde(){if(!FILM)return;const r=FILM.res;FILM=null;$('text').innerHT
 $('weiter').onclick=()=>{filmEnde();SPERRE=performance.now()+500};
 // Doppelklick auf „Überspringen“ soll nicht gleich den Knopf darunter treffen
 let SPERRE=0;addEventListener('click',e=>{if(e.isTrusted&&performance.now()<SPERRE){e.stopPropagation();e.preventDefault()}},true);
-addEventListener('keydown',e=>{if(e.code==='Escape'&&!e.repeat&&PHASE==='tafel'&&$('tT').textContent==='Pause'){e.stopImmediatePropagation();$('tK').firstChild.click()}},true);
+addEventListener('keydown',e=>{if(e.code==='Escape'&&!e.repeat&&PHASE==='tafel'&&/^(Pause|Menü)$/.test($('tT').textContent)){e.stopImmediatePropagation();$('tK').firstChild.click()}},true);
 const kam=(p,t,u)=>{camera.position.copy(p);camera.up.copy(u);camera.lookAt(t)};
 const dR=WELT.dRakete,hR=WELT.hoehe(dR),amBoden=dR.clone().multiplyScalar(hR);
 // Totale: der ganze Mond, die Erde dahinter
@@ -1433,7 +1455,7 @@ function landung(){for(const k in GESAGT)delete GESAGT[k];WELT.start();WELT.held
    {dauer:3.4,text:['','Drei Teile sind abgerissen. Ohne die kommt dein Android nicht nach Hause.'],start(){WELT.figur.visible=true;truemmer(9);WELT.flamme(0);WELT.raketeHoch(0)},
      lauf(k){WELT.kamNeu();WELT.kamera(1);const p=camera.position.clone(),q=camera.quaternion.clone(),e=sm(k);kam(bodenP,amBoden.clone().addScaledVector(dR,3.4),dR);const a=camera.quaternion.clone();camera.position.lerpVectors(bodenP,p,e);const l=camera.position.length(),mind=WELT.hoehe(camera.position.clone().normalize())+1.2;if(l<mind)camera.position.setLength(mind);camera.quaternion.slerpQuaternions(a,q,e)}}
   ]).then(()=>{WELT.figur.visible=true;truemmer(9);WELT.flamme(0);WELT.raketeHoch(0);S.gelandet=1;sichern();standZeigen();WELT.start();phase('spiel');
-    funk('Such die drei Teile. Der Globus oben rechts zeigt, wo es etwas zu entdecken gibt.',true)})}
+    funk('Such die drei Teile. '+(FINGER?'Der Globus oben rechts':'Die Mondkarte im Menü')+' zeigt, wo es etwas zu entdecken gibt.',true)})}
 
 // ---------- Einbauen und Heimflug ----------
 function einbauen(){phase('sprung');WELT.ziel=null;const P=WELT.P;P.p.copy(WELT.zurSonne);P.f.copy(WELT.tangente(P.p,dR));P.c.copy(P.f);P.y=WELT.hoehe(P.p);P.spd=0;const da={};
@@ -1476,7 +1498,7 @@ function tick(dt){
     if(spielt()){S.zeit+=S.fertig?0:dt;sichT+=dt;if(sichT>10){sichT=0;merkeOrt();sichern()}
       for(let r=dt;r>1e-6;r-=1/90)WELT.schritt(Math.min(r,1/90));
       {const w=STATION.wurf();if(w){WELT.P.vy=Math.sqrt(2*6.6*w);WELT.P.boden=false;WELT.P.zwei=false;ton.feder();WELT.wirbel(WELT.P.p.clone().multiplyScalar(WELT.P.y+.1),10,2)}}
-      orte();KARTE.finden();KARTE.klein(dt);funkLauf(dt);HINW.t+=dt;if(HINW.t>100&&!HINW.stufe&&naechstes()){HINW.t=0;funk('Keine Idee, wohin? Oben rechts gibt es einen Tipp.')}
+      orte();KARTE.finden();KARTE.klein(dt);funkLauf(dt);HINW.t+=dt;if(HINW.t>100&&!HINW.stufe&&naechstes()){HINW.t=0;funk(FINGER?'Keine Idee, wohin? Oben rechts gibt es einen Tipp.':'Keine Idee, wohin? Unter „Tipp“ steht etwas für dich.');SPARSAM.rat()}
       for(const k of['flosse','rechner']){const f=WELT.FUND[k];if(!S.teile[k]&&dZu(f.d)<1.9&&Math.abs(WELT.P.y+1-f.y)<2.2)gefunden(k)}
       const n=dZu(dR),kr=dZu(WELT.ORT.krater);
       if(kr<4.6)tunText('In den Krater springen',kraterWahl);
