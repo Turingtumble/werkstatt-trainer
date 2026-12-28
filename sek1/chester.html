@@ -246,6 +246,43 @@ body.touch #bTipp{left:min(calc(50% + 292px),calc(100% - 200px));bottom:16px}
 @media (max-height:340px) and (min-width:600px){.turm{grid-template-columns:minmax(0,1fr) auto!important}.kofferm .klein,.turm .klein{font-size:13px;line-height:1.35}.turm .msg p{font-size:14px;line-height:1.35}.kfrage{font-size:15px}}
 @media (max-width:380px){#ovc .kopfz{gap:6px}#ovc .kopfz .rechts{gap:5px}#ovc .kopfz .link{font-size:13.5px}#ovc .kopfz .re-knopf{min-width:36px}}
 @media (max-height:340px) and (min-width:600px){.raeder button{height:28px!important}}
+
+/* ================= Sparsames Menü beim Laufen (Baustein 1.0, 28.12.2026), nur PC. Plätze, Wörter und Tasten wie im Schulgelände (sek1-menue-links) ================= */
+#spZeile,.sp-auf,.sp-reihe,#ziel .kurz{display:none}
+body.spar #hud{--sp:calc(12px + env(safe-area-inset-top));--sl:calc(12px + env(safe-area-inset-left))}
+body.spar #mini,body.spar #knoepfe button:not(#bMenu),body.spar #links button:not(#messen.an){display:none}
+body.spar #knoepfe{left:var(--sl);right:auto;top:var(--sp);width:auto;display:block}
+body.spar #knoepfe #bMenu{position:relative;display:inline-flex;align-items:center;gap:8px;height:36px;min-height:36px;width:auto;padding:0 10px;border:0;border-radius:9px;background:rgba(23,32,45,.88);color:#fff;font:650 13.5px/1 Inter,sans-serif;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.25);cursor:pointer}
+body.spar #knoepfe #bMenu:hover,body.spar #spZeile:hover{background:#26344a}body.spar #bMenu svg{width:17px;height:17px}
+body.spar kbd.spk,.sp-reihe kbd,#ovc .sp-zu kbd{background:#f2b705;color:#17202d;border-radius:4px;padding:2px 6px;font:700 11.5px/1.2 Inter,sans-serif}
+body.spar #bMenu #neuM{display:none!important}body.spar.sp-neu #knoepfe #bMenu::after{content:'';position:absolute;right:-4px;top:-4px;width:12px;height:12px;border-radius:50%;background:#ffc94d;border:2px solid #17202d}
+body.spar.sp-rat #knoepfe #bMenu{background:#fff1c9;color:#17202d}
+body.spar #spZeile{position:absolute;left:calc(var(--sl) + var(--mb,120px) + 8px);top:var(--sp);display:flex;align-items:center;gap:7px;min-height:36px;box-sizing:border-box;padding:3px 11px;max-width:min(400px,calc(100vw - var(--mb,120px) - 40px));border-radius:9px;background:rgba(23,32,45,.88);color:#fff;font:650 14px/1.3 Inter,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.25);pointer-events:auto;cursor:pointer}
+body.spar #spZeile.leer{display:none}body.spar #spZeile.sp-voll{align-items:flex-start;padding:8px 13px;max-width:min(460px,calc(100vw - var(--mb,120px) - 40px))}
+body.spar #spZeile svg{width:17px;height:17px;flex:none;color:#ffc93d;transition:transform .15s linear}body.spar #spWeg{flex:none;color:#d3dde8;font-weight:500;white-space:nowrap}body.spar #spWeg:empty,body.spar #spZeile svg.aus{display:none}
+body.spar #spZeile #ziel{position:static!important;transform:none;display:block;min-width:0;max-width:none;min-height:0;padding:0;background:none;text-align:left;font:inherit;border-radius:4px;box-shadow:none;animation-iteration-count:2}
+body.spar #spZeile:not(.sp-voll) #ziel{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.spar #spZeile:not(.sp-voll) #ziel .kurz{display:inline}body.spar #spZeile:not(.sp-voll) #ziel .kurz~.lang,body.spar #spZeile:not(.sp-voll) #ziel .tasche,body.spar #spZeile:not(.sp-voll) #ziel .mz{display:none}
+body.spar #spZeile .tasche{justify-content:flex-start}
+body.spar #links{left:var(--sl);top:calc(var(--sp) + 44px)}body.spar #links #messen.an{min-height:36px;padding:0 12px;font-size:14px}
+/* Der Tipp steht neben der Sprechblase und kommt mit ihr */
+body.spar #bTipp{display:none;position:absolute;pointer-events:auto;left:min(calc(50% + 326px),calc(100% - 88px));right:auto;top:auto;bottom:26px;background:rgba(8,11,30,.78);border:1px solid #ffc94d;color:#ffe2a0;border-radius:10px;padding:10px 16px;font-weight:700;font-size:15px}
+body.spar #hud:has(#rede.on) #bTipp,body.spar #bTipp.leucht{display:block}
+@media(max-width:760px){body.spar #bTipp{bottom:62px}}
+body.spar #tasten{transition:opacity .5s}body.spar.sp-leise #tasten,body.spar.sp-leise #tastenM{opacity:0}
+/* Aufgeklappt: das Pausenfenster, links oben am Menü-Knopf */
+#ov.sp-ov{align-items:flex-start;justify-content:flex-start;background:rgba(5,6,15,.28);padding:12px}
+#ov.sp-ov #ovc{max-width:640px;max-height:calc(100dvh - 24px);border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.35)}
+#ov.sp-ov #ovc header{padding:8px 12px 8px 16px}#ov.sp-ov #ovc main{padding:12px 16px}#ov.sp-ov #ovc footer{padding:9px 16px;justify-content:flex-start}
+#ov.sp-ov .sp-zu{display:inline-flex;align-items:center;gap:8px}
+#ov.sp-ov .sp-auf{display:block;background:#fff3cf;border-left:5px solid #d99a00;border-radius:8px;padding:8px 12px;margin:0 0 10px;font-weight:700;line-height:1.35}
+#ov.sp-ov .sp-auf .kurz,#ov.sp-ov .sp-auf .mz{display:none}#ov.sp-ov .sp-auf .tasche{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:6px;margin-top:6px}#ov.sp-ov .sp-auf .tasche i{color:#5b4a30;border-color:#b9a67f}#ov.sp-ov .sp-auf .tasche i.da{background:#e2f3e6;color:#14602f;border-color:#1c7c3e}
+#ov.sp-ov .sp-reihe{display:grid;grid-template-columns:repeat(auto-fit,minmax(108px,1fr));gap:8px;margin:0 0 12px}
+#ov.sp-ov .sp-reihe button{position:relative;display:flex;flex-direction:column;align-items:center;gap:5px;padding:9px 6px 8px;border:0;border-radius:9px;background:#17202d;color:#fff;font:650 13.5px/1.2 Inter,sans-serif;cursor:pointer}
+#ov.sp-ov .sp-reihe button:hover{background:#26344a}#ov.sp-ov .sp-reihe svg{width:21px;height:21px;flex:none}#ov.sp-ov .sp-reihe span{display:flex;align-items:center;gap:6px}
+#ov.sp-ov .sp-reihe button.neu::after{content:'';position:absolute;right:-4px;top:-4px;width:12px;height:12px;border-radius:50%;background:#ffc94d;border:2px solid #fbf7ee}
+@media(max-height:640px){#ov.sp-ov .sp-reihe button{flex-direction:row;justify-content:center;gap:4px;padding:8px 4px;font-size:13px}#ov.sp-ov .sp-reihe svg{width:17px;height:17px}}
+#ov.sp-ov #ovc main .liste,#ov.sp-ov #ovc main>.reihe{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 10px}#ov.sp-ov #ovc main .liste>*,#ov.sp-ov #ovc main>.reihe>*{margin:0;width:100%;min-height:40px;padding:8px 12px;font-size:15px}#ov.sp-ov #ovc main .liste label{display:flex;align-items:center;gap:10px;padding:0 4px}#ov.sp-ov #ovc main .liste select{flex:1;min-width:0}
 </style>
 </head>
 <body>
@@ -384,9 +421,9 @@ function MAUSBLICK(o) {
     // Beim Freigeben setzt der Browser den Zeiger an die alte Stelle zurück. Ruckelt das Bild gerade, kommt das noch als große Bewegung an: zurücknehmen.
     if (!jz && jetzt() - letzt[2] < 250 && Math.max(Math.abs(letzt[0]), Math.abs(letzt[1])) > 30) o.dreh(-letzt[0] * TEMPO_X, -letzt[1] * TEMPO_Y); letzt[2] = -1e9;
     if (jz) { war = true; fehl = 0; fing = zuletzt = jetzt(); if (!lenkt()) return loesen(); if (W.n < 3 && !gesagt) { gesagt = true; W.n++; merke(); sag('Die Maus lenkt jetzt deinen Blick. Esc oder Rechtsklick gibt den Zeiger frei.') } }
-    else if (selbst) { selbst = false; wunsch = lenkt() } else { wunsch = false; frei0 = jetzt(); if (W.n < 4 && lenkt()) { if (W.n === 3) W.n++; merke(); sag('Zeiger frei. Ein Klick ins Bild, und die Maus lenkt wieder.') } } ui() }, true);
+    else if (selbst) { selbst = false; wunsch = lenkt() } else { wunsch = false; frei0 = jetzt(); if (o.los && document.hasFocus()) o.los(); else if (W.n < 4 && lenkt()) { if (W.n === 3) W.n++; merke(); sag('Zeiger frei. Ein Klick ins Bild, und die Maus lenkt wieder.') } } ui() }, true);
   // Gefangene Maus: Bewegung lenkt, Klick handelt, Rechtsklick gibt frei. Alle anderen Lauscher bekommen davon nichts, sonst träfen sie die Stelle, an der der Zeiger verschwand.
-  function gefangen(e) { if (!an() || (e.pointerType && e.pointerType !== 'mouse')) { if (e.type === 'contextmenu' && jetzt() < stumm) e.preventDefault(); return } e.stopImmediatePropagation(); if (e.type !== 'pointerdown' && e.type !== 'pointerup' && e.type !== 'pointermove') e.preventDefault();
+  function gefangen(e) { if (!e.isTrusted) return; if (!an() || (e.pointerType && e.pointerType !== 'mouse')) { if (e.type === 'contextmenu' && jetzt() < stumm) e.preventDefault(); return } e.stopImmediatePropagation(); if (e.type !== 'pointerdown' && e.type !== 'pointerup' && e.type !== 'pointermove') e.preventDefault();
     if (e.type === 'mousemove') { const x = e.movementX || 0, y = e.movementY || 0, g = Math.max(Math.abs(x), Math.abs(y)), ms = Math.max(1, e.timeStamp - zuletzt); if (g) zuletzt = e.timeStamp;
       if (g > 150 && g / ms > 15) return;                                   // so schnell ist keine Hand: Chrome meldet unter Windows ab und zu einen einzelnen Riesensprung. Nach einem langen Bild ist ein großer Weg dagegen echt
       if (!g || raus || !o.darf()) return; bewegt = jetzt(); letzt = [x, y, bewegt]; o.dreh(x * TEMPO_X, y * TEMPO_Y) }
@@ -401,6 +438,7 @@ function MAUSBLICK(o) {
     if (wunsch) { if (t - seit > 90 && t > sperre) fang() } else if (t - seit > 2500) { hin = 1; sag('Klick ins Bild, dann lenkt die Maus deinen Blick.') } })();
   return { get an() { return an() }, get lenkt() { return lenkt() }, get da() { return da && geht }, frisch: ms => an() && jetzt() - bewegt < (ms || 700),
     um() { W.a = W.a === 'ziehen' ? 'lenkt' : 'ziehen'; merke(); wunsch = W.a === 'lenkt'; if (wunsch) war = true; else loesen(); ui(); return W.a },
+    will() { if (lenkt()) wunsch = war = true },
     // Für die Zeile mit den Tasten und den Umschalter im Menü
     zeile: () => lenkt() ? (an() ? 'Umsehen: Maus (Esc: Zeiger frei)' : 'Umsehen: ins Bild klicken') : 'Umsehen: Maus ziehen', wahl: () => lenkt() ? 'Umsehen: Maus lenkt' : 'Umsehen: Maus ziehen' } }
 
@@ -1825,11 +1863,11 @@ return{lege,band,punkte,schein,einstellungen:o,get rest(){return W?W.ges-s0:0},g
 
 // ================= Orientierung: Auftrag, Aufleuchten, Tipps, Goldspur =================
 // Kurz größer werden und dreimal sanft leuchten, danach Ruhe
-const leuchte=e=>{if(!e||e.classList.contains('hide'))return;e.classList.remove('leucht');void e.offsetWidth;e.classList.add('leucht')};
+const leuchte=e=>{e=SPARSAM.statt(e);if(!e||e.classList.contains('hide'))return;e.classList.remove('leucht');void e.offsetWidth;e.classList.add('leucht')};
 addEventListener('animationend',e=>{if(e.animationName.startsWith('leucht'))e.target.classList.remove('leucht')});
 // Was gerade zu tun ist, als Satz, und welches Bedienelement dabei hilft
 const beiElla=()=>car.y>5&&Math.hypot(car.x-ELLA_P[0],car.z-ELLA_P[1])<9;
-function auftrag(){const s=aufgabe();return{t:S.phase===0?'Finde Ella unter der Uhr (The Clock). Der Weg steht im Handy'+(knapp?', oben im Menü.':'.'):s.was,k:s.k,el:s.plan?'bKarte':s.handy||S.phase===1&&s.weg&&s.weg!=='koffer'&&s.weg!=='tafel'||S.phase===2&&s.weg?'bHandy':null}}
+function auftrag(){const s=aufgabe();return{t:S.phase===0?'Finde Ella unter der Uhr (The Clock). Der Weg steht im Handy'+(knapp?', oben im Menü.':TOUCH?'.':' (Taste N).'):s.was,k:s.k,el:s.plan?'bKarte':s.handy||S.phase===1&&s.weg&&s.weg!=='koffer'&&s.weg!=='tafel'||S.phase===2&&s.weg?'bHandy':null}}
 let zielNeu=false,ruhe=0,nochmal=false,schritt='';const angeboten=new Set();
 // Tasche: Was habe ich schon, was fehlt? Steht immer unter dem Auftrag
 const tascheL=()=>S.phase<1||S.phase>2?[]:[['Kamera',S.kam>0,S.kam===2],['Rolle',S.rolle===2,S.lager],['Seil',S.seil>0],['Genehmigung',S.okay===2,S.fuss],...(S.karte?[['Plan',1,1]]:[])].map(([n,k,g])=>'<i'+(k?' class="da"':'')+'>'+(k?g?'★ ':'✓ ':'')+n+'</i>').concat(S.rolle===1?['<i class="da">✓ Turmschlüssel</i>']:[]);
@@ -2239,7 +2277,7 @@ const ORTE=[{l:()=>'Mit Ella reden',p:np('ella'),r:2.6,f:()=>G.ella(),n:'ella'},
 let nahO=null;function sucheOrt(){let b=null,bd=1e9;for(const o of ORTE){if(!!o.i!==car.innen||(o.wenn&&!o.wenn()))continue;const p=o.p(),d=Math.hypot(p[0]-car.x,p[2]-car.z);if(d<o.r&&Math.abs(p[1]-car.y)<1.3&&d<bd){bd=d;b=o}}nahO=b;prompt(b&&!busy()?b.l():null)}
 function act(){if(nahO&&!busy()){sfx.init();nahO.f()}}
 // Maus lenkt den Blick (27.12.2026). LOOK.frei hält das Nachdrehen beim Seitwärtslaufen an, solange die Maus lenkt
-const MAUS=MAUSBLICK({bild:$('gl'),hud:'#hud,#tc',darf:()=>!busy(),dreh:(x,y)=>{LOOK.yaw-=x;LOOK.pitch=clamp(LOOK.pitch+y,-0.6,1.1);LOOK.frei=4},tu:act,
+const MAUS=MAUSBLICK({bild:$('gl'),hud:'#hud,#tc',darf:()=>!busy(),dreh:(x,y)=>{LOOK.yaw-=x;LOOK.pitch=clamp(LOOK.pitch+y,-0.6,1.1);LOOK.frei=4},tu:act,los:()=>SPARSAM.los(),
   sag:t=>{const i=t.search(/[.,] /);toast(t.slice(0,i),t.slice(i+2),5)},ui:()=>{$('tMaus').textContent=MAUS.zeile()}});$('tMaus').textContent=MAUS.zeile();
 // ---------- Menü ----------
 function menu(){const t=S.ton;fenster('menu','<header><h2>Pause</h2><button class="btn zwei" data-zu>Weiterspielen</button></header><main>'+(knapp?'<div class="liste oben"><button class="btn" id="mTipp">Tipp</button><button class="btn" id="mHandy">Handy'+(neu()?'<i class="neup"></i>':'')+'</button><button class="btn" id="mKarte">Stadtplan</button>'+RECHNER.knopf('btn')+(S.phase>0&&!car.innen?'<button class="btn" id="mMess">'+(mess===null?'Schrittzähler':'Schrittzähler stoppen')+'</button>':'')+'</div>':'')+'<div class="liste">'+(LONDON&&S.phase>=3?'<button class="btn zwei" id="mL">Tagesausflug nach London</button>':'')+'<button class="btn zwei" id="mT">Ton: '+(t?'an':'aus')+'</button><label>Grafik <select id="mG">'+[['auto','Automatisch'],['hoch','Hoch'],['mittel','Mittel'],['niedrig','Niedrig']].map(o=>'<option value="'+o[0]+'"'+(S.grafik===o[0]?' selected':'')+'>'+o[1]+'</option>').join('')+'</select></label>'+(MAUS.da?'<button class="btn zwei" id="mM">'+MAUS.wahl()+'</button>':'')+'<button class="btn zwei" id="mE">'+(knapp?'Festgesteckt?':'Festgesteckt? Zurück zur Eastgate-Uhr')+'</button><button class="btn zwei" id="mV">'+(knapp?'Spiel verlassen':'Spiel verlassen (dein Stand bleibt)')+'</button><button class="btn zwei" id="mN">Von vorn beginnen</button></div><p>Ziegel der 20. Legion: '+ziegelN()+' von '+ZIEGEL_L.length+'</p><details><summary>Quellen</summary><p>Straßen und Gebäudeumrisse: © OpenStreetMap-Mitwirkende, über Overture Maps (ODbL). Fassaden, Läden, Personen und Geschichte sind erfunden, das Gelände ist zur Vereinfachung eben.</p></details></main>',{k:'schmal menue'});zuKnopf();
@@ -2250,6 +2288,48 @@ function menu(){const t=S.ton;fenster('menu','<header><h2>Pause</h2><button clas
 // ---------- Anzeige ----------
 function zeigUI(){MESSP.zeig();const an=modus==='spiel'&&!CS&&!laeuft;$('hud').classList.toggle('hide',!an);$('tc').classList.toggle('hide',!an||!TOUCH||ovOpen());$('marken').classList.toggle('hide',!an||ovOpen());$('messen').classList.toggle('hide',!an||S.phase<1||car.innen||knapp&&mess===null);$('neuM').classList.toggle('hide',!neu());$('neu').classList.toggle('hide',!neu());zeigAuftrag();if(an)zeigMess()}
 $('bHandy').onclick=()=>!busy()&&handy();$('bKarte').onclick=$('mini').onclick=()=>!busy()&&stadtplan();$('bMenu').onclick=()=>!busy()&&menu();
+// ================= Sparsames Menü beim Laufen (Baustein 1.0, 28.12.2026) =================
+// Hannes 28.12.: weniger Verdecktes im Bild, erst im Schulgelände, dann „Jetzt, für 2.20“ auch in den Missionen. Nur PC, Handy und Tablet bleiben, wie sie sind.
+// Beim Laufen stehen da nur „Menü“ [Tab] und eine Zeile mit Pfeil, Ziel und Entfernung. Alles andere liegt im Menü, jede Taste gilt weiter.
+// #bMenu bleibt derselbe Knopf an neuem Platz: Die Leiste der Schülerseite erkennt daran, ob gespielt wird.
+const SPARSAM=(o=>{const B=document.body.classList,P={menue:'M4 7h16M4 12h16M4 17h16',karte:'M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14',handy:'M8 3h8a1 1 0 011 1v16a1 1 0 01-1 1H8a1 1 0 01-1-1V4a1 1 0 011-1zM11 18h2',heft:'M12 6c-2-1.5-5-2-9-2v14c4 0 7 .5 9 2 2-1.5 5-2 9-2V4c-4 0-7 .5-9 2zM12 6v14',merk:'M6 3h9l4 4v14H6zM9 12h7M9 16h7M9 8h3',tipp:'M9 18h6M10 21h4M8 14a6 6 0 118 0c-.7.7-1 1.5-1 2H9c0-.5-.3-1.3-1-2z',rechner:'M6 3h12v18H6zM9 6h6v3H9zM9 13v.1M12 13v.1M15 13v.1M9 17v.1M12 17v.1M15 17v.1',schritt:'M8 3c2 0 2.5 2 2.5 4S9.500 11 8 11 5.500 9 5.500 7 6 3 8 3zM6 13h4v2a2 2 0 01-4 0zM16 7c2 0 2.500 2 2.500 4S17.500 15 16 15s-2.500-2-2.500-4 .5-4 2.500-4zM14 17h4v2a2 2 0 01-4 0z',pfeil:'M12 3l7 17-7-4-7 4z'};
+  const bild=(n,k)=>'<svg viewBox="0 0 24 24" fill="'+(n==='pfeil'?'currentColor':'none')+'" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"'+(k?' class="'+k+'"':'')+'><path d="'+P[n]+'"/></svg>',jetzt=()=>performance.now();
+  const an=()=>!TOUCH&&(!o.an||o.an());let zeile=null,text='',vollBis=0,rat=0,weg=0,ort=null,frei=-1e9,fertig=false;
+  function bau(){fertig=true;const h=$('hud');zeile=document.createElement('div');zeile.id='spZeile';zeile.className='leer';zeile.title='Ganzer Auftrag';zeile.innerHTML=bild('pfeil','aus')+'<span id="spZ" aria-hidden="true">🎯</span>';const w=document.createElement('span');w.id='spWeg';
+    zeile.append($('ziel'),w);h.append(zeile,$('bTipp'));for(const n of[...$('bMenu').childNodes])if(n.nodeType===3)n.remove();$('bMenu').insertAdjacentHTML('afterbegin',bild('menue')+'<span id="spM">Menü</span><kbd class="spk">Tab</kbd>');
+    // Erster Klick zeigt den ganzen Auftrag, ein zweiter tut, was der Klick auf den Auftrag bisher tat
+    zeile.addEventListener('click',e=>{if(!B.contains('spar'))return;if(!zeile.classList.contains('sp-voll')){e.stopPropagation();e.preventDefault();vollBis=jetzt()+15000;takt()}else if(!o.klick){vollBis=0;takt()}},true);
+    // Tastenzeile: nur das Laufen, alles Weitere steht mit seiner Taste im Menü
+    for(const z of['tasten','tastenM']){const t=$(z);if(!t)continue;for(const n of[...t.childNodes])if(n.nodeType===3&&n.data.includes('Rennen'))n.data=' · Rennen: Umschalt · Menü: Tab'}}
+  function takt(){const a=an();if(a&&!fertig)bau();if(!fertig)return;B.toggle('spar',a);if(!a)return;if($('hud').classList.contains('hide'))return;const t=jetzt(),z=$('ziel');
+    const L=z.querySelector('.lang')||z,neu=(L.firstChild&&L.firstChild.data)||'';if(neu!==text){text=neu;vollBis=neu?t+8000:0}
+    zeile.classList.toggle('leer',!neu);zeile.classList.toggle('sp-voll',t<vollBis);
+    const p=neu&&o.ziel&&o.ziel(),w=o.wo(),s=zeile.querySelector('svg');s.classList.toggle('aus',!p);let d='';
+    if(p){const x=p[0]-w[0],y=p[p.length-1]-w[1],m=o.kamera.matrixWorld.elements,r=x*m[0]+y*m[2],v=-(x*m[8]+y*m[10]),l=Math.hypot(x,y);s.style.transform='rotate('+Math.round(Math.atan2(r,v)*180/Math.PI)+'deg)';d=l<6?'gleich da':(l<30?Math.round(l):Math.round(l/5)*5)+' m'}
+    if($('spWeg').textContent!==d)$('spWeg').textContent=d;
+    // Wer lange festhängt, bekommt „Tipp im Menü“. Der Anstoß kommt von der Mission selbst, sie lässt den Tipp-Knopf leuchten.
+    if($('bTipp').classList.contains('leucht'))rat=t+90000;B.toggle('sp-rat',t<rat);const M=t<rat?'Tipp im Menü':'Menü';if($('spM').textContent!==M)$('spM').textContent=M;
+    B.toggle('sp-neu',!!(o.neu&&o.neu()));$('hud').style.setProperty('--mb',$('bMenu').offsetWidth+'px');
+    // Tastenzeile: am Anfang, und wenn die Maus gerade nicht lenkt, obwohl sie es soll
+    const l=ort?Math.hypot(w[0]-ort[0],w[1]-ort[1]):0;ort=[...w];if(l<5)weg+=l;B.toggle('sp-leise',weg>40&&!(MAUS.lenkt&&!MAUS.an))}
+  // Aufgeklappt: Das Pausenfenster der Mission bekommt oben den Auftrag und die Knöpfe, die beim Laufen nicht mehr im Bild stehen
+  function menue(){const c=$('ovc'),v=$('ov');if(!an()||o.offen()!=='menu')return;v.classList.add('sp-ov');rat=0;c.classList.add('sp-menue');
+    const h=c.querySelector('header'),m=c.querySelector('main');h.querySelector('h2').textContent='Menü';
+    let zu=c.querySelector('[data-zu],#mZ');if(zu.parentNode!==h){const f=zu.closest('footer');zu.classList.add('zwei');h.append(zu);if(f&&!f.children.length)f.remove()}zu.classList.add('sp-zu');zu.setAttribute('data-start','');zu.innerHTML='Weiterspielen <kbd>Tab</kbd>';
+    const a=document.createElement('div');a.className='sp-auf';a.innerHTML=$('ziel').innerHTML;const r=document.createElement('div');r.className='sp-reihe';
+    for(const k of o.knoepfe()){if(!k)continue;const[b,n,ta,f,rot]=k,e=document.createElement('button');e.type='button';e.dataset.sp=b;if(rot)e.className='neu';e.innerHTML=bild(b)+'<span>'+n+(ta?' <kbd>'+ta+'</kbd>':'')+'</span>';e.onclick=()=>{o.zu();f()};r.append(e)}
+    m.querySelectorAll('.re-knopf').forEach(e=>e.remove());m.prepend(r);if(a.textContent.trim())m.prepend(a);
+    // Der Ausstieg steht fest unten und braucht kein Rollen
+    const t=c.querySelector('#mV,#mTi'),x=c.querySelector('[data-heim]')||t;if(x){if(x!==t&&t)t.textContent='Zum Startbild (dein Stand bleibt)';let f=c.querySelector('footer');if(!f){f=document.createElement('footer');m.after(f)}f.append(x);if(!x.dataset.heim)x.textContent='Mission verlassen (dein Stand bleibt)'}m.scrollTop=0;TAST.neu(-1)}
+  const alt=$('ov');new MutationObserver(()=>{if(alt.classList.contains('sp-ov')&&(alt.classList.contains('hide')||o.offen()!=='menu'))alt.classList.remove('sp-ov')}).observe(alt,{attributes:true,attributeFilter:['class']});new MutationObserver(()=>{if(alt.classList.contains('sp-ov')&&!$('ovc').classList.contains('sp-menue'))alt.classList.remove('sp-ov')}).observe($('ovc'),{childList:true});
+  // Tab öffnet und schließt. Esc bei gefangener Maus gibt den Zeiger frei und öffnet das Menü; kommt dieselbe Taste noch einmal an, zählt sie nicht.
+  addEventListener('keydown',e=>{if(!an()||!o.spielt()||e.ctrlKey||e.metaKey||e.altKey)return;if(e.code==='Escape'&&jetzt()-frei<350){e.stopImmediatePropagation();e.preventDefault();return}
+    if(e.code!=='Tab'||e.target.closest&&e.target.closest('#rechner:not([hidden])'))return;const auf=o.offen()==='menu';if(!auf&&o.busy())return;e.preventDefault();e.stopImmediatePropagation();if(e.repeat)return;if(auf){o.zu();MAUS.will()}else o.auf()},true);
+  setInterval(takt,120);
+  return{an,takt,menue,los(){if(!an()||o.busy())return;frei=jetzt();o.auf()},
+    // Leuchten soll, was man sieht: Liegt ein Knopf im Menü, leuchtet „Menü“
+    statt(e){return e&&an()&&fertig&&e.closest('#hud')&&e.id!=='bTipp'&&e.id!=='ziel'&&!e.classList.contains('hide')&&!e.offsetWidth?$('bMenu'):e}}})({busy:()=>busy(),offen:()=>offen,zu:()=>closeOv(),auf:()=>menu(),spielt:()=>spielt()&&!CS,wo:()=>[car.x,car.z],kamera:camera,neu:()=>neu(),klick:1,ziel:()=>hint&&!car.innen?zielP(hint):null,knoepfe:()=>[['karte','Stadtplan','M',()=>stadtplan()],['handy','Handy','N',()=>handy(),neu()],['merk','Merkzettel','Q',()=>merkzettel()],['tipp','Tipp','T',()=>tipp()],['rechner','Rechner','R',()=>RECHNER.um()],$('messen').classList.contains('hide')?0:['schritt',mess===null?'Schritte zählen':'Zählen beenden','Z',()=>{messKnopf();zeigUI()}]]});
+{const vorher=menu;menu=function(){vorher();SPARSAM.menue()}}
 const MK=[];function marke(i){while(MK.length<=i){const e=document.createElement('div');e.className='marke hide';$('marken').appendChild(e);MK.push(e)}return MK[i]}
 const _p=V(0,0,0);function marken(){let n=0;const zeig=(p,t,k)=>{_p.set(p[0],p[1],p[2]).project(camera);const e=marke(n++);const ok=_p.z<1&&Math.abs(_p.x)<1.05&&Math.abs(_p.y)<1.1;e.classList.toggle('hide',!ok);if(ok){if(e.dataset.t!==t){e.dataset.t=t;e.innerHTML=t}e.className='marke '+(k||'');e.style.transform='translate(-50%,-100%) translate('+((_p.x+1)/2*innerWidth).toFixed(1)+'px,'+((1-_p.y)/2*innerHeight).toFixed(1)+'px)'}};
   if(!ovOpen()&&modus==='spiel'&&!CS){for(const k in NPC){const q=NPC[k];if((k==='rhys')!==car.innen||!q.visible)continue;const d=Math.hypot(q.position.x-car.x,q.position.z-car.z);if(d<14&&Math.abs(q.position.y-car.y)<3)zeig([q.position.x,q.position.y+2.15,q.position.z],WER[k])}
