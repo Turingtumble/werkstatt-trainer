@@ -1830,7 +1830,7 @@ function openMission(id){const q=MQ(id),m=MS(id),a=m.a,D=MDEF[id],p=misP(id);S.m
     else{const W=D.why(p),ord=a.ord||(a.ord=shuffle([0,1,2,3]));body=`<div class="card" style="border-left:8px solid #3ddc84"><h3>Das ist passiert</h3><p>${res}</p></div><div class="card"><h3>Warum?</h3><div class="q">${W.q}</div><div class="opts">${ord.map(j=>`<button type="button" class="opt" data-w="${j}">${W.opts[j]}</button>`).join('')}</div><div class="fb" id="wfb"></div></div>`}}
   openOv(`${XB}<p class="eb">${st.n} · ${q.tag}</p><h2>${q.ic} ${q.nm}</h2>${mBar(I.pct)}
     <p class="small" style="margin:2px 0 8px"><b>Ziel:</b> ${w[0]}</p>
-    <div class="card npc"><div class="npcrow"><img class="avatar" alt="" src="${npcPic(q.ch)}"><div><b>${q.npc}:</b> ${D.story(p)}</div></div></div>${body}${(a.n||0)>0||done?`<details class="wozu"><summary>💡 Wissenshappen</summary><p>${w[1]}</p></details>`:''}
+    <div class="card npc"><div class="npcrow"><img class="avatar" alt="" src="${npcPic(q.ch)}"><div><b>${q.npc}:</b> ${D.story(p)}</div></div></div>${body}${(a.n||0)>0||done?`<details class="wozu"><summary>📖 Wissenshappen</summary><p>${w[1]}</p></details>`:''}
     <details><summary>Fortschritt</summary>${misSteps(I)}</details>
     <div class="row"><button class="btn ghost" type="button" id="mtr">🧭 Kompass hierhin</button><button class="btn ghost" type="button" id="mgo">Hinreisen</button><button class="btn ghost" type="button" id="mbook">📖 Missionstafel</button></div>`);
   a.wz=true;save();const pn=$('#panel'),re=()=>openMission(id);

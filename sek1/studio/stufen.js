@@ -145,7 +145,7 @@ window.STUFEN = {
     "Mensa-Chefin Frau Yilmaz",
     "Größen umrechnen und vergleichen"
    ],
-   "wo": "Metallwerkstatt",
+   "wo": "N-Gebäude",
    "gl": 1,
    "tm": "In der Zeichnung stehen Millimeter, auf dem Bestellschein Meter und Kilogramm."
   },
@@ -157,7 +157,7 @@ window.STUFEN = {
     "Herr Brandt (Hausmeister)",
     "Mit Maßstab rechnen"
    ],
-   "wo": "Metallwerkstatt",
+   "wo": "N-Gebäude",
    "gl": 1,
    "tm": "Zeichnungen lesen: 1 : 2 ist verkleinert, 5 : 1 ist vergrößert."
   },
@@ -546,6 +546,8 @@ window.STUFEN = {
   "telemetrie",
   "grossesbrett",
   "seilkamera",
+  "labor-wetter",
+  "labor-maschine",
   "messschieber",
   "schneidkeil",
   "tangram",

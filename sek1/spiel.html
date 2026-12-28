@@ -154,7 +154,7 @@ function oeffneZiel(f) {
   try {
     const w = f.contentWindow, d = f.contentDocument, A = w.SCHULE, s = A.STUFEN.find(x => x.id === (raum || auftrag));
     const start = d.getElementById('ovW'), neu = !!start.dataset.fest;
-    if (!raum) { if (neu) return; return s ? w.starte(s) : A.zeigeOrt(ort) }   // Neue kommen erst mit dem Bus an
+    if (!raum) { if (neu) return; return s ? w.starte(s) : (ort === 'mensa' ? w : A).zeigeOrt(ort) }   // Neue kommen erst mit dem Bus an. mensa: Nur w.zeigeOrt zeigt auch die Karte „Versuchslabor“
     if (!s || !A.LERN[s.nr]) return;
     const lina = d.getElementById('ovWahl'); if (lina) lina.classList.add('hide'); // hat sich beim Laden schon geöffnet
     A.lernStart(s);

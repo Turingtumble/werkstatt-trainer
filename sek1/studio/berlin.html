@@ -106,7 +106,7 @@ canvas.zeich{background:#fff;border:1px solid #c9ced8;border-radius:6px;max-widt
   <div class="hb" id="ziel"><b>NÄCHSTES ZIEL</b><span id="zielT">Erkunde das Viertel.</span></div>
   <div class="hb" id="stat"><span>🔋<span class="bar"><i id="akkuB"></i></span></span><span id="funkB">📶</span><span id="uhr">16:00</span></div>
 </div>
-<div id="topr" class="hide"><button class="tb" id="bKarte">🗺 Karte <kbd>K</kbd></button><button class="tb" id="bMenu">☰ Menü <kbd>M</kbd></button></div>
+<div id="topr" class="hide"><button class="tb" id="bKarte">🧭 Karte <kbd>K</kbd></button><button class="tb" id="bMenu">☰ Menü <kbd>M</kbd></button></div>
 <div id="warn" class="hide"></div>
 <div id="prompt" class="hide"></div>
 <div id="toast"></div>
@@ -687,7 +687,7 @@ function karteMalen(cv,o){o=o||{};const B=K.B,W=cv.width,H=cv.height,s=Math.min(
   // Nordpfeil
   g.fillStyle='#fff';g.font='800 16px Arial';g.textAlign='center';g.fillText('N ↑',W-24,24);
   if(C.kartenMass){const m=C.kartenMass,L=m*s;g.fillStyle='#fff';g.fillRect(16,H-22,L,4);g.font='600 12px Arial';g.textAlign='left';g.fillText(m+' m',16,H-28)}}
-K.zeigeKarte=(o)=>{o=o||{};const c=K.zeige(`<h1>🗺 ${o.titel||'Karte'}</h1>${o.html||''}<canvas id="karteC" width="900" height="620"></canvas>${o.liste!==false?`<ul class="ml">${(C.orte||[]).filter(x=>!x.wenn||x.wenn()).map((x,i)=>`<li><b>${x.symbol||i+1} · ${x.name}</b><span class="t">${x.text||''}</span></li>`).join('')}</ul>`:''}<div class="btns"><button class="b" id="kOk">${o.knopf||'Schließen'}</button></div>`,{breit:true});
+K.zeigeKarte=(o)=>{o=o||{};const c=K.zeige(`<h1>🧭 ${o.titel||'Karte'}</h1>${o.html||''}<canvas id="karteC" width="900" height="620"></canvas>${o.liste!==false?`<ul class="ml">${(C.orte||[]).filter(x=>!x.wenn||x.wenn()).map((x,i)=>`<li><b>${x.symbol||i+1} · ${x.name}</b><span class="t">${x.text||''}</span></li>`).join('')}</ul>`:''}<div class="btns"><button class="b" id="kOk">${o.knopf||'Schließen'}</button></div>`,{breit:true});
   karteMalen(c.querySelector('#karteC'),o);return new Promise(r=>c.querySelector('#kOk').onclick=()=>{K.schliesse();r()})};
 // „Wo ist was?“: Orte nacheinander zeigen (Kamera fliegt hin), dann Karte
 K.woIstWas=async()=>{const orte=(C.orte||[]).filter(o=>o.tour!==false);const shots=orte.map(o=>({dur:o.dauer||3.6,sub:['Wo ist was?',`<b>${o.name}</b> · ${o.text||''}`],cam:o.cam||K.camKreis(o.x,K.hoehe(o.x,o.z),o.z,o.camR||28,o.camH||16,0.4,1.0,o.blickY??2)}));
@@ -730,7 +730,7 @@ K.missionsAlle=missionsAlle;
 function missionsListe(){return `<ul class="ml">${missionsAlle().map(m=>{const ok=K.erledigt(m.id,m.welt);return `<li>${ok?'✅':'○'} <b>${m.name}</b> <span class="chip${ok?' ok':''}">${m.stufe}</span><span class="t">${m.mathe||''}${m.wo?' · '+m.wo:''}</span></li>`}).join('')}</ul>`}
 K.missionsListe=missionsListe;
 K.menu=()=>{if(CS||!SPIEL)return;const c=K.zeige(`<h1>☰ ${C.name}</h1>${C.menuKopf?C.menuKopf():''}<h2>Missionen</h2>${missionsListe()}
-  <div class="btns"><button class="b" id="mW">Weiterspielen</button><button class="b alt" id="mK">🗺 Karte</button>${K.solo?'':'<button class="b alt" id="mC">💾 Spielstand-Code</button><button class="b alt" id="mE">Code eingeben</button>'}<button class="b alt" id="mS">⌨ Steuerung</button><button class="b alt" id="mL">Lehrkraft</button><button class="b alt" id="mA">Mitwirkende</button></div>`);
+  <div class="btns"><button class="b" id="mW">Weiterspielen</button><button class="b alt" id="mK">🧭 Karte</button>${K.solo?'':'<button class="b alt" id="mC">💾 Spielstand-Code</button><button class="b alt" id="mE">Code eingeben</button>'}<button class="b alt" id="mS">⌨ Steuerung</button><button class="b alt" id="mL">Lehrkraft</button><button class="b alt" id="mA">Mitwirkende</button></div>`);
   c.querySelector('#mW').onclick=K.schliesse;c.querySelector('#mK').onclick=()=>K.zeigeKarte();if(!K.solo){c.querySelector('#mC').onclick=()=>K.zeigeCode();c.querySelector('#mE').onclick=()=>codeEingeben()}c.querySelector('#mS').onclick=steuerung;c.querySelector('#mL').onclick=lehrkraft;c.querySelector('#mA').onclick=abspann};
 function steuerung(){K.info(`<h1>⌨ Steuerung</h1><div class="felder"><label><kbd>W</kbd><kbd>S</kbd> / ↑ ↓</label><span>vor / zurück</span><label><kbd>A</kbd><kbd>D</kbd> / ← →</label><span>lenken</span><label><kbd>Umschalt</kbd></label><span>schneller</span><label><kbd>E</kbd></label><span>handeln (sprechen, ablesen, öffnen)</span><label>Maus ziehen · Mausrad</label><span>Kamera drehen · zoomen</span><label><kbd>K</kbd> · <kbd>M</kbd></label><span>Karte · Menü</span><label><kbd>G</kbd> · <kbd>F</kbd></label><span>Grafikstufe · Bildrate anzeigen</span></div>`,['Zurück']).then(K.menu)}
 function codeEingeben(danach){(async()=>{let meld=null,mitZ=false,alt={};
@@ -1515,7 +1515,7 @@ async function uhrLesen(){const uz=uhrDaten();await K.info(`<h1>🕰 Weltzeituhr
 function uhrA(){const uz=uhrDaten();if(!S().uzA)S().uzA={rolle:Math.round(Math.max(uz.b*2.4,uz.b+1.5)*100)/100,schnitte:0,verlust:0};return S().uzA}
 async function uhrRechnen(){const uz=uhrDaten();const A=uhrA();let m=null,wert={};
   for(;;){if(A.rolle<uz.b*1.05){A.rolle=Math.round(Math.max(uz.b*2.4,uz.b+1.5)*100)/100;K.save();m={art:'info',text:'Die Rolle war leer. Emre hat aus der Werkstatt eine neue geholt. Den Verschnitt zahlt das Projekt aus dem Bauteil-Budget.'}}
-    const w=await K.formular({titel:'💡 Lichtband zuschneiden',breit:true,html:`${ringSvg()}<p>Das Band läuft ${uz.ost?'nach Osten':'nach Westen'} von der Mitte des Berlin-Felds bis zur Mitte des Felds von ${uz.st}. Ring-Durchmesser ${fmt(D.UHR_D,1)} m.</p><p>🧵 Auf der LED-Rolle sind noch <b>${fmt(A.rolle,2)} m</b>. Jeder Schnitt kostet Band.</p>`+
+    const w=await K.formular({titel:'✂️ Lichtband zuschneiden',breit:true,html:`${ringSvg()}<p>Das Band läuft ${uz.ost?'nach Osten':'nach Westen'} von der Mitte des Berlin-Felds bis zur Mitte des Felds von ${uz.st}. Ring-Durchmesser ${fmt(D.UHR_D,1)} m.</p><p>🧵 Auf der LED-Rolle sind noch <b>${fmt(A.rolle,2)} m</b>. Jeder Schnitt kostet Band.</p>`+
       BM.hilfe([`Zähle die Felder von Berlin bis ${uz.st} (von Mitte zu Mitte). Welcher Anteil des ganzen Rings ist das?`,'Der Bogen ist derselbe Anteil vom Umfang. Umfang U = π · d.','b = Felder : 24 · U &nbsp;oder&nbsp; b = Winkel : 360° · U (ein Feld = 15°)']),
       felder:[{typ:'zahl',id:'b',label:'Schnittlänge des Lichtbands',einheit:'m',wert:wert.b}],meldung:m,knopf:'✂ Schneiden'});
     if(!w)return;wert=w;const b=isNaN(w.b)||w.b<=0?0:w.b;
