@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>HönneLab: Schulhof nach dem Regen</title>
+<style>
+html,body{height:100%;margin:0;background:#0b141b;color:#eef3f6;font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{display:flex;flex-direction:column}
+video{flex:1 1 auto;min-height:0;width:100%;object-fit:contain;background:#000}
+footer{flex:0 0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:8px 14px}
+footer p{margin:0;color:#a9bac6;flex:1 1 280px}
+button{min-height:44px;padding:0 18px;border:0;border-radius:10px;background:#ffb84d;color:#1d1503;font:inherit;font-weight:650;cursor:pointer}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+</style>
+</head>
+<body>
+<video id="film" src="grafikfilm.mp4" poster="bild/grafikfilm.jpg" muted playsinline preload="auto" aria-label="Der Schulhof nach dem Regen: nasses Pflaster, Pfützen, in denen sich der Himmel spiegelt"></video>
+<footer><button type="button" id="los">▶ Abspielen</button><p>Kein Spiel, nur ein Film von zehn Sekunden, ohne Ton. So viel Grafik schaffen heute erst sehr starke Rechner.</p></footer>
+<script>
+// Grafikstudie: spielt einmal von selbst, danach auf Knopfdruck. Wer im System weniger Bewegung eingestellt hat, startet selbst.
+const film = document.getElementById('film'), los = document.getElementById('los');
+const wort = () => { los.textContent = !film.paused && !film.ended ? '❚❚ Anhalten' : film.ended ? '↻ Noch einmal' : '▶ Abspielen' };
+for (const art of ['play', 'pause', 'ended']) film.addEventListener(art, wort);
+los.onclick = film.onclick = () => { film.paused || film.ended ? film.play().catch(() => { }) : film.pause() };
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches) film.play().catch(() => { });
+</script>
+</body>
+</html>

@@ -129,6 +129,60 @@ body.finger #tun{bottom:calc(66px + env(safe-area-inset-bottom));max-width:44vw}
 </script>
 <script>
 'use strict';
+// ================= Maus lenkt den Blick (Baustein 1.0, 27.12.2026) =================
+// Hannes 27.12.: „Die Mausbewegung soll sofort sich auf das Ausrichten des Blickfeldes auswirken, wie in typischen 3D-Welten.“ Karte: „Ja, Ziehen bleibt umschaltbar“.
+// Ein Klick ins Bild fängt die Maus, danach lenkt jede Bewegung den Blick. Fenster, Gespräche und Kamerafahrten geben den Zeiger von selbst frei und
+// fangen die Maus danach wieder ein. Esc oder ein Rechtsklick gibt sie frei, bis man wieder klickt. Finger und Stift bleiben unberührt.
+// const MAUS = MAUSBLICK({
+//   bild: Leinwand, darf: () => true, solange man frei herumläuft (kein Fenster, keine Kamerafahrt),
+//   dreh: (x, y) => Blick drehen, im Bogenmaß; x > 0 nach rechts, y > 0 nach unten,
+//   tu: () => Klick mit gefangener Maus (wie die Taste E), sag: text => kurzer Hinweis, ui: () => Beschriftungen neu schreiben,
+//   hud: 'Selektoren' der Knöpfe, die beim Laufen immer zu sehen sind. JEDER andere sichtbare Knopf gilt als Fenster und gibt den Zeiger frei });
+// MAUS.lenkt (Wahl, gilt für alle Spiele der Seite) · MAUS.um() schaltet um · MAUS.da (Umschalter anzeigen?) · MAUS.an (gerade gefangen) · MAUS.frisch(ms) (eben bewegt?)
+function MAUSBLICK(o) {
+  const KEY = 'sek1-maus', TEMPO_X = 0.0024, TEMPO_Y = 0.002, B = o.bild, jetzt = () => performance.now();
+  const da = !!B.requestPointerLock && matchMedia('(any-pointer: fine)').matches && !matchMedia('(pointer: coarse)').matches;
+  let W = { a: 'lenkt', n: 0 }; try { W = Object.assign(W, JSON.parse(localStorage.getItem(KEY))) } catch (e) { }
+  const merke = () => { try { localStorage.setItem(KEY, JSON.stringify(W)) } catch (e) { } };
+  let geht = true, wunsch = false, war = false, selbst = false, fragt = false, fehl = 0, sperre = 0, frei0 = 0, seit = 0, fing = 0, stumm = 0, bewegt = -1e9, zuletzt = 0, hin = 0, gesagt = false, voll = false, vollT = -1e9, raus = false, letzt = [0, 0, -1e9];
+  const an = () => document.pointerLockElement === B, lenkt = () => da && geht && W.a !== 'ziehen', sag = t => { if (o.sag) o.sag(t) }, ui = () => { if (o.ui) o.ui() };
+  // Steht ein Knopf im Bild, der nicht zur Laufanzeige gehört? Dann braucht man den Zeiger. So wirkt der Baustein auch bei Fenstern, die er nicht kennt.
+  function fenster() { const t = jetzt(); if (t - vollT < 120) return voll; vollT = t; voll = false;
+    for (const e of document.querySelectorAll('button,input,select,textarea,iframe,[role=button],[role=dialog]')) { if (o.hud && e.closest(o.hud)) continue;
+      if (e.checkVisibility ? !e.checkVisibility({ opacityProperty: true, visibilityProperty: true }) : !e.offsetParent) continue; const r = e.getBoundingClientRect(); if (r.width > 3 && r.height > 3 && r.right > 0 && r.bottom > 0 && r.left < innerWidth && r.top < innerHeight) { voll = true; break } } return voll }
+  const darf = () => o.darf() && !fenster();
+  function fang() { if (fragt || an()) return; fragt = true; sperre = jetzt() + 400; let r; try { r = B.requestPointerLock() } catch (e) { return fehler(e) } if (r && r.then) r.then(() => { fragt = false }, fehler); else setTimeout(() => { fragt = false }, 300) }
+  function fehler(e) { if (!fragt) return; fragt = false; const n = e && e.name; if (an()) return;
+    if (jetzt() - frei0 < 2500) { sperre = jetzt() + 400; return }          // gleich nach Esc weist der Browser jeden Versuch ab: bald noch einmal
+    wunsch = false; if (n === 'NotAllowedError' || war) return;             // es fehlt nur ein Klick
+    if (++fehl > 1) { geht = false; sag('Hier lässt der Browser die Maus nicht lenken. Zum Umsehen mit gedrückter Maustaste ziehen.'); ui() } }
+  function loesen(vonHand) { if (!an()) return; if (vonHand) { wunsch = false; frei0 = jetzt() } else selbst = true; raus = true;   /* sofort, sonst fängt takt() wieder, bevor der Browser die Freigabe meldet */ document.exitPointerLock() }
+  document.addEventListener('pointerlockerror', () => fehler(null));
+  // Am Fenster in der Einfangphase: Die Kopfzeile der Schülerseite soll weiter den Ort nennen und nicht bei jedem Gespräch „Raus? Esc-Taste drücken“ blinken.
+  // jz === warAn: gefangen und gleich wieder gelöst, bevor die erste Meldung kam.
+  let warAn = false; addEventListener('pointerlockchange', e => { const jz = an(); if (jz === warAn) { if (!jz && selbst) { selbst = false; wunsch = lenkt() } return } warAn = jz; e.stopImmediatePropagation(); fragt = false; raus = false;
+    // Beim Freigeben setzt der Browser den Zeiger an die alte Stelle zurück. Ruckelt das Bild gerade, kommt das noch als große Bewegung an: zurücknehmen.
+    if (!jz && jetzt() - letzt[2] < 250 && Math.max(Math.abs(letzt[0]), Math.abs(letzt[1])) > 30) o.dreh(-letzt[0] * TEMPO_X, -letzt[1] * TEMPO_Y); letzt[2] = -1e9;
+    if (jz) { war = true; fehl = 0; fing = zuletzt = jetzt(); if (!lenkt()) return loesen(); if (W.n < 3 && !gesagt) { gesagt = true; W.n++; merke(); sag('Die Maus lenkt jetzt deinen Blick. Esc oder Rechtsklick gibt den Zeiger frei.') } }
+    else if (selbst) { selbst = false; wunsch = lenkt() } else { wunsch = false; frei0 = jetzt(); if (W.n < 4 && lenkt()) { if (W.n === 3) W.n++; merke(); sag('Zeiger frei. Ein Klick ins Bild, und die Maus lenkt wieder.') } } ui() }, true);
+  // Gefangene Maus: Bewegung lenkt, Klick handelt, Rechtsklick gibt frei. Alle anderen Lauscher bekommen davon nichts, sonst träfen sie die Stelle, an der der Zeiger verschwand.
+  function gefangen(e) { if (!an() || (e.pointerType && e.pointerType !== 'mouse')) { if (e.type === 'contextmenu' && jetzt() < stumm) e.preventDefault(); return } e.stopImmediatePropagation(); if (e.type !== 'pointerdown' && e.type !== 'pointerup' && e.type !== 'pointermove') e.preventDefault();
+    if (e.type === 'mousemove') { const x = e.movementX || 0, y = e.movementY || 0, g = Math.max(Math.abs(x), Math.abs(y)), ms = Math.max(1, e.timeStamp - zuletzt); if (g) zuletzt = e.timeStamp;
+      if (g > 150 && g / ms > 15) return;                                   // so schnell ist keine Hand: Chrome meldet unter Windows ab und zu einen einzelnen Riesensprung. Nach einem langen Bild ist ein großer Weg dagegen echt
+      if (!g || raus || !o.darf()) return; bewegt = jetzt(); letzt = [x, y, bewegt]; o.dreh(x * TEMPO_X, y * TEMPO_Y) }
+    else if (e.type === 'mouseup' && e.button === 2) { stumm = jetzt() + 400; loesen(true) }
+    else if (e.type === 'click' && e.button === 0 && jetzt() - fing > 500 && o.tu && darf()) o.tu() }
+  for (const t of ['pointerdown', 'pointerup', 'pointermove', 'mousedown', 'mouseup', 'mousemove', 'click', 'dblclick', 'auxclick', 'contextmenu']) addEventListener(t, gefangen, true);
+  // Klick ins Bild, auch das Loslassen nach dem Ziehen. War die Maus schon einmal gefangen, genügt danach auch ein Klick auf einen Knopf des Spiels.
+  addEventListener('click', e => { if (!e.isTrusted || e.button || an() || !lenkt() || (e.pointerType && e.pointerType !== 'mouse')) return; if (e.target === B || war) wunsch = true }, true);
+  (function takt() { requestAnimationFrame(takt); if (!da) return; const t = jetzt();
+    if (an()) { if (!lenkt() || !darf()) loesen(); return }
+    if (!lenkt()) return; if (!(wunsch || (!war && W.n < 3 && !hin)) || !document.hasFocus() || !darf() || (!wunsch && o.ruhig && !o.ruhig())) { seit = t; return }
+    if (wunsch) { if (t - seit > 90 && t > sperre) fang() } else if (t - seit > 2500) { hin = 1; sag('Klick ins Bild, dann lenkt die Maus deinen Blick.') } })();
+  return { get an() { return an() }, get lenkt() { return lenkt() }, get da() { return da && geht }, frisch: ms => an() && jetzt() - bewegt < (ms || 700),
+    um() { W.a = W.a === 'ziehen' ? 'lenkt' : 'ziehen'; merke(); wunsch = W.a === 'lenkt'; if (wunsch) war = true; else loesen(); ui(); return W.a },
+    // Für die Zeile mit den Tasten und den Umschalter im Menü
+    zeile: () => lenkt() ? (an() ? 'Umsehen: Maus (Esc: Zeiger frei)' : 'Umsehen: ins Bild klicken') : 'Umsehen: Maus ziehen', wahl: () => lenkt() ? 'Umsehen: Maus lenkt' : 'Umsehen: Maus ziehen' } }
 /* Gestrandet auf dem Mond – Kern: Helfer, Spielstand, Eingabe */
 const $=id=>document.getElementById(id);
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t,sm=t=>t*t*(3-2*t);
@@ -152,7 +206,7 @@ function lohnLesen(){let r={};try{r=JSON.parse(localStorage.getItem('mondsprung-
 // ---------- Eingabe ----------
 const T={},EIN={x:0,y:0,sprung:0};
 let FINGER=matchMedia('(pointer:coarse)').matches;
-function fingerAn(an){FINGER=an;document.body.classList.toggle('finger',an);zeig('touch',an&&spielt());$('tasten').textContent=an?'Links laufen, rechts springen. Mit dem Finger über das Bild wischen: umsehen.':'Laufen mit WASD oder Pfeiltasten, springen mit der Leertaste, umsehen mit gedrückter Maus.'}
+function fingerAn(an){FINGER=an;document.body.classList.toggle('finger',an);zeig('touch',an&&spielt());$('tasten').textContent=an?'Links laufen, rechts springen. Mit dem Finger über das Bild wischen: umsehen.':'Laufen mit WASD oder Pfeiltasten, springen mit der Leertaste, umsehen mit der Maus.'}
 addEventListener('keydown',e=>{T[e.code]=1;if(FINGER&&/^(Key|Arrow|Space)/.test(e.code))fingerAn(false);
   if(/^(Space|Arrow)/.test(e.code)&&spielt())e.preventDefault();
   if(e.repeat)return;
@@ -572,7 +626,7 @@ function schritt(dt){
   P.c.applyAxisAngle(P.p,BLICK.dy);BLICK.dy=0;
   if(mag){const re=P.c.clone().cross(P.p),z=P.c.clone().multiplyScalar(v/l).addScaledVector(re,r/l).normalize();if(z.dot(P.f)<-.98)P.f.addScaledVector(P.p.clone().cross(P.f),.2);P.f.lerp(z,1-Math.exp(-dt*11)).normalize();
     // Die Kamera dreht weich hinter die Figur, außer man läuft auf sie zu oder sieht sich um
-    if(BLICK.zieht===null){const w=Math.atan2(P.c.clone().cross(P.f).dot(P.p),P.c.dot(P.f));if(Math.abs(w)<2.3)P.c.applyAxisAngle(P.p,w*(1-Math.exp(-dt*1.5)));BLICK.neig*=Math.exp(-dt*.7)}}
+    if(BLICK.zieht===null&&!MAUS.frisch(4000)){const w=Math.atan2(P.c.clone().cross(P.f).dot(P.p),P.c.dot(P.f));if(Math.abs(w)<2.3)P.c.applyAxisAngle(P.p,w*(1-Math.exp(-dt*1.5)));BLICK.neig*=Math.exp(-dt*.7)}}
   P.spd=lerp(P.spd,mag*TEMPO,1-Math.exp(-dt*(P.boden?9:3.5)));
   if(P.spd>.02){const a=P.spd*dt/R,n=P.p.clone().multiplyScalar(Math.cos(a)).addScaledVector(P.f,Math.sin(a)).normalize();P.p.copy(n)}
   for(const o of FEST){if(o.top&&P.y>=o.top-.5)continue;const w=P.p.angleTo(o.d),rr=(o.r+.5)/R;if(w<rr){const t=tangente(o.d,P.p);if(t.lengthSq()<.5)continue;P.p.copy(o.d).multiplyScalar(Math.cos(rr)).addScaledVector(t,Math.sin(rr)).normalize()}}
@@ -602,7 +656,7 @@ function kamera(dt){const n=BLICK.neig,b=held.position,kopf=b.clone().addScaledV
   let eng=kamFrei(kopf,p)<.75;if(eng){const re=P.c.clone().cross(P.p),q=V(0,0,0);let best=kamFrei(kopf,p)*p.distanceTo(kopf),wahl=null;
     for(const l of platz?[platz,...PLATZ]:PLATZ){const[h,z,s]=l;q.copy(b).addScaledVector(P.p,h).addScaledVector(P.c,-z).addScaledVector(re,s);const f=kamFrei(kopf,q),w=f*q.distanceTo(kopf);if(f>.85){wahl=q.clone();platz=l;break}if(w>best+.5){best=w;wahl=q.clone();platz=l}}
     if(wahl){p.copy(wahl);t.copy(b).addScaledVector(P.p,1.2).addScaledVector(P.c,2.2)}}else platz=null;
-  const k=kamNeu?1:1-Math.exp(-dt*(eng&&kamFrei(kopf,kP)<.5?18:6));kamNeu=false;kP.lerp(p,k);kT.lerp(t,k);kU.lerp(P.p,k).normalize();const f=kamFrei(kopf,kP);camera.position.copy(kopf).lerp(kP,f);figur.visible=camera.position.distanceTo(kopf)>2.4;camera.up.copy(kU);camera.lookAt(kT)}
+  const k=kamNeu?1:1-Math.exp(-dt*(eng&&kamFrei(kopf,kP)<.5?18:MAUS.frisch(600)?16:6));kamNeu=false;kP.lerp(p,k);kT.lerp(t,k);kU.lerp(P.p,k).normalize();const f=kamFrei(kopf,kP);camera.position.copy(kopf).lerp(kP,f);figur.visible=camera.position.distanceTo(kopf)>2.4;camera.up.copy(kU);camera.lookAt(kT)}
 let ziel=null;const sR=V(0,1,0).cross(dSonne).normalize(),sU=dSonne.clone().cross(sR);      // Achsen des Schattenbilds
 function immer(dt,laufend){zeit+=dt;for(const f of HIM)f(zeit,dt);erde.rotation.y+=dt*.015;
   staubLauf(dt);
@@ -1254,8 +1308,8 @@ let gefT=0;function gross(a,b){$('gefunden').innerHTML=a+(b?`<small>${b}</small>
 // ---------- Tafel ----------
 function tafel(titel,html,knoepfe){phase('tafel');$('tafel').firstElementChild.classList.toggle('weit',titel==='Mondkarte');$('tT').textContent=titel;$('tI').innerHTML=html;$('tK').innerHTML='';knoepfe.forEach(([t,f],i)=>{const b=document.createElement('button');b.className='kn'+(i?' b':'');b.textContent=t;b.onclick=()=>{ton.start();zeig('tafel',false);f()};$('tK').append(b)});zeig('tafel',true);$('tK').firstChild.focus({preventScroll:true})}
 const uhr=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
-const STEUER=()=>FINGER?'<p>Links am Kreis laufen, rechts springen. Mit dem Finger über das Bild wischen, um dich umzusehen.</p>':'<p><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> oder Pfeiltasten: laufen<br><kbd>Leertaste</kbd>: springen<br><kbd>E</kbd>: Aktion<br>Maus gedrückt halten und ziehen: umsehen</p>';
-function pause(){sichern();tafel('Pause',STEUER()+'<p>Oben links siehst du, welche Teile noch fehlen. Keine Idee, wohin? Oben rechts gibt es Tipps, und auf dem Mondglobus kannst du jeden Ort antippen.</p>'+(WELT.LOHN.doppel?'<p>In der Luft noch einmal springen: Doppelsprung.</p>':'')+(FINGER?'<p>Kein Ton? Schalte ihn oben rechts einmal aus und wieder an.</p>':''),[['Weiter',()=>phase('spiel')],['Zurück zur Schule',verlassen],['Von vorn beginnen',()=>tafel('Wirklich von vorn?','<p>Deine gefundenen Teile und die Zeit werden gelöscht.'+(STATION.stand?' Deine Station bleibt stehen.':'')+'</p>',[['Nein, weiterspielen',()=>phase('spiel')],['Ja, neu landen',neu]])]])}
+const STEUER=()=>FINGER?'<p>Links am Kreis laufen, rechts springen. Mit dem Finger über das Bild wischen, um dich umzusehen.</p>':'<p><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> oder Pfeiltasten: laufen<br><kbd>Leertaste</kbd>: springen<br><kbd>E</kbd>: Aktion<br>'+(MAUS.lenkt?'Maus: umsehen, erst ins Bild klicken, Esc gibt den Zeiger frei':'Maus gedrückt halten und ziehen: umsehen')+'</p>';
+function pause(){sichern();tafel('Pause',STEUER()+'<p>Oben links siehst du, welche Teile noch fehlen. Keine Idee, wohin? Oben rechts gibt es Tipps, und auf dem Mondglobus kannst du jeden Ort antippen.</p>'+(WELT.LOHN.doppel?'<p>In der Luft noch einmal springen: Doppelsprung.</p>':'')+(FINGER?'<p>Kein Ton? Schalte ihn oben rechts einmal aus und wieder an.</p>':''),[['Weiter',()=>phase('spiel')],...(MAUS.da?[[MAUS.wahl(),()=>{MAUS.um();pause()}]]:[]),['Zurück zur Schule',verlassen],['Von vorn beginnen',()=>tafel('Wirklich von vorn?','<p>Deine gefundenen Teile und die Zeit werden gelöscht.'+(STATION.stand?' Deine Station bleibt stehen.':'')+'</p>',[['Nein, weiterspielen',()=>phase('spiel')],['Ja, neu landen',neu]])]])}
 // ---------- Ausgang: geht immer, auch ohne die drei Teile ----------
 // In der Studio-Spielseite steht der Rückweg schon in deren Leiste (#zurueck), dann entfällt der eigene Knopf.
 const STUDIO=(()=>{try{return parent!==self&&parent.document.getElementById('zurueck')}catch(e){return null}})();
@@ -1278,6 +1332,8 @@ function standZeigen(){for(const k in NAMEN){const e=$('t_'+k);e.classList.toggl
 let aktion=null;function tunText(t,f){aktion=f||null;zeig('tun',!!t);if(t){const h=(FINGER?'':'<kbd>E</kbd>')+t;if($('tun').dataset.t!==h){$('tun').innerHTML=h;$('tun').dataset.t=h}}}
 function tun(){if(aktion){const f=aktion;f()}}
 $('tun').onclick=()=>{ton.start();tun()};
+// Maus lenkt den Blick (27.12.2026)
+const MAUS=MAUSBLICK({bild:$('gl'),hud:'#hud,#touch',darf:()=>spielt()&&!FINGER,dreh:(x,y)=>{BLICK.dy-=x;BLICK.neig=clamp(BLICK.neig-y*.8,-.35,1)},tu:()=>{ton.start();tun()},sag:t=>funk(t)});
 
 // ---------- Entfernungen ----------
 const dZu=d=>WELT.P.p.angleTo(d)*WELT.R;
