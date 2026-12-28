@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Schichtwechsel · Beta-Test-Studio</title>
-<meta name="description" content="Schichtwechsel, Mathe-Spiele zum Antesten: kurze Spiele, Denkspiele wie Go, Aufbauspiele, Rätsel, Missionen und das Schulgelände in 3D. Läuft im Browser, ohne Anmeldung.">
+<title>HönneLab: School Sim · Beta-Test-Studio</title>
+<meta name="description" content="HönneLab: School Sim, Mathe-Spiele zum Antesten: kurze Spiele, Denkspiele wie Go, Aufbauspiele, Rätsel, Missionen und das Schulgelände in 3D. Läuft im Browser, ohne Anmeldung.">
 <style>
 :root{--bg:#0f1a22;--card:#182731;--rand:#2b3f4d;--text:#eef3f6;--leise:#a9bac6;--akzent:#ffb84d}
 *{box-sizing:border-box}
@@ -69,8 +69,8 @@ footer a{color:inherit}
 <body>
 <header class="innen kopf">
 <div class="studio">Beta-Test-Studio</div>
-<h1>Schichtwechsel</h1>
-<p class="unter">Schule. Werk. Und der Rest der Welt.</p>
+<h1>HönneLab: School Sim</h1>
+<p class="unter">Ein Schultag voller Spiele.</p>
 <p>Hier liegt alles, was sich schon anspielen lässt. Manches ist weit, manches noch ein Versuch. Such dir etwas aus, spiel es an und sag deiner Lehrkraft, was hakt.</p>
 <a id="zurschule" href="spiel.html?s=schule">Zum Schulgelände</a>
 <button type="button" id="sichern">💾 Spielstand speichern oder laden</button>
@@ -88,13 +88,13 @@ footer a{color:inherit}
 <details>
 <summary>QR-Codes zum Abscannen</summary>
 <div class="qr">
-<figure><img src="qr/start.png" alt="QR-Code Schichtwechsel, alle Spiele"><figcaption>Schichtwechsel, alle Spiele</figcaption></figure>
+<figure><img src="qr/start.png" alt="QR-Code HönneLab: School Sim, alle Spiele"><figcaption>HönneLab: School Sim, alle Spiele</figcaption></figure>
 <figure><img src="qr/schulgelaende.png" alt="QR-Code Schulgelände"><figcaption>Schulgelände</figcaption></figure>
 <figure><img src="qr/mondsprung.png" alt="QR-Code Mondsprung"><figcaption>Mondsprung</figcaption></figure>
 <figure><img src="qr/querpass.png" alt="QR-Code Querpass"><figcaption>Querpass</figcaption></figure>
 </div>
 </details>
-<footer>Stand 24.12.2026. Die Geschichten in den Spielen stammen aus verschiedenen Entwürfen und passen noch nicht überall zusammen. Die Spiele senden keine Daten, der Spielstand bleibt in diesem Browser auf diesem Gerät, außer du speicherst ihn oben als Datei. <a href="../">Zum Werkstatt-Trainer</a></footer>
+<footer>Stand 28.12.2026. Die Geschichten in den Spielen stammen aus verschiedenen Entwürfen und passen noch nicht überall zusammen. Ohne Anmeldung. Dein Spielstand bleibt in diesem Browser auf diesem Gerät, außer du speicherst ihn oben als Datei. Nur zwei Dinge gehen an unseren Schulserver, beide ohne Namen: eure Spielzüge, wenn ihr live zu zweit spielt, und Vorschläge, die du am Schwarzen Brett abgibst. <a href="../">Zum Werkstatt-Trainer</a></footer>
 </main>
 <script>
 // Immer frisch laden: Mit einer alten Liste aus dem Zwischenspeicher fehlen neue Spiele
@@ -113,7 +113,7 @@ document.getElementById('sprung').innerHTML = STUDIO.gruppen.filter(g => sichtba
 document.getElementById('gruppen').innerHTML = STUDIO.gruppen.map(g => { const l = sichtbar(g); return `<section id="${g.id}"><h2>${g.name}</h2><p>${l.length ? g.satz : g.leer || ''}</p><div class="raster">${l.map(karte).join('')}</div></section>` }).join('');
 document.getElementById('schule').innerHTML = karte(STUDIO.spiele.find(s => s.id === 'schule'));
 </script>
-<script src="studio/filter.js?v=1"></script>
+<script src="studio/filter.js?v=2"></script>
 <script src="studio/anzeige.js"></script>
 </body>
 </html>

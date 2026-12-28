@@ -167,8 +167,8 @@ window.SCHICHTBILD = (() => {
     blech: b => huelle(gitter + lage(b)),
     // Die Vorlage ist flach gezeichnet: Schatten würden verraten, was oben liegt
     flach: (b, extra = '') => huelle(gitter + form(b, f => FARBE[f][0]) + praegung(b) + extra),
-    stapel: (l, extra = '', auf = false) => huelle(gitter + l.slice().reverse().map((b, i) => lage(b, auf ? ` class="fall" style="--i:${i}"` : '')).join('') + extra),
-    felder: (l, art) => `<g class="${art}">` + l.map(i => { const x = i % S * Z, y = (i / S | 0) * Z, k = `M${x + 4} ${y + 16}L${x + 16} ${y + 4}`; return art === 'fehl' ? `<path class="u" d="${k}"/><path d="${k}"/>` : `<rect x="${x + 1.5}" y="${y + 1.5}" width="17" height="17" rx="4"/>` }).join('') + '</g>',
+    stapel: (l, auf = false) => huelle(gitter + l.slice().reverse().map((b, i) => lage(b, auf && i === l.length - 1 ? ' class="fall"' : '')).join('')),
+    felder: (l, art) => `<g class="${art}">` + l.map(i => { const x = i % S * Z, y = (i / S | 0) * Z; return `<rect x="${x + 1.5}" y="${y + 1.5}" width="17" height="17" rx="4"/>` }).join('') + '</g>',
   };
 })();
 // ================= STREIFEN auf der Startseite: zeigt die Vorlage von heute =================
@@ -177,7 +177,7 @@ window.SCHICHTBILD = (() => {
   function male() {
     try {
       const d = TAG.heute(), R = SCHICHT.raetsel(d); let z = null; try { z = JSON.parse(localStorage.getItem('sek1-tagesraetsel')).tage[d] } catch (x) { }
-      const satz = z && z.f ? `Schon gepresst, ${z.n === 1 && !z.v ? 'auf Anhieb' : 'mit ' + z.n + (z.n > 1 ? ' Pressungen' : ' Pressung')}. Ältere Tage kannst du im Kalender nachholen.` : `${['', '', '', '', 'Vier', 'Fünf', 'Sechs'][R.bleche.length]} Bleche mit Löchern. Stapel sie so, dass genau dieses Bild herauskommt.`;
+      const satz = z && z.f ? `Schon gestapelt, ${z.g ? 'mit ' + z.g + ' Griffen' : 'sauber'}. Ältere Tage kannst du im Kalender nachholen.` : `${['', '', '', '', 'Vier', 'Fünf', 'Sechs'][R.bleche.length]} Bleche mit Löchern. Stapel sie so, dass genau dieses Bild herauskommt.`;
       e.innerHTML = `<a class="tr" href="spiel.html?s=tagesraetsel"><span class="tr-b">${SCHICHTBILD.flach(R.vorlage)}</span><span class="tr-t"><small>${TAG.lang(d)}</small><strong>Rätsel des Tages</strong><span>${satz}</span></span><b class="tr-k">${z && z.f ? 'Ansehen' : z ? 'Weiter' : 'Los'}</b></a>`;
     } catch (x) { console.warn('Rätsel des Tages', x) }
   }

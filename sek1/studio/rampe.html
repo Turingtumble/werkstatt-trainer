@@ -12,7 +12,7 @@
 #app{display:flex;flex-direction:column;height:100%;height:100dvh}#szene{position:relative;flex:1 1 0;min-height:0;overflow:hidden;background:#cfd8dc}#gl{position:absolute;inset:0;width:100%;height:100%;display:block}
 #punkte{position:absolute;left:8px;top:max(10px,env(safe-area-inset-top));display:flex;gap:6px;padding:6px 8px;border-radius:12px;background:#1d262e99}#punkte:empty{display:none}#punkte i{width:11px;height:11px;border-radius:50%;background:#ffffff99;border:2px solid #33424e}#punkte i.da{background:#2f9e57}#punkte i.jetzt{background:#ffb84d;transform:scale(1.3)}
 #bMenu{position:absolute;right:8px;top:max(6px,env(safe-area-inset-top));width:44px;height:44px;border-radius:12px;background:#1d262ecc;font-size:21px}
-#rede{position:absolute;left:50%;transform:translateX(-50%);bottom:10px;width:max-content;max-width:min(560px,calc(100% - 20px));background:#fffdf7;color:#22303a;border-radius:14px;padding:9px 14px;font-size:17px;box-shadow:0 3px 12px #0005;text-wrap:balance;text-align:center}#rede:empty{display:none}#rede.gut{box-shadow:inset 0 0 0 3px #2f9e57,0 3px 12px #0005}#rede.weh{box-shadow:inset 0 0 0 3px #d9682b,0 3px 12px #0005}
+#rede{position:absolute;left:50%;transform:translateX(-50%);bottom:10px;width:max-content;max-width:min(560px,calc(100% - 20px));background:#fffdf7;color:#22303a;border-radius:14px;padding:9px 14px;font-size:17px;box-shadow:0 3px 12px #0005;text-wrap:balance;text-align:center}#rede:empty{display:none}
 #schild{position:absolute;left:50%;top:max(10px,env(safe-area-inset-top));transform:translateX(-50%);background:#11181e;color:#9dffb0;border:2px solid #55656f;border-radius:9px;padding:3px 12px;font:700 19px/1.3 ui-monospace,Menlo,Consolas,monospace;white-space:nowrap}#schild.weh{color:#ff9a7a}
 #pult{flex:0 0 auto;background:linear-gradient(#34434e,#27333c);border-top:3px solid #55656f;padding:10px max(8px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));display:flex;flex-direction:column;align-items:center;gap:10px}#pult:empty{display:none}
 #pult>*{width:100%;max-width:640px}
@@ -31,6 +31,15 @@
 @media (min-aspect-ratio:5/4){#app{flex-direction:row}#pult{width:min(54%,480px);border-top:0;border-left:3px solid #55656f;justify-content:center;overflow:auto}}
 @media (max-height:520px) and (min-aspect-ratio:5/4){#pult{gap:5px;padding-top:5px;padding-bottom:max(5px,env(safe-area-inset-bottom))}#rede{font-size:15.5px;padding:6px 11px}.drei svg{max-height:118px}.anz{min-height:34px;padding:1px 12px}.tasten{gap:5px;grid-template-columns:repeat(6,1fr)}.tasten span{display:none}.tasten button{min-height:44px}.knopf button{min-height:44px}}
 @media (min-width:900px) and (min-height:600px){#pult{padding:16px;gap:14px}#rede{font-size:20px}.drei svg{max-height:190px}.tasten button{min-height:54px}}
+/* Rückmeldung für die Pult-Spiele (Freiwurf, Festessen, Rampe, Drehmaschine): dort setzt rede(t,'gut') oder rede(t,'weh') schon die Klasse. Ans Ende von stil.css hängen.
+   Nur für echte Antworten 'gut' und 'weh' benutzen. Alles andere bekommt keine Klasse, sonst steht „Richtig!“ an der falschen Stelle. */
+#rede.gut{background:#e5f5ea;box-shadow:inset 0 0 0 4px #1c7c3e,0 3px 12px #0005}#rede.weh{background:#fde7e3;box-shadow:inset 0 0 0 4px #b3261e,0 3px 12px #0005}
+#rede.gut::before,#rede.weh::before{display:table;margin:0 auto 5px;padding:3px 14px;border-radius:99px;color:#fff;font-weight:800;font-size:19px;line-height:1.25}
+#rede.gut::before{content:'✓ Richtig!';background:#1c7c3e}#rede.weh::before{content:'✗ Noch nicht';background:#b3261e}
+.karten.rede button{font-size:17px;line-height:1.2;padding:6px 10px}
+@media (max-height:520px){#rede.gut::before,#rede.weh::before{font-size:16px;margin-bottom:2px}#ovc{width:min(620px,100%)}#ovc h2{margin-bottom:6px}#ovc p{margin-bottom:6px;font-size:15px}#ovc .liste:not(:has([data-zu]:only-child)){grid-template-columns:1fr 1fr}}
+@media (max-height:340px){.drei svg{max-height:96px}.anz{min-height:30px;font-size:18px}}
+@media (max-height:640px) and (orientation:portrait){#rede{padding:7px 12px;font-size:16px}#rede.gut::before,#rede.weh::before{display:inline-block;margin:0 7px 0 0;font-size:15px;padding:1px 10px}}
 </style>
 </head>
 <body>
@@ -220,12 +229,12 @@ async function fahrt() {
 async function kippen() {
   S.m = { g: S.fertig ? wahl([20, 25]) : 20, L: 200 }; sichern(); const g = S.m.g; aufbau(0); KIPP.visible = true; steh('kipp'); blick('kipp'); kipp(0); kippRob(.8); sag('Mach das Brett langsam steiler, bis er rutscht.');
   const r = bau('<div class="regler"><span style="min-width:0">flach</span><input type="range" min="0" max="35" step=".5" value="0" aria-label="Neigung des Bretts"><span style="min-width:0">steil</span></div>'), i = r.querySelector('input'); pult(r); let w = 0;
-  await nur(new Promise(ok => i.oninput = () => { w = Math.min(+i.value, w + 4, g); kipp(w); kippRob(.8); if (w >= g) ok() })); i.value = g; i.disabled = true; gesicht('angst'); KO.geste = 'schreck'; TON.motor(300, .05); await film(.8, t => kippRob(lerp(.8, .24, t * t))); TON.still(); await warte(.3); let ok = false, stumm = 0;
+  await nur(new Promise(ok => i.oninput = () => { w = Math.min(+i.value, w + 4, g); kipp(w); kippRob(.8); if (w >= g) ok() })); i.value = g; i.disabled = true; gesicht('angst'); KO.geste = 'schreck'; TON.motor(300, .05); await film(.8, t => kippRob(lerp(.8, .24, t * t))); TON.still(); await warte(.3); let ok = false, stumm = 0; const K = karten(misch([g, 180 - g, g + 10]).map(x => x + '°'));
   while (!ok) {
-    if (!stumm) sag('Stopp! Bei welchem Winkel ist er gerutscht? Lies ab.'); const K = karten(misch([g, 180 - g, g + 10]).map(x => x + '°')); pult(K); const c = parseInt((await druck(...K.children)).textContent); ok = c === g; stumm = 1;
-    if (!ok) { falsch(); TON.pling(220); sag(c > 90 ? `${c}°? So weit ist das Brett nicht gekippt. Zähl von der flachen Lage aus.` : 'Fast. Folge der Oberkante des Bretts bis zur Skala.', 'weh', 'nein') }
+    if (!stumm) sag('Stopp! Bei welchem Winkel ist er gerutscht? Lies ab.'); pult(K); const k = await druck(...K.children), c = parseInt(k.textContent); ok = c === g; stumm = 1;
+    if (!ok) { falsch(); k.disabled = true; k.style.cssText = 'opacity:1;background:#fde7e3;color:#b3261e'; k.textContent = '✗ ' + c + '°'; TON.pling(220); sag(c > 90 ? `${c}°? So weit ist das Brett nicht gekippt. Zähl von der flachen Lage aus.` : 'Folge der Oberkante des Bretts bis zur Skala.', 'weh', 'nein') }
   }
-  gesicht('froh'); sag(`Genau, ${g}°. Zur Sicherheit nehmen wir 2° weniger: ${g - 2}°.`, 'gut', 'jubel'); await weiter()
+  gesicht('froh'); sag(`Er hält bis ${g}°. Zur Sicherheit nehmen wir 2° weniger: ${g - 2}°.`, 'gut', 'jubel'); await weiter()
 }
 // ---------- 2 Brettlänge: Sinus ----------
 async function laenge() {
@@ -244,7 +253,7 @@ async function laenge() {
 async function rahmenbau() {
   const L = M().L, W = BREIT * 100, D = Math.hypot(L, W); let q = .42, ok = false; aufbau(0); ROB.visible = false; RAHM.visible = true; rahmen(L / 100, q); steh('unten'); blick('unten');
   while (!ok) {
-    schild(''); sag('Der Rahmen ist schief. Wie lang muss die Diagonale sein, damit er rechtwinklig ist?'); const e = await rechnen(dreieck({ u: L + ' cm', r: W + ' cm', s: '? cm', form: L / W }), [{ w: L, sym: 'cm' }, { w: W, sym: 'cm' }], ['q', 'w'], ['Zwei Seiten und die Diagonale bilden ein rechtwinkliges Dreieck.', 'Pythagoras: Kathete² + Kathete² = Hypotenuse².', 'Beispiel: 3² + 4² = 25, und die Wurzel daraus ist 5.']), x = e.x; ok = nah(x, D);
+    schild(''); sag('Der Rahmen ist schief. Wie lang wird die Diagonale bei rechten Winkeln?'); const e = await rechnen(dreieck({ u: L + ' cm', r: W + ' cm', s: '? cm', form: L / W }), [{ w: L, sym: 'cm' }, { w: W, sym: 'cm' }], ['q', 'w'], ['Zwei Seiten und die Diagonale bilden ein rechtwinkliges Dreieck.', 'Pythagoras: Kathete² + Kathete² = Hypotenuse².', 'Beispiel: 3² + 4² = 25, und die Wurzel daraus ist 5.']), x = e.x; ok = nah(x, D);
     const z = ok ? 0 : clamp((x * x - L * L - W * W) / (2 * L * W), -.96, .96), q0 = q, d = q => Math.sqrt(L * L + W * W + 2 * L * W * q); KO.geste = 'schau'; TON.motor(120, .02); await film(1.6, t => { q = lerp(q0, z, sanft(t)); rahmen(L / 100, q); schild(r1(d(q)) + ' cm') }); TON.still(); rahmen(L / 100, q, true); await warte(.6);
     if (ok) { sag('Rechtwinklig, die Platte passt genau. So prüft man jeden Rahmen.', 'gut', 'jubel'); pult(zettel(`${L}² + ${W}² = Diagonale²`, `${e.weg} = ${r1(x)} cm`)); await weiter() }
     else { falsch(); schild(''); sag(nah(x, L * L + W * W) ? `${r1(x)}? Das ist erst das Quadrat der Diagonale.` : nah(x, L + W) ? `${r1(x)} cm? So lang wäre sie nur, wenn der Rahmen platt zusammenklappt.` : `${r1(x)} cm? ${x > L + W ? 'So lang kann sie nicht werden.' : x < L ? 'Die Diagonale ist die längste Seite.' : 'Die Platte passt nicht.'}`, 'weh', 'nein'); pult(zettel(e.weg)); await weiter('Neu rechnen'); rahmen(L / 100, q) }
@@ -255,7 +264,7 @@ async function stopper() {
   const L = M().L, b0 = fuss(L); aufbau(2); RAMPE.visible = false; steh('seite'); blick('seite'); let da = false, ok = false; const o = { u: '? cm', r: KH + ' cm', s: L + ' cm', form: b0 / KH }, D = dreieck(o, 1);
   sag('Ein Stopper hält die Rampe fest. Tipp zuerst die Hypotenuse an.'); pult(D);
   while (!da) { const k = (await druck(...D.querySelectorAll('.an'))).dataset.s; da = k === 's'; D.farbe(k, da ? '#2f9e57' : '#d9682b'); TON.pling(da ? 660 : 220); if (!da) { falsch(); sag(k === 'u' ? 'Die liegt am rechten Winkel, also eine Kathete. Such gegenüber.' : 'Die Kante steht am rechten Winkel. Such die Seite gegenüber.', 'weh', 'nein') } }
-  sag('Richtig, die Rampe selbst. Sie liegt dem rechten Winkel gegenüber.', 'gut', 'jubel'); await weiter();
+  sag('Die Rampe selbst. Sie liegt dem rechten Winkel gegenüber.', 'gut', 'jubel'); await weiter();
   while (!ok) {
     RAMPE.visible = STOPPER.visible = false; rob(-2.6); gesicht(''); schild(''); sag('Wie weit vor der Kante muss der Stopper liegen?'); const e = await rechnen(dreieck(o), [{ w: L, sym: 'cm' }, { w: KH, sym: 'cm' }], ['q', 'w'], ['Diesmal kennst du die Hypotenuse. Gesucht ist eine Kathete.', 'Kathete² + Kathete² = Hypotenuse². Was musst du abziehen?', 'Beispiel: Hypotenuse 5, Kathete 3. Dann ist die andere √(25 − 9) = 4.']), x = e.x; ok = nah(x, b0);
     if (x > 400 || x < 15) { falsch(); sag(nah(x, b0 * b0) ? `${r1(x)}? Das ist erst das Quadrat vom Abstand.` : `${r1(x)} cm? Da steht der Stopper ${x > 0 ? 'nicht mehr an der Haltestelle.' : 'im Bus.'}`, 'weh', 'nein'); pult(zettel(e.weg)); await weiter('Neu rechnen'); continue }
@@ -279,7 +288,7 @@ async function finale() {
   punkte(5); schild(''); aufbau(4); steh('seite'); blick('seite'); sag('Alles fest. Einsteigen, bitte!', '', 'jubel'); const l = leiste('Hochfahren'), b = fuss(M().L) / 100, n = S.sauber.filter(Boolean).length; pult(l); await druck(haupt(l)); pult(); rede(''); KO.geste = 'schau'; TON.motor(260, 0); await film(3, t => rob(lerp(-b - .55, 1.5, sanft(t)))); TON.still(); gesicht('froh'); TON.pling(523, 659, 784); await warte(.4);
   blick('hin'); steh('hin'); const w = RW, x0 = -b, xs = STOPPER.position.x; await film(1.6, t => { const s = sanft(t); BRETT.rotation.z = w * (1 - s); RAMPE.position.set(lerp(x0, .06, s), lerp(.02, .63, Math.min(1, s * 1.6)), 0); STOPPER.position.set(lerp(xs, .5, s), Math.min(1, s * 1.6) * .63, 0); STUETZE.position.set(s * (b / 2 + .9), Math.min(1, s * 2) * .63, 0) }); STUETZE.visible = STOPPER.visible = false;
   await film(1, t => KLAPPE.rotation.z = -1.75 * (1 - sanft(t))); TON.pling(180); WACKEL = .4; KO.geste = 'jubel'; await warte(.5); S.fertig = 1; S.best = Math.max(S.best, n); S.weiter = 0; S.sauber = []; S.m = null; sichern(); melde('fertig'); TON.motor(120, .02); await film(3.4, t => { const x = 12 * t * t; BUS.position.x = x; ROB.position.x = 1.5 + x; RAMPE.position.x = .06 + x }); TON.still(); BUS.visible = ROB.visible = RAMPE.visible = false; TON.pling(523, 659, 784, 1047);
-  sag(n > 3 ? `Danke! ${n === 5 ? 'Alles' : 'Fast alles'} auf Anhieb gepasst. Bis bald in Chester!` : 'Danke! Er ist gut verstaut. Bis bald in Chester!', 'gut', 'jubel'); await auswahl()
+  sag(n > 3 ? `Danke! ${n === 5 ? 'Alles' : 'Fast alles'} auf Anhieb gepasst. Bis bald in Chester!` : 'Danke! Er ist gut verstaut. Bis bald in Chester!', '', 'jubel'); await auswahl()
 }
 async function auswahl() {
   const drin = DRIN, m = karten(['Üben', 'Neue Rampe', ...(drin ? ['Zur Schule'] : [])]); pult(m); const b = await druck(...m.children); if (b === m.children[0]) starte('ueben'); else if (b === m.children[1]) starte(0); else { melde('zurueck'); auswahl() }
@@ -310,7 +319,10 @@ async function ueben() {
 let aktuell = null;
 // ---------- Ablauf ----------
 const SCHRITTE = [kippen, laenge, rahmenbau, stopper, stuetzen];
-async function anfang() { punkte(0); aufbau(0); rob(-1.0); steh('ganz'); KO.g.position.set(STEH.ganz[0], 0, STEH.ganz[1]); blick('ganz', true); sag('Unser Roboter soll mit nach Chester. Aber er kommt nicht in den Bus!'); await film(1.2, t => rob(lerp(-1.0, -.27, t * t))); WACKEL = 1; gesicht('angst'); TON.pling(140); await film(.4, t => rob(lerp(-.27, -.5, t))); const l = leiste('Ich baue eine Rampe'); pult(l); await druck(haupt(l)); pult() }
+async function anfang() { punkte(0); aufbau(0); rob(-1.0); steh('ganz'); KO.g.position.set(STEH.ganz[0], 0, STEH.ganz[1]); blick('ganz', true); sag('Unser Roboter soll mit nach Chester. Aber er kommt nicht in den Bus!'); await warte(.4); await film(1.2, t => rob(lerp(-1.0, -.27, t * t))); WACKEL = 1; gesicht('angst'); TON.pling(140); await film(.4, t => rob(lerp(-.27, -.5, t))); 
+  // Freie Antwort, keine Wertung. Wer die Rampe schon gebaut hat, geht gleich weiter.
+  if (!S.fertig) { const K = bau('<div class="karten rede" style="grid-template-columns:1fr 1fr"><button>Warum muss er mit?</button><button>Können wir ihn nicht tragen?</button></div>'); pult(K); const b = await druck(...K.children); gesicht(''); sag(b === K.children[0] ? 'Unsere Partnerschule will ihn endlich sehen. Hilfst du ihm hinein?' : 'Dafür ist er viel zu schwer. Hast du eine andere Idee?') }
+  const l = leiste('Ich baue eine Rampe'); pult(l); await druck(haupt(l)); pult() }
 function starte(ab) {
   LAUF++; WECKER.length = 0; TON.still(); schild(''); rede(''); KO.geste = ''; pult(); BUS.position.x = 0; BUS.visible = ROB.visible = true; KLAPPE.rotation.z = -1.75; STOPPER.position.set(0, 0, 0); STUETZE.position.set(0, 0, 0);
   (async () => { if (ab === 'ueben') return ueben(); if (ab === 'wieder') return wieder(); if (ab === 0) { S.sauber = []; S.weiter = 0; await anfang() } for (let i = ab; i < 5; i++) { punkte(i); FEHL = 0; S.weiter = i; sichern(); await SCHRITTE[i](); S.sauber[i] = FEHL ? 0 : 1; S.weiter = i + 1; sichern() } await finale() })().catch(e => { console.error(e) })

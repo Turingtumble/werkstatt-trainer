@@ -238,7 +238,7 @@ body.knapp #bHeft{display:none}
  <canvas id="mini" width="336" height="336" aria-label="Plan öffnen"></canvas>
  <div id="knoepfe"><button id="bHeft">Notizbuch</button><button id="bKarte">Plan</button><button id="bMenu">Menü<i id="neuM" class="hide"></i></button></div>
  <div id="links"><button id="bTipp">Tipp</button></div>
- <div id="tasten">Laufen: W A S D · Umsehen: Maus ziehen · Rennen: Umschalt · Plan: M · Notizbuch: N · Tipp: T · Rechner: R</div>
+ <div id="tasten">Laufen: W A S D · <span id="tMaus">Umsehen: Maus ziehen</span> · Rennen: Umschalt · Plan: M · Notizbuch: N · Tipp: T · Rechner: R</div>
  <button id="prompt" class="hide"></button><div id="rede" aria-live="polite"></div>
 </div>
 <div id="tc" class="hide"><div id="joy"><div id="knob"></div></div><button id="tRenn">Rennen</button></div>
@@ -324,11 +324,65 @@ const RECHNER=(()=>{let D=null,In,Aus,letzt=0,fertig=false,inv=false,ziel=null,v
   addEventListener('focusin',e=>{if(R.feld&&e.target.matches&&e.target.matches(R.feld)){ziel=e.target;if(D)feldKnopf()}});
   // Tasten gehören dem Rechner nur, solange man in ihm schreibt; das Spiel darunter läuft dabei nicht los
   addEventListener('keydown',e=>{if(!R.offen||!D.contains(e.target))return;if(e.key==='Tab')return;e.stopImmediatePropagation();if(e.ctrlKey||e.metaKey||e.altKey&&e.key!=='AltGraph')return;
-    if(e.key==='Escape'){e.preventDefault();R.zu();return}if(e.target!==In&&(e.key==='Enter'||e.key===' '))return;if(e.key==='Enter'||e.key==='='){e.preventDefault();gleich();return}
+    if(e.key==='Escape'||/^r$/i.test(e.key)&&!/wu$/i.test(In.value)){e.preventDefault();R.zu();return}if(e.target!==In&&(e.key==='Enter'||e.key===' '))return;if(e.key==='Enter'||e.key==='='){e.preventDefault();gleich();return}
     const m={'*':'·','/':':','-':'−','.':',','+':'+',':':':'}[e.key]||(/^[\d,()%π]$/.test(e.key)?e.key:null);if(m){e.preventDefault();ein(m);zeige()}else if(e.key.length===1&&fertig){setz('',0);fertig=false}},true);
   addEventListener('keyup',e=>{if(R.offen&&D.contains(e.target))e.stopImmediatePropagation()},true);
   return R})();
 
+// ================= Maus lenkt den Blick (Baustein 1.0, 27.12.2026) =================
+// Hannes 27.12.: „Die Mausbewegung soll sofort sich auf das Ausrichten des Blickfeldes auswirken, wie in typischen 3D-Welten.“ Karte: „Ja, Ziehen bleibt umschaltbar“.
+// Ein Klick ins Bild fängt die Maus, danach lenkt jede Bewegung den Blick. Fenster, Gespräche und Kamerafahrten geben den Zeiger von selbst frei und
+// fangen die Maus danach wieder ein. Esc oder ein Rechtsklick gibt sie frei, bis man wieder klickt. Finger und Stift bleiben unberührt.
+// const MAUS = MAUSBLICK({
+//   bild: Leinwand, darf: () => true, solange man frei herumläuft (kein Fenster, keine Kamerafahrt),
+//   dreh: (x, y) => Blick drehen, im Bogenmaß; x > 0 nach rechts, y > 0 nach unten,
+//   tu: () => Klick mit gefangener Maus (wie die Taste E), sag: text => kurzer Hinweis, ui: () => Beschriftungen neu schreiben,
+//   hud: 'Selektoren' der Knöpfe, die beim Laufen immer zu sehen sind. JEDER andere sichtbare Knopf gilt als Fenster und gibt den Zeiger frei });
+// MAUS.lenkt (Wahl, gilt für alle Spiele der Seite) · MAUS.um() schaltet um · MAUS.da (Umschalter anzeigen?) · MAUS.an (gerade gefangen) · MAUS.frisch(ms) (eben bewegt?)
+function MAUSBLICK(o) {
+  const KEY = 'sek1-maus', TEMPO_X = 0.0024, TEMPO_Y = 0.002, B = o.bild, jetzt = () => performance.now();
+  const da = !!B.requestPointerLock && matchMedia('(any-pointer: fine)').matches && !matchMedia('(pointer: coarse)').matches;
+  let W = { a: 'lenkt', n: 0 }; try { W = Object.assign(W, JSON.parse(localStorage.getItem(KEY))) } catch (e) { }
+  const merke = () => { try { localStorage.setItem(KEY, JSON.stringify(W)) } catch (e) { } };
+  let geht = true, wunsch = false, war = false, selbst = false, fragt = false, fehl = 0, sperre = 0, frei0 = 0, seit = 0, fing = 0, stumm = 0, bewegt = -1e9, zuletzt = 0, hin = 0, gesagt = false, voll = false, vollT = -1e9, raus = false, letzt = [0, 0, -1e9];
+  const an = () => document.pointerLockElement === B, lenkt = () => da && geht && W.a !== 'ziehen', sag = t => { if (o.sag) o.sag(t) }, ui = () => { if (o.ui) o.ui() };
+  // Steht ein Knopf im Bild, der nicht zur Laufanzeige gehört? Dann braucht man den Zeiger. So wirkt der Baustein auch bei Fenstern, die er nicht kennt.
+  function fenster() { const t = jetzt(); if (t - vollT < 120) return voll; vollT = t; voll = false;
+    for (const e of document.querySelectorAll('button,input,select,textarea,iframe,[role=button],[role=dialog]')) { if (o.hud && e.closest(o.hud)) continue;
+      if (e.checkVisibility ? !e.checkVisibility({ opacityProperty: true, visibilityProperty: true }) : !e.offsetParent) continue; const r = e.getBoundingClientRect(); if (r.width > 3 && r.height > 3 && r.right > 0 && r.bottom > 0 && r.left < innerWidth && r.top < innerHeight) { voll = true; break } } return voll }
+  const darf = () => o.darf() && !fenster();
+  function fang() { if (fragt || an()) return; fragt = true; sperre = jetzt() + 400; let r; try { r = B.requestPointerLock() } catch (e) { return fehler(e) } if (r && r.then) r.then(() => { fragt = false }, fehler); else setTimeout(() => { fragt = false }, 300) }
+  function fehler(e) { if (!fragt) return; fragt = false; const n = e && e.name; if (an()) return;
+    if (jetzt() - frei0 < 2500) { sperre = jetzt() + 400; return }          // gleich nach Esc weist der Browser jeden Versuch ab: bald noch einmal
+    wunsch = false; if (n === 'NotAllowedError' || war) return;             // es fehlt nur ein Klick
+    if (++fehl > 1) { geht = false; sag('Hier lässt der Browser die Maus nicht lenken. Zum Umsehen mit gedrückter Maustaste ziehen.'); ui() } }
+  function loesen(vonHand) { if (!an()) return; if (vonHand) { wunsch = false; frei0 = jetzt() } else selbst = true; raus = true;   /* sofort, sonst fängt takt() wieder, bevor der Browser die Freigabe meldet */ document.exitPointerLock() }
+  document.addEventListener('pointerlockerror', () => fehler(null));
+  // Am Fenster in der Einfangphase: Die Kopfzeile der Schülerseite soll weiter den Ort nennen und nicht bei jedem Gespräch „Raus? Esc-Taste drücken“ blinken.
+  // jz === warAn: gefangen und gleich wieder gelöst, bevor die erste Meldung kam.
+  let warAn = false; addEventListener('pointerlockchange', e => { const jz = an(); if (jz === warAn) { if (!jz && selbst) { selbst = false; wunsch = lenkt() } return } warAn = jz; e.stopImmediatePropagation(); fragt = false; raus = false;
+    // Beim Freigeben setzt der Browser den Zeiger an die alte Stelle zurück. Ruckelt das Bild gerade, kommt das noch als große Bewegung an: zurücknehmen.
+    if (!jz && jetzt() - letzt[2] < 250 && Math.max(Math.abs(letzt[0]), Math.abs(letzt[1])) > 30) o.dreh(-letzt[0] * TEMPO_X, -letzt[1] * TEMPO_Y); letzt[2] = -1e9;
+    if (jz) { war = true; fehl = 0; fing = zuletzt = jetzt(); if (!lenkt()) return loesen(); if (W.n < 3 && !gesagt) { gesagt = true; W.n++; merke(); sag('Die Maus lenkt jetzt deinen Blick. Esc oder Rechtsklick gibt den Zeiger frei.') } }
+    else if (selbst) { selbst = false; wunsch = lenkt() } else { wunsch = false; frei0 = jetzt(); if (W.n < 4 && lenkt()) { if (W.n === 3) W.n++; merke(); sag('Zeiger frei. Ein Klick ins Bild, und die Maus lenkt wieder.') } } ui() }, true);
+  // Gefangene Maus: Bewegung lenkt, Klick handelt, Rechtsklick gibt frei. Alle anderen Lauscher bekommen davon nichts, sonst träfen sie die Stelle, an der der Zeiger verschwand.
+  function gefangen(e) { if (!an() || (e.pointerType && e.pointerType !== 'mouse')) { if (e.type === 'contextmenu' && jetzt() < stumm) e.preventDefault(); return } e.stopImmediatePropagation(); if (e.type !== 'pointerdown' && e.type !== 'pointerup' && e.type !== 'pointermove') e.preventDefault();
+    if (e.type === 'mousemove') { const x = e.movementX || 0, y = e.movementY || 0, g = Math.max(Math.abs(x), Math.abs(y)), ms = Math.max(1, e.timeStamp - zuletzt); if (g) zuletzt = e.timeStamp;
+      if (g > 150 && g / ms > 15) return;                                   // so schnell ist keine Hand: Chrome meldet unter Windows ab und zu einen einzelnen Riesensprung. Nach einem langen Bild ist ein großer Weg dagegen echt
+      if (!g || raus || !o.darf()) return; bewegt = jetzt(); letzt = [x, y, bewegt]; o.dreh(x * TEMPO_X, y * TEMPO_Y) }
+    else if (e.type === 'mouseup' && e.button === 2) { stumm = jetzt() + 400; loesen(true) }
+    else if (e.type === 'click' && e.button === 0 && jetzt() - fing > 500 && o.tu && darf()) o.tu() }
+  for (const t of ['pointerdown', 'pointerup', 'pointermove', 'mousedown', 'mouseup', 'mousemove', 'click', 'dblclick', 'auxclick', 'contextmenu']) addEventListener(t, gefangen, true);
+  // Klick ins Bild, auch das Loslassen nach dem Ziehen. War die Maus schon einmal gefangen, genügt danach auch ein Klick auf einen Knopf des Spiels.
+  addEventListener('click', e => { if (!e.isTrusted || e.button || an() || !lenkt() || (e.pointerType && e.pointerType !== 'mouse')) return; if (e.target === B || war) wunsch = true }, true);
+  (function takt() { requestAnimationFrame(takt); if (!da) return; const t = jetzt();
+    if (an()) { if (!lenkt() || !darf()) loesen(); return }
+    if (!lenkt()) return; if (!(wunsch || (!war && W.n < 3 && !hin)) || !document.hasFocus() || !darf() || (!wunsch && o.ruhig && !o.ruhig())) { seit = t; return }
+    if (wunsch) { if (t - seit > 90 && t > sperre) fang() } else if (t - seit > 2500) { hin = 1; sag('Klick ins Bild, dann lenkt die Maus deinen Blick.') } })();
+  return { get an() { return an() }, get lenkt() { return lenkt() }, get da() { return da && geht }, frisch: ms => an() && jetzt() - bewegt < (ms || 700),
+    um() { W.a = W.a === 'ziehen' ? 'lenkt' : 'ziehen'; merke(); wunsch = W.a === 'lenkt'; if (wunsch) war = true; else loesen(); ui(); return W.a },
+    // Für die Zeile mit den Tasten und den Umschalter im Menü
+    zeile: () => lenkt() ? (an() ? 'Umsehen: Maus (Esc: Zeiger frei)' : 'Umsehen: ins Bild klicken') : 'Umsehen: Maus ziehen', wahl: () => lenkt() ? 'Umsehen: Maus lenkt' : 'Umsehen: Maus ziehen' } }
 // ================= Nîmes · Kern: Renderer, Ton, Eingabe, Kamerafahrten, Fenster =================
 const TOUCH=matchMedia('(pointer:coarse)').matches;
 const $=id=>document.getElementById(id);
@@ -377,7 +431,7 @@ function csEnde(){const r=CS.res;CS=null;$('cine').classList.remove('on');$('ski
 function csAlles(){if(!CS)return;const sh=CS.shots[CS.i];if(sh&&sh.end)sh.end();csEnde()}
 function setSub(s){$('sub').innerHTML=s?(s[0]?'<b>'+s[0]+'</b>':'')+s[1]:''}
 function updCS(dt){const sh=CS.shots[CS.i];CS.t+=dt;sh.cam(clamp(CS.t/sh.dur,0,1),dt);if(CS&&CS.shots[CS.i]===sh&&CS.t>=sh.dur)nextShot()}
-$('skip').onclick=()=>csAlles();
+$('skip').onclick=()=>{csAlles();scharfJetzt()};
 
 // ---------- Anzeigen ----------
 let toastT=0;function toast(a,b,d){const t=$('toast');t.innerHTML=a+(b?'<small>'+b+'</small>':'');t.classList.add('on');$('marken').classList.add('leise');toastT=d||2.6}
@@ -415,7 +469,10 @@ let zeigMessen=false,offen=null,zuKlappbar=true,nachZu=null;const ovOpen=()=>off
 const vok=t=>t.replace(/\{([^|}]+)\|([^}]+)\}([.,?!:]?)/g,(m,a,b,c)=>{const k='<button class="v" data-d="'+b+'">'+a+'</button>';return c?'<span class="vz">'+k+c+'</span>':k});
 const roh=t=>t.replace(/\{([^|}]+)\|([^}]+)\}/g,'$1');
 document.addEventListener('click',e=>{const v=e.target.closest&&e.target.closest('.v');if(!v)return;e.stopPropagation();const o=v.querySelector('i');if(o)o.remove();else{const i=document.createElement('i');i.textContent=' = '+v.dataset.d;v.appendChild(i)}},true);
-function fenster(art,html,o){o=o||{};const stelle=TAST.stelle();offen=art;zuKlappbar=!o.fest;nachZu=o.zu||null;$('ovc').className=o.k||'';$('ovc').innerHTML=html;$('ov').classList.toggle('unten',!!o.unten);$('ov').classList.toggle('werk',!!o.werk);$('ov').classList.remove('hide');loslassen();if(toastT>.01)toastT=.01;zeigUI();const m=$('ovc').querySelector('main');if(m)m.scrollTop=0;TAST.neu(stelle);const j=$('ovc').querySelector('.jetzt');if(j)leuchte(j)}
+// Schutz vor dem Doppelklick: Der zweite Klick an derselben Stelle gilt nicht schon dem Fenster oder Satz, der gerade erst erschienen ist
+let offenSeit=0,scharf=false,letztX=-99,letztY=-99,letztT=-9999;const scharfJetzt=()=>{offenSeit=performance.now();scharf=true};
+addEventListener('click',e=>{if(!e.isTrusted||!e.clientX&&!e.clientY)return;const nun=performance.now(),nah=Math.hypot(e.clientX-letztX,e.clientY-letztY)<24&&nun-letztT<600;letztT=nun;letztX=e.clientX;letztY=e.clientY;if(nah&&scharf&&nun-offenSeit<450){e.stopPropagation();e.preventDefault();return}scharf=false},true);
+function fenster(art,html,o){if(offen!==art||art==='talk')scharfJetzt();o=o||{};const stelle=TAST.stelle();offen=art;zuKlappbar=!o.fest;nachZu=o.zu||null;$('ovc').className=o.k||'';$('ovc').innerHTML=html;$('ov').classList.toggle('unten',!!o.unten);$('ov').classList.toggle('werk',!!o.werk);$('ov').classList.remove('hide');loslassen();if(toastT>.01)toastT=.01;zeigUI();const m=$('ovc').querySelector('main');if(m)m.scrollTop=0;TAST.neu(stelle);const j=$('ovc').querySelector('.jetzt');if(j)leuchte(j)}
 function closeOv(){RECHNER.zu();if($('ovc').querySelector('.jetzt'))zeigMessen=true;offen=null;$('ov').classList.add('hide');const f=nachZu;nachZu=null;zeigUI();if(f)f()}
 
 // ================= Rückmeldung 1.0: Richtig, Noch nicht, Fast. Gemeinsamer Baustein, Beschreibung in sek1-bausteine/rueckmeldung.md =================
@@ -431,7 +488,8 @@ const RM=(()=>{const o=$('ovc'),p=document.createElement('div');p.id='rm';p.setA
     p.className='';p.innerHTML='<i aria-hidden="true">'+W[art][0]+'</i>'+(wort||W[art][1]);void p.offsetWidth;p.className='an '+art;clearTimeout(ende);ende=setTimeout(()=>{p.className=art},art==='gut'?2400:1900);
     // Das Fenster wird oft erst nach dem Aufruf neu gebaut, darum einen Moment später einfärben
     clearTimeout(neu);neu=setTimeout(()=>{if(!offen)return;marken();if(art==='gut'&&(o.classList.contains('talk')||offen===war&&!o.querySelector('header')))return;o.classList.remove('rm-gut','rm-weh','rm-halb');o.classList.add('rm-'+art)},0)};
-  return{gut:w=>zeig('gut',w),weh:w=>zeig('weh',w),halb:w=>zeig('halb',w)}})();
+  // Nach „Richtig!“ kommt schon die nächste Frage: Die sieht nicht gelöst aus
+  return{frisch(){clearTimeout(neu);o.classList.remove('rm-gut','rm-weh','rm-halb')},gut:w=>zeig('gut',w),weh:w=>zeig('weh',w),halb:w=>zeig('halb',w)}})();
 
 // ================= Fenster und Gespräche mit der Tastatur bedienen =================
 // Pfeiltasten wählen, Enter, E oder Leertaste bestätigen, in Gesprächen antworten auch die Ziffern.
@@ -1774,37 +1832,21 @@ const TIPPS={
  tor:{n:'Aufstellen',spur:'tor',t:['Bring die Stücke zu den Pfosten am Eingang der Gasse.','Vom Hof führt die Gasse zurück zum Platz. An ihrem Ende steht das Tor.','Falls der Bogen nicht genau passt: Léo hat für beide Fälle einen Plan.']},
  frei:{n:'Weitere Tore',spur:'leo',t:['Léo hat noch zwei Tore auf der Liste. Such dir bei ihm eins aus.','Es läuft wie beim ersten: Länge am Riss, Winkel und Anschlag an der Säge, dann aufstellen. Je mehr Stücke, desto mehr zählt jeder Millimeter.','Fünf Stücke auf 2000 mm: Keil 36°, Säge 18°, halbes Stück 1000 · sin 18° = 309 mm.']}};
 
-// Goldspur 2.5 (23.12.2026): Goldstaub mit Sternchen wie 2.4, dazu ein zartes Bodenband, das ruhig zum Ziel fließt. Eine Spur für alle Welten, auch für den runden Mond.
-// Eigenständiger Baustein, braucht nur three.js r128 (globale Variable THREE).
-// 2.5: Auf dunklem Boden leuchtet das Band, auf hellem tönt es ihn golden (Licht auf hellem Pflaster sieht man nicht). Es beginnt gut einen Meter vor der Figur, ist auf Treppen aus und weicht Wänden aus.
-// 2.4: blasser, langsamer Goldstaub mit aufblitzenden Sternchen, der vor der Figur in Wegrichtung schwebt und zum Ziel zieht.
-// Neu gegenüber 2.0: Punkte halb so groß und durchsichtiger, dafür mit warmem Kern und kurzem Funkeln; nichts mehr neben oder hinter der Figur; der Schwarm fliegt mit und ist kurz vor ihr dichter;
-// schaut man vom Weg weg, zieht ein kleiner Schwarm vor der Figur zu der Seite, nach der man sich drehen muss (Wink).
-// 2.4: Die Spur beginnt erst gut zwei Meter vor der Figur und blendet dort weich ein. Kurz vor dem Ziel rückt der Anfang näher, damit sie nicht verschwindet.
-// 2.3: Champagner statt Gelb, halb so große Körner in drei losen Strähnen, weniger Punkte, ein Drittel des Tempos. Jeder Punkt blitzt alle 1,3 bis 3,5 Sekunden für eine halbe Sekunde als kleiner Stern auf.
-// 2.2: Kein Punkt mehr in oder dicht an Wandecken (jeder Punkt fragt vorausschauend nach Platz); blasse Punkte vor hellen Wänden sind helles Gold statt bräunlich.
-// Schnittstelle wie 2.0: gleicher Funktionsname, gleiche Parameter, gleiche Rückgabefelder.
-//   const GS = goldspur({ scene, renderer, punkte, frei });   frei(x, z, y): Kann man hier stehen, ohne eine Wand zu berühren?   punkte: Zahl der Lichtpunkte (Vorgabe 200, am Handy 180)
-//   GS.lege(dt, weg, p, tag);                                 einmal je Bild
-//     weg: Liste [[x, y, z], …] mit Punkten etwa alle 0,3 bis 1 m vom Start zum Ziel, y = Bodenhöhe, oder null (Spur aus). Neuer Weg = neue Liste.
-//     p: [x, y, z] der Figur.   tag: Helligkeit der Szene, 0 = Nacht bis 1 = heller Tag.
-//   GS.band, GS.punkte (beide .visible, solange die Spur zu sehen ist), GS.rest (Meter bis zum Ziel), GS.neben (Abstand der Figur vom Weg), GS.einstellungen (das Parameterobjekt)
-// Optionale Felder im Parameterobjekt, auch später über GS.einstellungen änderbar:
-//   vorn 2.2       so viele Meter vor der Figur beginnt die Spur frühestens         wink 1   Schwarm beim Wegschauen, 0 = aus
-//   deckung 1      Faktor auf die Deckkraft               funkeln 1     Stärke des Aufblitzens
-//   schimmer 1     Stärke des Bodenbands, 0 = aus (sieht dann aus wie 2.4)
-//   bandvorn 1.1   so viele Meter vor der Figur beginnt das Band; auf dem kleinen Mond negativ, weil der Horizont dort alles verdeckt, was vor der Figur liegt
-//   boden          Helligkeit des Bodens, 0 = dunkel (leuchtet) bis 1 = helles Pflaster (tönt bernsteinfarben). Vorgabe: tag
-//   abbild(x, z, h, aus)   nur für gewölbte Böden (Mond): schreibt zum Wegpunkt x, z und der Höhe h über dem Boden den Ort in der Welt nach aus[0..2]
-//   blick()                nur mit abbild: Blickrichtung der Kamera in Wegkoordinaten als [x, z]
-//   tief 0.18, hoch 0.7    Höhe über dem Boden, etwa von tief bis tief + hoch, in Metern     wippen 0.05     Auf und Ab in Metern
-//   groesse 1      Faktor auf 0,022 bis 0,048 m           tempo 1     Faktor auf 0,75 bis 1,3 m/s
-//   puls 0.4       Tiefe des Pulsierens, jeder Punkt im eigenen Takt     streuung 0.58   quer zum Weg in Metern, an Wänden von selbst weniger
-// Die Blickrichtung liest der Baustein selbst von der Kamera ab, mit der er gezeichnet wird.
-// Kosten: zwei Zeichenaufrufe. Kein Licht, kein Schatten, keine Textur.
-function goldspur(o){
+// Goldspur 2.7 (27.12.2026): schmaler, dichter Funkenstrom vor der Figur. KEIN Bodenband mehr (Hannes 27.12.2026: das Band passt nur zum Mond, der behält mond-spur.js mit 2.5.1).
+// Eigenständiger Baustein, braucht nur three.js r128 (globale Variable THREE). Schnittstelle wie bisher, nur punkte ist höher: am PC 1800, am Handy 700.
+//   const GS = goldspur({ scene, renderer, punkte, frei });   frei(x, z, y): Kann man hier stehen, ohne eine Wand zu berühren?
+//   GS.lege(dt, weg, p, tag);     einmal je Bild. weg: [[x, y, z], …] alle 0,3 bis 1 m, y = Bodenhöhe, oder null (aus). p: [x, y, z] der Figur. tag: 0 = Nacht bis 1 = heller Tag
+//   GS.punkte (.visible, solange die Spur zu sehen ist), GS.rest (Meter bis zum Ziel), GS.neben (Abstand der Figur vom Weg), GS.einstellungen
+// Neu in 2.7: strang (kleiner = Funken enger am Strom), bogen (Meter Abstand, in dem der Strom seitlich an der Figur vorbeizieht, 0 = aus), winke (Zahl der Funken, die beim Wegschauen zur richtigen Seite ziehen).
+// gasse: Bei tiefer Kamera und geradem Weg läuft der Strom so weit neben der Figur (Meter im Bild), statt hinter ihr zu verschwinden; 0 = aus.
+// Mit bogen liegt im Bild kein Funke auf dem Körper der Figur, weder davor noch dahinter.
+// Alle Werte stehen in GOLD_VOLL und lassen sich im Aufruf einzeln überschreiben:
+//   weit Länge in m · nahstueck dichtes Stück davor · vorn Beginn vor der Figur · schwung seitliches Schwingen · streuung Breite · groesse, deckung, funkeln Faktoren · puls Pulsieren
+//   tempo Fluggeschwindigkeit · tief, hoch Höhe über dem Boden · zug, takt, fluss gemeinsames Aufleuchten in Wellen · wach beginnt vor Ecken früher · stufen 1 für Welten in Farbstufen (Schulgelände)
+const GOLD_VOLL={weit:24,nahstueck:6,vorn:1.9,bogen:1.5,winke:260,schwung:.16,streuung:.32,strang:.25,groesse:1.7,deckung:1.7,funkeln:1.5,puls:.15,tempo:.9,hoch:.3,tief:.1,zug:.3,takt:5,fluss:2.6,wach:1,gasse:.74,schimmer:0};
+function goldspur(o){o=Object.assign({},GOLD_VOLL,o);
 const cl=(v,a,b)=>v<a?a:v>b?b:v,st=t=>t*t*(3-2*t);
-const O=(n,v)=>o[n]==null?v:o[n],N1=72,DS=.32,LANG=17,BREIT=.62,NP=o.punkte||200,NW=30,NA=NP+NW,NAH=7.5,HINTEN=3.2,SCHWUNG=1.45,WELLE=.6;
+const O=(n,v)=>o[n]==null?v:o[n],DS=.32,LANG=O('weit',17),N1=Math.ceil((LANG+5.5)/DS)+1,BREIT=O('breite',.62),NP=o.punkte||200,NW=O('winke',30),NZ=o.zielschein?22:0,NA=NP+NW+NZ,NAH=O('nahstueck',7.5),HINTEN=3.2,SCHWUNG=O('schwung',1.45),WELLE=.6;
 // ---------- Weg vorbereiten: Länge, Querrichtung und seitlicher Platz je Punkt ----------
 let W=null;
 function bereite(P){const n=P.length,L=[0],Q=[],F=new Float32Array(n).fill(-1),H=[];for(let i=1;i<n;i++)L[i]=L[i-1]+Math.hypot(P[i][0]-P[i-1][0],P[i][2]-P[i-1][2]);
@@ -1818,10 +1860,11 @@ const pkt=Array.from({length:N1},()=>[0,0,0]),quer=pkt.map(()=>[0,0]),lauf=new F
 function lageStuetz(p){const w=W,P=w.P,Lg=w.L;
   // Fußpunkt der Figur auf dem Weg, nahe der letzten Stelle gesucht
   let d=1e9,s=s0;for(let i=0;i<P.length-1;i++){if(Lg[i+1]<s0-6||Lg[i]>s0+14)continue;const a=P[i],b=P[i+1],ex=b[0]-a[0],ez=b[2]-a[2],l=ex*ex+ez*ez||1,t=cl(((p[0]-a[0])*ex+(p[2]-a[2])*ez)/l,0,1),y=a[1]+(b[1]-a[1])*t,e=Math.hypot(p[0]-a[0]-ex*t,p[2]-a[2]-ez*t)+Math.abs(y-p[1])*2;if(e<d){d=e;s=Lg[i]+Math.sqrt(l)*t;ab=[p[0]-a[0]-ex*t,p[2]-a[2]-ez*t]}}
+  if(o.tor&&d>3.2&&!w.ganz){w.ganz=1;let b=1e9;P.forEach((q,i)=>{const e=Math.hypot(q[0]-p[0],q[2]-p[2])+Math.abs(q[1]-p[1])*2;if(e<b){b=e;s0=Lg[i]}});if(b<d-1)return lageStuetz(p)}else if(d<3.2)w.ganz=0;   // Figur weit neben der letzten Stelle (Sprung, Abkürzung): einmal auf dem ganzen Weg suchen
   s0=s;const rest=w.ges-s0;let n=0;w.i=0;if(altRest!==null){ph+=altRest-rest;for(const t of korn)t.u-=altRest-rest;altRest=null}
   // Neben dem Weg beginnt die Spur bei der Figur und schwenkt nach etwa drei Metern auf den Weg ein, wenn dazwischen Platz ist
   const al=abst=Math.hypot(ab[0],ab[1]);let ok=al<3.2;if(ok&&al>.4){const i=stelle(w,Math.min(w.ges,s0+2.5)),z=P[i];for(let k=1;k<6&&ok;k++)ok=o.frei(p[0]+(z[0]-p[0])*k/6,p[2]+(z[2]-p[2])*k/6,p[1])}if(!ok)ab=[0,0];
-  for(let u=-HINTEN;n<N1&&u<=Math.min(rest,LANG+1);u+=DS,n++){const q=s0+u,i=stelle(w,cl(q,0,w.ges)),a=P[i],b=P[i+1]||a,l=(Lg[i+1]-Lg[i])||1,t=cl((q-Lg[i])/l,0,1),k=Math.exp(-(u*u)/7),r=pkt[n];r[0]=a[0]+(b[0]-a[0])*t+ab[0]*k;r[2]=a[2]+(b[2]-a[2])*t+ab[1]*k;r[1]=a[1]+(b[1]-a[1])*t;halb[n]=w.H[i]?1:0;lauf[n]=u;frei[n]=q<0?0:platz(w,i);roh[n]=q<0?0:w.R[i]}
+  for(let u=-HINTEN;n<N1&&u<=Math.min(rest,LANG+1);u+=DS,n++){const q=s0+u,i=stelle(w,cl(q,0,w.ges)),a=P[i],b=P[i+1]||a,l=(Lg[i+1]-Lg[i])||1,t=cl((q-Lg[i])/l,0,1),k=Math.exp(-(u*u)/7),r=pkt[n];r[0]=a[0]+(b[0]-a[0])*t+ab[0]*k;r[2]=a[2]+(b[2]-a[2])*t+ab[1]*k;r[1]=a[1]+(b[1]-a[1])*t;halb[n]=w.H[i]?1:0;lauf[n]=u;frei[n]=q<0?0:platz(w,i)*(o.tor?o.tor(r[0],r[2]):1);roh[n]=q<0?0:w.R[i]}
   if(n<4)return{n,rest};
   for(let g=0;g<6;g++)for(let i=1;i<n-1;i++){pkt[i][0]=(pkt[i-1][0]+2*pkt[i][0]+pkt[i+1][0])/4;pkt[i][2]=(pkt[i-1][2]+2*pkt[i][2]+pkt[i+1][2])/4}
   for(let g=0;g<8;g++)for(let i=1;i<n-1;i++)frei[i]=Math.min(frei[i],(frei[i-1]+frei[i+1])/2+.03);
@@ -1831,23 +1874,36 @@ function richten(n){for(let i=0;i<n;i++){const a=pkt[Math.max(0,i-1)],b=pkt[Math
 const pos=new Float32Array(N1*9),dat=new Float32Array(N1*12),bandG=new THREE.BufferGeometry(),ix=[];for(let i=1;i<N1;i++)for(const k of[0,1]){const q=i*3+k;ix.push(q-3,q-2,q,q-2,q+1,q)}
 bandG.setIndex(ix);bandG.setAttribute('position',new THREE.BufferAttribute(pos,3).setUsage(THREE.DynamicDrawUsage));bandG.setAttribute('dat',new THREE.BufferAttribute(dat,4).setUsage(THREE.DynamicDrawUsage));
 const misch={transparent:true,depthWrite:false,blending:THREE.CustomBlending,blendEquation:THREE.AddEquation,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor};
-const U={zeit:{value:0},an:{value:0},lang:{value:LANG},px:{value:1},tag:{value:0},schimmer:{value:0},fein:{value:1},vorn:{value:2.2},funk:{value:1},hell:{value:0},bv:{value:1}};
+const U={zeit:{value:0},an:{value:0},lang:{value:LANG},px:{value:1},tag:{value:0},schimmer:{value:0},fein:{value:1},vorn:{value:2.2},funk:{value:1},hell:{value:0},bv:{value:1},stufen:{value:0},takt:{value:3.2},fort:{value:0}};
 const bandM=new THREE.ShaderMaterial(Object.assign({uniforms:U,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4,
   vertexShader:'attribute vec4 dat;varying vec4 d;void main(){d=dat;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader:`precision highp float;uniform float zeit,an,lang,hell,schimmer,bv;varying vec4 d;
+  fragmentShader:`precision highp float;uniform float zeit,an,lang,hell,schimmer,bv,stufen,takt,fort;varying vec4 d;
 float h(vec2 p){p=fract(p*vec2(.1031,.1130));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x*37.);}
 float korn(vec2 p,float g){vec2 z=floor(p),f=fract(p)-.5;float r=h(z);f+=(vec2(h(z+7.),h(z+19.))-.5)*.5;return smoothstep(.34,.08,length(f))*step(g,r)*(.5+.5*sin(zeit*(1.+2.*r)+r*40.));}
-void main(){float x=abs(d.x),fl=d.y+zeit*1.15;
-  float w=fract((fl-x*x*1.1)/3.2),kopf=smoothstep(0.,.16,w)*pow(1.-w,1.5);            // ruhige Welle: weiche Spitze, nach hinten auslaufend
+void main(){float x=abs(d.x),fl=d.y+fort;
+  float w=fract((fl-x*x*1.1)/takt),kopf=smoothstep(0.,.16,w)*pow(1.-w,1.5);            // ruhige Welle: weiche Spitze, nach hinten auslaufend
   float q=1.-smoothstep(0.,1.,x/mix(.72,1.,kopf));
   float k=korn(vec2(fl*7.,d.x*4.6),.55)+korn(vec2(fl*13.+5.,d.x*8.+3.),.62);
   float ein=smoothstep(bv,bv+2.6,d.z)*(1.-smoothstep(lang*.55,lang,d.z))*an*d.w*schimmer;
   float a=q*(.20+.46*kopf)*ein,g=k*(1.-x)*(.3+.7*kopf)*ein;
+  // Färbt nur und lässt die Helligkeit des Bodens stehen: Diese Ausgabe wird mit dem Boden malgenommen (siehe lege)
+  if(stufen>.5){float f=min(.72,a*1.35);gl_FragColor=vec4(vec3(1.34,.96,.40)*f+vec3(.12,.11,.08)*min(1.,g*1.6),f);return;}
   // Dunkler Boden: leuchtet, deckt kaum. Heller Boden: tönt bernsteinfarben, denn Licht auf Hellem sieht man nicht
   vec4 n=vec4(mix(vec3(1.,.62,.2),vec3(1.,.80,.42),kopf*q)*a*1.05+vec3(1.,.86,.55)*g*.6,a*.35+g*.3);
   float t=min(1.,a*1.25);vec4 m=vec4(vec3(.93,.68,.28)*t,t);float u=min(1.,g*.8);m=vec4(vec3(1.,.93,.70)*u,u)+m*(1.-u);
   gl_FragColor=mix(n,m,hell);}`},misch));
 const band=new THREE.Mesh(bandG,bandM);band.frustumCulled=false;band.visible=false;band.renderOrder=2;o.scene.add(band);
+// ---------- Schimmer am Ziel (nur mit zielschein) ----------
+let schein=null;const sU={stelle:{value:new THREE.Vector3()},stark:{value:1},zeit:U.zeit,an:U.an,hell:U.hell,stufen:U.stufen},ziele=Array.from({length:NZ},()=>({t:Math.random(),v:.13+Math.random()*.1,r:.35+Math.random()*.6,w:Math.random()*6.3,g:.03+Math.random()*.03,p:1.2+Math.random()*1.8,e:Math.random()}));
+if(NZ){const g=new THREE.PlaneGeometry(2,1,1,1);g.translate(0,.5,0);schein=new THREE.Mesh(g,new THREE.ShaderMaterial(Object.assign({uniforms:sU,side:THREE.DoubleSide,
+  // Steht immer senkrecht und dreht sich zur Kamera
+  vertexShader:'uniform vec3 stelle;varying vec2 q;void main(){q=position.xy;vec2 r=cameraPosition.xz-stelle.xz;r=normalize(r+vec2(1e-4,0.));gl_Position=projectionMatrix*viewMatrix*vec4(stelle+vec3(r.y,0.,-r.x)*position.x*1.4+vec3(0.,position.y*7.,0.),1.);}',
+  fragmentShader:`precision highp float;uniform float zeit,an,stark,hell,stufen;varying vec2 q;void main(){float x=abs(q.x),y=q.y;
+  float saeule=exp(-x*x*7.)*(1.-smoothstep(.75,1.,x)),hoehe=pow(1.-y,1.15)*smoothstep(0.,.03,y);
+  float zieh=.72+.28*sin(q.x*9.+sin(y*5.-zeit*.9)*1.6)*sin(y*8.-zeit*1.5);
+  float a=saeule*hoehe*zieh*stark*an*1.05;a=min(.9,a);
+  if(stufen>.5){gl_FragColor=vec4(vec3(1.34,.90,.34)*a+vec3(.12,.09,.03)*a,a);return;}
+  vec4 n=vec4(vec3(1.,.74,.34)*a*.7,a*.12),m=vec4(vec3(.99,.80,.42)*a,a);gl_FragColor=mix(n,m,hell);}`},misch)));schein.frustumCulled=false;schein.visible=false;schein.renderOrder=2;o.scene.add(schein)}
 // ---------- Goldstaub darüber ----------
 const pp=new Float32Array(NA*3),pa=new Float32Array(NA*3),punktG=new THREE.BufferGeometry();punktG.setAttribute('position',new THREE.BufferAttribute(pp,3).setUsage(THREE.DynamicDrawUsage));punktG.setAttribute('sg',new THREE.BufferAttribute(pa,3).setUsage(THREE.DynamicDrawUsage));
 // sg: Deckkraft, Größe in Metern, Aufblitzen 0 bis 1. Dicht vor der Kamera verlischt alles, sonst schwebt dort ein großer Fleck.
@@ -1855,60 +1911,77 @@ const pp=new Float32Array(NA*3),pa=new Float32Array(NA*3),punktG=new THREE.Buffe
 const punktM=new THREE.ShaderMaterial(Object.assign({uniforms:U,
   vertexShader:`attribute vec3 sg;uniform float px,tag,fein;varying float a,b,g;void main(){vec4 v=modelViewMatrix*vec4(position,1.);a=sg.x*smoothstep(1.2,2.8,-v.z);b=sg.z;
   float k=clamp(sg.y*px*1.2/-v.z,(2.4+1.3*tag)*fein,11.*fein),s=max(k,min(k*(1.+4.5*b),(4.+(16.+5.*tag)*b)*fein));g=s/k;gl_PointSize=s;gl_Position=projectionMatrix*v;}`,
-  fragmentShader:`precision highp float;uniform float an,tag;varying float a,b,g;void main(){vec2 p=(gl_PointCoord-.5)*2.;float r=length(p),q=r*g;
+  fragmentShader:`precision highp float;uniform float an,tag,stufen;varying float a,b,g;void main(){vec2 p=(gl_PointCoord-.5)*2.;float r=length(p),q=r*g;
   float staub=smoothstep(1.,.1,q),rand=max(0.,1.-r);
   vec2 l=abs(p);float stern=(exp(-l.x*17.)*pow(max(0.,1.-l.y),2.2)+exp(-l.y*17.)*pow(max(0.,1.-l.x),2.2)*.75)*b,kern=exp(-r*r*70.)*b,hof=rand*rand*rand*b;
+  if(stufen>.5){float f=min(.74,staub*.9+hof*.7);gl_FragColor=vec4(vec3(1.34,.96,.40)*f+vec3(1.,.95,.75)*min(1.,stern*.85+kern*.8),f)*a*an;return;}
   // Nacht: leuchtet auf, kaum deckend. Tag: Champagnerfarbener Staub deckt zart; der Stern ist fast weiß und liegt in einem weichen goldenen Hof, damit er sich auch vom hellen Pflaster abhebt
   vec4 n=vec4(vec3(1.,.80,.48)*staub*.8+vec3(1.,.72,.36)*hof*.35+vec3(1.,.94,.80)*(stern+kern),staub*.32+stern*.5+kern);
   float d=staub*.8,h=min(1.,hof*1.1),w=min(1.,stern*1.15+kern);vec4 t=vec4(vec3(.86,.62,.27)*d,d);t=vec4(vec3(.92,.67,.29)*h,h)+t*(1.-h);t=vec4(vec3(1.,.97,.86)*w,w)+t*(1.-w);
   gl_FragColor=mix(n,t,tag)*a*an;}`},misch));
 const punkte=new THREE.Points(punktG,punktM);punkte.frustumCulled=false;punkte.visible=false;punkte.renderOrder=3;o.scene.add(punkte);
 // Blickrichtung der Kamera in der Ebene (aus dem letzten gezeichneten Bild)
-const blick=[0,0],ort=[0,0,0];punkte.onBeforeRender=(r,sz,c)=>{if(o.blick)return;const e=c.matrixWorld.elements,l=Math.hypot(e[8],e[10]);if(c.isPerspectiveCamera&&l>.15){blick[0]=-e[8]/l;blick[1]=-e[10]/l}};
+const blick=[0,0],ort=[0,0,0],auge=[0,0,0];punkte.onBeforeRender=(r,sz,c)=>{if(o.blick)return;const e=c.matrixWorld.elements;auge[0]=e[12];auge[1]=e[13];auge[2]=e[14];const l=Math.hypot(e[8],e[10]);if(c.isPerspectiveCamera&&l>.15){blick[0]=-e[8]/l;blick[1]=-e[10]/l}};
 // Drei von fünf Punkten bleiben auf den ersten Metern: Dort ist der Schwarm dichter
-const korn=Array.from({length:NP},(_,i)=>({u:Math.random()*LANG,nah:i%2<1,q:Math.random()+Math.random()-1,h:Math.pow(Math.random(),1.6),v:.75+Math.random()*.55,g:.022+Math.pow(Math.random(),2)*.026,w:.8+Math.random()*1.1,f:Math.random()*6.3,z:i%3,p:1.3+Math.random()*2.2,e:Math.random(),ok:true,zu:0,da:1}));let runde=0;
-const winke=Array.from({length:NW},()=>({t:Math.random(),r:2.3+Math.random()*.9,h:.35+Math.random()*1.1,g:.022+Math.random()*.02,v:.2+Math.random()*.1,f:Math.random()*6.3,p:1.4+Math.random()*2,e:Math.random(),ok:true}));let wk=0,seite=1,tempoW=0,sAlt=null;
+const korn=Array.from({length:NP},(_,i)=>({u:Math.random()*LANG,nah:i%2<1,fern:Math.pow((i*.618034)%1,1.25),q:Math.random()+Math.random()-1,h:Math.pow(Math.random(),1.6),v:.75+Math.random()*.55,g:.022+Math.pow(Math.random(),2)*.026,w:.8+Math.random()*1.1,f:Math.random()*6.3,z:i%3,p:1.3+Math.random()*2.2,e:Math.random(),ok:true,zu:0,da:1}));let runde=0;
+const winke=Array.from({length:NW},()=>({t:Math.random(),r:o.bogen?o.bogen+.1+Math.random()*.55:2.3+Math.random()*.9,h:o.bogen?.1+Math.random()*.3:.35+Math.random()*1.1,g:.022+Math.random()*.02,v:.2+Math.random()*.1,f:Math.random()*6.3,p:1.4+Math.random()*2,e:Math.random(),ok:true}));// Auf Stufen liegt die Weghöhe zwischen zwei Tritten: auch eine halbe Stufe höher oder tiefer gilt als Platz
+const gFreiAn=(x,z,y)=>o.frei(x,z,y)||o.frei(x,z,y+.12)||o.frei(x,z,y-.12);let gAuf=0,gLage=1,gSeite=1,gWink=0,gSperr=0,gBlock=0,gFrei=0;let wk=0,seite=1,tempoW=0,sAlt=null;
 // Vorausschau: Strecke in vier Bildern (bis zur nächsten Frage) und in der Zeit zum Verlöschen. bild: Bilddauer, bei Rucklern sofort höher
 let bild=.033,neu=true;
+// Mit bogen: 0, wo der Funke im Bild auf dem Körper der Figur läge (davor oder dahinter), 1 ab einer Handbreit daneben oder darüber. Vor der Kamera verlischt er ebenfalls
+const GA0=O('gasse',0);const frei3=(x,y,z,p)=>{const fx=p[0]-auge[0],fz=p[2]-auge[2],D=fx*blick[0]+fz*blick[1],sx=x-auge[0],sz=z-auge[2],T=sx*blick[0]+sz*blick[1];if(T<1||D<.5)return T<1?0:1;const g=D/T,re=(sz*blick[0]-sx*blick[1])*g-(fz*blick[0]-fx*blick[1]),ho=auge[1]+(y-auge[1])*g-p[1];return Math.max(st(cl((Math.abs(re)-(GA0?.36:.42))/(GA0?.2:.3),0,1)),st(cl((ho-1.8)/.3,0,1)),st(cl((-.02-ho)/.2,0,1)))};
 // Aufblitzen: schnell an, langsamer aus, etwa eine halbe Sekunde; jeder Punkt im eigenen Abstand von p Sekunden
 const blitz=t=>{const u=((zeit/t.p+t.e)%1)*t.p;return u<.12?st(u/.12):u<.6?Math.pow(1-(u-.12)/.48,1.6):0};
+// Mit wach: Biegt der Weg gleich vor der Figur aus dem Bild oder hinter eine Ecke, beginnt die Spur früher, damit man die Biegung sieht. Erst drei gesperrte Stellen hintereinander sind eine Ecke, sonst ist es ein Baum oder Pfosten
+let vIst=null;function anfang(p,w,dt){const v=O('vorn',2.2);if(!O('wach',0)||!(blick[0]||blick[1]))return v;let z=v;
+  for(let u=.8;u<v+2.5&&u<w.rest;u+=.4){const j=Math.min(w.n-1,Math.round((u+HINTEN)/DS)),x=pkt[j][0]-p[0],y=pkt[j][2]-p[2],l=Math.hypot(x,y)||1;let weg=Math.abs(y*blick[0]-x*blick[1])>(x*blick[0]+y*blick[1]+4)*.75;for(let k=.4,zu=0;k<l&&!weg;k+=.4){zu=o.frei(p[0]+x*k/l,p[2]+y*k/l,p[1])?0:zu+1;weg=zu>2}if(weg){z=cl(u-1.8,1.2,v);break}}
+  return vIst=vIst===null||dt===0?z:vIst+(z-vIst)*Math.min(1,dt*(z<vIst?6:1.5))}
 let zeit=0,an=0;const hoch=i=>pkt[i][1]+(halb[i]?.24:.06);
 function lege(dt,weg,p,tag){zeit=Math.max(0,zeit+dt);if(!weg||weg.length<3)W=null;else if(!W||W.P!==weg){if(o.abbild&&W&&band.visible){altRest=W.ges-s0-tempoW*dt}else{neu=true;ph=0}const lauft=tempoW;W=bereite(weg);s0=0;let b=1e9;weg.forEach((q,i)=>{const d=Math.hypot(q[0]-p[0],q[2]-p[2])+Math.abs(q[1]-p[1])*2;if(d<b){b=d;s0=W.L[i]}});sAlt=altRest===null?null:s0;tempoW=altRest===null?0:lauft;if(band.visible===false)an=0}
-  const w=W&&lageStuetz(p);if(!w||w.n<7){an=wk=0;sAlt=null;band.visible=punkte.visible=false;return}
-  an=Math.min(1,an+dt*2.2);band.visible=punkte.visible=true;const SM=O('schimmer',1),TI=O('tief',.18)-.06,HO=O('hoch',.7),WI=O('wippen',.05),GR=O('groesse',1),TE=O('tempo',1),PU=O('puls',.4),SR=O('streuung',.58);bandM.visible=SM>0;U.schimmer.value=SM;U.hell.value=O('boden',tag||0);if(o.blick){const b=o.blick();blick[0]=b[0];blick[1]=b[1]}const n=w.n,ges=lauf[n-1],lang=Math.min(LANG,ges);U.zeit.value=zeit%4000;U.an.value=an;U.tag.value=tag||0;U.lang.value=ges<LANG?ges*1.35:LANG;U.px.value=o.renderer.domElement.height*.9;U.fein.value=o.renderer.getPixelRatio();
-  const VO=Math.min(O('vorn',2.2),Math.max(.7,w.rest*.36)),EIN=Math.min(1.8,.4+w.rest*.22),AUS=Math.min(1,w.rest/9),DE=O('deckung',1),FU=O('funkeln',1);U.vorn.value=VO;U.bv.value=Math.min(O('bandvorn',1.1),VO*.5);
+  const w=W&&lageStuetz(p);if(!w||w.n<7){an=wk=0;sAlt=null;band.visible=punkte.visible=false;if(schein)schein.visible=false;return}
+  an=Math.min(1,an+dt*2.2);band.visible=punkte.visible=true;const SM=O('schimmer',1),TI=O('tief',.18)-.06,HO=O('hoch',.7),WI=O('wippen',.05),GR=O('groesse',1),TE=O('tempo',1),PU=O('puls',.4),SR=O('streuung',.58),ST=O('strang',.62),BG=O('bogen',0),GA=O('gasse',0);bandM.visible=SM>0;U.schimmer.value=SM;U.hell.value=O('boden',tag||0);U.stufen.value=o.stufen&&U.hell.value>.5?1:0;if(schein)schein.material.blendSrc=U.stufen.value?THREE.DstColorFactor:THREE.OneFactor;bandM.blendSrc=punktM.blendSrc=U.stufen.value?THREE.DstColorFactor:THREE.OneFactor;if(o.blick){const b=o.blick();blick[0]=b[0];blick[1]=b[1]}const n=w.n,ges=lauf[n-1],lang=Math.min(LANG,ges);U.zeit.value=zeit%4000;U.an.value=an;U.tag.value=tag||0;U.lang.value=ges<LANG?ges*1.35:LANG;U.px.value=o.renderer.domElement.height*.9;U.fein.value=o.renderer.getPixelRatio();
+  const VO=Math.min(anfang(p,w,dt),Math.max(.7,w.rest*.36)),EIN=Math.min(1.8,.4+w.rest*.22),AUS=Math.min(1,w.rest/9),DE=O('deckung',1),FU=O('funkeln',1);U.vorn.value=VO;U.bv.value=Math.min(O('bandvorn',1.1),VO*O('bandab',.5));const TA=U.takt.value=O('takt',3.2),ZG=O('zug',0);
   // Der Schwarm fliegt mit: So bleibt er vor der Figur, statt ihr entgegenzukommen
   if(dt>0){const v=sAlt===null?0:cl((s0-sAlt)/dt,0,8);tempoW+=(v-tempoW)*Math.min(1,dt*4);sAlt=s0}
+  // Fortschritt der Wellen; mit wach laufen sie der Figur voraus, sonst kämen sie ihr beim Rennen entgegen
+  U.fort.value=O('wach',0)?(U.fort.value+Math.max(0,dt)*(O('fluss',1.15)+tempoW*.85))%(U.takt.value*600):(zeit%4000)*O('fluss',1.15);
   // Ragt das Band in eine Wand (die geglättete Linie schneidet Ecken), blendet es dort aus. Jede vierte Stelle je Bild wird geprüft
   if(SM>0)for(let i=0;i<n;i++){if(!neu&&dt>0&&i%4!==runde)continue;const B=Math.min(BREIT,raum[i])*.8;let g=lauf[i]<-.5&&!o.abbild?1:0;if(!g){g=1;for(const e of[-B,0,B])if(!o.frei(pkt[i][0]+quer[i][0]*e,pkt[i][2]+quer[i][1]*e,pkt[i][1])){g=0;break}}passt[i]=neu||dt===0?g:passt[i]+(g-passt[i])*Math.min(1,g?dt*12:dt*40)}
   for(let i=0;i<N1;i++){const j=Math.min(i,n-1),y=hoch(j);for(let k=0;k<3;k++){const c=(i*3+k)*3,e=(i*3+k)*4,B=(k-1)*Math.min(BREIT,raum[j]);if(o.abbild){o.abbild(pkt[j][0]+quer[j][0]*B,pkt[j][2]+quer[j][1]*B,.07,ort);pos.set(ort,c)}else{pos[c]=pkt[j][0]+quer[j][0]*B;pos[c+1]=y-.03;pos[c+2]=pkt[j][2]+quer[j][1]*B}dat[e]=k-1;dat[e+1]=w.rest-lauf[j]+ph;dat[e+2]=lauf[j];dat[e+3]=Math.max(halb[j],halb[Math.max(0,j-1)],halb[Math.min(n-1,j+1)])?0:Math.min(passt[j],passt[Math.max(0,j-1)],passt[Math.min(n-1,j+1)])}}
   bandG.attributes.position.needsUpdate=bandG.attributes.dat.needsUpdate=true;bandG.setDrawRange(0,(n-1)*12);
   if(dt>0)bild=Math.min(.07,Math.max(dt,bild*.95));runde=(runde+1)%4;
   const mitBlick=blick[0]||blick[1];
-  for(let i=0;i<NP;i++){const t=korn[i],weit=t.nah?Math.min(NAH,lang):lang,ganz=Math.max(.5,weit-VO),unten=w.rest-weit;t.u-=dt*(t.v*TE+tempoW*.85);t.u=unten+(((t.u-unten)%ganz)+ganz)%ganz;
-    const s=w.rest-t.u,f=cl((s+HINTEN)/DS,0,n-1.001),j=f|0,k=f-j,a=pkt[j],b=pkt[j+1],br=Math.min(raum[j],raum[j+1]),sm=Math.min(SR,br),q=cl(sm*(.62*Math.sin((t.u+ph)*.85+t.z*2.1+zeit*.22)+.38*t.q)+Math.min(.05,br*.2)*Math.sin(zeit*.8+t.f),-br,br),qk=q-cl(q,-.1,.1);
+  // Gasse: Führt der Weg geradeaus und steht die Kamera tief, läge der ganze Strom hinter dem Körper der Figur. Dann läuft er auf der Wegseite an ihr vorbei und mündet nach gut zehn Metern in den Weg ein.
+  // Sieht man den Weg ohnehin über ihrem Kopf, ist die Gasse zu. Ist auf der Seite kein Platz, wechselt sie die Seite
+  let gasse=0,tiefe=1;if(BG&&GA&&mitBlick){tiefe=Math.max(.6,(p[0]-auge[0])*blick[0]+(p[2]-auge[2])*blick[1]);const j=Math.min(n-1,Math.round((HINTEN+Math.min(5,Math.max(1,w.rest)))/DS)),T=tiefe+Math.max(.5,(pkt[j][0]-p[0])*blick[0]+(pkt[j][2]-p[2])*blick[1]),ho=auge[1]+(hoch(j)+.25-auge[1])*tiefe/T-p[1];
+    if(gSperr<=0&&gBlock>gFrei&&gBlock>12){gSperr=9;gSeite=-gSeite}gSperr-=dt;gBlock=gFrei=0;if(gSperr<=0&&gWink)gSeite=gWink;gAuf+=((1-st(cl((ho-1.6)/.8,0,1)))-gAuf)*Math.min(1,dt*2.5);gLage+=(gSeite-gLage)*Math.min(1,neu?1:dt*2.5);gasse=GA*gAuf*Math.abs(gLage)}
+  for(let i=0;i<NP;i++){const t=korn[i],weit=BG?Math.min(lang,NAH+(LANG-NAH)*t.fern):t.nah?Math.min(NAH,lang):lang,ganz=Math.max(.5,weit-VO),unten=w.rest-weit;t.u-=dt*(t.v*TE+tempoW*.85);t.u=unten+(((t.u-unten)%ganz)+ganz)%ganz;
+    const s=w.rest-t.u,f=cl((s+HINTEN)/DS,0,n-1.001),j=f|0,k=f-j,a=pkt[j],b=pkt[j+1],br=Math.min(raum[j],raum[j+1]),sm=Math.min(SR,br),q=cl(sm*(ST*Math.sin((t.u+ph)*.85+t.z*2.1+zeit*.22)+(1-ST)*t.q)+Math.min(.05,br*.2)*Math.sin(zeit*.8+t.f),-br,br),qk=q-cl(q,-.1,.1);
     // Jeder Punkt fragt reihum alle vier Bilder, ob dort Platz ist, wo er gleich ankommt, sonst verlischt er vorher: An Hausecken schneidet die geglättete Linie sonst in die Wand.
     // Danach bleibt er so lange dunkel, bis er sicher an der Ecke vorbei ist
-    t.zu-=dt;if(i%4===runde||dt===0||neu){const vor=dt===0?0:Math.min(1.6,(t.v*TE+tempoW)*(bild*4+.1)),m=Math.ceil(vor/.3);let zu=false;
+    t.zu-=dt;const prf=i%4===runde||dt===0||neu||t.gl==null;if(prf&&t.gl==null){t.gl=2;t.gp=true}if(i%4===runde||dt===0||neu){const vor=dt===0?0:Math.min(1.6,(t.v*TE+tempoW)*(bild*4+.1)),m=Math.ceil(vor/.3);let zu=false;
       for(let e=0;e<=m&&!zu;e++){const f2=cl(f+vor*e/(m||1)/DS,0,n-1.001),j2=f2|0,k2=f2-j2,c=pkt[j2],g=pkt[j2+1];zu=!o.frei(c[0]+(g[0]-c[0])*k2+quer[j2][0]*qk,c[2]+(g[2]-c[2])*k2+quer[j2][1]*qk,c[1]+(g[1]-c[1])*k2);if(!e&&br>2.2)e=Math.max(0,m-1)}
       if(zu){t.zu=bild*4+.05;if(neu)t.da=0}t.ok=t.zu<=0}
-    const x=pp[i*3]=a[0]+(b[0]-a[0])*k+quer[j][0]*q,z=pp[i*3+2]=a[2]+(b[2]-a[2])*k+quer[j][1]*q;pp[i*3+1]=hoch(j)*(1-k)+hoch(j+1)*k+Math.max(.02,TI+HO*(.42+.3*Math.sin((t.u+ph)*.6+t.z*2.1+zeit*.17)+.28*t.h)+WI*Math.sin(zeit*.9+t.f));
+    let x=a[0]+(b[0]-a[0])*k+quer[j][0]*q,z=a[2]+(b[2]-a[2])*k+quer[j][1]*q,vb=1;if(BG&&mitBlick){const mx=x-quer[j][0]*q-p[0],mz=z-quer[j][1]*q-p[2],v=mx*blick[0]+mz*blick[1],r=(mz*blick[0]-mx*blick[1])*seite,soll=BG*st(cl((1.6-v)/1.8,0,1)),d=soll-r,yw=a[1]+(b[1]-a[1])*k;if(d>0&&soll>0){x-=blick[1]*seite*d;z+=blick[0]*seite*d;if(d>.3){if(prf)t.gp=gFreiAn(x,z,yw);if(!t.gp)vb=0}}else if(gasse>.01&&v>0){const sg=gLage<0?-1:1,e=gasse*(tiefe+v)/tiefe*st(cl((13-v)/8,0,1))-r*seite*sg;if(e>0){x-=blick[1]*sg*e;z+=blick[0]*sg*e;if(e>.2){const zx=x+blick[1]*sg*e*.35,zz=z-blick[0]*sg*e*.35;if(prf)t.gl=gFreiAn(x,z,yw)?2:gFreiAn(zx,zz,yw)?1:0;if(t.gl<2){x=zx;z=zz;if(v<6)gBlock++;if(!t.gl)vb=0}else if(v<6)gFrei++}}}}pp[i*3]=x;pp[i*3+2]=z;pp[i*3+1]=hoch(j)*(1-k)+hoch(j+1)*k+Math.max(.02,TI+HO*(.42+.3*Math.sin((t.u+ph)*.6+t.z*2.1+zeit*.17)+.28*t.h)+WI*Math.sin(zeit*.9+t.f));
     // Nichts dicht an, neben oder hinter der Figur, vom Blick der Kamera aus gesehen
-    const dx=x-p[0],dz=z-p[2],ab1=Math.hypot(dx,dz),vd=dx*blick[0]+dz*blick[1],hinten=mitBlick?st(cl((vd-.5)/.7,0,1))*st(cl((vd/(ab1||1)-.2)/.3,0,1)):1;
+    const dx=x-p[0],dz=z-p[2],ab1=Math.hypot(dx,dz),vd=dx*blick[0]+dz*blick[1],hinten=!mitBlick?1:BG?vb*frei3(x,pp[i*3+1],z,p):st(cl((vd-.5)/.7,0,1))*st(cl((vd/(ab1||1)-.2)/.3,0,1));
     // Wo Wände in Reichweite sind, zählt zuletzt der genaue Ort: Wer trotz Vorausschau anstößt, ist sofort weg
-    if(br<2.2&&t.da>0&&!o.frei(a[0]+(b[0]-a[0])*k+quer[j][0]*qk,a[2]+(b[2]-a[2])*k+quer[j][1]*qk,a[1]+(b[1]-a[1])*k)){t.ok=false;t.zu=.1;t.da=0}
-    t.da=cl(t.da+(t.ok?dt*3:-dt*14),0,1);const fu=FU*blitz(t);
-    pa[i*3]=Math.min(1,DE*(.5+.22*(tag||0)+.6*fu)*t.da*hinten*st(cl((ab1-VO*.9)/(EIN*.7),0,1))*st(cl((s-VO)/EIN,0,1))*st(cl((weit-s)/((t.nah?3:4)*AUS),0,1))*Math.max(fu,1-PU+PU*Math.sin(zeit*t.w+t.f*3)));pa[i*3+1]=t.g*GR;pa[i*3+2]=fu}
+    if(br<2.2&&t.da>0&&(!GA||prf)&&!o.frei(a[0]+(b[0]-a[0])*k+quer[j][0]*qk,a[2]+(b[2]-a[2])*k+quer[j][1]*qk,a[1]+(b[1]-a[1])*k)){t.ok=false;t.zu=.1;t.da=0}
+    t.da=cl(t.da+(t.ok?dt*3:-dt*14),0,1);let fu=FU*blitz(t),mit=1;if(ZG){const wl=((t.u+ph+U.fort.value)/TA)%1,ko=st(cl(wl/.16,0,1))*Math.pow(1-Math.max(0,wl),1.5);mit=1-ZG+ZG*2*ko;fu*=1-ZG*.6+ZG*ko}
+    pa[i*3]=Math.min(1,DE*mit*(.5+.22*(tag||0)+.6*fu)*t.da*hinten*st(cl(BG?(ab1-.8)/.5:(ab1-VO*.9)/(EIN*.7),0,1))*st(cl((s-VO)/EIN,0,1))*st(cl((weit-s)/((t.nah?3:4)*AUS),0,1))*Math.max(fu,1-PU+PU*Math.sin(zeit*t.w+t.f*3)));pa[i*3+1]=t.g*GR;pa[i*3+2]=fu}
   if(o.abbild)for(let i=0;i<NP;i++){o.abbild(pp[i*3],pp[i*3+2],pp[i*3+1],ort);pp.set(ort,i*3)}
   neu=false;
   // Wink: Wer vom Weg wegschaut, sieht vor sich einen kleinen Schwarm zu der Seite ziehen, nach der es weitergeht
   {const j=Math.min(n-1,Math.round((HINTEN+Math.min(3,w.rest))/DS)),zx=pkt[j][0]-p[0],zz=pkt[j][2]-p[2],vor=zx*blick[0]+zz*blick[1],re=zz*blick[0]-zx*blick[1],wi=Math.atan2(re,vor),weg1=mitBlick&&w.rest>1.5&&O('wink',1)>0&&Math.abs(wi)>(wk>.02?.75:.95);
-    wk=cl(wk+(weg1?dt*2.5:-dt*3),0,1);if(Math.abs(wi)<2.7)seite=wi<0?-1:1;const bogen=Math.min(1.75,Math.abs(wi));
-    for(let i=0;i<NW;i++){const t=winke[i],m=(NP+i)*3;t.t+=dt*t.v*TE;if(t.t>1)t.t-=1;const g=seite*(-.25+(bogen+.25)*st(t.t)),c=Math.cos(g),si=Math.sin(g),x=p[0]+(blick[0]*c-blick[1]*si)*t.r,z=p[2]+(blick[1]*c+blick[0]*si)*t.r;
-      if(wk>0)t.ok=!!o.frei(x,z,p[1]);pp[m]=x;pp[m+1]=p[1]+t.h+WI*Math.sin(zeit*1.7+t.f);pp[m+2]=z;const fu=FU*blitz(t);
-      pa[m]=wk<=0||!t.ok?0:Math.min(1,DE*wk*(.6+.1*(tag||0)+.5*fu)*st(cl(t.t/.2,0,1))*st(cl((1-t.t)/.25,0,1)));pa[m+1]=t.g*GR;pa[m+2]=fu;if(o.abbild){o.abbild(x,z,pp[m+1],ort);pp.set(ort,m)}}}
+    wk=cl(wk+(weg1?dt*2.5:-dt*3),0,1);if(Math.abs(wi)<2.7)seite=wi<0?-1:1;gWink=Math.abs(wi)>.3?seite:0;const bogen=Math.min(BG?2.7:1.75,Math.abs(wi));
+    for(let i=0;i<NW;i++){const t=winke[i],m=(NP+i)*3;t.t+=dt*t.v*TE;if(t.t>1)t.t-=1;const g=seite*(-.25+(bogen+.25)*st(t.t)),c=Math.cos(g),si=Math.sin(g);let x=p[0]+(blick[0]*c-blick[1]*si)*t.r,z=p[2]+(blick[1]*c+blick[0]*si)*t.r;
+      if(wk>0){t.ok=!!o.frei(x,z,p[1]);if(!t.ok&&O('wach',0)){x=p[0]+(x-p[0])*.5;z=p[2]+(z-p[2])*.5;t.ok=!!o.frei(x,z,p[1])}}pp[m]=x;pp[m+1]=p[1]+t.h+WI*Math.sin(zeit*1.7+t.f);pp[m+2]=z;const fu=FU*blitz(t);
+      pa[m]=wk<=0||!t.ok?0:(BG?frei3(x,pp[m+1],z,p):1)*Math.min(1,DE*wk*(.6+.1*(tag||0)+.5*fu)*st(cl(t.t/.2,0,1))*st(cl((1-t.t)/.25,0,1)));pa[m+1]=t.g*GR;pa[m+2]=fu;if(o.abbild){o.abbild(x,z,pp[m+1],ort);pp.set(ort,m)}}}
+  // Schimmer am Ziel: weiche Lichtsäule und aufsteigende Funken, dicht davor zurückhaltend
+  if(schein){const z=weg.marke||weg[weg.length-1],d=Math.hypot(z[0]-p[0],z[2]-p[2]),na=.3+.7*st(cl((d-4)/10,0,1)),k=O('zielschein',1)*na;schein.visible=k>0;sU.stelle.value.set(z[0],z[1],z[2]);sU.stark.value=k;
+    for(let i=0;i<NZ;i++){const t=ziele[i],m=(NP+NW+i)*3;t.t+=dt*t.v;if(t.t>1){t.t-=1;t.w=Math.random()*6.3}const w=t.w+t.t*1.5,ra=t.r*(1-.45*t.t),fu=FU*blitz(t);pp[m]=z[0]+Math.cos(w)*ra;pp[m+1]=z[1]+.15+t.t*3.4;pp[m+2]=z[2]+Math.sin(w)*ra;pa[m]=Math.min(1,k*(.6+.6*fu)*st(cl(t.t/.15,0,1))*st(cl((1-t.t)/.4,0,1)));pa[m+1]=t.g*GR;pa[m+2]=fu}}
   punktG.attributes.position.needsUpdate=punktG.attributes.sg.needsUpdate=true}
-return{lege,band,punkte,einstellungen:o,get rest(){return W?W.ges-s0:0},get neben(){return W?abst:0}}}
+return{lege,band,punkte,schein,einstellungen:o,get rest(){return W?W.ges-s0:0},get neben(){return W?abst:0}}}
 
 // ================= Orientierung: Auftrag, Aufleuchten, Tipps, Goldspur =================
 // Kurz größer werden und dreimal sanft leuchten, danach Ruhe
@@ -1919,7 +1992,7 @@ const imBau=()=>S.phase===4&&S.auf!=='haupt'&&!(S.tore[S.auf]&&S.tore[S.auf].auf
 function zielJetzt(){if(S.phase===0)return'leo';if(S.phase===1)return S.keil===0&&S.probe===0&&S.riss===0?'combes':S.probe===0&&S.riss===0?'probe':'riss';if(S.phase===2)return'saege';if(S.phase===3)return'tor';if(imBau())return S.tore[S.auf]?'tor':S.mm[S.auf]?'saege':'riss';return''}
 // Was gerade zu tun ist, als Satz (lang) und als Zeile fürs Handy (kurz)
 function auftrag(){const z=zielJetzt();if(S.phase===4&&!z)return{t:'',k:''};return{leo:{t:'Triff Léo an den zwei Pfosten, wo die Gasse abgeht.',k:'Zu Léo an die Gasse'},combes:{t:'Hol die Winkelschmiege bei Madame Combes am Gerüst. Freiwillig: Du kannst auch gleich in den Hof.',k:'Zu Madame Combes (freiwillig)'},probe:{t:'Bau mit Léo den kleinen Probebogen an der Werkbank im Hof.',k:'Probebogen an der Werkbank'},
-  riss:S.riss<4&&S.phase<4?{t:'Reiß den Bogen in wahrer Größe an, auf der glatten Platte im Hof.',k:'Kreideriss im Hof'}:{t:'Bestimme am Riss, wie lang ein Stück wird.',k:'Länge am Riss bestimmen'},saege:{t:'Stell die Säge ein: Winkel und Anschlag.',k:'Säge einstellen'},tor:{t:'Stell den Bogen auf: '+TORE[S.phase===3?'haupt':S.auf].name+'.',k:'Bogen aufstellen'}}[z]}
+  riss:S.riss<4&&S.phase<4?{t:'Zeichne den Bogen mit Kreide in echter Größe auf die glatte Platte im Hof.',k:'Kreideriss im Hof'}:{t:'Bestimme am Riss, wie lang ein Stück wird.',k:'Länge am Riss bestimmen'},saege:{t:'Stell die Säge ein: Winkel und Anschlag.',k:'Säge einstellen'},tor:{t:'Stell den Bogen auf: '+TORE[S.phase===3?'haupt':S.auf].name+'.',k:'Bogen aufstellen'}}[z]}
 let zielNeu=false,ruhe=0,nochmal=false,schritt='';const angeboten=new Set();
 // Tasche: Was habe ich schon? Steht immer unter dem Auftrag
 const tasche=()=>S.phase<1||S.phase>3?'':'<span class="tasche">'+[['Radius 1,80 m',1],...(S.keil===2?[['★ Winkelschmiege',1]]:[]),['Probebogen',S.probe>=2],['Riss',S.riss>=4],['Länge',!!S.mm.haupt],['Rohre',S.phase>=3]].map(([n,k])=>'<i'+(k?' class="da"':'')+'>'+(k&&n[0]!=='★'?'✓ ':'')+n+'</i>').join('')+'</span>';
@@ -1960,7 +2033,7 @@ $('bTipp').onclick=()=>!busy()&&tipp();
 
 // ---------- Goldspur: kürzester Fußweg über Platz, Gasse und Hof ----------
 let spurAn=false;
-const SPUR=(()=>{const GS=goldspur({scene:STADT,renderer,punkte:TOUCH?180:200,frei:(x,z,y)=>!RAUM.schieb(x,z,y,.2).hit&&Math.abs(RAUM.boden(x,z,y)-y)<.15}),aus=()=>GS.lege(0,null);
+const SPUR=(()=>{const GS=goldspur({scene:STADT,renderer,punkte:TOUCH?700:1800,frei:(x,z,y)=>!RAUM.schieb(x,z,y,.2).hit&&Math.abs(RAUM.boden(x,z,y)-y)<.15}),aus=()=>GS.lege(0,null);
   let fuer=null,Z=null,P=null,such=null,i=0,warte=0;const G=.7,DIR=[[1,0],[-1,0],[0,1],[0,-1],[.7071,.7071],[-.7071,.7071],[.7071,-.7071],[-.7071,-.7071]],key=(x,y,z)=>Math.round(x/G)+'|'+Math.round(z/G)+'|'+Math.round(y/1.3);
   const boden=k=>{const z=zielP(k);return[z[0],0,z[2]]};
   const h=(x,y,z)=>(Math.hypot(x-Z[0],z-Z[2])+Math.abs(y-Z[1])*2)*1.1;
@@ -2040,10 +2113,10 @@ const num=v=>String(Math.round(v*10)/10).replace('.',',');
 function rissStand(){const z=RISS.z;z.t=TORE[S.auf]||TORE.haupt;z.band=false;z.streif=0;z.ruf=null;z.modus='';const s=S.phase===4?4:S.riss;z.schritt=S.phase<1?-1:Math.min(s,3);z.n=s>=2?z.t.n:4;z.keil=s>=3?(z.t.n>>1)-1:-1;z.halb=s>=3;z.winkelDa=s>=3;z.seite=s>=4?'h':'';if(z.schritt<1)z.da=[];RISS.male()}
 // ---------- Fenster zum Riss ----------
 let rissM='';   // letzte Antwort von Léo
-function riss(){if(S.phase<1)return rede('','Eine glatte Betonplatte. Darauf reißt Léo Sachen in wahrer Größe an.');if(S.phase===4&&!imBau())return rede('Léo','Der Riss von Nummer 121. Den lasse ich liegen, bis es regnet. Noch ein Tor? Dann komm zu mir.',6);const s=S.phase===4?4:S.riss;(s>=4?rissLaenge:[rissThales,rissTeilen,rissHalb,rissSeite][s])()}
+function riss(){if(S.phase<1)return rede('','Eine glatte Betonplatte. Darauf zeichnet Léo Sachen in echter Größe.');if(S.phase===4&&!imBau())return rede('Léo','Der Riss von Nummer 121. Den lasse ich liegen, bis es regnet. Noch ein Tor? Dann komm zu mir.',6);const s=S.phase===4?4:S.riss;(s>=4?rissLaenge:[rissThales,rissTeilen,rissHalb,rissSeite][s])()}
 const rissF=(titel,txt,mitte,fuss,zeig)=>{fenster('riss','<header><h2>'+titel+'</h2>'+(/Halbkreis|Seite/.test(titel)?'':rechKnopf)+tippKnopf+'<button class="btn zwei" data-zu>Später</button></header><main><p>'+txt+'</p>'+(rissM?'<p class="leo"><b>Léo</b> '+rissM+'</p>':'')+mitte+'</main>'+(fuss?'<footer>'+fuss+'</footer>':''),{k:'riss',unten:1,werk:1,zu(){rissM='';RISS.weg();rissStand()}});zuKnopf();$('ovc').querySelector('[data-tipp]').onclick=()=>tipp(null,()=>riss());zeig&&zeig()};
 const knopfe=(o,f)=>$('ovc').querySelectorAll('['+o+']').forEach(b=>b.onclick=()=>f(b.getAttribute(o),b));
-const weiter=n=>{S.riss=n;save();rissM='';sfx.ok();riss()};
+const weiter=n=>{S.riss=n;save();rissM='';sfx.ok();riss();RM.frisch()};
 function rissThales(){const z=RISS.z;z.schritt=0;if(!z.da.length)z.da=[51];const fertig=()=>RISS.deckung()>.86;const male=()=>{RISS.male();
   rissF('Kreideriss: der Halbkreis',fertig()?'Ein halber Kreis, gezeichnet mit nichts als einem rechten Winkel. Das ist der <b>Satz des Thales</b>.':'Die Punkte sind die Pfosten. '+(TOUCH?'Zieh':'Zieh mit der Maus')+' die Ecke vom rechten Winkel hin und her. Die Schenkel bleiben immer an den Punkten.',fertig()?'':'<div class="regler"><button data-w="-12" aria-label="nach links">◀</button><output id="rD">'+Math.round(RISS.deckung()*100)+' %</output><button data-w="12" data-start aria-label="nach rechts">▶</button></div>',fertig()?'<button class="btn" id="rW">Weiter</button>':'<button class="btn zwei" id="rL">Léo schiebt</button>',()=>{
    knopfe('data-w',w=>{RISS.schieb(z.ecke+ +w);sfx.schritt();fertig()?(sfx.win(),RM.gut(),male()):$('rD').textContent=Math.round(RISS.deckung()*100)+' %'});if($('rW'))$('rW').onclick=()=>weiter(1);if($('rL'))$('rL').onclick=()=>{for(let w=3;w<=177;w+=3)RISS.schieb(w);rissM='Ich schiebe, du guckst. So ist das sonst umgekehrt.';sfx.ok();male()}})};
@@ -2054,7 +2127,7 @@ function rissHalb(){const z=RISS.z;z.schritt=2;z.n=6;z.winkelDa=false;const w=30
   if(z.keil<0){z.halb=false;z.ruf=(a,q)=>{const k=RISS.keilBei(q);if(k>=0){z.keil=k;z.halb=true;sfx.noise(.25,.12,2600);rissHalb()}};return rissF('Kreideriss: ein Keil reicht','Alle sechs Keile sind gleich, jeder hat 180° : 6 = 30°. Tipp auf einen, dann schauen wir ihn uns genau an.','','<button class="btn" id="rW" data-start>Den hier oben</button>',()=>{$('rW').onclick=()=>{z.keil=2;z.halb=true;sfx.noise(.25,.12,2600);rissHalb()}})}
   z.ruf=null;z.halb=true;RISS.male();
   rissF('Kreideriss: halbieren','Ein Strich von der Mitte zum Stück teilt den Keil in zwei gleiche Dreiecke, jedes mit einem rechten Winkel. Wie groß ist der Winkel in der Spitze jetzt?','','<span class="wahl">'+[15,30,60].map(v=>'<button data-v="'+v+'">'+v+'°</button>').join('')+'</span>',()=>knopfe('data-v',v=>{if(v==='15'){RM.gut();z.winkelDa=true;return weiter(3)}sfx.tone(180,.2,'square',.03);RM.weh();rissM=v==='30'?'So viel hatte der ganze Keil. Den haben wir gerade durchgeschnitten.':'Dann wäre der halbe Keil größer als der ganze. Bei Pizza hätte ich nichts dagegen.';rissHalb()}))}
-function rissSeite(){const z=RISS.z;z.schritt=3;z.n=z.t.n;if(z.keil<0)z.keil=(z.n>>1)-1;z.halb=true;z.winkelDa=true;z.seite='';RISS.male();const nimm=k=>{if(k==='h'){z.seite='h';RISS.male();S.riss=4;save();sfx.win();RM.gut();rissM='Genau. Halbes Rohrstück, gegenüber vom kleinen Winkel. Jetzt brauchen wir nur noch seine Länge.';return rissLaenge()}sfx.tone(180,.2,'square',.03);RM.weh();rissM=k==='r'?'Das ist der Radius, von der Mitte bis zum Bogen. Den kennen wir schon.':'Die geht von der Mitte bis zum Rohr. Ein Rohr ist sie nicht.';rissSeite()};z.ruf=(a,q)=>{const k=RISS.seiteBei(q);k&&nimm(k)};
+function rissSeite(){const z=RISS.z;z.schritt=3;z.n=z.t.n;if(z.keil<0)z.keil=(z.n>>1)-1;z.halb=true;z.winkelDa=true;z.seite='';RISS.male();const nimm=k=>{if(k==='h'){z.seite='h';RISS.male();S.riss=4;save();sfx.win();RM.gut();rissM='Genau. Halbes Rohrstück, gegenüber vom kleinen Winkel. Jetzt brauchen wir nur noch seine Länge.';rissLaenge();return RM.frisch()}sfx.tone(180,.2,'square',.03);RM.weh();rissM=k==='r'?'Das ist der Radius, von der Mitte bis zum Bogen. Den kennen wir schon.':'Die geht von der Mitte bis zum Rohr. Ein Rohr ist sie nicht.';rissSeite()};z.ruf=(a,q)=>{const k=RISS.seiteBei(q);k&&nimm(k)};
   rissF('Kreideriss: die gesuchte Seite','Übrig bleibt ein rechtwinkliges Dreieck. Welche Seite ist ein halbes Rohrstück? Tipp sie an.','','<span class="wahl farben">'+[['r','Blau'],['a','Grün'],['h','Gelb']].map(([k,n])=>'<button data-v="'+k+'" class="f'+k+'">'+n+'</button>').join('')+'</span>',()=>knopfe('data-v',nimm))}
 // ---------- Länge: messen oder rechnen, beides gilt gleich ----------
 let mess={v:900},rech={l:0,f:'',w:0,s:0};
@@ -2062,14 +2135,14 @@ const inHeft=(v,weg)=>{const id=RISS.z.t.id;S.mm[id]=v;S.weg=id==='haupt'?weg:S.
 // Eine Länge gilt, wenn sie mit der Zugabe vom Schild am Tor wirklich passt
 const gutL=(t,v)=>bewerte(t,richtW(t),v+TAB.find(r=>r[0]===richtW(t))[1]).st==='passt';
 function rissLaenge(){const z=RISS.z,t=z.t;z.schritt=3;z.n=t.n;if(z.keil<0)z.keil=(t.n>>1)-1;z.halb=z.winkelDa=true;z.seite='h';z.band=z.modus==='m';z.ruf=null;RISS.male();const da=S.mm[t.id],L=mitteSoll(t),w=richtW(t);
-  if(!z.modus)return rissF(t.id==='haupt'?'Wie lang ist ein Stück?':t.name+': wie lang ist ein Stück?',(t.id==='haupt'?'':t.n+' Stücke auf '+(t.w/1000).toFixed(2).replace('.',',')+' m, Léo hat schon angerissen. ')+'Der Riss hat wahre Größe. Du kannst das ganze Stück messen oder im Dreieck rechnen. Beides ist richtig.'+(da?' <b>Im Notizbuch: '+da+' mm.</b>':''),'','<button class="btn" id="rM" data-start>Maßband</button><button class="btn" id="rR">Rechnen</button>',()=>{$('rM').onclick=()=>{z.modus='m';rissM='';mess.v=Math.round(L/100)*100;rissLaenge()};$('rR').onclick=()=>{z.modus='r';rissM='';rech={l:0,f:'',w:0,s:0};rissLaenge()}});
+  if(!z.modus)return rissF(t.id==='haupt'?'Wie lang ist ein Stück?':t.name+': wie lang ist ein Stück?',(t.id==='haupt'?'':t.n+' Stücke auf '+(t.w/1000).toFixed(2).replace('.',',')+' m, Léo hat schon gezeichnet. ')+'Der Riss ist eine Zeichnung in echter Größe. Du kannst das ganze Stück messen oder im Dreieck rechnen. Beides ist richtig.'+(da?' <b>Im Notizbuch: '+da+' mm.</b>':''),'','<button class="btn" id="rM" data-start>Maßband</button><button class="btn" id="rR">Rechnen</button>',()=>{$('rM').onclick=()=>{z.modus='m';rissM='';mess.v=Math.round(L/100)*100;rissLaenge()};$('rR').onclick=()=>{z.modus='r';rissM='';rech={l:0,f:'',w:0,s:0};rissLaenge()}});
   if(z.modus==='m')return rissF('Mit dem Maßband','Das Band liegt am ganzen Stück. Lies am roten Strich ab. Auf dem Band stehen Zentimeter, an der Säge braucht Léo Millimeter.','<canvas id="rB" width="680" height="120"></canvas><div class="regler mmr"><button data-d="-10">−10</button><button data-d="-1">−1</button><output id="rO"></output><button data-d="1" data-start>+1</button><button data-d="10">+10</button></div>','<button class="btn zwei" id="rZ">Zurück</button><button class="btn" id="rW">Ins Notizbuch</button>',()=>{bandBild($('rB'),L/10);const a=()=>$('rO').textContent=mess.v+' mm';a();knopfe('data-d',d=>{mess.v=clamp(mess.v+ +d,10,2000);sfx.tick();a()});$('rZ').onclick=()=>{z.modus='';rissM='';rissLaenge()};
     $('rW').onclick=()=>{if(gutL(t,mess.v)){RM.gut();return inHeft(mess.v,'messen')}sfx.tone(180,.2,'square',.03);RM.weh();rissM=mess.v<L/5?'Das wäre ein Schlüsselanhänger. Zentimeter und Millimeter, der alte Trick.':'Hm. Schau noch mal genau auf den roten Strich.';rissLaenge()}});
   const r=t.w/2,X=[r,t.w],W=[w,2*w],fx={sin:Math.sin,cos:Math.cos,tan:Math.tan},erg=rech.l&&rech.f&&rech.w?rech.l*Math.round(fx[rech.f](rech.w*RAD_)*1e4)/1e4:0,chip=(k,v,n)=>'<button data-'+k+'="'+v+'"'+(rech[k]==v?' class="an"':'')+'>'+n+'</button>';
   const ganz=Math.round(erg*(rech.s===2?2:1));z.streif=rech.gelegt?ganz:0;RISS.male();
   rissF('Im Dreieck rechnen',erg?'Gesucht: die gelbe Seite.':'Gegeben: Radius '+r+' mm und '+num(w)+'°. Gesucht: die gelbe Seite, sie liegt dem Winkel gegenüber.','<div class="rechne"><span class="wahl">'+X.map(v=>chip('l',v,v)).join('')+'</span><b>·</b><span class="wahl">'+['sin','cos','tan'].map(v=>chip('f',v,v)).join('')+'</span><span class="wahl">'+W.map(v=>chip('w',v,num(v)+'°')).join('')+'</span></div>'+(erg?'<p class="erg">'+rech.l+' · '+fx[rech.f](rech.w*RAD_).toFixed(4).replace('.',',')+' = <b>'+erg.toFixed(1).replace('.',',')+' mm</b></p><div class="rechne"><span>Das ist</span><span class="wahl">'+chip('s',2,'halbes Stück')+chip('s',1,'ganzes Stück')+'</span></div>':''),'<button class="btn zwei" id="rZ">Zurück</button><button class="btn" id="rW"'+(erg&&rech.s?'':' disabled')+'>'+(erg&&rech.s?ganz+' mm an den Riss halten':'An den Riss halten')+'</button>',()=>{
    for(const k of['l','f','w','s'])knopfe('data-'+k,v=>{rech[k]=k==='f'?v:+v;rech.gelegt=0;rissM='';sfx.tick();rissLaenge()});$('rZ').onclick=()=>{z.modus='';z.streif=0;rissM='';rissLaenge()};
-   $('rW').onclick=()=>{rech.gelegt=1;if(gutL(t,ganz)){z.streif=ganz;RISS.male();sfx.win();RM.gut();return rissF('Im Dreieck rechnen','Der Pappstreifen liegt genau am Stück: '+ganz+' mm. In der Formelsammlung heißt das: <b>sin = Gegenkathete : Hypotenuse</b>.','','<button class="btn" id="rW" data-start>Ins Notizbuch</button>',()=>$('rW').onclick=()=>inHeft(ganz,'rechnen'))}
+   $('rW').onclick=()=>{rech.gelegt=1;if(gutL(t,ganz)){z.streif=ganz;RISS.male();sfx.win();RM.gut();scharfJetzt();return rissF('Im Dreieck rechnen','Der Pappstreifen liegt genau am Stück: '+ganz+' mm. In der Formelsammlung heißt das: <b>sin = Gegenkathete : Hypotenuse</b>.','','<button class="btn" id="rW" data-start>Ins Notizbuch</button>',()=>$('rW').onclick=()=>inHeft(ganz,'rechnen'))}
      sfx.tone(180,.2,'square',.03);RM.weh();rissM=ganz>2.6*L?'Der Streifen reicht bis zum Brunnen. Da stimmt was nicht.':Math.abs(ganz*2-L)<9?'Dein Streifen ist nur halb so lang wie das Rohrstück.':'Der Streifen passt nicht zum Stück auf dem Boden. Schau, was dem Winkel gegenüberliegt und was die längste Seite ist.';rissLaenge();const m=$('ovc').querySelector('main');m.scrollTop=m.scrollHeight}})}
 // Vergrößertes Ende vom Maßband mit Millimeterstrichen
 function bandBild(c,cm){const g=c.getContext('2d'),W=c.width,H=c.height,a=Math.floor(cm)-2,k=W/5.2,X=v=>(v-a)*k+12;g.fillStyle='#8f9294';g.fillRect(0,0,W,H);g.fillStyle='#ffd83d';g.fillRect(0,26,W,70);g.fillStyle='#2f2000';for(let i=0;i<=60;i++){const v=a+i/10,x=X(v),l=i%10?i%5?16:25:38;g.fillRect(x-1,96-l,i%10?1.6:3,l)}g.font='800 25px Inter,sans-serif';g.textAlign='center';for(let i=0;i<=5;i++)g.fillText(a+i,X(a+i)+(i?0:6),50);g.fillStyle='#d3252b';g.fillRect(X(cm)-2,6,4,108)}
@@ -2096,7 +2169,7 @@ function saegeBank(){if(S.phase<2){if(S.phase<1)return rede('','Eine Gehrungssä
   if(S.phase===4&&!imBau())return rede('Léo','Nummer 121 steht, da wird nicht mehr gesägt. Noch ein Tor? Dann komm zu mir.',6);
   if(S.phase===4&&S.tore[S.auf])return rede('Léo','Die Stücke sind gesägt. Stell sie auf: '+TORE[S.auf].name+'.',6);if(S.phase===3)return rede('Léo','Die Stücke sind gesägt. Komm, wir stellen den Bogen auf, vorn an der Gasse.',6);if(!S.mm[S.auf]&&S.phase===4)return rede('Léo','Für dieses Tor fehlt noch die Länge. Der Riss liegt schon da.',5);saege()}
 function saege(){const t=TORE[S.auf]||TORE.haupt;if(!sg.t||sg.t.id!==t.id)sg={t,w:0,a:800,ans:'',m:'',pappe:false};const frei=S.phase===4,tab=frei?TAB.filter(r=>t.id==='haupt'||r[0]!==richtW(t)):TAB,mm=S.mm[t.id];
-  fenster('saege','<header><h2>Säge</h2>'+rechKnopf+tippKnopf+'<button class="btn zwei" data-zu>Später</button></header><main class="planm sf"><div><canvas id="sC" width="640" height="'+(innerHeight<520?250:320)+'"></canvas>'+(sg.m?'<p class="leo"><b>Léo</b> '+sg.m+'</p>':'')+
+  fenster('saege','<header><h2>Säge</h2>'+rechKnopf+tippKnopf+'<button class="btn zwei" data-zu>Später</button></header><main class="planm sf"><div><canvas id="sC" width="640" height="'+(innerHeight<520?250:320)+'"'+(frei&&innerHeight>=520&&innerHeight<900?' style="width:auto;height:182px;max-width:100%;margin:0 auto 10px"':'')+'></canvas>'+(sg.m?'<p class="leo"><b>Léo</b> '+sg.m+'</p>':'')+
    '<div class="blech"><b>Anschlag = lange Seite.</b> Zugabe zur Mitte:<table><tr>'+tab.map(r=>'<td>'+ganzW(r[0])+'</td>').join('')+'</tr><tr>'+tab.map(r=>'<td><b>+'+r[1]+'</b></td>').join('')+'</tr></table>'+(frei?'<details'+(tab.length<TAB.length?' open':'')+'><summary>'+(tab.length<TAB.length?'Ein Wert ist abgeblättert. Selbst rechnen':'Woher kommen die Werte?')+'</summary><p>Die 60 mm Rohrdicke liegen am Winkel an, die Zugabe liegt gegenüber (an jedem Ende die Hälfte). Prüf deine Formel an einem Wert, der noch da steht.</p><div class="rechne">60 · <span class="wahl">'+['sin','cos','tan'].map(f=>'<button data-z="'+f+'">'+f+'</button>').join('')+'</span></div><p id="sZ"></p></details>':'')+'</div>'+'</div><div class="werte">'+
    '<p class="regel">Notizbuch: '+t.n+' Stücke, jedes '+mm+' mm (Rohrmitte)'+(S.probe>=2&&t.id==='haupt'?'. Probebogen: 3 Stücke, 30°':'')+'</p>'+
    '<label class="wi"><i>Sägewinkel</i><span class="regler kl"><button data-w="-5">−5</button><button data-w="-0.5">−½</button><output id="sW"></output><button data-w="0.5" data-start>+½</button><button data-w="5">+5</button></span></label>'+
@@ -2124,11 +2197,11 @@ async function pappSzene(t,w){laeuft=true;zeigUI();const g=PAPPE.zeig(t,w),P=g.P
 // ---------- Probebogen für das Werkstattfenster ----------
 let pb={w:0,m:'',an:false,frage:false};
 function probe(){if(S.phase<1)return rede('','Eine Werkbank mit drei Flacheisen und einem Schraubstock.');if(S.probe>=2)return rede('Léo','Der Fensterbogen sitzt. Ich erzähle allen, ich hätte es beim ersten Mal gehabt.',5);if(pb.frage)return probeFrage();
-  fenster('probe','<header><h2>Probebogen</h2>'+rechKnopf+tippKnopf+'<button class="btn zwei" data-zu>Später</button></header><main class="planm"><div><canvas id="pC" width="640" height="330"></canvas></div><div class="werte"><p>Drei gleiche Flacheisen, jedes 600 mm lang, sollen einen halben Kreis über das Fenster schlagen. Welchen Winkel stellt Léo an der Säge ein? 0° heißt gerade ab.</p>'+(pb.m?'<p class="leo"><b>Léo</b> '+pb.m+'</p>':'')+
+  fenster('probe','<header><h2>Probebogen</h2>'+rechKnopf+tippKnopf+'<button class="btn zwei" data-zu>Später</button></header><main class="planm"><div><canvas id="pC" width="640" height="330"></canvas></div><div class="werte"><p>Drei gleiche Stücke Eisen, jedes 600 mm lang, sollen einen halben Kreis über dem Fenster bilden. Welchen Winkel stellt Léo an der Säge ein? 0° heißt: gerader Schnitt.</p>'+(pb.m?'<p class="leo"><b>Léo</b> '+pb.m+'</p>':'')+
    '<label>Sägewinkel<span class="regler kl"><button data-w="-15">−15</button><button data-w="-5">−5</button><output id="pW"></output><button data-w="5" data-start>+5</button><button data-w="15">+15</button></span></label></div></main><footer>'+(S.probe===1?'':'<button class="btn zwei" id="pL">Léo macht das irgendwie</button>')+'<button class="btn" id="pA">Zusammenlegen</button></footer>',{k:'breit',zu(){pb.m=''}});zuKnopf();
   const z=()=>{$('pW').textContent=pb.w+'°';if(pb.an)kettenBild($('pC'),PROBE,pb.w,{farbe:'#2f6b57'});else fensterBild($('pC'),pb.w)};z();knopfe('data-w',v=>{pb.w=clamp(pb.w+ +v,0,75);pb.an=false;sfx.tick();z()});$('ovc').querySelector('[data-tipp]').onclick=()=>tipp('probe',()=>probe());
   if($('pL'))$('pL').onclick=()=>{S.probe=1;save();probeZeig();pb.m='';closeOv();rede('Léo','So. Eine Leiste. Ein Bogen ist es nicht, aber es hält. Du kannst jederzeit einen richtigen machen.',7);zeigUI()};
-  $('pA').onclick=()=>{pb.an=true;const w=pb.w;if(w===30){pb.frage=true;pb.m='';sfx.win();RM.gut();return probeFrage()}RM.weh();sfx.noise(.12,.14,1200);pb.m=w===60?'Einmal herum und wieder zu. Ein Dreieck ist stabil, das ja. Aber das Fenster ist jetzt eingesperrt.':w===0?'Sehr lang, sehr gerade. Das ist ein Zaun.':w<30?'Das Ende steht in der Luft. Da kann man höchstens einen Hut aufhängen.':w>60?'Jetzt sticht es sich selbst in den Bauch.':'Es rollt sich ein. Das Ende landet mitten im Fenster.';probe()}}
+  $('pA').onclick=()=>{pb.an=true;const w=pb.w;if(w===30){pb.frage=true;pb.m='';sfx.win();RM.gut();probeFrage();return RM.frisch()}RM.weh();sfx.noise(.12,.14,1200);pb.m=w===60?'Einmal herum und wieder zu. Ein Dreieck ist stabil, das ja. Aber das Fenster ist jetzt eingesperrt.':w===0?'Sehr lang, sehr gerade. Das ist ein Zaun.':w<30?'Das Ende steht in der Luft. Da kann man höchstens einen Hut aufhängen.':w>60?'Jetzt sticht es sich selbst in den Bauch.':'Es rollt sich ein. Das Ende landet mitten im Fenster.';probe()}}
 function fensterBild(c,w){const g=c.getContext('2d'),W=c.width,H=c.height;g.fillStyle='#efe2c6';g.fillRect(0,0,W,H);g.fillStyle='#54636b';g.fillRect(170,210,300,120);g.strokeStyle='#3f4a4f';g.lineWidth=8;g.strokeRect(170,210,300,130);g.setLineDash([9,8]);g.strokeStyle='#8a7a5c';g.lineWidth=3;g.beginPath();g.arc(320,206,150,Math.PI,0);g.stroke();for(let i=1;i<3;i++){const a=Math.PI*(1+i/3);g.beginPath();g.moveTo(320,206);g.lineTo(320+150*Math.cos(a),206+150*Math.sin(a));g.stroke()}g.setLineDash([]);
   g.font='800 24px Inter,sans-serif';g.textAlign='center';g.fillStyle='#5a4a30';g.fillText('drei gleiche Keile',320,28);
   // ein Flacheisen mit den eingestellten Schnitten
@@ -2140,7 +2213,7 @@ function probeFrage(){const A=[['Weil an jeder Fuge zwei schräge Schnitte zusam
 let kk={k:0,m:''};
 function keile(){fenster('keile','<header><h2>Die Keilkisten</h2>'+rechKnopf+tippKnopf+'<button class="btn zwei" data-zu>Später</button></header><main class="planm"><div><canvas id="kC" width="640" height="370"></canvas></div><div class="werte"><p>In jeder Kiste liegen gleiche Keile. Nur mit einer Kiste wird der Halbkreis genau voll, ohne Spalt und ohne Säge. Welche nimmst du?</p>'+(kk.m?'<p class="leo"><b>Madame Combes</b> '+kk.m+'</p>':'')+'<span class="wahl">'+[25,36,40,50].map((v,i)=>'<button data-k="'+v+'"'+(i?'':' data-start')+(kk.k===v?' class="an"':'')+'>'+v+'°</button>').join('')+'</span></div></main>',{k:'breit',zu(){kk.m='';if(!S.keil){S.keil=1;save();zeigUI()}}});zuKnopf();keilBild($('kC'),kk.k);$('ovc').querySelector('[data-tipp]').onclick=()=>tipp('keil',()=>keile());
   knopfe('data-k',v=>{v=+v;kk.k=v;const n=Math.floor(180/v),r=180-n*v;for(let i=0;i<n;i++)setTimeout(()=>sfx.noise(.07,.16,700),i*110);if(!r){S.keil=2;save();if(S.phase===4)torZeig('haupt',S.tore.haupt);kk={k:0,m:''};nachZu=null;RM.gut();closeOv();sfx.win();toast('Winkelschmiege und ein Stein','An der Säge siehst du damit den Knick, den zwei Schnitte ergeben.',6);
-      gespraech('combes',{a:{t:'Cinq ! Und der in der Mitte heißt {clé de voûte|Schlussstein}. Ohne ihn liegt alles auf dem Boden. Seit zweitausend Jahren die gleiche Geschichte.',o:[['Und die beiden Sachen hier?','b']]},b:{t:'Die Schmiege misst Winkel, nimm sie mit an die Säge. Und in den Stein habe ich 121 geschlagen. '+(S.phase===4?'Die Pappe an Léos Tor hängt schon nicht mehr.':'Falls Léos Tor hält. Sag ihm: falls.'),o:[['Merci, Madame',()=>zeigUI()]]}},'a');return}
+      gespraech('combes',{a:{t:'{Cinq|Fünf} ! Und der in der Mitte heißt {clé de voûte|Schlussstein}. Ohne ihn liegt alles auf dem Boden. Seit zweitausend Jahren die gleiche Geschichte.',o:[['Und die beiden Sachen hier?','b']]},b:{t:'Die Schmiege misst Winkel, nimm sie mit an die Säge. Und in den Stein habe ich 121 geschlagen. '+(S.phase===4?'Die Pappe an Léos Tor hängt schon nicht mehr.':'Falls Léos Tor hält. Sag ihm: falls.'),o:[['Merci, Madame',()=>zeigUI()]]}},'a');return}
     RM.weh();kk.m=r>=v*.7?'Fast. Aber für den nächsten ist der Spalt zu eng, und Stein lässt sich nicht überreden.':r>20?'Ein großes Loch. Da wohnt bald eine Taube.':r<8?'Ein kleiner Spalt. Klein reicht, damit alles rutscht.':'Voilà, ein Loch. Und genau darunter steht immer der Chef.';keile()})}
 function keilBild(c,v){const g=c.getContext('2d'),W=c.width,H=c.height,X=W/2,Y=H-44,R=286,r=168;g.fillStyle='#dfe9ef';g.fillRect(0,0,W,H);g.fillStyle='#b98a56';g.beginPath();g.arc(X,Y,r-4,Math.PI,0);g.fill();g.strokeStyle='#8a6238';g.lineWidth=6;for(let i=0;i<=6;i++){const a=Math.PI*(1+i/6);g.beginPath();g.moveTo(X,Y);g.lineTo(X+(r-6)*Math.cos(a),Y+(r-6)*Math.sin(a));g.stroke()}g.fillStyle='#c9b48c';g.fillRect(0,Y,W,44);
   g.setLineDash([9,8]);g.strokeStyle='#8a7a5c';g.lineWidth=3;g.beginPath();g.arc(X,Y,R,Math.PI,0);g.stroke();g.setLineDash([]);if(!v)return;const n=Math.floor(180/v);for(let i=0;i<n;i++){const a=(180+i*v+.35)*RAD_,b=(180+(i+1)*v-.35)*RAD_;g.beginPath();g.arc(X,Y,R,a,b);g.arc(X,Y,r,b,a,true);g.closePath();g.fillStyle=i%2?'#d8c398':'#ead9b4';g.fill();g.strokeStyle='#8a7a5c';g.lineWidth=3;g.stroke()}
@@ -2189,19 +2262,21 @@ const G={
    g:{t:'Ich baue im Hof schon mal auf. Frag du Madame Combes am Gerüst nach der Winkelschmiege. Sie tut streng. Nimm es nicht persönlich, nimm die Schmiege.',o:[['Mach ich',()=>{S.mass=1;S.phase=1;save();blende(()=>{leoPlatz();rissStand()});sfx.ok()}]]}},'a')}
   if(S.phase===3)return aufstellen('haupt');
   if(S.phase===4)return leoFrei();
-  const t=S.phase===2?(S.pappN>1?'Pappe ist geduldig. Ich habe davon noch einen ganzen Container.':'Winkel und Anschlag, mehr will die Säge nicht wissen. Stell sie ein, ich halte das Rohr.'):S.probe===0&&S.riss===0?'Da bist du ja. Fangen wir klein an: ein Bogen aus drei Stücken, über das Werkstattfenster. Liegt schon auf der Werkbank.':S.riss<4?'Der große Bogen kommt erst mal auf den Boden. In echt so groß, mit Kreide. Die glatte Platte da.':'Der Riss liegt. Jetzt brauchen wir die Länge von einem Stück.';
+  const t=S.phase===2?(S.pappN>1?'Pappe ist geduldig. Ich habe davon noch einen ganzen Container.':'Winkel und {Anschlag|Bis dahin schiebst du das Rohr. So wird jedes Stück gleich lang.}, mehr will die Säge nicht wissen. Stell sie ein, ich halte das Rohr.'):S.probe===0&&S.riss===0?'Da bist du ja. Fangen wir klein an: ein Bogen aus drei Stücken, über das Werkstattfenster. Liegt schon auf der Werkbank.':S.riss<4?'Der große Bogen kommt erst mal auf den Boden. In echt so groß, mit Kreide. Die glatte Platte da.':'Der {Riss|Zeichnung mit Kreide in echter Größe} liegt. Jetzt brauchen wir die Länge von einem Stück.';
   gespraech('leo',{a:{t,o:[...(S.phase===2?[['Zur Säge',()=>saegeBank()]]:S.probe===0&&S.riss===0?[['Zeig mal',()=>probe()]]:[['Zum Riss',()=>riss()]]),['Warum nicht einfach biegen?','b'],['Bis gleich',null]]},b:{t:'Die Biegemaschine steht in Montpellier. Mein Moped auch. Lange Geschichte.',o:[['Verstehe',null]]}},'a')},
  combes(){if(S.phase===0)return gespraech('combes',{a:{t:'{Bonjour|Guten Tag}. Drüben an der Gasse fuchtelt ein junger Mann mit den Armen. Ich glaube, er meint dich.'}},'a');
   if(S.phase===3)return gespraech('combes',{a:{t:'Ihr stellt gleich auf? Ich komme gucken. Ich bringe Ohrenschützer mit.'}},'a');
   if(S.phase===4)return gespraech('combes',{a:{t:S.keil===2?'121. {Pas mal|Nicht schlecht}. Aber frag mich in zweitausend Jahren noch mal.':'Er steht. Aus Pappe die Nummer, aber er steht. Die Keilkisten sind übrigens noch da.',o:S.keil===2?[['Bis dann',null]]:[['Zeigen Sie mal',()=>keile()],['Bis dann',null]]}},'a');
   if(S.keil===2)return gespraech('combes',{a:{t:'Die Schmiege will ich wiederhaben. Den Stein nicht. Steine habe ich genug.'}},'a');
-  gespraech('combes',{a:{t:S.keil===1?'Ah, doch noch neugierig?':'{Bonjour|Guten Tag}. {Attention|Vorsicht}, hier fällt manchmal Geschichte herunter.',o:[['Léo braucht die Winkelschmiege','b'],['Wie viele Bögen hat die Arena?','z']]},
+  gespraech('combes',{a:{t:S.keil===1?'Ah, doch noch neugierig?':'{Bonjour|Guten Tag}. {Attention|Vorsicht}, hier fallen manchmal Steine herunter. Zweitausend Jahre alte.',o:[['Léo braucht die Winkelschmiege','b'],['Wie viele Bögen hat die Arena?','z']]},
    z:{t:'Zähl selbst. Fünfzehn in jedem Viertel. Und oben alles noch einmal.',o:[['60','z1'],['120','z2'],['30','z3']]},z1:{t:'Und das obere Stockwerk? Die da oben nehmen so etwas persönlich.',o:[['Noch mal','z']]},z3:{t:'Dann stünde hier ein halbes Hufeisen.',o:[['Noch mal','z']]},z2:{t:'{Cent vingt|hundertzwanzig}. Und Léo will einen mehr. Die Jugend.',o:[['Er braucht dafür die Winkelschmiege','b']]},
    b:{t:'Der Junge mit dem Rohr. Ein Bogen aus Stahl, {quelle idée|was für eine Idee}. Bei mir tragen Keile. Füll mir einen Halbkreis, dann leihe ich sie dir.',o:[['Zeigen Sie mal',()=>keile()],['Lieber später',()=>{if(!S.keil)S.keil=1;save();rede('Madame Combes','Die Kisten laufen nicht weg. Sie wiegen vierzig Kilo.',5);zeigUI()}]]}},'a')}};
 function leoFrei(){const rest=['cafe','hof'].filter(k=>!(S.tore[k]&&S.tore[k].auf)),nimm=k=>()=>{S.auf=k;save();rissStand();rede('Léo',TORE[k].n+' Stücke diesmal. Der Riss liegt schon auf der Platte.',6);zeigUI()};
   if(imBau())return gespraech('leo',{a:{t:'Wir sind am '+TORE[S.auf].name+'. '+({riss:'Es fehlt die Länge.',saege:'Die Säge wartet.',tor:'Die Stücke sind fertig, stell sie auf.'})[zielJetzt()],o:[['Mach ich',null],...rest.filter(k=>k!==S.auf&&!S.tore[S.auf]).map(k=>['Lieber: '+TORE[k].name,nimm(k)])]}},'a');
   gespraech('leo',{a:{t:rest.length?'Um acht. Steht. Jetzt wollen alle einen. '+(rest.length>1?'Zwei Tore habe ich noch auf der Liste.':'Ein Tor ist noch übrig.'):'Drei Tore an einem Abend. Der Gartenzaun ist ganz neidisch.',o:[...rest.map(k=>[TORE[k].name+', '+TORE[k].n+' Stücke',nimm(k)]),['Ich schau mich erst um',null]]}},'a')}
 // ---------- Bogen aufstellen ----------
+// Woran es lag: in einem Satz von Léo
+const grund=k=>{const e=S.tore[k];return!e||e.st==='passt'?'':e.st==='kurz'&&Math.abs(e.a-S.mm[k])<4?'Der Anschlag stand auf der Länge in der Rohrmitte. Am Anschlag liegt aber die lange Seite, da fehlt die Zugabe vom Schild.':e.st==='kurz'?'Der Anschlag an der Säge stand zu klein.':'Der Anschlag an der Säge stand zu groß.'};
 async function aufstellen(k){const t=TORE[k],e=S.tore[k];if(!e||e.auf)return;closeOv();laeuft=true;zeigUI();spurAn=false;const erst=k==='haupt',nn=t.n,y=t.h/1000,R=t.w/2000,seite=erst?-1:-1;
   torZeig(k,e,0);const Tn=TW[k];du.visible=false;setze(t.x-R-.9,0,t.z-1.7,.9);
   stell('leo',t.x+R-.62,0,t.z+.75,Math.PI*1.05,'rede');if(erst)stell('combes',t.x-R-1.4,0,t.z-2.6,1.1,'');du.visible=true;let l=-1;const rot=Tn.P[1].rotation.z;if(e.st==='weit')Tn.P[1].rotation.z=0;
@@ -2211,6 +2286,7 @@ async function aufstellen(k){const t=TORE[k],e=S.tore[k];if(!e||e.auf)return;clo
   if(e.st==='passt')S1.push({dur:3.6,sub:['Léo','Er sitzt. Ich habe gar nicht gehofft, ich habe es gewusst. Fast.'],start(){sfx.win();RM.gut('Passt!')},cam(u){camAt(V(t.x-1.2*wx,y+.3+u*.2,t.z-3.6*wz),V(t.x,y+R*.6,t.z))}});
   if(e.st==='kurz')S1.push({dur:4.6,sub:[erst?'Madame Combes':'Léo',erst?'Oben fehlen '+Math.round(-e.d)+' Millimeter. '+(S.keil===2?'Dafür hat man vor zweitausend Jahren den Schlussstein erfunden.':'Dann eben Pappe davor. Einen Schlussstein hättest du bei mir bekommen.'):'Es fehlen '+Math.round(-e.d)+' Millimeter. Da kommt ein Schild davor, und keiner merkt was.'],start(){torZeig(k,e);if(TW[k].ende)TW[k].ende.position.y=1.2;sfx.weg()},cam(u){const q=TW[k].ende;if(q)q.position.y=1.2*(1-sm(clamp(u*1.8,0,1)));if(u>.56&&l!==99){l=99;sfx.noise(.2,.3,500)}camAt(V(t.x-.7,y+R*.75,t.z-3),V(t.x,y+R*.92,t.z))},end(){if(TW[k].ende)TW[k].ende.position.y=0}});
   if(e.st==='weit')S1.push({dur:5,sub:['Léo','Zu breit um '+Math.round(e.d)+' Millimeter. Der Pfosten muss ein Stück rüber. Ohren zu!'],start(){NPC.leo.hand.add(HAMMER);stell('leo',t.x+R-.78,0,t.z-.24*wz,wx>0?Math.PI/2:-Math.PI/2,'laeut');HAMMER.visible=true},cam(u){const i=Math.floor(u*4.4);if(i!==l){l=i;if(i<4){sfx.noise(.35,.4,900);sfx.tone(210,.5,'triangle',.08)}}Tn.P[1].rotation.z=rot*clamp(Math.floor(u*4.4+1)/4,0,1);camAt(V(t.x-1.4*wx,1.9,t.z-4.4*wz),V(t.x+R*.5,1.5,t.z))},end(){NPC.leo.geste='';HAMMER.visible=false}});
+  if(e.st!=='passt')S1.push({dur:e.st==='kurz'?6.5:4.4,sub:['Léo',grund(k)],start(){stell('leo',t.x+R-.62,0,t.z+.75,Math.PI*1.05,'rede')},cam(u){camAt(V(t.x-1.2*wx,1.9+u*.1,t.z-4.2*wz),V(t.x+R*.4,1.5,t.z))}});
   await cutscene(S1);torZeig(k,e);e.auf=1;save();if(erst)return finale();laeuft=false;sfx.win();leoPlatz();S.auf='haupt';save();rissStand();const alle=['cafe','hof'].every(q=>S.tore[q]&&S.tore[q].auf);
   toast(t.name+' steht',e.st==='passt'?'Am Fuß '+num(Math.abs(e.d))+' mm daneben. Das sieht niemand.':e.st==='kurz'?num(-e.d)+' mm zu kurz, mit Schild davor.':num(e.d)+' mm zu weit, mit Hammer.',5);setTimeout(()=>rede('Léo',alle?'Alle drei stehen. Ich ruf die Chefin an.':'Eins hätte ich noch, falls du magst.',5),1500);zeigUI()}
 async function finale(){const e=S.tore.haupt,t=TORE.haupt;S.phase=4;S.stempel=1;S.stempelZeit=Date.now();save();hint=null;
@@ -2220,7 +2296,7 @@ async function finale(){const e=S.tore.haupt,t=TORE.haupt;S.phase=4;S.stempel=1;
   laeuft=false;gespraech('combes',{a:{t:{passt:'Ich habe mit dem Auge nachgemessen. Mein Auge ist zufrieden. Das kommt alle zehn Jahre vor.',kurz:S.keil===2?'Mit Schlussstein. Endlich baut hier wieder jemand richtig.':'Mit Pappe vor dem Loch. Die Römer drehen sich um, aber er steht.',weit:'Von einem Hammer weiß ich nichts. Ich hatte die Ohren zu.'}[e.st],o:[['Merci, Madame','b']]},
    b:{w:'Léo',t:'Die Chefin sagt, er bleibt. Für immer! Also bis zum nächsten Rostschutz.',o:[['Glückwunsch, Nummer 121','c']]},c:{w:'Léo',t:'In Berlin steht eine Kuppel aus Stahl und Glas, auch lauter Bögen. 24 Rippen, sagt man. Falls du mal hinkommst: Zähl nach.',o:[['Mach ich',()=>abschluss()]]}},'a',1);
   talkP={n:TALK,c:camera.aspect<.8?V(14,1.8,24.6):V(14.1,1.75,23.3),z:V(14.05,camera.aspect<.8?1.3:1.75,19)};talkK=1}
-const zahlenH=()=>{const e=S.tore.haupt||{},t=TORE.haupt;return'<ul class="daten"><li><span>Stücke</span><b>'+t.n+', Sägewinkel 15°</b></li><li><span>Länge in der Rohrmitte</span><b>'+S.mm.haupt+' mm, '+(S.weg==='rechnen'?'gerechnet':'gemessen')+'</b></li><li><span>Anschlag an der Säge</span><b>'+e.a+' mm</b></li><li><span>Am Fuß</span><b>'+(e.st==='passt'?'passt, nur '+num(Math.abs(e.d))+' mm daneben':num(Math.abs(e.d))+' mm '+(e.d<0?'zu kurz':'zu weit'))+'</b></li></ul>'};
+const zahlenH=()=>{const e=S.tore.haupt||{},t=TORE.haupt;return'<ul class="daten"><li><span>Stücke</span><b>'+t.n+', Sägewinkel 15°</b></li><li><span>Länge in der Rohrmitte</span><b>'+S.mm.haupt+' mm, '+(S.weg==='rechnen'?'gerechnet':'gemessen')+'</b></li><li><span>Anschlag an der Säge</span><b>'+e.a+' mm</b></li><li><span>Am Fuß</span><b>'+(e.st==='passt'?'passt, nur '+num(Math.abs(e.d))+' mm daneben':num(Math.abs(e.d))+' mm '+(e.d<0?'zu kurz':'zu weit'))+'</b></li></ul>'+(grund('haupt')?'<p class="klein"><b>Woran es lag:</b> '+grund('haupt')+'</p>':'')};
 function abschluss(){const e=S.tore.haupt;S.ende=1;save();fenster('ende','<header><h2>Bogen Nummer 121 steht</h2></header><main><div class="stempel">NÎMES<small>Arche 121</small></div>'+zahlenH()+'<ul class="sterne"><li class="ja">Bogen aufgestellt'+(e.st==='kurz'?S.keil===2?', mit Schlussstein':', mit Pappe davor':e.st==='weit'?', mit Hammer':'')+'</li><li class="'+(e.st==='passt'?'ja':'')+'">Passt ohne Nacharbeit</li><li class="'+(S.keil===2?'ja':'')+'">Keilkiste gefunden, Stein mit der 121</li><li class="'+(S.probe===3?'ja':'')+'">Beim Probebogen gleich richtig begründet</li><li class="'+(e.ans===1?'ja':'')+'">Vor dem Sägen richtig angesagt</li></ul><p>Der Abendmarkt bleibt offen. Léo hat noch zwei Tore auf der Liste, und in der Stadt sind '+(KROKO.length-krokoN())+' Krokodile versteckt.</p></main><footer><button class="btn" id="eW">In Nîmes bleiben</button><button class="btn zwei" id="eV">Spiel verlassen (dein Stand bleibt)</button></footer>',{fest:1});document.body.dataset.fertig='1';
   const weg=()=>{delete document.body.dataset.fertig;closeOv();plaetze();rissStand()};$('eV').onclick=()=>{weg();merke();titel()};if(heimKnopf($('eV'),()=>{closeOv();plaetze();merke()})){$('eV').classList.remove('zwei');$('eW').classList.add('zwei')}$('eW').onclick=()=>{weg();rede('Léo','Ich bin im Hof, falls du noch Lust auf ein Tor hast.',5)}}
 // ---------- Notizbuch ----------
@@ -2248,10 +2324,13 @@ const ORTE=[{l:()=>S.phase===3?'Bogen aufstellen':'Mit Léo reden',p:np('leo'),r
  ...KROKO.map((z,i)=>({l:()=>'Plakette ansehen',p:()=>[z.x,0,z.z],r:1.7,wenn:()=>!S.kroko[i],f:()=>{S.kroko[i]=1;save();sfx.ok();toast('Krokodil '+krokoN()+' von '+KROKO.length,z.t,8);z.m.visible=false},n:'kroko'+i}))];
 let nahO=null;function sucheOrt(){let b=null,bd=1e9;for(const o of ORTE){if(o.wenn&&!o.wenn())continue;const p=o.p(),d=Math.hypot(p[0]-car.x,p[2]-car.z);if(d<o.r&&d/o.r<bd){bd=d/o.r;b=o}}nahO=b;prompt(b&&!busy()?b.l():null)}
 function act(){if(nahO&&!busy()){sfx.init();nahO.f()}}
+// Maus lenkt den Blick (27.12.2026). LOOK.frei hält das Nachdrehen beim Seitwärtslaufen an, solange die Maus lenkt
+const MAUS=MAUSBLICK({bild:$('gl'),hud:'#hud,#tc',darf:()=>!busy(),dreh:(x,y)=>{LOOK.yaw-=x;LOOK.pitch=clamp(LOOK.pitch+y,-0.6,1.1);LOOK.frei=4},tu:act,
+  sag:t=>{const i=t.search(/[.,] /);toast(t.slice(0,i),t.slice(i+2),5)},ui:()=>{$('tMaus').textContent=MAUS.zeile()}});$('tMaus').textContent=MAUS.zeile();
 // ---------- Menü ----------
-function menu(){const t=S.ton;fenster('menu','<header><h2>Pause</h2><button class="btn zwei" data-zu id="mZ">Weiterspielen</button></header><main>'+(knapp?'<div class="liste oben"><button class="btn" id="mTipp">Tipp</button><button class="btn" id="mHeft">Notizbuch</button><button class="btn" id="mKarte">Plan</button>'+RECHNER.knopf('btn')+'</div>':'')+'<div class="liste"><button class="btn zwei" id="mT">Ton: '+(t?'an':'aus')+'</button><label>Grafik <select id="mG">'+[['auto','Automatisch'],['hoch','Hoch'],['mittel','Mittel'],['niedrig','Niedrig']].map(o=>'<option value="'+o[0]+'"'+(S.grafik===o[0]?' selected':'')+'>'+o[1]+'</option>').join('')+'</select></label><button class="btn zwei" id="mE">'+(knapp?'Festgesteckt?':'Festgesteckt? Zurück auf den Platz')+'</button><button class="btn zwei" id="mV">'+(knapp?'Spiel verlassen':'Spiel verlassen (dein Stand bleibt)')+'</button><button class="btn zwei" id="mN">Von vorn beginnen</button></div><p>Krokodile: '+krokoN()+' von '+KROKO.length+'</p><details><summary>Was ist echt?</summary><p>Größe und Bogenzahl der Arena und die Texte auf den Plaketten sind nachgelesen. Platz, Häuser, Hof, Personen und Geschichte sind erfunden, das Modell ist vereinfacht.</p></details></main>',{k:'schmal menue'});zuKnopf();
+function menu(){const t=S.ton;fenster('menu','<header><h2>Pause</h2><button class="btn zwei" data-zu id="mZ">Weiterspielen</button></header><main>'+(knapp?'<div class="liste oben"><button class="btn" id="mTipp">Tipp</button><button class="btn" id="mHeft">Notizbuch</button><button class="btn" id="mKarte">Plan</button>'+RECHNER.knopf('btn')+'</div>':'')+'<div class="liste"><button class="btn zwei" id="mT">Ton: '+(t?'an':'aus')+'</button><label>Grafik <select id="mG">'+[['auto','Automatisch'],['hoch','Hoch'],['mittel','Mittel'],['niedrig','Niedrig']].map(o=>'<option value="'+o[0]+'"'+(S.grafik===o[0]?' selected':'')+'>'+o[1]+'</option>').join('')+'</select></label>'+(MAUS.da?'<button class="btn zwei" id="mM">'+MAUS.wahl()+'</button>':'')+'<button class="btn zwei" id="mE">'+(knapp?'Festgesteckt?':'Festgesteckt? Zurück auf den Platz')+'</button><button class="btn zwei" id="mV">'+(knapp?'Spiel verlassen':'Spiel verlassen (dein Stand bleibt)')+'</button><button class="btn zwei" id="mN">Von vorn beginnen</button></div><p>Krokodile: '+krokoN()+' von '+KROKO.length+'</p><details><summary>Was ist echt?</summary><p>Größe und Bogenzahl der Arena und die Texte auf den Plaketten sind nachgelesen. Platz, Häuser, Hof, Personen und Geschichte sind erfunden, das Modell ist vereinfacht.</p></details></main>',{k:'schmal menue'});zuKnopf();
   if(knapp){const geh=f=>()=>{closeOv();f()};$('mTipp').onclick=geh(()=>tipp());$('mHeft').onclick=geh(()=>heft());$('mKarte').onclick=geh(()=>stadtplan())}
-  $('mT').onclick=()=>{sfx.ton(S.ton?0:1);menu()};$('mG').onchange=e=>GR.wahl(e.target.value);$('mE').onclick=()=>{closeOv();START();spurAn=!!hint};$('mV').onclick=()=>{closeOv();merke();titel()};heimKnopf($('mV'),()=>{closeOv();merke()});
+  $('mT').onclick=()=>{sfx.ton(S.ton?0:1);menu()};$('mG').onchange=e=>GR.wahl(e.target.value);if($('mM'))$('mM').onclick=()=>{MAUS.um();menu()};$('mE').onclick=()=>{closeOv();START();spurAn=!!hint};$('mV').onclick=()=>{closeOv();merke();titel()};heimKnopf($('mV'),()=>{closeOv();merke()});
   $('mN').onclick=()=>{fenster('sicher','<header><h2>Wirklich von vorn?</h2></header><main><p>Alles, was du in Nîmes gebaut hast, wird gelöscht.</p></main><footer><button class="btn zwei" id="nJ">Löschen und neu anfangen</button><button class="btn" data-zu>Behalten</button></footer>',{k:'schmal'});zuKnopf();
     $('nJ').onclick=()=>{const g=S.grafik,q=S.ton;S=S0();S.grafik=g;S.ton=q;save();closeOv();hint=null;spurAn=false;schritt='';sg={t:null,w:0,a:800,ans:'',m:'',pappe:false};pb={w:0,m:'',an:false,frage:false};kk={k:0,m:''};angeboten.clear();for(const k in tippStufe)delete tippStufe[k];herstellen();START();titel()}}}
 // ---------- Anzeige ----------

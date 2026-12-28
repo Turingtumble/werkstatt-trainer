@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Schichtwechsel</title>
+<title>HönneLab: School Sim</title>
 <style>
 :root{--bar:#12202b;--text:#eef3f6;--muted:#a9bac6;--accent:#ffb84d}
 *{box-sizing:border-box}
@@ -14,11 +14,12 @@ header{flex:0 0 auto;display:flex;align-items:center;gap:8px;background:var(--ba
 header a,header button{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 10px;border:1px solid #35495a;border-radius:8px;background:#1b2e3c;color:var(--text);font:inherit;text-decoration:none;cursor:pointer;white-space:nowrap}
 header a:hover,header button:hover{border-color:var(--accent)}
 header a:focus-visible,header button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
-#sichern.jetzt{border-color:var(--accent);color:var(--accent)}
+#sichern.jetzt,#voll.ruft{border-color:var(--accent);color:var(--accent)}
 #zurueck.beta{background:var(--accent);border-color:var(--accent);color:#1d1503;font-weight:650}
 #zurueck.beta:hover,#zurueck.beta:focus-visible{border-color:var(--text);outline-color:var(--text)}
 #titel{flex:1 1 auto;min-width:0;text-align:center;font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #titel.esc{color:var(--accent)}
+@media (max-width:820px){#voll.ruft{background:var(--accent);color:#1d1503}}
 main{flex:1 1 auto;position:relative;min-height:0}
 iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#0b141b}
 #hinweis{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:24px;color:var(--muted)}
@@ -86,6 +87,7 @@ dialog button:focus-visible,.panne button:focus-visible{outline:2px solid var(--
 document.write('<script src="studio/liste.js?' + Date.now() + '"><\/script>');
 document.write('<script src="studio/stand.js?' + Date.now() + '"><\/script>');
 document.write('<script src="studio/speicher.js?' + Date.now() + '"><\/script>');
+document.write('<script src="studio/vollbild.js?' + Date.now() + '"><\/script>');
 </script>
 <script>
 const angabe = new URLSearchParams(location.search), id = angabe.get('s');
@@ -108,6 +110,9 @@ if (id === 'schule' && /^[a-z0-9.,]{1,600}$/.test(zettel || '')) window.SEK1_ZET
 const figur = angabe.get('figur'); angabe.delete('figur');
 if (id === 'schule' && /^[1-6]$/.test(figur || '')) window.SEK1_FIGUR = figur;
 if (zettel !== null || figur !== null || /^#rueck=/.test(location.hash)) history.replaceState(null, '', location.pathname + '?' + angabe);
+// Testfassung von Factory Sim (&betrieb=test): Der Bus zum Betrieb fährt in diesem Tab dorthin, auch nach Reisen und Neuladen. Nur dieses eine Wort, die Adresse steht in studio/liste.js.
+let betriebTest = angabe.get('betrieb') === 'test';
+try { if (betriebTest) sessionStorage.setItem('sek1-betrieb', 'test'); else betriebTest = sessionStorage.getItem('sek1-betrieb') === 'test' } catch (e) { }
 if (spiel) {
   const ziele = reiseziele(spiel.id);
   if (ziele.length) window.SEK1_ZIELE = {
@@ -115,7 +120,7 @@ if (spiel) {
     oeffne(k, nr) { // nr: Figurnummer 1 bis 6, reist nur zu fremden Seiten mit
       const z = ziele.find(s => s.id === k); if (!z) return false;
       if (!z.adresse) location.assign(adresse(z, spiel.id) + (spiel.von && !heim ? '&ab=studio' : ''));
-      else { const u = new URL(z.adresse, location.href); if (/^[1-6]$/.test(nr)) u.searchParams.set('figur', nr); location.assign(u) }
+      else { const u = new URL(betriebTest && z.test || z.adresse, location.href); if (/^[1-6]$/.test(nr)) u.searchParams.set('figur', nr); VOLLBILD.zuFactorySim(); location.assign(u) }
       return true;
     },
   };
@@ -129,7 +134,7 @@ function lade() {
   buehne.querySelectorAll('iframe').forEach(f => f.remove());
   const f = document.createElement('iframe'), h = $('hinweis');
   if (ersterStart && spiel.reise && (heim || rueck)) { h.className = 'reise'; h.innerHTML = '<span aria-hidden="true"></span><div></div>'; const r = rueck && spiel.rueckreise || spiel.reise; h.firstChild.textContent = r.bild; h.lastChild.textContent = r.text }
-  f.title = spiel.name; f.allow = 'accelerometer; gyroscope; gamepad; fullscreen; autoplay';
+  f.title = spiel.name; f.allow = 'accelerometer; gyroscope; gamepad; fullscreen; autoplay; clipboard-write';
   clearTimeout(uhr); uhr = setTimeout(() => melde('Das Spiel lädt ungewöhnlich lange.', 'Vielleicht ist das WLAN gerade langsam. Du kannst noch warten oder neu laden.'), 15000);
   f.onload = () => {
     clearTimeout(uhr);
@@ -142,21 +147,29 @@ function lade() {
 }
 // Direkt aus dem Filter der Startseite in einen Fachraum (raum=pythagoras) zu einer Mission (auftrag=mittelwert) oder zum Fenster eines Ortes (ort=werkstatt) auf dem Schulgelände.
 // Wer gezielt sucht, wartet nicht auf die Stufe davor: Der Fachraum öffnet auch bei gesperrter Stufe. Freigegeben oder gespeichert wird dabei nichts.
+let zielFertig = false;
 function oeffneZiel(f) {
+  if (zielFertig) return void (zielFertig = false);
   const raum = angabe.get('raum'), auftrag = angabe.get('auftrag'), ort = angabe.get('ort'); if (spiel.id !== 'schule' || !(raum || auftrag || ort)) return;
   try {
     const w = f.contentWindow, d = f.contentDocument, A = w.SCHULE, s = A.STUFEN.find(x => x.id === (raum || auftrag));
     const start = d.getElementById('ovW'), neu = !!start.dataset.fest;
-    if (!raum) { if (neu) return; return s ? w.starte(s) : A.zeigeOrt(ort) }   // Neue kommen erst mit dem Bus an
+    if (!raum) { if (neu) return; return s ? w.starte(s) : (ort === 'mensa' ? w : A).zeigeOrt(ort) }   // Neue kommen erst mit dem Bus an. mensa: Nur w.zeigeOrt zeigt auch die Karte „Versuchslabor“
     if (!s || !A.LERN[s.nr]) return;
+    const lina = d.getElementById('ovWahl'); if (lina) lina.classList.add('hide'); // hat sich beim Laden schon geöffnet
     A.lernStart(s);
+    // Solange der Fachraum offen ist, öffnet das Schulgelände keine Fenster von selbst. Sonst legt sich „Womit willst du anfangen?“ über Gespräch und Heft.
+    w.SEK1_OHNE_CHECK = 1;
     // Beim ersten Besuch wartet die Startkarte „Dein erster Tag“, bis der Fachraum wieder zu ist
-    if (!neu) return;
-    start.classList.add('hide');
+    if (neu) { start.classList.add('hide'); delete start.dataset.fest } // ohne fest gibt das Startbild die Kamera frei, sonst läuft das Gespräch vor dem Flug über die Schule
+    // Zuerst läuft das Gespräch als eigener Rahmen (gesRaum), dann öffnet das Heft. Dazwischen ist kurz nichts offen, deshalb dreimal nachsehen.
+    let leer = 0;
     const warte = setInterval(() => {
       if (f !== rahmen) return clearInterval(warte);
-      if (d.querySelector('.ov:not(.hide)')) return;
-      clearInterval(warte); if (start.dataset.fest) { start.classList.remove('hide'); d.getElementById('top').inert = true }
+      if (d.querySelector('.ov:not(.hide)') || [...d.querySelectorAll('iframe.gesRaum')].some(r => r.checkVisibility ? r.checkVisibility({ visibilityProperty: true, opacityProperty: true }) : r.offsetHeight)) return void (leer = 0);
+      if (++leer < 3) return;
+      clearInterval(warte); if (!neu) return void delete w.SEK1_OHNE_CHECK;
+      zielFertig = true; lade(); // Die Figur steht jetzt im Gebäude. Der erste Tag beginnt aber draußen am Bus, also einmal frisch laden
     }, 200);
   } catch (e) { console.warn('Filter: Ziel nicht geöffnet', e) } // dann steht man wie sonst auf dem Schulgelände
 }
@@ -175,9 +188,27 @@ document.addEventListener('visibilitychange', () => { if (rahmen) merke(!documen
 function belausche(f) {
   const w = f.contentWindow, d = f.contentDocument;
   for (const art of ['pointerdown', 'keydown']) w.addEventListener(art, () => { gespielt = true }, true);
+  VOLLBILD.lausche(w);
   // Die Blockwelt fängt die Maus ein. Dann ist kein Knopf erreichbar, also sagt die Leiste, wie man sie befreit.
-  d.addEventListener('pointerlockchange', () => { $('titel').textContent = d.pointerLockElement ? 'Raus? Esc-Taste drücken' : spiel.name; $('titel').classList.toggle('esc', !!d.pointerLockElement) });
+  d.addEventListener('pointerlockchange', () => { $('titel').classList.toggle('esc', !!d.pointerLockElement); d.pointerLockElement ? $('titel').textContent = 'Raus? Esc-Taste drücken' : zeigeOrt() });
 }
+// ---------- Kopfzeile: Sie nennt, wo man gerade ist (Hannes 27.12.). Im Schulgelände stecken viele Spiele; dort stand bisher überall „Schulgelände in 3D“.
+function wo() {
+  const name = spiel.kopf || spiel.name;
+  try {
+    const w = rahmen.contentWindow, d = rahmen.contentDocument, da = e => !!e && e.getBoundingClientRect().height > 0 && w.getComputedStyle(e).visibility !== 'hidden';
+    // Ein Spiel oder Gespräch im Spiel füllt das Bild: der Titel seines Fensters
+    const innen = [...d.querySelectorAll('iframe[title]')].find(f => da(f) && f.offsetHeight > w.innerHeight * .6); if (innen) return innen.title;
+    if (spiel.id === 'schule') {
+      const E = w.SCHULE.E(); if (da(d.getElementById('ovE')) && E && E.s) return E.s.name; // Übung im Fachraum: das Thema
+      if (w.SCHULE.frei.innen()) return d.querySelector('#frIn span').firstChild.data.replace(/^[^\p{L}]+/u, '') || name; // Schild „N-Gebäude · Erdgeschoss“
+    }
+  } catch (e) { }
+  return name;
+}
+let ruhe = 0; // bis dahin steht eine andere Meldung in der Kopfzeile
+function zeigeOrt() { if (!rahmen || $('titel').classList.contains('esc') || Date.now() < ruhe) return; const t = wo(); if ($('titel').textContent !== t) $('titel').textContent = t }
+setInterval(zeigeOrt, 500);
 
 // ---------- Handy drehen: iPhone-Browser außer Safari melden dem Spiel beim Drehen noch die alte Größe und danach nichts mehr (WebKit-Fehler 267545).
 // Das Bild blieb dann hochkant und wurde in die Breite gezogen. Darum sagen wir dem Spiel nach dem Drehen noch viermal Bescheid. Gilt für alle Spiele, am PC nie.
@@ -238,10 +269,10 @@ $('sichern').onclick = () => SEK1_SPEICHER.oeffne();
 const zeigeSichern = () => { const j = SEK1_SPEICHER.faellig(); $('sichern').className = j ? 'jetzt' : ''; $('sichern').querySelector('.lang').textContent = j ? 'Jetzt sichern?' : 'Spielstand' };
 zeigeSichern(); setInterval(zeigeSichern, 60000);
 const GESPEICHERT = 'Eine laufende Runde endet. Was schon gespeichert ist, bleibt auf diesem Gerät.';
-const zeigeTutoren = () => { if (!spiel) return; $('titel').textContent = '✓ KI-Tutoren bereit'; setTimeout(() => { if (!$('titel').classList.contains('esc')) $('titel').textContent = spiel.name }, 6000) };
+const zeigeTutoren = () => { if (!spiel) return; $('titel').textContent = '✓ KI-Tutoren bereit'; ruhe = Date.now() + 6000 };
 if (spiel) {
-  document.title = spiel.name + ' · Schichtwechsel';
-  document.getElementById('titel').textContent = spiel.name;
+  document.title = spiel.name + ' · HönneLab: School Sim';
+  document.getElementById('titel').textContent = spiel.kopf || spiel.name;
   if (window.SEK1_TUTOREN) zeigeTutoren();
   try { localStorage.removeItem('sek1-studio') } catch (e) { } // frühere Marke „angespielt“
   $('zurueck').href = heimweg; if (heim) $('zurueck').textContent = '← ' + heim.ruck;
@@ -269,11 +300,13 @@ if (spiel) {
   // ---------- Vollbild: Der Knopf liegt in der Leiste, also außerhalb des Spiels, und bleibt darum auch über Dialogen und Rätselfenstern frei
   const voll = document.getElementById('voll');
   const zeigeVoll = (zeichen, wort) => { voll.hidden = false; voll.firstChild.data = zeichen; voll.querySelector('.lang').textContent = voll.title = wort; voll.setAttribute('aria-label', wort) };
-  if (document.fullscreenEnabled) {
-    const stand = () => document.fullscreenElement ? zeigeVoll('✕', 'Vollbild aus') : zeigeVoll('⛶', 'Vollbild');
+  if (VOLLBILD.geht) {
+    // Aus: Der Knopf nennt sich ausführlich und ist hervorgehoben, damit man ihn auch nach dem Verlassen des Vollbilds ohne Suchen findet (Hannes 27.12.)
+    const stand = () => { const an = VOLLBILD.an(); an ? zeigeVoll('✕', 'Vollbild aus') : zeigeVoll('⛶', 'Vollbild'); voll.classList.toggle('ruft', !an) };
     voll.onmousedown = e => e.preventDefault(); // Die Tastatur bleibt beim Spiel, sonst schaltet die Leertaste das Vollbild wieder aus
-    voll.onclick = () => { const p = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); if (p) p.catch(() => { }) };
+    voll.onclick = VOLLBILD.schalten;
     document.addEventListener('fullscreenchange', stand); stand();
+    VOLLBILD.lausche(window); VOLLBILD.angebot($('titel'), () => { if (rahmen) rahmen.contentWindow.focus() });
   } else if (window !== window.top) { // Als kleines Bild in einer anderen Seite, die kein Vollbild erlaubt (Lernplattform): eigener Tab
     zeigeVoll('↗', 'Groß öffnen'); voll.onclick = () => window.open(location.href, '_blank', 'noopener');
   }

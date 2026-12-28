@@ -23,6 +23,7 @@ window.SEK1_SPEICHER = (() => {
     ['sorpesee', 'Sorpesee', ['sek1-sorpesee-kapelle-v1']],
     ['freiwurf', 'Der Freiwurf', ['sek1-freiwurf']],
     ['festessen', 'Das Festessen', ['sek1-festessen']],
+    ['labor', 'Versuchslabor', ['sek1-hoennelab', 'sek1-stoerfall', 'sek1-wetter-schulfest']],
     ['drehmaschine', 'Die Drehmaschine rattert', ['sek1-drehmaschine']],
     ['rampe', 'Die Rampe für den Bus', ['sek1-rampe']],
     ['wurfmaschine', 'Die Schokokuss-Maschine', ['sek1-wurfmaschine']],
@@ -41,7 +42,7 @@ window.SEK1_SPEICHER = (() => {
     ['alt', 'Ältere Ausflüge', [/^sek1-stadt-(?!grafik)[a-z0-9-]+$/, 'sek1-iserlohn-v1', 'sek1-london-v1', 'mathe-backrooms-v1']],
   ];
   // Bleibt absichtlich auf dem Gerät (nur für die Warnung in bauen.mjs)
-  const BLEIBT = [/^(sek1|factorysim)-tutor/, 'sek1-schule-lk', 'sek1-frei', 'sek1-navi', 'sek1-look', 'sek1-rand', 'sek1-leistung', 'sek1-stimmung', 'sek1-musik-ton', 'sek1-test', 'sek1-fps', 'sek1-studio', 'sek1-hemer-vor', 'sek1-backrooms-pool', /^sek1-stadt-grafik/, 'sek1-querpass-v01', 'formel-m-pad', 'formel-m-gyro', 'blockwelt6-optionen', 'blockwelt2-index', /^studio-/];
+  const BLEIBT = [/^(sek1|factorysim)-tutor/, 'sek1-schule-lk', 'sek1-frei', 'sek1-navi', 'sek1-look', 'sek1-rand', 'sek1-licht-aus', 'sek1-maus', 'sek1-grafik', 'formel-m-anlass', 'sek1-leistung', 'sek1-stimmung', 'sek1-musik-ton', 'sek1-test', 'sek1-fps', 'sek1-studio', 'sek1-hemer-vor', 'sek1-startbild', 'sek1-ortssuche', 'sek1-backrooms-pool', /^sek1-stadt-grafik/, 'sek1-querpass-v01', 'formel-m-pad', 'formel-m-gyro', 'blockwelt6-optionen', 'blockwelt2-index', /^studio-/];
   // Im Schulgelände stellt die Lehrkraft diese Felder ein. Sie gelten für das Gerät: nicht in die Datei, beim Laden bleiben sie stehen.
   const LEHR = ['klasse', 'klassen', 'frei', 'kapFrei', 'alles', 'mondFrei', 'lkGesehen', 'lkWdh', 'querZu'], GANG = ['bg', 'nurBasis', 'fb'];
   const MARKE = 'studio-sicherung', TAG = 864e5, MAX = 20e6;
@@ -174,9 +175,9 @@ window.SEK1_SPEICHER = (() => {
   // ---------- Datei speichern
   const zwei = n => String(n).padStart(2, '0'), tag = z => { const d = new Date(z); return d.getFullYear() + '-' + zwei(d.getMonth() + 1) + '-' + zwei(d.getDate()) };
   async function speichere() {
-    const text = JSON.stringify(packe()), name = 'Schichtwechsel-' + tag(Date.now()) + '.json';
+    const text = JSON.stringify(packe()), name = 'HoenneLab-School-Sim-' + tag(Date.now()) + '.json';
     if (window.showSaveFilePicker) try {
-      const h = await showSaveFilePicker({ id: 'schichtwechsel', startIn: 'desktop', suggestedName: name, types: [{ description: 'Spielstand Schichtwechsel', accept: { 'application/json': ['.json'] } }] });
+      const h = await showSaveFilePicker({ id: 'schichtwechsel', startIn: 'desktop', suggestedName: name, types: [{ description: 'Spielstand HönneLab: School Sim', accept: { 'application/json': ['.json'] } }] });
       const w = await h.createWritable(); await w.write(text); await w.close(); merke(); return 'Gespeichert als „' + h.name + '“.';
     } catch (e) { if (e.name === 'AbortError') return ''; } // sonst als Download, zum Beispiel in einem fremden Rahmen
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 6e4);
@@ -234,7 +235,7 @@ window.SEK1_SPEICHER = (() => {
     e.onchange = async () => { const f = e.files[0]; if (!f) return; let t = ''; if (f.size <= MAX) try { t = await f.text() } catch (x) { } ansehen(pruefe(t), f.name) }; e.click();
   }
   function ansehen(d, name) {
-    if (!d || d.neuer || d.leer) return zeige([['h2', 'Diese Datei passt nicht'], ['p', d && d.neuer ? 'Sie stammt aus einer neueren Fassung des Spiels. Lade die Seite neu und versuch es noch einmal.' : d ? 'In „' + name + '“ ist kein Spielstand enthalten.' : '„' + name + '“ ist kein Spielstand von Schichtwechsel oder beschädigt. Gesucht ist eine Datei wie Schichtwechsel-2026-12-24.json.'], ['p', 'An deinem Stand hat sich nichts geändert.']], [['Andere Datei …', waehle, 1], ['Zurück', oeffne]]);
+    if (!d || d.neuer || d.leer) return zeige([['h2', 'Diese Datei passt nicht'], ['p', d && d.neuer ? 'Sie stammt aus einer neueren Fassung des Spiels. Lade die Seite neu und versuch es noch einmal.' : d ? 'In „' + name + '“ ist kein Spielstand enthalten.' : '„' + name + '“ ist kein Spielstand von „HönneLab: School Sim“ oder beschädigt. Gesucht ist eine Datei wie HoenneLab-School-Sim-2026-12-24.json.'], ['p', 'An deinem Stand hat sich nichts geändert.']], [['Andere Datei …', waehle, 1], ['Zurück', oeffne]]);
     const neu = fasse(d.teile, d.fsim), p = packe(), hierT = p.teile, hierF = p.factorySim && p.factorySim.daten, name2 = id => id === 'fsim' ? 'Factory Sim' : TEILE.find(t => t[0] === id)[1];
     const betroffen = fasse(Object.fromEntries(Object.entries(hierT).filter(([k]) => d.teile[k])), d.fsim ? hierF : null), bleibt = fasse(hierT, hierF).namen.filter(x => !neu.namen.includes(x)).map(name2);
     const T = [['h2', 'Diesen Spielstand laden?'], ['p', 'Gespeichert: ' + wann(d.zeit)], ['dl', neu.zeilen]];

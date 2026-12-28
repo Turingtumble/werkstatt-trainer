@@ -75,10 +75,12 @@ const VORAUS = {
 
 // Seit dem 22.12.2026 nicht mehr im Studio. Im Hauptspiel können sie noch stecken, eine eigene Seite bekommen sie nicht.
 const OHNE = ['london', 'menden', 'backrooms'];
+// Spiele der Spielecke liegen im Studio als eigene, vollständige Dateien. Die Kopien im Schulgelände holen sich Schrift und 3D von dort und ersetzen sie nicht.
+const EIGENE = ['schach', 'wuerfel', 'go', 'viererlei', 'g2048', 'nonogramm'];
 
 for (const [id, quelle] of Object.entries(GAMES)) {
   if (id === 'querpass') continue; // liegt als eigene Seite ../querpass.html im Studio, mit demselben Spielstand
-  if (OHNE.includes(id)) continue;
+  if (OHNE.includes(id) || EIGENE.includes(id) || id.startsWith('gespraech_')) continue; // gespraech_…: Einstiege, laufen nur im Schulgelände
   let n = 0;
   let html = quelle.replace(LADER, () => { n++; return '<script src="three-src.js"></script>\n<script>'; });
   for (const [spiel, alt, neu] of ERSETZEN) if (spiel === id) {
@@ -96,13 +98,22 @@ for (const [id, quelle] of Object.entries(GAMES)) {
 }
 
 // Diese Seiten werden per QR-Code direkt geöffnet und hätten dann keinen Rückweg: Sie wechseln auf die Spielseite mit der Leiste.
-// Nicht im Hauptspiel, denn dort stecken Klasse und Bildungsgang in der Adresse.
 for (const id of ['mondsprung', 'querpass']) {
   const pfad = join(HIER, '..', id + '.html'), html = readFileSync(pfad, 'utf8');
   const zeile = `<script>if (top === self) location.replace('spiel.html?s=${id}')</script>`;
   if (html.includes(zeile)) continue;
   if (html.split('<head>').length !== 2) throw new Error(id + ': <head> nicht eindeutig');
   writeFileSync(pfad, html.replace('<head>', () => '<head>\n' + zeile));
+}
+
+// Auch der gedruckte QR-Code „Schulgelände“ zeigt auf die Spieldatei selbst. Nur die nackte Adresse wechselt: Mit # oder ? (Klasse, Bildungsgang, Rundgang) bleibt alles, wie es ist.
+{
+  const pfad = join(HIER, '../schulgelaende.html'), html = readFileSync(pfad, 'utf8');
+  const zeile = `<script>if (top === self && !location.hash && !location.search) location.replace('spiel.html?s=schule')</script>`, kopf = /^<!DOCTYPE html>\s*<html[^>]*><head>/i.exec(html);
+  if (!html.includes(zeile)) {
+    if (!kopf) throw new Error('schulgelaende: <head> nicht gefunden');
+    writeFileSync(pfad, kopf[0] + '\n' + zeile + html.slice(kopf[0].length));
+  }
 }
 
 // Für den Filter auf der Startseite (filter.js): Stufen, Fachräume und Blockwelt-Aufträge, so wie sie im Hauptspiel stehen, dazu, welche Einträge aus inhalte.js schon online sind.
