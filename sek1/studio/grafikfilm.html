@@ -10,13 +10,14 @@ body{display:flex;flex-direction:column}
 video{flex:1 1 auto;min-height:0;width:100%;object-fit:contain;background:#000}
 footer{flex:0 0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:8px 14px}
 footer p{margin:0;color:#a9bac6;flex:1 1 280px}
+a{color:#cfe0ec}
 button{min-height:44px;padding:0 18px;border:0;border-radius:10px;background:#ffb84d;color:#1d1503;font:inherit;font-weight:650;cursor:pointer}
 button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 </style>
 </head>
 <body>
-<video id="film" src="grafikfilm.mp4" poster="bild/grafikfilm.jpg" muted playsinline preload="auto" aria-label="Der Schulhof nach dem Regen: nasses Pflaster, Pfützen, in denen sich der Himmel spiegelt"></video>
-<footer><button type="button" id="los">▶ Abspielen</button><p>Kein Spiel, nur ein Film von zehn Sekunden, ohne Ton. So viel Grafik schaffen heute erst sehr starke Rechner.</p></footer>
+<video id="film" src="grafikfilm.mp4?v=2" poster="bild/grafikfilm.jpg?v=2" muted playsinline preload="auto" aria-label="Der Schulhof nach dem Regen: nasses Pflaster und Pfützen, in denen sich sechs Leute spiegeln"></video>
+<footer><button type="button" id="los">▶ Abspielen</button><p>Kein Spiel, nur ein Film von zehn Sekunden, ohne Ton. So viel Grafik schaffen heute erst sehr starke Rechner. <small>Figuren: <a href="Microsoft-Rocketbox-MIT.txt" target="_blank" rel="noopener">Microsoft Rocketbox, MIT-Lizenz</a></small></p></footer>
 <script>
 // Grafikstudie: spielt einmal von selbst, danach auf Knopfdruck. Wer im System weniger Bewegung eingestellt hat, startet selbst.
 const film = document.getElementById('film'), los = document.getElementById('los');

@@ -65,7 +65,7 @@ window.STUDIO = {
     { id: 'schule', name: 'Schulgelände in 3D', kopf: 'Schulgelände', thema: 'Alle Themen', satz: 'Dein erster Tag an der neuen Schule: Komm mit dem Bus an, lass dir von Lina den Weg zeigen und hol dir drei Stempel für deinen Laufzettel. Daran wird parallel weitergebaut.', datei: 'schulgelaende.html', ruck: 'Zur Schule', reise: { bild: '🚌', text: 'Zurück zur Schule …' }, tasten: true, geraet: 'am besten am PC, Laufen geht auch per Touch', vorschau: true },
 
     { id: 'grafikinnenhof', gruppe: 'blick', name: 'Innenhof im Comicstil', thema: 'Grafikvergleich, keine Aufgaben', satz: 'Lauf über den Innenhof und vergleiche die bisherige Grafik mit dem neuen Comicstil, bei Sonne und nach dem Regen.', datei: 'studio/grafikinnenhof.html', tipp: 'Ruckelt es, drück „Rechner messen“ und schick uns die Werte.', tasten: true, geraet: 'nur am PC, mit Grafikkarte' },
-    { id: 'grafikfilm', gruppe: 'blick', name: 'Schulhof nach dem Regen', thema: 'Film, zehn Sekunden', satz: 'Zehn Sekunden Schulhof, fast wie fotografiert: nasses Pflaster, Pfützen und der Himmel darin.', datei: 'studio/grafikfilm.html', tipp: 'Kein Spiel, nur ein Film. So viel Grafik schaffen heute erst sehr starke Rechner.' },
+    { id: 'grafikfilm', gruppe: 'blick', name: 'Schulhof nach dem Regen', thema: 'Film, zehn Sekunden', satz: 'Zehn Sekunden Schulhof, fast wie fotografiert: nasses Pflaster, Pfützen und sechs Leute, die sich darin spiegeln.', datei: 'studio/grafikfilm.html', tipp: 'Kein Spiel, nur ein Film. So viel Grafik schaffen heute erst sehr starke Rechner.' },
   ],
   draussen: [
     { id: 'betrieb', name: 'Hönne-Werk', thema: 'Betriebstag in Factory Sim', adresse: 'https://turingtumble.github.io/werkstatt-trainer/factory-sim/?von=schule', von: ['schule'] },
