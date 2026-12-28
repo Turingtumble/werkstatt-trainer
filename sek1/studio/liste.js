@@ -12,7 +12,7 @@
 // Gruppe spielecke: Spiele ohne Matheaufgaben (Schach, Zauberwürfel, Go), Datei studio/<Kennung>.html, Spielstand sek1-<Kennung>. zeichen: Bild vor dem Namen in der Sprungleiste.
 // kann: Mathe-Themen für den Filter auf der Startseite: Kennung der Stufe (STUFE_ID im Schulgelände) → was genau man hier damit macht ('' = darum geht es im Spiel).
 //      Die Aufträge der Blockwelt kommen von selbst aus dem Schulgelände. Weitere Inhalte: inhalte.js.
-// draussen: Reiseziele auf einer anderen Webseite, ohne Kachel in der Übersicht und ohne Datei hier. adresse wird genau so geöffnet, ohne Zusatz.
+// draussen: Reiseziele auf einer anderen Webseite, ohne Kachel in der Übersicht und ohne Datei hier. adresse wird genau so geöffnet, ohne Zusatz. test: ersetzt adresse, solange der Tab mit &betrieb=test begonnen hat.
 //      Zurück führt von dort spiel.html?s=schule#rueck=<id>.
 window.STUDIO = {
   gruppen: [
@@ -68,6 +68,6 @@ window.STUDIO = {
     { id: 'grafikfilm', gruppe: 'blick', name: 'Schulhof nach dem Regen', thema: 'Film, zehn Sekunden', satz: 'Zehn Sekunden Schulhof, fast wie fotografiert: nasses Pflaster, Pfützen und sechs Leute, die sich darin spiegeln.', datei: 'studio/grafikfilm.html', tipp: 'Kein Spiel, nur ein Film. So viel Grafik schaffen heute erst sehr starke Rechner.' },
   ],
   draussen: [
-    { id: 'betrieb', name: 'Hönne-Werk', thema: 'Betriebstag in Factory Sim', adresse: 'https://turingtumble.github.io/werkstatt-trainer/factory-sim/?von=schule', von: ['schule'] },
+    { id: 'betrieb', name: 'Hönne-Werk', thema: 'Betriebstag in Factory Sim', adresse: 'https://turingtumble.github.io/werkstatt-trainer/factory-sim/?von=schule', test: 'https://turingtumble.github.io/werkstatt-trainer/factory-sim-test/?von=schule', von: ['schule'] },
   ],
 };

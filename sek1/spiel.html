@@ -110,6 +110,9 @@ if (id === 'schule' && /^[a-z0-9.,]{1,600}$/.test(zettel || '')) window.SEK1_ZET
 const figur = angabe.get('figur'); angabe.delete('figur');
 if (id === 'schule' && /^[1-6]$/.test(figur || '')) window.SEK1_FIGUR = figur;
 if (zettel !== null || figur !== null || /^#rueck=/.test(location.hash)) history.replaceState(null, '', location.pathname + '?' + angabe);
+// Testfassung von Factory Sim (&betrieb=test): Der Bus zum Betrieb fährt in diesem Tab dorthin, auch nach Reisen und Neuladen. Nur dieses eine Wort, die Adresse steht in studio/liste.js.
+let betriebTest = angabe.get('betrieb') === 'test';
+try { if (betriebTest) sessionStorage.setItem('sek1-betrieb', 'test'); else betriebTest = sessionStorage.getItem('sek1-betrieb') === 'test' } catch (e) { }
 if (spiel) {
   const ziele = reiseziele(spiel.id);
   if (ziele.length) window.SEK1_ZIELE = {
@@ -117,7 +120,7 @@ if (spiel) {
     oeffne(k, nr) { // nr: Figurnummer 1 bis 6, reist nur zu fremden Seiten mit
       const z = ziele.find(s => s.id === k); if (!z) return false;
       if (!z.adresse) location.assign(adresse(z, spiel.id) + (spiel.von && !heim ? '&ab=studio' : ''));
-      else { const u = new URL(z.adresse, location.href); if (/^[1-6]$/.test(nr)) u.searchParams.set('figur', nr); VOLLBILD.zuFactorySim(); location.assign(u) }
+      else { const u = new URL(betriebTest && z.test || z.adresse, location.href); if (/^[1-6]$/.test(nr)) u.searchParams.set('figur', nr); VOLLBILD.zuFactorySim(); location.assign(u) }
       return true;
     },
   };
