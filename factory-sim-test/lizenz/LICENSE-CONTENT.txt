@@ -1,0 +1,41 @@
+# Factory-Sim · Lizenzen
+
+© 2026 Hannes Schobert, Hönne-Berufskolleg Menden
+
+Die Factory-Sim ist offen: Du darfst sie nutzen, verändern und weitergeben. Dafür gelten zwei Lizenzen, je nachdem, um welchen Teil es geht.
+
+## 1. Programmcode: GNU AGPL 3.0 (oder später)
+
+Gilt für alle Quelltexte (JavaScript, Python, PHP, HTML-Vorlage, Tests, Werkzeuge).
+Vollständiger Text: Datei `LICENSE` bzw. https://www.gnu.org/licenses/agpl-3.0.html
+
+Kurz gesagt: Nutzen, studieren, verändern und weitergeben ist erlaubt, auch auf eigenen Servern. Wer eine veränderte Fassung weitergibt **oder im Netz zur Nutzung anbietet**, muss den vollständigen Quellcode dieser Fassung unter derselben Lizenz offenlegen und die Urheberhinweise erhalten.
+
+    Factory-Sim – Lernspiel Steuerungstechnik
+    Copyright (C) 2026 Hannes Schobert
+    This program is free software: you can redistribute it and/or modify it under the terms of the
+    GNU Affero General Public License as published by the Free Software Foundation, either version 3
+    of the License, or (at your option) any later version. This program is distributed in the hope
+    that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU Affero General Public License
+    for more details.
+
+## 2. Inhalte: CC BY-NC-SA 4.0
+
+Gilt für alle Inhalte: Aufträge, Geschichten und Dialoge, Tipps, Verständnisfragen, Figuren (Kaya, Opa Willi, Erwin, Jens) samt Zeichnungen, Wissenskarten, Leitfaden für Lehrkräfte, KI-Tutor-Anweisung und -Wissensdatei sowie eigene Grafiken und Texturen.
+Vollständiger Text: Datei `LICENSE-CC-BY-NC-SA-4.0.txt` bzw. https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de
+
+Kurz gesagt:
+- **Namensnennung:** „Factory-Sim von Hannes Schobert, Hönne-Berufskolleg Menden, CC BY-NC-SA 4.0“ mit Link zur Lizenz; Änderungen kenntlich machen.
+- **Nicht kommerziell:** keine Nutzung, die vorrangig auf geschäftlichen Vorteil oder Bezahlung zielt (z. B. Verkauf, kostenpflichtige Kurse, Werbeplattformen). Unterricht an Schulen und Hochschulen ist ausdrücklich erlaubt.
+- **Weitergabe unter gleichen Bedingungen:** Veränderte Inhalte nur unter CC BY-NC-SA 4.0.
+
+Wer die Inhalte kommerziell nutzen möchte, fragt bitte bei Hannes Schobert an: h.schobert@hoenne-berufskolleg.de
+
+## 3. Ausgenommen: Logos
+
+Das Logo und die Bildmarke des Hönne-Berufskollegs sowie das Logo des Märkischen Kreises sind Marken bzw. Hoheitszeichen ihrer Inhaber. Alle Rechte liegen bei ihnen. Sie fallen unter keine der beiden Lizenzen und dürfen in veränderten Fassungen nur mit Erlaubnis der Inhaber verwendet werden.
+
+## 4. Fremdkomponenten
+
+Siehe `THIRD-PARTY-NOTICES.md` (three.js, cannon-es, Kaushan Script, Open-Meteo).
