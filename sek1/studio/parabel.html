@@ -320,7 +320,7 @@ function blockEl(b,st,unlock){const el=document.createElement('div');
   else if(b.t==='ask'){const pred=b.kind==='pred';el.className='card';
     el.innerHTML=`<span class="tag ${pred?'pred':'why'}">${pred?'📊 Umfrage: Was glaubst du?':'🧠 Erklär’s dir selbst'}</span><p class="q"><b>${b.q}</b></p><div class="opts">${b.o.map((o,i)=>`<button type="button" class="opt" data-i="${i}">${o[0]}</button>`).join('')}</div><div class="fb"></div>`;
     let doneA=false;$$('.opt',el).forEach(btn=>btn.onclick=()=>{if(doneA&&!pred)return;if(pred&&doneA)return;const o=b.o[+btn.dataset.i],fb=$('.fb',el);
-      if(o[1]){btn.classList.add('good');fb.className='fb show ok';fb.innerHTML=`<b>${pred?'Gut vermutet 🎯':'Genau 💡'}</b> ${o[2]||''}`;sOk()}
+      if(o[1]){btn.classList.add('good');fb.className='fb show ok';fb.innerHTML=`<b>${pred?'Gut vermutet.':'Genau.'}</b> ${o[2]||''}`;sOk()}
       else{btn.classList.add(pred?'pw':'badx');btn.disabled=true;fb.className='fb show '+(pred?'info':'bad');fb.innerHTML=pred?`<b>Spannende Vermutung 👀</b> ${o[2]||''} Prüf es gleich selbst nach.`:`<b>Nicht ganz.</b> ${o[2]||''} Versuch es nochmal.`}
       if(pred||o[1]){doneA=true;$$('.opt',el).forEach(x=>x.disabled=true);unlock()}})}
   else if(b.t==='task'){el.appendChild(taskCard(b.g,()=>{el.insertAdjacentHTML('beforeend','');unlock()},b.label||'Ausprobieren'))}
@@ -977,10 +977,10 @@ function runTest(){const items=[];ST.forEach(s=>s.test.forEach((g,j)=>{const t=g
 
 /* ================= Frag nach (ohne Konto) + Profi-Prompt ================= */
 function curStation(){return VIEW[0]==='s'?ST[+VIEW.slice(1)-1]:null}
-const QT=[['begriff','🤔 Ich versteh einen Begriff nicht','Erkläre mir den Begriff bzw. die Idee mit einem einfachen Beispiel und einem Gegenbeispiel.'],
+const QT=[['begriff','❓ Ich versteh einen Begriff nicht','Erkläre mir den Begriff bzw. die Idee mit einem einfachen Beispiel und einem Gegenbeispiel.'],
   ['stuck','🧱 Ich hänge bei der Aufgabe','Finde mit einer Rückfrage heraus, an welcher Stelle ich hänge, und gib mir dann nur einen Hinweis für den nächsten Schritt.'],
   ['check','✅ Stimmt mein Ergebnis?','Prüfe meinen Rechenweg Schritt für Schritt. Sag mir, ob er stimmt. Wenn nicht, zeig mir nur, in welchem Schritt der Fehler steckt – nicht die richtige Lösung.'],
-  ['warum','💡 Warum ist das so?','Erkläre mir, WARUM das so ist – nicht nur, wie man es rechnet. Am besten mit dem Graphen, einer Wertetabelle oder einer Fläche.']];
+  ['warum','❓ Warum ist das so?','Erkläre mir, WARUM das so ist – nicht nur, wie man es rechnet. Am besten mit dem Graphen, einer Wertetabelle oder einer Fläche.']];
 let askTask=null,askType='stuck';
 const merkeTxt=id=>{const d=document.createElement('div');d.innerHTML=MERKE[id];return [...d.querySelectorAll('li')].map(li=>'- '+li.textContent.replace(/\s+/g,' ').trim()).join('\n')};
 function buildPrompt(st,q,tried,task){const ty=QT.find(x=>x[0]===askType);

@@ -1,7 +1,7 @@
 // Erzeugt von bauen.mjs, nicht von Hand ändern
 window.STAND = {
  "studio/formel.html": "cbd9dd63cc",
- "studio/block.html": "922944390b",
+ "studio/block.html": "39ab1f4275",
  "mondsprung.html": "f9ab3d583a",
  "querpass.html": "4f7d906a3d",
  "nachtschicht.html": "be13a8c455",
@@ -14,7 +14,7 @@ window.STAND = {
  "studio/tagesraetsel.html": "5a2a26d2ca",
  "studio/gang.html": "e5cd06b174",
  "studio/escape.html": "62bacf9d7b",
- "studio/parabel.html": "ab5b97b0e6",
+ "studio/parabel.html": "3e580e8380",
  "mond.html": "f61680eb66",
  "london-zug.html": "e98dcb5429",
  "chester.html": "d411801c2d",
@@ -30,10 +30,10 @@ window.STAND = {
  "studio/wurfmaschine.html": "e6552dc217",
  "studio/galton.html": "297535f7a1",
  "studio/offroad.html": "813f145b25",
- "studio/berlin.html": "8ab9a88b74",
- "studio/nrw.html": "5a64630a9f",
- "studio/sorpesee.html": "8e74d8ecf4",
- "schulgelaende.html": "54d0fdcf30",
+ "studio/berlin.html": "eed0e2c7eb",
+ "studio/nrw.html": "caa03b43c1",
+ "studio/sorpesee.html": "c9b43dca14",
+ "schulgelaende.html": "967ea57bfd",
  "studio/grafikinnenhof.html": "d231325606",
  "studio/grafikfilm.html": "f15a692482"
 };
