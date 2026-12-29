@@ -211,7 +211,7 @@ const nz=(a,b)=>{let v;do{v=ri(a,b)}while(v===0);return v};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function fmt(n){if(typeof n!=='number')return String(n);let r=Math.round(n*1e4)/1e4;if(Object.is(r,-0))r=0;const neg=r<0;r=Math.abs(r);const [i,d]=String(r).split('.');return (neg?'−':'')+i+(d?','+d:'')}
 const fp=n=>n<0?'('+fmt(n)+')':fmt(n);
-function parseNum(s){s=String(s??'').trim().replace(/[−–—]/g,'-').replace(/\s+/g,'');if(!s)return NaN;
+function parseNum(s){s=String(s??'').trim().replace(/[−–—]/g,'-').replace(/^[^=]*=/,'').replace(/^[^0-9,.-]+/,'').replace(/[a-zA-ZäöüÄÖÜß°%€²³].*$/,'').replace(/[*·/] *$/,'').replace(/^.*[*·×+:].*$/,'').replace(/\s+/g,'');if(!s)return NaN;
   if(s.includes('/')){const [a,b]=s.split('/');const x=parseNum(a),y=parseNum(b);return y?x/y:NaN}
   s=s.replace(',','.').replace(/[^0-9.\-]/g,'');const v=Number(s);return s&&isFinite(v)?v:NaN}
 const strip=h=>{const d=document.createElement('div');d.innerHTML=h;return d.textContent.replace(/\s+/g,' ').trim()};
