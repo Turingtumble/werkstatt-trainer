@@ -218,6 +218,47 @@ body.spar #tasten{transition:opacity .5s}body.spar.sp-leise #tasten,body.spar.sp
 #ov.sp-ov .sp-reihe button.neu::after{content:'';position:absolute;right:-4px;top:-4px;width:12px;height:12px;border-radius:50%;background:#ffc94d;border:2px solid #fbf7ee}
 @media(max-height:640px){#ov.sp-ov .sp-reihe button{flex-direction:row;justify-content:center;gap:4px;padding:8px 4px;font-size:13px}#ov.sp-ov .sp-reihe svg{width:17px;height:17px}}
 #ov.sp-ov #ovc main .liste,#ov.sp-ov #ovc main>.reihe{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 10px}#ov.sp-ov #ovc main .liste>*,#ov.sp-ov #ovc main>.reihe>*{margin:0;width:100%;min-height:40px;padding:8px 12px;font-size:15px}#ov.sp-ov #ovc main .liste label{display:flex;align-items:center;gap:10px;padding:0 4px}#ov.sp-ov #ovc main .liste select{flex:1;min-width:0}
+
+/* ================= Klarer (28.12.2026): Merkzettel, Frage und Zahlen vor der Auswahl, Tipp am Gespräch ================= */
+#ovc .merk small,#ovc.merk .mjetzt small,#ovc.merk .mwiss small,#ovc.merk .mziel small,.mjetzt small{display:block;font-size:13.5px;font-weight:700;color:#7a5a16;margin-bottom:2px}
+#ovc .mneu{font-size:17px;font-weight:600}
+.mjetzt{background:#fff3cf;border-left:6px solid #d99a00;border-radius:10px;padding:10px 14px;margin:0 0 12px}.mjetzt b{font-size:19px;line-height:1.3}#ovc .mjetzt p{margin:4px 0 0}
+.mwiss,.mziel{margin:0 0 10px}.mwiss ul{margin:0;padding:0 0 0 18px}.mwiss li{margin:0 0 4px}.mwiss i{color:#1f5a4e;font-style:normal;font-weight:600}#ovc .mziel p{margin:0}
+#ovc .notizk{padding:7px 12px;margin:0 0 6px}#ovc .notizk b{font-size:16px}
+#ovc .kfrage{font-size:18px;font-weight:800;line-height:1.35;margin:0 0 10px}
+.weiss{list-style:none;margin:0 0 8px;padding:0}.weiss li{padding:3px 0 3px 24px;position:relative;line-height:1.35}.weiss li::before{content:'○';position:absolute;left:2px;color:#a3947a;font-weight:800}.weiss li.da::before{content:'✓';color:#1f7a4e}.weiss b{color:#8a3b1f}.weiss li:not(.da){color:#6a5b45}
+#ovc .klarb p{margin:0 0 6px}#ovc .kacht{background:#fdf0d3;box-shadow:inset 5px 0 0 #c98200;border-radius:8px;padding:7px 12px 7px 14px;font-weight:600}
+.kbild{margin:0}.kbild svg{display:block;width:100%;height:auto;max-height:32dvh;background:#fdfaf1;border:1px solid #dccfb5;border-radius:10px;font:700 14px Inter,sans-serif;fill:#2a2118}.kbild .ges{font-size:15px;font-weight:800;fill:#6b4700}.kbild figcaption{font-size:12.5px;color:#7a6b55;text-align:right;margin-top:2px}
+@media (max-height:520px) and (min-width:600px){#ovc .kfrage{font-size:16px;margin-bottom:4px!important}.weiss{margin:0 0 3px}.weiss li{padding-top:1px;padding-bottom:1px}.mjetzt{padding:6px 12px;margin-bottom:7px}.mjetzt b{font-size:16.5px}#ovc .mneu{font-size:15.5px}}
+@media (max-width:420px){.kopfz{gap:8px}.kopfz .link{white-space:nowrap;font-size:14.5px}}
+.mjetzt ul.mweg{list-style:none;margin:6px 0 0;padding:0}.mweg li{display:flex;align-items:center;gap:12px;justify-content:space-between;padding:6px 0;border-top:1px solid #ecd9a4}.mweg li b{display:block;font-size:16.5px!important}.mweg .btn{flex:none;padding:8px 12px;font-size:15px}
+.kopfz>b{margin-right:auto}
+.imtalk #spZeile{visibility:hidden}
+/* Tipp direkt am Gespräch (tippfeld.js) */
+.tippl{border:2px solid #d99a00!important;border-radius:9px;padding:3px 11px!important;text-decoration:none!important;font-weight:800!important;color:#5a3d00!important;background:#fff3cf!important}
+.tippl.an{background:#ffc94d!important}.tippl kbd,.tippn kbd{background:#2f2000;color:#ffe9bd;border-radius:4px;padding:0 6px;margin-right:6px;font:inherit;font-size:.86em}
+.tippf{flex:none;background:#fff3cf;border-bottom:2px solid #d99a00;padding:9px 18px 10px;font-size:16px;line-height:1.42;color:#2a2118}
+.tippk{display:flex;align-items:center;gap:10px;justify-content:space-between}.tippw{display:flex;gap:6px;flex-wrap:wrap}
+.tippf button{font:inherit;font-size:14px;font-weight:700;border:1px solid #d9b56a;background:#fffaf0;color:#3a2a10;border-radius:9px;padding:5px 11px;min-height:34px;cursor:pointer}
+.tippf .tippw button.an{background:#ffc94d;border-color:#d99a00}.tippf .tippz{font-size:21px;line-height:1;min-width:36px;padding:2px 8px;margin-left:auto}
+.tippt{max-height:30dvh;overflow:auto;margin:5px 0 0}.tippt small{color:#7a5a16;font-weight:700}.tippf p{margin:1px 0 0}
+.tippn{display:flex;gap:8px;justify-content:flex-end;margin-top:7px}.tippn [data-tm]{background:#ffc94d;border-color:#d99a00}
+body.touch .tippf button{min-height:44px}body.touch .talk .link.tippl{min-height:44px;margin:-6px 0;padding:0 14px!important}
+@media (min-width:561px){.tippf{display:grid;grid-template-columns:1fr auto;column-gap:14px}.tippk{grid-column:1/3}.tippn{align-self:end;margin:0}}
+@media (max-height:520px){.tippf{padding:5px 12px 6px;font-size:15px;line-height:1.32}.tippt{max-height:27dvh}.tippn{flex-direction:column}body.touch .tippf button{min-height:36px;padding:3px 10px}}
+/* Bauplan in drei Fragen; die Leiste mit den vier Schritten steht nur noch bei Vorhersage und Ergebnis, sonst gäbe es zwei Nummerierungen */
+.plan3 .kreis{display:none}.wz{font-variant-numeric:tabular-nums}
+.plan3 [hidden]{display:none!important}.plan3 main{align-content:start}.plan3 .kfrage,.ptabs{grid-column:1/-1;margin:0!important}.plan3 .planm{gap:12px 18px}
+.ptabs{display:flex;gap:8px}.ptabs button{flex:1 1 0;min-width:0;display:flex;align-items:center;gap:10px;text-align:left;border:2px solid #cbbd9f;background:#fff;border-radius:12px;padding:7px 12px;color:#2a2118;line-height:1.2}.ptabs i{flex:none;font-style:normal;font-weight:800;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:#ffc94d;color:#2a2118!important}.ptabs span{min-width:0}.ptabs b{display:block;font-size:16.5px}.ptabs small{display:block;font-weight:600;color:#6a5b45;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ptabs .an{background:#1f5a4e;border-color:#1f5a4e;color:#fff}.ptabs .an small{color:#d8efe6}.ptabs .wo{border-color:#c98200;box-shadow:0 0 0 2px #c98200}
+.plan3 .links .reiheW{margin:8px 0 0;font-size:15px;font-variant-numeric:tabular-nums}.plan3 #bBox{margin-top:10px;width:100%;text-align:left}.plan3 .werte .wahl{margin:0 0 12px}.plan3 .werte>div>.regler{margin:0 0 10px}
+@media (max-width:760px){.ptabs{gap:5px}.ptabs button{padding:6px 7px;gap:6px}.ptabs i{width:20px;height:20px;font-size:12px}.ptabs b{font-size:14.5px}.ptabs small{font-size:12px}}
+@media (max-width:420px){.ptabs i{display:none}.plan3 .bisher td,.plan3 .bisher th{padding-left:2px;padding-right:4px;font-size:12.5px}.mweg .btn{padding:8px 9px;font-size:14px}.mweg li{gap:8px}}
+@media (max-height:640px){.ptabs button{padding:4px 10px}.plan3 .planm{gap:8px 16px}.plan3 #pc,.plan3 #bc{max-height:35dvh;object-fit:contain}}
+.boxk{border:2px solid #cbbd9f;background:#efe8d9;color:#2a2118;border-radius:12px;padding:9px 14px;font-weight:700;font-size:15px;min-height:44px}.plan3 .planm>div{min-width:0}
+@media (max-width:760px){.plan3 .planm{grid-template-columns:minmax(0,1fr)}}
+@media (min-width:600px) and (max-width:760px) and (max-height:520px){.plan3 .planm{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}.plan3 .sitze{gap:4px}.plan3 .sitze button{padding:4px 1px}}
+@media (max-height:420px){.ptabs small{display:none}.ptabs button{padding:3px 8px}.plan3 #pc,.plan3 #bc{max-height:38dvh}}
 </style>
 </head>
 <body>
@@ -320,7 +361,7 @@ const RECHNER=(()=>{let D=null,In,Aus,letzt=0,fertig=false,inv=false,ziel=null,v
   return R})();
 
 // ================= Maus lenkt den Blick (Baustein 1.0, 27.12.2026) =================
-// Hannes 27.12.: „Die Mausbewegung soll sofort sich auf das Ausrichten des Blickfeldes auswirken, wie in typischen 3D-Welten.“ Karte: „Ja, Ziehen bleibt umschaltbar“.
+// Vorgabe 27.12..
 // Ein Klick ins Bild fängt die Maus, danach lenkt jede Bewegung den Blick. Fenster, Gespräche und Kamerafahrten geben den Zeiger von selbst frei und
 // fangen die Maus danach wieder ein. Esc oder ein Rechtsklick gibt sie frei, bis man wieder klickt. Finger und Stift bleiben unberührt.
 // const MAUS = MAUSBLICK({
@@ -438,6 +479,7 @@ addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.ctrlKey||e.metaK
   if(CS){if(e.code==='Escape')csAlles();else if(e.code==='Enter'||e.code==='Space')nextShot();return}
   if((e.code==='KeyE'||e.code==='Enter')&&!busy()){e.preventDefault();act()}
   if((e.key||'').toLowerCase()==='z'&&spielt()&&!busy()&&!$('messen').classList.contains('hide')){messKnopf();return}
+  if(offen==='talk'&&!CS){if(e.code==='KeyT'){TIPPFELD.taste();return}if(e.code==='Escape'&&TIPPFELD.zu())return}
   if(e.code==='KeyM'&&spielt()){offen==='karte'?closeOv():!busy()&&seekarte()}
   if(e.code==='KeyN'&&spielt()){offen==='handy'?closeOv():!busy()&&handy()}
   if(e.code==='KeyT'&&spielt()){offen==='tipp'?closeOv():!busy()&&tipp()}
@@ -464,7 +506,7 @@ document.addEventListener('click',e=>{const v=e.target.closest&&e.target.closest
 let offenSeit=0,scharf=false,letztX=-99,letztY=-99,letztT=-9999;const scharfJetzt=()=>{offenSeit=performance.now();scharf=true};
 addEventListener('click',e=>{if(!e.isTrusted||!e.clientX&&!e.clientY)return;const nun=performance.now(),nah=Math.hypot(e.clientX-letztX,e.clientY-letztY)<24&&nun-letztT<600;letztT=nun;letztX=e.clientX;letztY=e.clientY;if(nah&&scharf&&nun-offenSeit<450){e.stopPropagation();e.preventDefault();return}scharf=false},true);
 function fenster(art,html,o){if(offen!==art||art==='talk')scharfJetzt();o=o||{};const stelle=TAST.stelle();offen=art;zuKlappbar=!o.fest;nachZu=o.zu||null;$('ovc').className=o.k||'';$('ovc').innerHTML=html;$('ov').classList.toggle('unten',!!o.unten);$('ov').classList.remove('hide');loslassen();if(toastT>.01)toastT=.01;zeigUI();const m=$('ovc').querySelector('main');if(m)m.scrollTop=0;TAST.neu(stelle);const j=$('ovc').querySelector('.jetzt');if(j)leuchte(j)}
-function closeOv(){if($('ovc').querySelector('.jetzt'))zeigMessen=true;offen=null;RECHNER.zu();$('ov').classList.add('hide');const f=nachZu;nachZu=null;zeigUI();if(f)f()}
+function closeOv(){if($('ovc').querySelector('.jetzt'))zeigMessen=true;offen=null;TIPPFELD.ende();RECHNER.zu();$('ov').classList.add('hide');const f=nachZu;nachZu=null;zeigUI();if(f)f()}
 // ---------- Taschenrechner (Baustein rechner.js): Knopf in jedem Fenster, in dem gerechnet wird, im Menü und auf Taste R ----------
 // Beim Öffnen alle Lauftasten loslassen, sonst liefe die Figur weiter, während man tippt. Verdeckt er am Handy das Fenster unten, lässt sich der Inhalt so weit höher schieben.
 RECHNER.seite='links';RECHNER.ton=()=>sfx.tick();   // links, weil Notizen und Zahlen in den Fenstern rechts stehen
@@ -2324,7 +2366,7 @@ const BUCH={
    'Fürs Schwimmen zählt, was alle zusammen wiegen. Schreib dir die fünf Zahlen trotzdem einzeln auf. Für den Sitzplan brauchst du sie wieder.',
    'Ein Trio mit 90, 75 und 65 Kilo wiegt zusammen 90 + 75 + 65 = 230 Kilo.']},
   plan:{n:'Bauplan',spur:'plan',t:[
-   'Stell im Bauplan drei Dinge ein: wie viele Fässer, wer wo sitzt und welche Route. Jupp steht am Steg.',
+   'Entscheide im Bauplan drei Dinge: welche Route, wie viele Fässer und wer wo sitzt. Jupp steht am Steg.',
    'Fang mit dem Gesamtgewicht an: Band, Tanzboden und die Fässer selbst. Wie weit schauen die Fässer dann heraus? Und mit welcher Welle aus dem Heft planst du: mit der üblichen oder mit der höchsten?',
    '1200 kg mit allem, auch den Fässern selbst, auf 10 Fässern: Die tragen 10 · 200 = 2000 kg. 1200 : 2000 = 0,6 stecken unter Wasser, 0,4 schauen heraus. 0,4 · 90 cm = 36 cm. Das reicht für eine Welle von 30 cm, für eine von 40 cm nicht.']},
   sinkt:{n:'Untergegangen',t:[
@@ -2460,7 +2502,7 @@ void main(){float d=v.x,s=uT*.9,r=n(w.xz*1.7+vec2(uT*.25,-uT*.2)),z=.10+.05*sin(
   const g0=ABENDS.slice();return{TAKT,abend(k,n){for(const f of g0)f(k,n)},takt(dt,t){for(const f of TAKT)f(dt,t)},UFER,ufer,ROSEN,BEETE,wiese}})();
 abendDazu=(k,n)=>LEBEN.abend(k,n);abend(ABEND);
 
-// Goldspur 2.7 (27.12.2026): schmaler, dichter Funkenstrom vor der Figur. KEIN Bodenband mehr (Hannes 27.12.2026: das Band passt nur zum Mond, der behält mond-spur.js mit 2.5.1).
+// Goldspur 2.7 (27.12.2026): schmaler, dichter Funkenstrom vor der Figur. KEIN Bodenband mehr (Vorgabe 27.12.2026: das Band passt nur zum Mond, der behält mond-spur.js mit 2.5.1).
 // Eigenständiger Baustein, braucht nur three.js r128 (globale Variable THREE). Schnittstelle wie bisher, nur punkte ist höher: am PC 1800, am Handy 700.
 //   const GS = goldspur({ scene, renderer, punkte, frei });   frei(x, z, y): Kann man hier stehen, ohne eine Wand zu berühren?
 //   GS.lege(dt, weg, p, tag);     einmal je Bild. weg: [[x, y, z], …] alle 0,3 bis 1 m, y = Bodenhöhe, oder null (aus). p: [x, y, z] der Figur. tag: 0 = Nacht bis 1 = heller Tag
@@ -2656,7 +2698,7 @@ const tippKnopf='<button class="btn zwei tk" data-tipp>Tipp</button>';
 $('bTipp').onclick=()=>!busy()&&tipp();
 // ---------- Goldspur: kürzester Fußweg über Promenade, Treppe und Steg ----------
 let spurAn=false;
-const SPUR=(()=>{const GS=goldspur({scene:STADT,renderer,schimmer:0,/* kein Band am Boden: passt nur zum Mond (Hannes 27.12.) */punkte:TOUCH?700:1800,frei:(x,z,y)=>!RAUM.schieb(x,z,y,.2).hit&&Math.abs(RAUM.boden(x,z,y)-y)<.15}),aus=()=>GS.lege(0,null);
+const SPUR=(()=>{const GS=goldspur({scene:STADT,renderer,schimmer:0,/* kein Band am Boden: passt nur zum Mond (Vorgabe 27.12.) */punkte:TOUCH?700:1800,frei:(x,z,y)=>!RAUM.schieb(x,z,y,.2).hit&&Math.abs(RAUM.boden(x,z,y)-y)<.15}),aus=()=>GS.lege(0,null);
   let fuer=null,Z=null,P=null,such=null,i=0,warte=0;const G=.7,DIR=[[1,0],[-1,0],[0,1],[0,-1],[.7071,.7071],[-.7071,.7071],[.7071,-.7071],[-.7071,-.7071]],key=(x,y,z)=>Math.round(x/G)+'|'+Math.round(z/G)+'|'+Math.round(y/1.3);
   const boden=k=>zielB(k);
   const h=(x,y,z)=>(Math.hypot(x-Z[0],z-Z[2])+Math.abs(y-Z[1])*2)*1.1;
@@ -2919,17 +2961,33 @@ const ZIELK={nuria:()=>npcP('nuria'),faesser:()=>S.faesser===1&&!S.frosch?[-91.6
 const zielB=k=>ZIELK[k](),zielP=k=>{const p=zielB(k);return[p[0],p[1]+2.5,p[2]]};
 const offeneN=()=>NACHR.filter(n=>n.wenn()&&!n.fertig());
 let gelesen=new Set();const neu=()=>offeneN().some(n=>!gelesen.has(n.id));
-function notizen(){const L=[];if(S.faesser===2)L.push('Fässer: 8 Stück. Eins trägt 200 kg, wiegt selbst 10 kg, steht 90 cm hoch.');if(S.boden)L.push('Tanzboden: 8 Schritte lang, 6 Schritte breit. 1 Schritt = 0,75 m. 10 kg pro Quadratmeter.');const g=KAPELLE.filter(k=>S.gewogen[k]);if(g.length)L.push('Band: '+g.map(k=>LEUTEK[k].n+' '+FAHRTEN.hin.last[k]+' kg').join(', ')+'.');return L}
+function notizen(){return notizW()}
 const notizH=()=>{const L=notizen();return L.length?'<div class="notiz"><b>Deine Notizen</b>'+L.map(t=>'<p>'+t+'</p>').join('')+'</div>':''};
 function handy(){const L=NACHR.filter(n=>n.wenn()).reverse();L.forEach(n=>gelesen.add(n.id));
   fenster('handy','<header><h2>Núria</h2>'+(notizen().length?RECHNER.knopf():'')+'<button class="btn zwei" data-zu>Schließen</button></header><main class="chat">'+L.map(n=>'<div class="msg'+(n.fertig()?' alt':'')+'"><p>'+n.t+'</p>'+(n.fertig()?'<small>Erledigt</small>':'<div class="reihe"><button class="link" data-weg="'+n.ziel+'">Weg zeigen</button></div>')+'</div>').join('')+notizH()+'</main>',{k:'schmal'});
   $('ovc').querySelectorAll('[data-weg]').forEach(b=>b.onclick=()=>{closeOv();wegZeigen(b.dataset.weg)});zuKnopf()}
 const zuKnopf=()=>$('ovc').querySelectorAll('[data-zu]').forEach(b=>b.onclick=closeOv);
+// ================= Tipp direkt am Gespräch (Baustein, 27.12.2026) =================
+// Klappt über dem Gesprächstext auf, das Gespräch bleibt stehen und die Antworten bleiben anklickbar.
+// Braucht nur: #ovc (Fenster), TOUCH, sfx.tick. Themen: [{id, n: Name, t: [Stufe 1, Stufe 2, …]}], das erste passt zum Gespräch.
+// Einbau: knopf() in die Kopfzeile, nach jedem Zeichnen neu(themen), im keydown taste() für T und zu() für Esc, ende() beim Schließen.
+const TIPPFELD=(()=>{const stufe={},NAME=['Worum geht es?','In welche Richtung denken?','Ein ähnliches Beispiel'];let auf=false,L=[],i=0,feld=null;const R=()=>$('ovc');
+  const knopf=()=>'<button class="link tippl" data-tippf aria-expanded="'+auf+'">'+(TOUCH?'':'<kbd>T</kbd>')+'Tipp</button>';
+  function zeichne(){const k=R().querySelector('[data-tippf]');if(k){k.setAttribute('aria-expanded',auf);k.classList.toggle('an',auf);k.onclick=um}if(feld)feld.remove();feld=null;if(!auf||!L.length||!k)return;const q=L[i],n=stufe[q.id]=Math.max(1,Math.min(q.t.length,stufe[q.id]||1));
+    feld=document.createElement('section');feld.className='tippf';feld.setAttribute('aria-live','polite');
+    feld.innerHTML='<div class="tippk">'+(L.length>1?'<span class="tippw">'+L.map((x,j)=>'<button data-tf="'+j+'"'+(j===i?' class="an"':'')+'>'+x.n+'</button>').join('')+'</span>':'<b>Tipp</b>')+'<button class="tippz" data-tz aria-label="Tipp schließen">×</button></div><div class="tippt"><small>'+(q.t.length>1?(NAME[n-1]||'')+' ('+n+' von '+q.t.length+')':'')+'</small><p>'+q.t[n-1]+'</p></div>'+(q.t.length>1?'<div class="tippn">'+(n>1?'<button data-tr>Vorheriger</button>':'')+(n<q.t.length?'<button data-tm>'+(TOUCH?'':'<kbd>T</kbd>')+'Noch ein Tipp</button>':'')+'</div>':'');
+    R().prepend(feld);const f=(s,g)=>feld.querySelectorAll(s).forEach(b=>b.onclick=()=>{sfx.tick();g(b);zeichne()});
+    f('[data-tf]',b=>i=+b.dataset.tf);f('[data-tz]',()=>auf=false);f('[data-tm]',()=>stufe[q.id]++);f('[data-tr]',()=>stufe[q.id]--)}
+  function um(){auf=!auf;i=0;sfx.tick();zeichne()}
+  return{knopf,neu(themen){L=themen||[];i=0;feld=null;zeichne()},um,
+    // T: öffnen, dann von Stufe zu Stufe, nach der letzten wieder zu
+    taste(){if(!L.length||!R().querySelector('[data-tippf]'))return false;if(!auf){um();return true}const q=L[i];sfx.tick();if(stufe[q.id]<q.t.length)stufe[q.id]++;else auf=false;zeichne();return true},
+    zu(){if(!auf||!feld)return false;auf=false;zeichne();return true},ende(){auf=false;L=[];feld=null},get auf(){return auf&&!!feld}}})();
 // ---------- Gespräche ----------
-const RUF={los(){S.phase=1;hint=null;save();NPC.nuria.geste=NPC.nuria.basisG='';nachricht('Núria schickt dir die Liste.');rede('Núria','Alles steht hier in der Nähe. Fang an, womit du willst.',5)},
+const RUF={los(){S.phase=1;hint=null;save();NPC.nuria.geste=NPC.nuria.basisG='';zeigUI();merkSpaeter(['Drei Dinge fehlen noch','Núria hat dir die Liste aufs Handy geschickt. Alles steht hier in der Nähe.'])},
  frosch(){S.faesser=1;save();sfx.tick();rede('Jupp','Horch. Näher dran ist lauter.',5);wandere('jupp',J_FASS);zeigUI()},
- faesser(){S.faesser=2;save();sfx.win();toast('Acht Fässer','Jedes trägt 200 kg und wiegt 10 kg.',4);wandere('jupp',J_HUETTE);pruefeAlles()},
- gewogen(wer){S.gewogen[wer]=1;save();sfx.ok();const n=gewogenN(),neu=n===5&&!S.band;BAND.sucht(neu);toast(FAHRTEN.hin.last[wer]+' kg',n<5?'Notiert. Noch '+(5-n)+'.':'Alle fünf Gewichte stehen im Handy.',3);pruefeAlles();if(neu)setTimeout(()=>{if(!S.band&&modus==='spiel'&&!offen&&!CS&&!laeuft)RUF.bandname();const zu=()=>{if(offen||TALK)setTimeout(zu,300);else BAND.sucht(false)};zu()},900)},
+ faesser(){S.faesser=2;save();sfx.win();wandere('jupp',J_HUETTE);pruefeAlles(['Acht Fässer sind sicher','Jedes trägt 200 kg, wiegt selbst 10 kg und ist 90 cm hoch.'])},
+ gewogen(wer){S.gewogen[wer]=1;save();sfx.ok();const n=gewogenN(),neu=n===5&&!S.band;BAND.sucht(neu);toast(FAHRTEN.hin.last[wer]+' kg',n<5?'Notiert. Noch '+(5-n)+'.':'Alle fünf Gewichte stehen im Handy.',3);pruefeAlles(n===5&&['Alle fünf Gewichte notiert','Schreib sie dir einzeln auf. Du brauchst sie zusammen für die Fässer und einzeln für den Sitzplan.'],neu?1600:900);if(neu)setTimeout(()=>{if(!S.band&&modus==='spiel'&&!offen&&!CS&&!laeuft)RUF.bandname();const zu=()=>{if(offen||TALK)setTimeout(zu,300);else BAND.sucht(false)};zu()},900)},
  bandname(){gespraech('berthold',BUCH.bandname)},losen(){taufe(BAND.ERSATZ,BUCH.bandlos)},name1(){taufe(BUCH.bandnamen[0])},name2(){taufe(BUCH.bandnamen[1])},name3(){taufe(BUCH.bandnamen[2])},eigen(){eigenerName()},
  plan(){plan('hin')},plan2(){plan('rueck')},einlass(){einlass()},ende(){schulfest()}};
 // Der Spieler tauft die Band. Alles, was er tippt, geht durch BAND.rein und nur maskiert ins Fenster
@@ -2939,12 +2997,12 @@ function eigenerName(){const B=BUCH.bandeigen;fenster('bandname','<form id="bnF"
   const E=$('bnE'),M=$('bnM');E.value=BUCH.bandnamen.includes(S.band)?'':S.band;E.oninput=()=>{M.textContent=''};E.onkeydown=e=>{if(e.key==='Escape'){e.preventDefault();$('bnZ').click()}};$('bnZ').onclick=()=>{closeOv();gespraech('berthold',BUCH.bandname,'e')};
   $('bnF').onsubmit=e=>{e.preventDefault();const t=BAND.rein(E.value);if(!t||BAND.grob(t)){sfx.weg();M.textContent=t?B.grob:B.leer;E.focus();return}closeOv();sfx.ok();taufe(t)};E.focus()}
 function gespraech(wer,K,start,fest){const n=NPC[wer];if(n){const w=Math.atan2(car.x-n.position.x,car.z-n.position.z);if(KAPELLE.includes(wer))n.blick=clamp(Math.atan2(Math.sin(w-n.rotation.y),Math.cos(w-n.rotation.y)),-1.2,1.2);else n.rotation.y=w;n.geste='rede';TALK=n}
-  const ende=()=>{TALK=null;if(n){n.geste=n.basisG||'';n.rotation.y=n.basis;n.blick=0}};
+  const TP=redeTipps(wer,K),ende=()=>{TALK=null;if(n){n.geste=n.basisG||'';n.rotation.y=n.basis;n.blick=0}};
   const geh=k=>{if(typeof k==='string'&&k[0]==='#'){closeOv();ende();RUF[k.slice(1)](wer);return}if(typeof k==='function'){closeOv();ende();k();return}if(!k){closeOv();ende();return}const q=K[k],o=q.o||[['Weiter',null]],sp=!fest&&o.some(a=>a[1]);if(q.w){const s=Object.keys(WER).find(i=>WER[i]===q.w);if(s&&s!==wer&&NPC[s].visible)NPC[s].geste='rede'}for(const i of['nuria','jupp'])if(i!==wer&&(!q.w||WER[i]!==q.w)&&NPC[i].geste==='rede')NPC[i].geste='';if(n)n.geste=q.w&&q.w!==WER[wer]?'':'rede';
-    fenster('talk','<main><div class="kopfz"><b>'+(q.w||WER[wer]||wer)+'</b>'+(sp?'<button class="link" data-zu>Später'+(TOUCH?'':' <kbd>Esc</kbd>')+'</button>':'')+'</div><p class="gross">'+vok(q.t)+'</p></main><footer class="antw">'+o.map((a,i)=>'<button class="btn'+(o.length>1?' zwei':'')+'" data-i="'+i+'">'+(TOUCH?'':'<kbd>'+(i+1)+'</kbd>')+roh(a[0])+'</button>').join('')+'</footer>',{k:'talk',unten:1,fest:!sp,zu:ende});zuKnopf();
+    fenster('talk','<main><div class="kopfz"><b>'+(q.w||WER[wer]||wer)+'</b>'+(TP.length?TIPPFELD.knopf():'')+(sp?'<button class="link" data-zu>Später'+(TOUCH?'':' <kbd>Esc</kbd>')+'</button>':'')+'</div><p class="gross">'+vok(q.t)+'</p></main><footer class="antw">'+o.map((a,i)=>'<button class="btn'+(o.length>1?' zwei':'')+'" data-i="'+i+'">'+(TOUCH?'':'<kbd>'+(i+1)+'</kbd>')+roh(a[0])+'</button>').join('')+'</footer>',{k:'talk',unten:1,fest:!sp,zu:ende});zuKnopf();TIPPFELD.neu(TP);
     $('ovc').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{sfx.tick();for(const i in NPC)if(NPC[i]!==n&&NPC[i].geste==='rede')NPC[i].geste=NPC[i].basisG||'';geh(o[+b.dataset.i][1])})};geh(start||'a')}
 const nachricht=t=>{toast('Neue Nachricht',t||'Núria schreibt. Schau aufs Handy.',3.4);sfx.ok();zeigUI()};
-function pruefeAlles(){save();if(S.phase===1&&S.faesser===2&&S.boden&&gewogenN()===5){S.phase=2;hint=null;save();{const sag=()=>{if(S.phase!==2)return;if(offen||TALK)return void setTimeout(sag,500);nachricht('Alles beisammen. Jupp geht schon mal vor zum Steg.')};setTimeout(sag,1400)};umziehen=true}zeigUI()}
+function pruefeAlles(neu,ms){save();if(S.phase===1&&S.faesser===2&&S.boden&&gewogenN()===5){S.phase=2;hint=null;save();merkSpaeter(['Alles beisammen',(neu?neu[0]+'. ':'')+'Jupp geht schon mal vor zum Steg.'],ms);umziehen=true}else if(neu)merkSpaeter(neu,ms);zeigUI()}
 // Jupp geht sichtbar zu den Fässern und zurück
 function zumSteg(){umziehen=false;STEHT.huette.aus=STEHT.fass.aus=STEHT.nuria.aus=true;const geh=(k,v,W)=>{const n=NPC[k];if(n.parent!==STADT||!n.visible)return;n.geste='';n.lauf={x:W[0][0],z:W[0][1],weiter:W.slice(1),v,q:{ph:0}}};
   geh('jupp',1.7,[[-86.6,41.5],[-85,47.3],[-83.3,64.5],J_STEG]);geh('nuria',2.6,[[-113,40.4],[-96,40.2],[-87.4,41.3],[-85.4,47.3],[-83.7,64.5],N_STEG])}
@@ -2967,11 +3025,11 @@ const SCHRITT=.75;let deckL=5,deckB=5,deckF=0;
 const messListe=()=>S.mess.length?'<p class="regel">Deine Messungen: '+S.mess.map(m=>m+' Schritte').join(' · ')+'<br><small>1 Schritt = 0,75 m</small></p>':'<p class="regel jetzt">Noch keine Messung. Schrittzähler: links am Bild antippen, Seite ablaufen, wieder antippen.</p>';
 const reglerH=(r,s,k)=>'<span class="regler kl">'+(s>1?'<button data-r="'+r+'" data-s="-'+s+'">−'+s+'</button>':'')+'<button data-r="'+r+'" data-s="-1"'+(k?' data-start':'')+'>−</button><output id="o_'+r+'"></output><button data-r="'+r+'" data-s="1">+</button>'+(s>1?'<button data-r="'+r+'" data-s="'+s+'">+'+s+'</button>':'')+'</span>';
 function boden(){if(S.phase<1)return rede('','Ein Tanzboden. „10 kg pro Quadratmeter“ steht am Schild. Noch tanzt keiner.');if(S.boden)return rede('','8 Schritte mal 6 Schritte. Steht in deinen Notizen auf dem Handy.');
-  fenster('boden','<header><h2>Der Tanzboden</h2>'+tippKnopf+RECHNER.knopf()+'<button class="btn zwei" data-zu>Zurück</button></header><main><p>'+BUCH.boden.vor+'</p>'+messListe()+'<label class="zeile">Lange Seite'+reglerH('l',1,1)+'</label><label class="zeile">Kurze Seite'+reglerH('b',1)+'</label><p id="bA" class="klein"></p></main><footer><button class="btn" id="bK">Notieren</button></footer>',{k:'schmal'});
+  fenster('boden','<header><h2>Der Tanzboden</h2>'+tippKnopf+RECHNER.knopf()+'<button class="btn zwei" data-zu>Zurück</button></header><main><p class="kfrage">Wie viele Schritte ist der Tanzboden lang und breit?</p><p>'+BUCH.boden.vor+'</p>'+messListe()+'<label class="zeile">Lange Seite'+reglerH('l',1,1)+'</label><label class="zeile">Kurze Seite'+reglerH('b',1)+'</label><p id="bA" class="klein"></p></main><footer><button class="btn" id="bK">Notieren</button></footer>',{k:'schmal'});
   const z=()=>{$('o_l').textContent=deckL+' Schritte';$('o_b').textContent=deckB+' Schritte';$('bK').disabled=!S.mess.length};$('ovc').querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{if(b.dataset.r==='l')deckL=clamp(deckL+ +b.dataset.s,1,20);else deckB=clamp(deckB+ +b.dataset.s,1,20);sfx.tick();z()});z();zuKnopf();$('ovc').querySelector('[data-tipp]').onclick=()=>tipp('boden',()=>boden());
-  $('bK').onclick=()=>{const a=Math.max(deckL,deckB),c=Math.min(deckL,deckB);if(Math.abs(a-8)<=1&&Math.abs(c-6)<=1&&a>c){S.boden=1;save();sfx.win();RM.gut();fenster('boden2','<header><h2>Notiert: 8 mal 6 Schritte</h2></header><main><p>'+(a===8&&c===6?'':'Der Schrittzähler zählt auf einen Schritt genau. Ben zählt laut nach: 8 und 6. ')+BUCH.boden.nach+'</p></main><footer><button class="btn" data-zu>Weiter</button></footer>',{k:'schmal',zu:()=>pruefeAlles()});zuKnopf()}else{sfx.weg();RM.weh();$('bA').className='wichtig';deckF++;const B=BUCH.boden;$('bA').textContent=deckF<2?B.falsch:a===c?B.quadrat:a>10?B.zuGross:B.genauer;bert()}};
+  $('bK').onclick=()=>{const a=Math.max(deckL,deckB),c=Math.min(deckL,deckB);if(Math.abs(a-8)<=1&&Math.abs(c-6)<=1&&a>c){S.boden=1;save();sfx.win();closeOv();RM.gut();pruefeAlles(['Notiert: 8 mal 6 Schritte',(a===8&&c===6?'':'Der Schrittzähler zählt auf einen Schritt genau. Ben zählt laut nach: 8 und 6. ')+BUCH.boden.nach])}else{sfx.weg();RM.weh();$('bA').className='wichtig';deckF++;const B=BUCH.boden;$('bA').textContent=deckF<2?B.falsch:a===c?B.quadrat:a>10?B.zuGross:B.genauer;bert()}};
   // Bens Angebot bleibt stehen, auch nach einem Tipp oder dem Schließen
-  const bert=()=>{const B=BUCH.boden;if(deckF>2&&!$('bB')){const k=document.createElement('button');k.className='btn zwei';k.id='bB';k.textContent=B.hilfeKnopf;$('bK').before(k);k.onclick=()=>{S.boden=1;save();sfx.ok();fenster('boden2','<header><h2>Notiert: 8 mal 6 Schritte</h2></header><main><p>'+B.hilfe+' '+B.nach+'</p></main><footer><button class="btn" data-zu>Weiter</button></footer>',{k:'schmal',zu:()=>pruefeAlles()});zuKnopf()}}};bert()}
+  const bert=()=>{const B=BUCH.boden;if(deckF>2&&!$('bB')){const k=document.createElement('button');k.className='btn zwei';k.id='bB';k.textContent=B.hilfeKnopf;$('bK').before(k);k.onclick=()=>{S.boden=1;save();sfx.ok();closeOv();pruefeAlles(['Notiert: 8 mal 6 Schritte',B.hilfe+' '+B.nach])}}};bert()}
 function messKnopf(){if(mess===null){mess=car.weg;rede('','Schrittzähler läuft. Am Ende der Strecke noch einmal antippen.')}else{const n=Math.round((car.weg-mess)/SCHRITT);mess=null;if(n>1){S.mess=[...S.mess,n].slice(-4);save();toast(n+' Schritte',S.boden?'1 Schritt = 0,75 m':'Trag die Zahl am Schild neben dem Tanzboden ein.',3.6)}}zeigMess()}
 const zeigMess=()=>{$('messen').textContent=mess===null?'Schrittzähler':Math.round((car.weg-mess)/SCHRITT)+' Schritte · Stopp';$('messen').classList.toggle('an',mess!==null)};$('messen').onclick=()=>messKnopf();
 // ---------- Karte ----------
@@ -2988,6 +3046,43 @@ function seekarte(){fenster('karte','<header><h2>Promenade am Sorpesee</h2>'+tip
   t('Sorpesee',30,82,-.12,58,'#1f5a86');t('Langscheid',-88,-86,0,46);t('Staudamm',137,-13,.72,34);t('Seebühne',84,-42,0,36,'#8f3a26');t('Tretboote',-62,58,0,34);t('Tanzboden',-60,22,0,32);t('Band',-101,23.5,0,32);t('Treppe',-134,22,0,32);t('Anlegestelle',44,45,0,30);
   g.fillStyle='rgba(255,252,244,.94)';g.fillRect(40,1040,340,86);g.fillStyle='#22301f';g.fillRect(70,1096,250,7);for(const x of[70,195,320])g.fillRect(x-2,1086,4,27);g.font='700 27px Inter,sans-serif';g.fillText('0',72,1066);g.fillText('25',195,1066);g.fillText('50 m',326,1066);
   for(const h of zielPunkte()){const p=zielB(h);g.beginPath();g.arc(X(p[0]),Y(p[2]),20,0,7);g.lineWidth=9;g.strokeStyle='#d99a00';g.stroke()}pfeil(g,X(car.x),Y(car.z),Math.PI-car.th,26);zuKnopf();$('ovc').querySelector('[data-tipp]').onclick=()=>tipp(null,()=>seekarte())}
+// ================= Klarer (28.12.2026, Muster aus Chester 22): Merkzettel nach jeder Station, Bauplan in drei Fragen, Tipp am Gespräch =================
+// Regel: Vor jeder Entscheidung steht, was gefragt ist und welche Zahlen man dafür hat. Rechnung und Lösung stehen nie hier.
+// ---------- Merkzettel ----------
+const M_LISTE={faesser:()=>S.faesser===1?['Froschfass finden','Eins der neun Fässer leckt, darin wohnt der Frosch. Horch an den Fässern an der Hütte'+(S.frosch?'. Gefunden, jetzt sag Jupp Bescheid':'')+'.']:['Fässer bei Jupp holen','Er steht an der Hütte vom Bootsverleih. Die Fässer tragen das Floß.'],
+ boden:()=>['Tanzboden ausmessen','Er liegt auf der Wiese neben der Hütte und wird das Deck. Lauf die lange und die kurze Seite mit dem Schrittzähler ab'+(TOUCH?'.':' (Taste Z).')],
+ kapelle:()=>['Gewichte der Band erfragen','Die fünf stehen bei Núria an der Treppe. Frag jeden einzeln'+(gewogenN()?', '+gewogenN()+' von 5 hast du':'')+'.']};
+function wissenL(){const L=[],p=(a,b)=>L.push([a,b]),g=KAPELLE.filter(k=>S.gewogen[k]);if(S.faesser===2)p('<b>Acht Fässer:</b> Jedes trägt 200 kg, wiegt selbst 10 kg und ist 90 cm hoch.','Für die Zahl der Fässer.');
+ if(S.boden)p('<b>Tanzboden:</b> 8 mal 6 Schritte. Ein Schritt ist 0,75 m, ein Quadratmeter wiegt 10 kg.','Daraus wird sein Gewicht.');
+ if(g.length)p('<b>Band:</b> '+g.map(k=>LEUTEK[k].n+' '+FAHRTEN.hin.last[k]+' kg').join(', ')+'.','Für Gesamtgewicht und Sitzplan.');return L}
+function merkzettel(neu){const F=S.phase===1?FEHLT().map(q=>q[0]):[],W=wissenL();
+ fenster('merk','<header><h2>'+neu[0]+'</h2>'+tippKnopf+'<button class="btn zwei" data-zu>Schließen</button></header><main>'+(neu[1]?'<p class="mneu">'+neu[1]+'</p>':'')+
+  '<div class="mjetzt"><small>Jetzt dran</small>'+(F.length?(F.length>1?'<b>Hol, was noch fehlt. Womit du anfängst, ist egal.</b>':'')+'<ul class="mweg">'+F.map((k,i)=>{const t=M_LISTE[k]();return'<li><div><b>'+t[0]+'</b>'+t[1]+'</div><button class="btn'+(F.length>1?' zwei':'')+'" data-weg="'+k+'"'+(i?'':' data-start')+'>Weg zeigen</button></li>'}).join('')+'</ul>':'<b>Geh zu Jupp auf den Steg.</b><p>Er hat den Bauplan. Dort entscheidest du drei Dinge: Route, Zahl der Fässer und Sitzplan. Deine Zahlen stehen dann dabei.</p>')+'</div>'+
+  (W.length?'<div class="mwiss"><small>Das weißt du schon</small><ul>'+W.map(w=>'<li>'+w[0]+' <i>'+w[1]+'</i></li>').join('')+'</ul></div>':'')+
+  '<div class="mziel"><small>Worum es geht</small><p>Um acht soll die Band übers Wasser zur Seebühne kommen, trocken und ohne umzukippen. Dafür baut ihr ein Floß.</p></div></main><footer>'+(F.length?'<button class="btn" data-zu>Alles klar</button>':'<button class="btn" data-weg="plan" data-start>Weg zeigen</button>')+'</footer>',{k:'schmal merk'});zuKnopf();
+ $('ovc').querySelector('[data-tipp]').onclick=()=>tipp(null,()=>merkzettel(neu));$('ovc').querySelectorAll('[data-weg]').forEach(b=>b.onclick=()=>{closeOv();wegZeigen(b.dataset.weg)})}
+// Erst wenn kein Gespräch, kein Fenster und kein Film mehr läuft. Nur der letzte Zettel zählt.
+let merkNr=0;function merkSpaeter(neu,ms){const nr=++merkNr,ph=S.phase,sag=()=>{if(nr!==merkNr||S.phase!==ph||modus!=='spiel')return;if(offen||TALK||CS||laeuft)return void setTimeout(sag,350);hint=null;merkzettel(neu)};setTimeout(sag,ms||60)}
+// ---------- Tipps im Gespräch ----------
+// Für die Notizen auf dem Handy: jede Zahl mit ihrem Zweck
+const notizW=()=>wissenL().map(w=>w[0]+' <i class="wofuer">'+w[1]+'</i>');
+function redeTipps(wer,K){const q=(id,n,erst)=>({id:'r'+id,n:n||TIPPS[id].n,t:erst?[erst,...TIPPS[id].t.slice(1)]:TIPPS[id].t}),eins=(id,t)=>[{id,n:'Gespräch',t}];
+ if(S.phase===0)return eins('rnull',wer==='nuria'?['Hör dir an, was Núria braucht. Falsch antworten kannst du hier nicht.']:['Zuerst zu Núria. Sie steht unten an der Treppe bei der Band.']);
+ if(wer==='berthold'&&K!==BUCH.berthold&&!(K.a&&K.a.o===BUCH.bandnoch))return eins('rband',['Das entscheidest du allein. Der Name steht danach auf Pias großer Trommel.']);
+ if(S.phase===1){if(wer==='jupp')return S.faesser===2?offeneTipps().map(i=>q(i)):S.frosch?eins('rjupp2',['Drei Zahlen zum Fass sind wichtig: wie viel es trägt, was es wiegt und wie hoch es ist. Frag nach, bis du alle drei hast. Danach stehen sie auch im Handy.']):[q('faesser','Fässer','Jupp redet wenig. Frag weiter, bis du weißt, welches der neun Fässer leckt.')];
+  if(KAPELLE.includes(wer))return[q('kapelle','Gewicht','Frag nach dem Gewicht mit Instrument. Alles, was mitfährt, muss das Floß tragen.')];return offeneTipps().map(i=>q(i))}
+ if(S.phase===2)return[q('plan','Bauplan')];
+ if(K===BUCH.rueck.knoten)return eins('rrueck',['Für die Rückfahrt brauchst du neue Zahlen: Wer fährt jetzt mit, und was wiegen sie? Fass und Tanzboden bleiben gleich.','Nachts gilt eine eigene Zeile im Wellenheft. Vergleiche sie mit der Hinfahrt: Brauchst du dann mehr oder weniger Fässer?']);
+ return K===BUCH.einlass.knoten?[q('einlass')]:[]}
+Object.assign(TIPPS,{
+ pRoute:{n:'Route',t:['Vergleiche die beiden Routen im Wellenheft. Je höher die Wellen, desto weiter müssen die Fässer aus dem Wasser schauen.','Welcher Abend heute wird, weiß vorher keiner. Planst du dann mit dem üblichen Abend oder mit dem schlimmsten? Schau dir bei beiden Routen die größten Zahlen an.',TIPPS.nassMitte.t[2]]},
+ pFass:{n:'Fässer',t:['Finde heraus, wie viele Fässer das Floß braucht, damit sie höher herausschauen, als die Wellen hoch sind.',TIPPS.plan.t[1],TIPPS.plan.t[2]]},
+ pSitz:{n:'Sitzplan',t:['Verteile die Leute so, dass links und rechts von der Mitte fast gleich viel zieht. Zwei antippen, dann tauschen sie.',TIPPS.kippt.t[1],TIPPS.kippt.t[2]]}});
+// ---------- Bauplan in drei Fragen ----------
+// Alle Regler bleiben im Fenster (data-r, data-w, data-p), gezeigt wird immer nur, was zur gewählten Frage gehört
+const P_FRAGE={route:['Route','Auf welcher Route bleibt das Deck trocken?'],fass:['Fässer','Wie viele Fässer braucht das Floß, damit das Deck trocken bleibt?'],sitz:['Sitzplan','Wer sitzt wo, damit das Floß gerade liegt?']},F_TEIL={sinkt:'fass',nass:'fass',nassMitte:'route',kippt:'sitz'};
+let planT=null;const planGesehen={hin:new Set(),rueck:new Set()};
+const planTeile=id=>id==='hin'?['route','fass','sitz']:['fass','sitz'];
 // ---------- Bauplan ----------
 let planF=null,tausch=-1,fehlF=0,letzterF=null;   // Fehlversuche in Folge, letzter Fehler
 const planVon=id=>{const f=FAHRTEN[id],q=S.plan[id],ok=q&&typeof q==='object'&&Number.isInteger(q.n)&&q.n>=2&&q.n<=8&&f.routen.includes(q.route)&&Array.isArray(q.sitz)&&q.sitz.length===f.start.sitz.length&&f.start.sitz.every(k=>q.sitz.includes(k))&&(q.prog==null||Number.isFinite(q.prog));if(!ok)S.plan[id]={n:f.start.n,sitz:f.start.sitz.slice(),route:f.start.route,prog:null};else if(q.prog===undefined)q.prog=null;return S.plan[id]};
@@ -3004,21 +3099,28 @@ function bisherH(id){const L=logVon(id);if(!L.length)return'';const hin=id==='hi
 // Vor der ersten Fahrt fragt Jupp einmal nach einer Vorhersage
 function vorher(f){const p=planVon(f.id),V=BUCH.planTexte.vorher;fenster('vorher','<header><h2>'+V.titel+'</h2>'+RECHNER.knopf()+'</header><main>'+kreisH(0)+'<p class="gross"><b>Jupp:</b> '+V.frage+'</p><p>'+V.groesse+'</p><label class="zahlw">'+reglerH('g',10,1)+'</label></main><footer><button class="btn" id="vL">'+V.los+'</button><button class="btn zwei" id="vO">'+V.ohne+'</button></footer>',{k:'schmal',fest:1});
   const z=()=>{$('o_g').textContent=p.prog===null?'–':p.prog+' cm';$('vL').disabled=p.prog===null};$('ovc').querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{const s=+b.dataset.s;sfx.tick();p.prog=p.prog===null?10:clamp(p.prog+s,0,90);save();z()});z();$('vL').onclick=()=>{closeOv();fahre(f)};$('vO').onclick=()=>{p.prog=null;save();closeOv();fahre(f)}}
-function plan(id){id=id||planF||'hin';if(id!==planF)tausch=-1;planF=id;const f=FAHRTEN[id],p=planVon(id),v=S.versuche[id]||0,P=BUCH.planTexte,hin=id==='hin';
-  fenster('plan','<header><h2>Bauplan · '+f.n+'</h2>'+tippKnopf+RECHNER.knopf()+'<button class="btn zwei" data-zu>Schließen</button></header><main class="planm">'+kreisH(v?3:0)+'<div class="links"><canvas id="pc" width="1240" height="560"></canvas><p class="klein">Zwei Leute antippen, dann tauschen sie die Plätze.</p><div class="sitze">'+p.sitz.map((k,i)=>'<button data-p="'+i+'"><small>'+platzN(i)+'</small><b>'+LEUTEK[k].n+'</b><small>'+f.last[k]+' kg</small></button>').join('')+'</div><canvas id="bc" width="1240" height="'+(hin?400:250)+'"></canvas></div><div class="werte">'+
-   '<label>Fässer'+reglerH('n',1,1)+'</label>'+
-   (hin?'<label>Route<span class="wahl">'+f.routen.map(r=>'<button data-w="'+r+'">'+RN[r]+'</button>').join('')+'</span></label>':'')+
-   '<label>'+P.prognose+reglerH('g',10)+'</label>'+
-   bisherH(id)+heftH(f)+'<p class="regel">'+(hin?P.regel:BUCH.rueck.regel)+'</p>'+(hin?notizH():'<div class="notiz"><b>Deine Notizen</b><p>Ein Fass trägt 200 kg, wiegt 10 kg, steht 90 cm hoch.</p><p>Tanzboden: 8 mal 6 Schritte, 1 Schritt = 0,75 m, 10 kg pro Quadratmeter.</p></div>')+
-   (hin?'<p class="dialog">'+P.wellenheftDialog.map(q=>'<b>'+q[0]+':</b> '+q[1]).join('<br>')+'</p><button class="btn zwei" id="bBox">'+(S.box?'Dein Boxplot ist fertig ★':'Boxplot für „Am Ufer lang“ zeichnen (gibt einen Stern)')+'</button>':'')+
-   [P.fass,P.balance,P.boxplot].map(q=>'<details><summary>Wissenshappen: '+q.titel+'</summary><p>'+q.text+'</p><p><b>Beispiel:</b> '+q.beispiel+'</p></details>').join('')+'</div></main><footer><button class="btn" id="bStart">'+(v?'Versuch '+(v+1)+': Leinen los':'Leinen los')+'</button></footer>',{k:'breit'});
-  const z=()=>{$('o_n').textContent=p.n;$('o_g').textContent=p.prog===null?'–':p.prog+' cm';$('ovc').querySelectorAll('[data-w]').forEach(b=>b.classList.toggle('an',b.dataset.w===p.route));$('ovc').querySelectorAll('[data-p]').forEach(b=>b.classList.toggle('an',+b.dataset.p===tausch));zeichneFloss($('pc'),f,p);zeichneBox($('bc'),f)};
+function plan(id,k0){id=id||planF||'hin';if(id!==planF)tausch=-1;const f=FAHRTEN[id],p=planVon(id),v=S.versuche[id]||0,P=BUCH.planTexte,hin=id==='hin',TE=planTeile(id),wo=letzterF&&letzterF.id===id?F_TEIL[letzterF.st]:null;
+  // Beim Öffnen: nach einem Fehlversuch die Frage, an der es lag, sonst die erste
+  planT=TE.includes(k0)?k0:TE.includes(wo)?wo:TE[0];planF=id;
+  const G=planGesehen[id];G.add(planT);if(v)TE.forEach(k=>G.add(k));const t=planT,zu=k=>k===t?'':' hidden',nun=TE[TE.indexOf(t)+1],m=p.sitz[2],
+   wert={route:()=>RN[p.route],fass:()=>p.n+' Fässer',sitz:()=>'Mitte: '+(m==='buerger'?'Bürgerm.':LEUTEK[m].n)};
+  fenster('plan','<header><h2>Bauplan · '+f.n+'</h2>'+tippKnopf+RECHNER.knopf()+'<button class="btn zwei" data-zu>Schließen</button></header><main class="planm">'+kreisH(v?3:0)+
+   '<div class="ptabs">'+TE.map((k,i)=>'<button data-pt="'+k+'" aria-pressed="'+(k===t)+'" class="'+(k===t?'an ':'')+(k===wo?'wo':'')+'"><i>'+(i+1)+'</i><span><b>'+P_FRAGE[k][0]+'</b><small id="pw_'+k+'"></small></span></button>').join('')+'</div><p class="kfrage">'+P_FRAGE[t][1]+'</p>'+
+   '<div class="links"><div'+(t==='route'?' hidden':'')+'><canvas id="pc" width="1240" height="560"></canvas></div><div'+zu('sitz')+'><p class="klein">Zwei Leute antippen, dann tauschen sie die Plätze.</p><div class="sitze">'+p.sitz.map((k,i)=>'<button data-p="'+i+'"'+(t==='sitz'&&!i?' data-start':'')+'><small>'+platzN(i)+'</small><b>'+LEUTEK[k].n+'</b><small>'+f.last[k]+' kg</small></button>').join('')+'</div></div>'+
+   '<div'+(hin?zu('route'):zu('fass'))+'><canvas id="bc" width="1240" height="'+(hin?400:250)+'"></canvas>'+(hin?f.routen.map(r=>'<p class="reiheW"><b>'+RN[r]+'</b> '+WELLEN[r].join(' · ')+'</p>').join('')+'<button class="boxk" id="bBox">'+(S.box?'Dein Boxplot ist fertig ★':'Boxplot für „Am Ufer lang“ zeichnen (gibt einen Stern)')+'</button>':'')+'</div></div><div class="werte">'+
+   (hin?'<div'+zu('route')+'><span class="wahl">'+f.routen.map((r,i)=>'<button data-w="'+r+'"'+(t==='route'&&!i?' data-start':'')+'>'+RN[r]+'</button>').join('')+'</span><p class="regel">Trocken bleibt es, wenn die Fässer höher aus dem Wasser schauen, als die Wellen hoch sind.</p><p>'+P.wellenheft+'</p><p class="dialog">'+P.wellenheftDialog.map(q=>'<b>'+q[0]+':</b> '+q[1]).join('<br>')+'</p>'+happenH(P.boxplot)+'</div>':'')+
+   '<div'+zu('fass')+'>'+reglerH('n',1,t==='fass')+'<ul class="weiss"><li class="da">An Bord: <b>'+p.sitz.map(k=>f.last[k]).sort((a,b)=>b-a).join(' + ')+' kg</b>'+(hin?' für die Band':', diesmal mit Bürgermeisterin und Gurkeneimer')+'</li><li class="da">Tanzboden: <b>8 mal 6 Schritte</b>, ein Schritt ist 0,75 m. Jeder Quadratmeter wiegt 10 kg.</li><li class="da">Ein Fass trägt <b>200 kg</b> und ist <b>90 cm</b> hoch. Es wiegt selbst <b>10 kg</b>, auch das muss mit.</li><li class="da">'+'Höchste Wellen '+(hin?'„'+RN[p.route]+'“':'bei Nacht')+', elf Abende in cm: <span class="wz">'+WELLEN[p.route].join(' · ')+'</span>'+'</li></ul><p class="regel">Die Fässer müssen höher aus dem Wasser schauen, als die Wellen hoch sind. Einen Stern gibt es, wenn kein Fass zu viel dabei ist.</p><label>'+P.prognose+reglerH('g',10)+'</label>'+happenH(P.fass)+'</div>'+
+   '<div'+zu('sitz')+'><p class="regel">Wie auf der Wippe: Es zählt Kilo mal Meter bis zur Mitte. Links und rechts zusammengezählt dürfen höchstens 20 auseinanderliegen. Der Platz in der Mitte zählt null.</p><p>Hier zählt nur, wer wo sitzt. Fässer und Tanzboden liegen gleichmäßig.</p>'+happenH(P.balance)+'</div>'+
+   bisherH(id)+'</div></main><footer>'+(nun?'<button class="btn'+(v?' zwei':'')+'" id="bNun">Weiter: '+P_FRAGE[nun][0]+'</button>':'')+'<button class="btn'+(nun&&!v?' zwei':'')+'" id="bStart">'+(v?'Versuch '+(v+1)+': Leinen los':'Leinen los')+'</button></footer>',{k:'breit plan3'});
+  const z=()=>{$('o_n').textContent=p.n;$('o_g').textContent=p.prog===null?'–':p.prog+' cm';for(const k of TE)$('pw_'+k).textContent=k===wo?'hier ansetzen':G.has(k)?wert[k]():'noch offen';$('ovc').querySelectorAll('[data-w]').forEach(b=>b.classList.toggle('an',b.dataset.w===p.route));$('ovc').querySelectorAll('[data-p]').forEach(b=>b.classList.toggle('an',+b.dataset.p===tausch));zeichneFloss($('pc'),f,p);zeichneBox($('bc'),f)};
   $('ovc').querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{const s=+b.dataset.s;sfx.tick();if(b.dataset.r==='n')p.n=clamp(p.n+s,2,8);else p.prog=p.prog===null?10:clamp(p.prog+s,0,90);save();z()});
   $('ovc').querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{p.route=b.dataset.w;sfx.tick();save();z()});
-  $('ovc').querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const i=+b.dataset.p;sfx.tick();if(tausch<0)tausch=i;else{const j=tausch;tausch=-1;if(j!==i){[p.sitz[i],p.sitz[j]]=[p.sitz[j],p.sitz[i]];save();const y=$('ovc').querySelector('main').scrollTop;plan(id);$('ovc').querySelector('main').scrollTop=y;return}}z()});
+  $('ovc').querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const i=+b.dataset.p;sfx.tick();if(tausch<0)tausch=i;else{const j=tausch;tausch=-1;if(j!==i){[p.sitz[i],p.sitz[j]]=[p.sitz[j],p.sitz[i]];save();const y=$('ovc').querySelector('main').scrollTop;plan(id,'sitz');$('ovc').querySelector('main').scrollTop=y;return}}z()});
+  const geh=k=>{tausch=-1;sfx.tick();plan(id,k)};$('ovc').querySelectorAll('[data-pt]').forEach(b=>b.onclick=()=>geh(b.dataset.pt));if($('bNun'))$('bNun').onclick=()=>{geh(nun);if(!TOUCH){const g=$('ovc').querySelector('.gewaehlt');if(g)g.classList.remove('gewaehlt');TAST.neu(-1)}};
   if($('bBox'))$('bBox').onclick=()=>boxZeichnen();zuKnopf();z();
-  const tk=$('ovc').querySelector('[data-tipp]'),lz=letzterF&&letzterF.id===id?letzterF.st:null;tk.onclick=()=>tipp(lz||(hin?'plan':'frei'),()=>plan(id));if(fehlF>1)leuchte(tk);
+  const tk=$('ovc').querySelector('[data-tipp]');tk.onclick=()=>tipp(wo===t?letzterF.st:{route:'pRoute',fass:'pFass',sitz:'pSitz'}[t],()=>plan(id,t));if(fehlF>1)leuchte(tk);
   $('bStart').onclick=()=>{closeOv();!v&&p.prog===null?vorher(f):fahre(f)}}
+const happenH=q=>'<details><summary>Wissenshappen: '+q.titel+'</summary><p>'+q.text+'</p><p><b>Beispiel:</b> '+q.beispiel+'</p></details>';
 const txt=(g,s,x,y,o)=>{o=o||{};g.font='700 '+(o.f||28)+'px Inter,sans-serif';g.textAlign=o.a||'center';g.textBaseline='middle';if(o.r!==0){g.lineWidth=8;g.strokeStyle=o.h||'#fdfaf1';g.lineJoin='round';g.strokeText(s,x,y)}g.fillStyle=o.c||'#2a2118';g.fillText(s,x,y)};
 const papier=(g,W,H)=>{g.fillStyle='#fdfaf1';g.fillRect(0,0,W,H);g.strokeStyle='rgba(60,90,150,.13)';g.lineWidth=1;for(let x=0;x<W;x+=31){g.beginPath();g.moveTo(x,0);g.lineTo(x,H);g.stroke()}for(let y=0;y<H;y+=31){g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke()}};
 const HAARF={berthold:'#6d4526',pia:'#1b1310',klute:'#17110e',mia:'#b23a2c',samira:'#2a1d1a',buerger:'#b9b4a8'};
@@ -3036,9 +3138,9 @@ let boxW=[0,10,20,30,40],boxS=false;
 function boxZeichnen(){const L=WELLEN.ufer,N=['Kleinster Wert','Anfang der Kiste','Median','Ende der Kiste','Größter Wert'];
   fenster('box','<header><h2>Boxplot: Am Ufer lang</h2>'+RECHNER.knopf()+'<button class="btn zwei" id="bZ">Zurück zum Plan</button></header><main class="planm"><div><p class="reiheW" id="bL"></p><button class="btn zwei" id="bO" style="margin-bottom:12px">Zahlen sortieren</button><canvas id="bx" width="1240" height="330"></canvas></div><div class="werte">'+N.map((n,i)=>'<label class="zeile">'+n+reglerH('v'+i,1,!i)+'</label>').join('')+'<details><summary>Wissenshappen: Boxplot</summary><p>'+BUCH.planTexte.boxplot.text+'</p><p><b>Beispiel:</b> '+BUCH.planTexte.boxplot.beispiel+'</p></details><p id="bM" class="klein"></p></div></main><footer><button class="btn" id="bP">Jupp zeigen</button></footer>',{k:'breit',zu:null});
   const z=()=>{const g=$('bx').getContext('2d'),X=v=>70+v*18.3;papier(g,1240,330);kiste(g,boxW,X,120,90,'#d9e8c8');achse(g,X,250,60);boxW.forEach((v,i)=>$('o_v'+i).textContent=v+' cm');$('bL').innerHTML='<b>Elf Abende:</b> '+(boxS?L.slice().sort((a,b)=>a-b):L).join(' · ')};
-  $('ovc').querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{const i=+b.dataset.r[1],s=+b.dataset.s;boxW[i]=clamp(boxW[i]+s,0,60);for(let k=i+1;k<5;k++)boxW[k]=Math.max(boxW[k],boxW[k-1]);for(let k=i-1;k>=0;k--)boxW[k]=Math.min(boxW[k],boxW[k+1]);sfx.tick();z()});$('bO').onclick=()=>{boxS=true;sfx.tick();z()};$('bZ').onclick=()=>plan('hin');z();
+  $('ovc').querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{const i=+b.dataset.r[1],s=+b.dataset.s;boxW[i]=clamp(boxW[i]+s,0,60);for(let k=i+1;k<5;k++)boxW[k]=Math.max(boxW[k],boxW[k-1]);for(let k=i-1;k>=0;k--)boxW[k]=Math.min(boxW[k],boxW[k+1]);sfx.tick();z()});$('bO').onclick=()=>{boxS=true;sfx.tick();z()};$('bZ').onclick=()=>plan('hin','route');z();
   $('bP').onclick=()=>{const w=fuenf(L),s=L.slice().sort((a,b)=>a-b),ok=i=>boxW[i]===w[i]||i===1&&boxW[i]*2===s[2]+s[3]||i===3&&boxW[i]*2===s[7]+s[8],f=[0,1,2,3,4].filter(i=>!ok(i));
-    if(!f.length){S.box=1;save();sfx.win();RM.gut();plan('hin');setTimeout(()=>$('ovc').classList.remove('rm-gut'),0);toast('Stern für den Boxplot','Jupp hängt ihn über den Kaffeefleck.',3.6)}else{sfx.weg();RM.weh();$('bM').className='wichtig';$('bM').innerHTML='<b>Jupp:</b> '+(f.length===5?'Nee. Sortier erst mal die Zahlen.':f.length>1?'Stimmt bei '+(5-f.length)+' von 5 Strichen.':'Ein Strich sitzt falsch: '+N[f[0]]+'.')}}}
+    if(!f.length){S.box=1;save();sfx.win();RM.gut();plan('hin','route');setTimeout(()=>$('ovc').classList.remove('rm-gut'),0);toast('Stern für den Boxplot','Jupp hängt ihn über den Kaffeefleck.',3.6)}else{sfx.weg();RM.weh();$('bM').className='wichtig';$('bM').innerHTML='<b>Jupp:</b> '+(f.length===5?'Nee. Sortier erst mal die Zahlen.':f.length>1?'Stimmt bei '+(5-f.length)+' von 5 Strichen.':'Ein Strich sitzt falsch: '+N[f[0]]+'.')}}}
 // ---------- Die Überfahrt ----------
 const kamF=(x,y,z,tx,ty,tz)=>camAt(FLOSS.welt(x,y,z),FLOSS.welt(tx,ty,tz));
 function anBord(f,p){for(const k of KAPELLE)NPC[k].visible=false;NPC.buerger.visible=false;p.sitz.forEach((k,i)=>{const n=NPC[k];FLOSS.g.add(n);n.position.set(PLAETZE[i],.145,k==='pia'?-.30:k==='buerger'?-.55:-.68);n.rotation.set(0,0,0);n.tief=n.hock||.42;n.blick=0;n.geste=k==='buerger'?'klatsch':'spiel';n.visible=true;if(n.trommel)n.trommel.K.visible=true;if(n.fleck)n.fleck.visible=false});
@@ -3115,7 +3217,7 @@ function menu(){const t=S.ton;fenster('menu','<header><h2>Pause</h2><button clas
 function zeigUI(){const an=modus==='spiel'&&!CS&&!laeuft;$('hud').classList.toggle('hide',!an);$('tc').classList.toggle('hide',!an||!TOUCH||ovOpen());$('marken').classList.toggle('hide',!an||ovOpen());$('messen').classList.toggle('hide',!an||S.phase!==1);$('neu').classList.toggle('hide',!neu());zeigAuftrag();if(an)zeigMess()}
 $('bHandy').onclick=()=>!busy()&&handy();$('bKarte').onclick=$('mini').onclick=()=>!busy()&&seekarte();$('bMenu').onclick=()=>!busy()&&menu();
 // ================= Sparsames Menü beim Laufen (Baustein 1.0, 28.12.2026) =================
-// Hannes 28.12.: weniger Verdecktes im Bild, erst im Schulgelände, dann „Jetzt, für 2.20“ auch in den Missionen. Nur PC, Handy und Tablet bleiben, wie sie sind.
+// Vorgabe 28.12.: weniger Verdecktes im Bild, erst im Schulgelände, dann „Jetzt, für 2.20“ auch in den Missionen. Nur PC, Handy und Tablet bleiben, wie sie sind.
 // Beim Laufen stehen da nur „Menü“ [Tab] und eine Zeile mit Pfeil, Ziel und Entfernung. Alles andere liegt im Menü, jede Taste gilt weiter.
 // #bMenu bleibt derselbe Knopf an neuem Platz: Die Leiste der Schülerseite erkennt daran, ob gespielt wird.
 const SPARSAM=(o=>{const B=document.body.classList,P={menue:'M4 7h16M4 12h16M4 17h16',karte:'M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14',handy:'M8 3h8a1 1 0 011 1v16a1 1 0 01-1 1H8a1 1 0 01-1-1V4a1 1 0 011-1zM11 18h2',heft:'M12 6c-2-1.5-5-2-9-2v14c4 0 7 .5 9 2 2-1.5 5-2 9-2V4c-4 0-7 .5-9 2zM12 6v14',merk:'M6 3h9l4 4v14H6zM9 12h7M9 16h7M9 8h3',tipp:'M9 18h6M10 21h4M8 14a6 6 0 118 0c-.7.7-1 1.5-1 2H9c0-.5-.3-1.3-1-2z',rechner:'M6 3h12v18H6zM9 6h6v3H9zM9 13v.1M12 13v.1M15 13v.1M9 17v.1M12 17v.1M15 17v.1',schritt:'M8 3c2 0 2.5 2 2.5 4S9.500 11 8 11 5.500 9 5.500 7 6 3 8 3zM6 13h4v2a2 2 0 01-4 0zM16 7c2 0 2.500 2 2.500 4S17.500 15 16 15s-2.500-2-2.500-4 .5-4 2.500-4zM14 17h4v2a2 2 0 01-4 0z',pfeil:'M12 3l7 17-7-4-7 4z'};

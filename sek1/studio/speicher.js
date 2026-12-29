@@ -1,4 +1,4 @@
-// Spielstand als Datei: „Speichern unter …“ und „Laden“ für alle Spiele zusammen (Hannes 24.12.2026).
+// Spielstand als Datei: „Speichern unter …“ und „Laden“ für alle Spiele zusammen (Vorgabe 24.12.2026).
 // Eine Datei für Startseite, Spielseite und Schulgelände. Format und Regeln: FORMAT.md im Paket sek1-speichern.
 // NEUES SPIEL oder neuer Speicherschlüssel: unten in TEILE eintragen, sonst fehlt er in der Datei. bauen.mjs warnt, wenn ein Schlüssel hier unbekannt ist.
 // Es gilt eine Positivliste. Nie hinein: Adressen der KI-Tutoren, Lehrkraft-PIN und Freigaben, Spielerzeichen, Einstellungen des Geräts.
@@ -23,7 +23,8 @@ window.SEK1_SPEICHER = (() => {
     ['sorpesee', 'Sorpesee', ['sek1-sorpesee-kapelle-v1']],
     ['freiwurf', 'Der Freiwurf', ['sek1-freiwurf']],
     ['festessen', 'Das Festessen', ['sek1-festessen']],
-    ['labor', 'Versuchslabor', ['sek1-hoennelab', 'sek1-stoerfall', 'sek1-wetter-schulfest']],
+    ['labor', 'Versuchslabor', ['sek1-hoennelab', 'sek1-stoerfall', 'sek1-wetter-schulfest', 'sek1-netz']],
+    ['staende', 'Stände am S-Gebäude', ['sek1-schwarzlicht', 'sek1-lostrommel']],
     ['drehmaschine', 'Die Drehmaschine rattert', ['sek1-drehmaschine']],
     ['rampe', 'Die Rampe für den Bus', ['sek1-rampe']],
     ['wurfmaschine', 'Die Schokokuss-Maschine', ['sek1-wurfmaschine']],
@@ -33,10 +34,12 @@ window.SEK1_SPEICHER = (() => {
     ['viererlei', 'Viererlei', ['sek1-viererlei']],
     ['g2048', '2048', ['sek1-g2048']],
     ['nonogramm', 'Nonogramme', ['sek1-nonogramm']],
+    ['fremdwort', 'Imposter', ['sek1-fremdwort']],
     ['tagesraetsel', 'Rätsel des Tages', ['sek1-tagesraetsel']],
     ['gang', 'Der endlose Gang', ['endloser-gang-v1']],
     ['escape', 'Escape', ['boxengasse-escape-v1']],
     ['galton', 'Galtonberg', ['kette-m-v2', 'kette-m-v2-oberstufe']],
+    ['galtonbrett', 'Galton-Brett', ['sek1-galtonbrett']],
     ['parabel', 'Parabel-Labor', ['parabel-labor-v1', 'parabel-labor-v2']],
     ['offroad', 'Offroad m', ['offroad-m-v1']],
     ['alt', 'Ältere Ausflüge', [/^sek1-stadt-(?!grafik)[a-z0-9-]+$/, 'sek1-iserlohn-v1', 'sek1-london-v1', 'mathe-backrooms-v1']],
