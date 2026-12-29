@@ -80,7 +80,7 @@ const EIGENE = ['schach', 'wuerfel', 'go', 'viererlei', 'g2048', 'nonogramm'];
 
 for (const [id, quelle] of Object.entries(GAMES)) {
   if (id === 'querpass') continue; // liegt als eigene Seite ../querpass.html im Studio, mit demselben Spielstand
-  if (OHNE.includes(id) || EIGENE.includes(id) || id.startsWith('gespraech_')) continue; // gespraech_…: Einstiege, laufen nur im Schulgelände
+  if (OHNE.includes(id) || EIGENE.includes(id) || id.startsWith('gespraech_') || id === 'galtonbrett') continue; // gespraech_…: Einstiege und Galton-Brett, laufen nur im Schulgelände
   let n = 0;
   let html = quelle.replace(LADER, () => { n++; return '<script src="three-src.js"></script>\n<script>'; });
   for (const [spiel, alt, neu] of ERSETZEN) if (spiel === id) {

@@ -1,6 +1,6 @@
 // Erzeugt von sek1-tagesraetsel/quelle/bau.py, nicht von Hand ändern
 // ================= TAG 1.0 · Tageswechsel, Nachholen, Ergebnis verschicken =================
-// Gemeinsamer Baustein für Rätsel des Tages, Schach und Viererlei (Hannes 24.12.2026). Ohne Netz, ohne Konto. Anleitung: LIESMICH.md daneben.
+// Gemeinsamer Baustein für Rätsel des Tages, Schach und Viererlei (Vorgabe 24.12.2026). Ohne Netz, ohne Konto. Anleitung: LIESMICH.md daneben.
 // Ein Tag ist immer der Text 'JJJJ-MM-TT' und gilt nach der Uhr in Deutschland, egal wo das Gerät steht.
 window.TAG = (() => {
   'use strict';

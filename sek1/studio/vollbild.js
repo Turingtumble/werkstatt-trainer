@@ -1,4 +1,4 @@
-// ================= Vollbild-Angebot fürs Beta-Test-Studio (Hannes 27.12.2026, Vorbild Factory Sim) =================
+// ================= Vollbild-Angebot fürs Beta-Test-Studio (Vorgabe 27.12.2026, Vorbild Factory Sim) =================
 // Beim Öffnen eines Spiels steht sofort eine auffällige Schaltfläche mitten in der Leiste: ein Klick, und das Spiel füllt den Bildschirm.
 // In der Leiste, weil sie über dem Spielbild bei neun kleinen Spielen Knöpfe verdeckt hat (Nonogramm, Parabel-Labor, Schach …). Nur der Rundgang hat keine Leiste, dort schwebt sie oben im Bild.
 // Sie verschwindet nach dem Klick oder sobald man im Spiel tippt. Der feste Knopf in der Leiste bleibt immer da (spiel.html).

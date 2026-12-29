@@ -387,7 +387,7 @@ const RECHNER=(()=>{let D=null,In,Aus,letzt=0,fertig=false,inv=false,ziel=null,v
   return R})();
 
 // ================= Maus lenkt den Blick (Baustein 1.0, 27.12.2026) =================
-// Hannes 27.12.: „Die Mausbewegung soll sofort sich auf das Ausrichten des Blickfeldes auswirken, wie in typischen 3D-Welten.“ Karte: „Ja, Ziehen bleibt umschaltbar“.
+// Vorgabe 27.12..
 // Ein Klick ins Bild fängt die Maus, danach lenkt jede Bewegung den Blick. Fenster, Gespräche und Kamerafahrten geben den Zeiger von selbst frei und
 // fangen die Maus danach wieder ein. Esc oder ein Rechtsklick gibt sie frei, bis man wieder klickt. Finger und Stift bleiben unberührt.
 // const MAUS = MAUSBLICK({
@@ -1710,7 +1710,7 @@ const TIPPS={
  seilwort:{n:'Seil',statt:'seil',t:['Du brauchst ein Seil. Das englische Wort steht in Ellas Nachricht im Handy.','Zwei der Wörter klingen fast gleich, aber eines davon gehört ins Badezimmer.','„Ship“ und „sheep“ klingen auch fast gleich. Mit dem einen fährt man, das andere sagt mäh.']},
  ansage:{n:'Ansage',t:['Gesucht ist das Gefälle von deinem Seil in Prozent: Wie viele Meter geht es auf 100 m Strecke nach unten?','Du brauchst zwei Zahlen: den Höhenunterschied zwischen Anfang und Ende vom Seil und die Strecke von der Straße. Die Strecke hast du für das Seil schon gemessen, ohne die Meter für die Knoten.','Seil von 12 m auf 5 m, Strecke 200 m: Der Unterschied ist 7 m, und 7 : 200 = 0,035 = 3,5 %.']}};
 
-// Goldspur 2.7 (27.12.2026): schmaler, dichter Funkenstrom vor der Figur. KEIN Bodenband mehr (Hannes 27.12.2026: das Band passt nur zum Mond, der behält mond-spur.js mit 2.5.1).
+// Goldspur 2.7 (27.12.2026): schmaler, dichter Funkenstrom vor der Figur. KEIN Bodenband mehr (Vorgabe 27.12.2026: das Band passt nur zum Mond, der behält mond-spur.js mit 2.5.1).
 // Eigenständiger Baustein, braucht nur three.js r128 (globale Variable THREE). Schnittstelle wie bisher, nur punkte ist höher: am PC 1800, am Handy 700.
 //   const GS = goldspur({ scene, renderer, punkte, frei });   frei(x, z, y): Kann man hier stehen, ohne eine Wand zu berühren?
 //   GS.lege(dt, weg, p, tag);     einmal je Bild. weg: [[x, y, z], …] alle 0,3 bis 1 m, y = Bodenhöhe, oder null (aus). p: [x, y, z] der Figur. tag: 0 = Nacht bis 1 = heller Tag
@@ -2289,7 +2289,7 @@ function menu(){const t=S.ton;fenster('menu','<header><h2>Pause</h2><button clas
 function zeigUI(){MESSP.zeig();const an=modus==='spiel'&&!CS&&!laeuft;$('hud').classList.toggle('hide',!an);$('tc').classList.toggle('hide',!an||!TOUCH||ovOpen());$('marken').classList.toggle('hide',!an||ovOpen());$('messen').classList.toggle('hide',!an||S.phase<1||car.innen||knapp&&mess===null);$('neuM').classList.toggle('hide',!neu());$('neu').classList.toggle('hide',!neu());zeigAuftrag();if(an)zeigMess()}
 $('bHandy').onclick=()=>!busy()&&handy();$('bKarte').onclick=$('mini').onclick=()=>!busy()&&stadtplan();$('bMenu').onclick=()=>!busy()&&menu();
 // ================= Sparsames Menü beim Laufen (Baustein 1.0, 28.12.2026) =================
-// Hannes 28.12.: weniger Verdecktes im Bild, erst im Schulgelände, dann „Jetzt, für 2.20“ auch in den Missionen. Nur PC, Handy und Tablet bleiben, wie sie sind.
+// Vorgabe 28.12.: weniger Verdecktes im Bild, erst im Schulgelände, dann „Jetzt, für 2.20“ auch in den Missionen. Nur PC, Handy und Tablet bleiben, wie sie sind.
 // Beim Laufen stehen da nur „Menü“ [Tab] und eine Zeile mit Pfeil, Ziel und Entfernung. Alles andere liegt im Menü, jede Taste gilt weiter.
 // #bMenu bleibt derselbe Knopf an neuem Platz: Die Leiste der Schülerseite erkennt daran, ob gespielt wird.
 const SPARSAM=(o=>{const B=document.body.classList,P={menue:'M4 7h16M4 12h16M4 17h16',karte:'M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14',handy:'M8 3h8a1 1 0 011 1v16a1 1 0 01-1 1H8a1 1 0 01-1-1V4a1 1 0 011-1zM11 18h2',heft:'M12 6c-2-1.5-5-2-9-2v14c4 0 7 .5 9 2 2-1.5 5-2 9-2V4c-4 0-7 .5-9 2zM12 6v14',merk:'M6 3h9l4 4v14H6zM9 12h7M9 16h7M9 8h3',tipp:'M9 18h6M10 21h4M8 14a6 6 0 118 0c-.7.7-1 1.5-1 2H9c0-.5-.3-1.3-1-2z',rechner:'M6 3h12v18H6zM9 6h6v3H9zM9 13v.1M12 13v.1M15 13v.1M9 17v.1M12 17v.1M15 17v.1',schritt:'M8 3c2 0 2.5 2 2.5 4S9.500 11 8 11 5.500 9 5.500 7 6 3 8 3zM6 13h4v2a2 2 0 01-4 0zM16 7c2 0 2.500 2 2.500 4S17.500 15 16 15s-2.500-2-2.500-4 .5-4 2.500-4zM14 17h4v2a2 2 0 01-4 0z',pfeil:'M12 3l7 17-7-4-7 4z'};
