@@ -2111,7 +2111,7 @@ function menue() {
     </div>`,
     `${knopf('mSteuer', 'Steuerung', 'grau')}${knopf('mHalle', '👀 Halle ansehen', 'grau')}${zurueckKnopf ? knopf('mZurueck', '← ' + esc(zurueckKnopf), 'grau') : ''}<span class="fassung">${FASSUNG}</span>`, true);
   auf('mLiga', ligaMenue); auf('mFreund', freundMenue); auf('mDuo', duoMenue); auf('mTraining', trainingMenue);
-  auf('mWerk', () => werkstatt()); auf('mGarage', garage); auf('mSteuer', steuerung); auf('mHalle', halleAnsehen); auf('mZurueck', () => melden({ typ: 'zurueck' }));
+  auf('mWerk', () => werkstatt()); auf('mGarage', garage); auf('mSteuer', () => steuerung()); auf('mHalle', halleAnsehen); auf('mZurueck', () => melden({ typ: 'zurueck' }));
   if (erst) { ST.gesehen = true; sichern() }
 }
 addEventListener('message', e => { const d = e.data; if (!d || d.querpass !== 1 || e.source !== window.parent) return; if (d.befehl === 'zurueck-knopf') { zurueckKnopf = String(d.text || 'Zurück'); if (!SP) menue() } if (d.befehl === 'menue' && SP) menue() });
