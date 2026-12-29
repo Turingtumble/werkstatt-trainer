@@ -1720,7 +1720,7 @@ function tiles(){const n=PZ.filter(p=>store.pz[p.id]===1).length,l=Object.keys(s
  const T=[['#partie','Partie',PA.stand(),null],['#heute','Stellung des Tages',HE.heute(),null],['#lernen','Lernen',DATA.lessons.length+' Bretter zum Durchklicken',null],['#eroeffnungen','Eröffnungen',l+' von '+LN.length+' Linien geübt',l/LN.length],['#aufgaben','Aufgaben',n+' von '+PZ.length+' gelöst',n/PZ.length],['#checkliste','Checkliste','Die fünf Fragen vor jedem Zug',null]];
  $('#tiles').innerHTML=T.map(t=>'<a class="tile" href="'+t[0]+'"><b>'+t[1]+'</b><span>'+t[2]+'</span>'+(t[3]!==null?'<div class="bar"><i style="width:'+Math.round(100*t[3])+'%"></i></div>':'')+'</a>').join('');}
 // ================= TAG 1.0 · Tageswechsel, Nachholen, Ergebnis verschicken =================
-// Gemeinsamer Baustein für Rätsel des Tages, Schach und Viererlei (Hannes 24.12.2026). Ohne Netz, ohne Konto. Anleitung: LIESMICH.md daneben.
+// Gemeinsamer Baustein für Rätsel des Tages, Schach und Viererlei (Vorgabe 24.12.2026). Ohne Netz, ohne Konto. Anleitung: LIESMICH.md daneben.
 // Ein Tag ist immer der Text 'JJJJ-MM-TT' und gilt nach der Uhr in Deutschland, egal wo das Gerät steht.
 window.TAG = (() => {
   'use strict';

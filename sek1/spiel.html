@@ -192,7 +192,7 @@ function belausche(f) {
   // Die Blockwelt fängt die Maus ein. Dann ist kein Knopf erreichbar, also sagt die Leiste, wie man sie befreit.
   d.addEventListener('pointerlockchange', () => { $('titel').classList.toggle('esc', !!d.pointerLockElement); d.pointerLockElement ? $('titel').textContent = 'Raus? Esc-Taste drücken' : zeigeOrt() });
 }
-// ---------- Kopfzeile: Sie nennt, wo man gerade ist (Hannes 27.12.). Im Schulgelände stecken viele Spiele; dort stand bisher überall „Schulgelände in 3D“.
+// ---------- Kopfzeile: Sie nennt, wo man gerade ist (Vorgabe 27.12.). Im Schulgelände stecken viele Spiele; dort stand bisher überall „Schulgelände in 3D“.
 function wo() {
   const name = spiel.kopf || spiel.name;
   try {
@@ -222,7 +222,7 @@ if (window.ResizeObserver && matchMedia('(pointer:coarse)').matches) {
 }
 // Das Schulgelände ruft knapp(true), sobald man läuft: Am Handy quer verschwindet dann die Leiste, und ihre Knöpfe stehen im Menü ☰ des Spiels.
 window.SEK1_LEISTE = {
-  knapp: an => document.body.classList.toggle('knapp', an && !document.fullscreenEnabled), // Wo es Vollbild gibt, bleibt die Leiste: Der Vollbild-Knopf muss jederzeit erreichbar sein (Hannes 23.12.)
+  knapp: an => document.body.classList.toggle('knapp', an && !document.fullscreenEnabled), // Wo es Vollbild gibt, bleibt die Leiste: Der Vollbild-Knopf muss jederzeit erreichbar sein (Vorgabe 23.12.)
   zu: () => getComputedStyle(document.querySelector('header')).display === 'none',
   sichern: () => !!SEK1_SPEICHER.faellig(),
   raus: () => raus(), neu: () => $('neu').onclick(),
@@ -276,7 +276,7 @@ if (spiel) {
   if (window.SEK1_TUTOREN) zeigeTutoren();
   try { localStorage.removeItem('sek1-studio') } catch (e) { } // frühere Marke „angespielt“
   $('zurueck').href = heimweg; if (heim) $('zurueck').textContent = '← ' + heim.ruck;
-  // Im Schulgelände sind viele Missionen erst freizuspielen, auf der Startseite sind alle offen: Der Weg dorthin fällt deshalb auf (Hannes 23.12.)
+  // Im Schulgelände sind viele Missionen erst freizuspielen, auf der Startseite sind alle offen: Der Weg dorthin fällt deshalb auf (Vorgabe 23.12.)
   const beta = spiel.id === 'schule' && !heim;
   if (beta) { $('zurueck').className = 'beta'; $('zurueck').innerHTML = '<span>Beta-Test<span class="lang">: alle Missionen</span></span>'; $('zurueck').setAttribute('aria-label', 'Beta-Test: alle Missionen') }
   $('zurueck').onclick = e => {
@@ -301,7 +301,7 @@ if (spiel) {
   const voll = document.getElementById('voll');
   const zeigeVoll = (zeichen, wort) => { voll.hidden = false; voll.firstChild.data = zeichen; voll.querySelector('.lang').textContent = voll.title = wort; voll.setAttribute('aria-label', wort) };
   if (VOLLBILD.geht) {
-    // Aus: Der Knopf nennt sich ausführlich und ist hervorgehoben, damit man ihn auch nach dem Verlassen des Vollbilds ohne Suchen findet (Hannes 27.12.)
+    // Aus: Der Knopf nennt sich ausführlich und ist hervorgehoben, damit man ihn auch nach dem Verlassen des Vollbilds ohne Suchen findet (Vorgabe 27.12.)
     const stand = () => { const an = VOLLBILD.an(); an ? zeigeVoll('✕', 'Vollbild aus') : zeigeVoll('⛶', 'Vollbild'); voll.classList.toggle('ruft', !an) };
     voll.onmousedown = e => e.preventDefault(); // Die Tastatur bleibt beim Spiel, sonst schaltet die Leertaste das Vollbild wieder aus
     voll.onclick = VOLLBILD.schalten;
