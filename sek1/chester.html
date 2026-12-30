@@ -387,10 +387,10 @@ const RECHNER=(()=>{let D=null,In,Aus,letzt=0,fertig=false,inv=false,ziel=null,v
   addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-rechner]');if(b){e.preventDefault();if(R.ton)R.ton();R.um()}});
   addEventListener('focusin',e=>{if(R.feld&&e.target.matches&&e.target.matches(R.feld)){ziel=e.target;if(D)feldKnopf()}});
   // Tasten gehören dem Rechner nur, solange man in ihm schreibt; das Spiel darunter läuft dabei nicht los
-  addEventListener('keydown',e=>{if(!R.offen||!D.contains(e.target))return;if(e.key==='Tab')return;e.stopImmediatePropagation();if(e.ctrlKey||e.metaKey||e.altKey&&e.key!=='AltGraph')return;
+  addEventListener('keydown',e=>{if(!R.offen||!D.contains(e.target))return;if(e.key==='Tab')return;e.stopImmediatePropagation();if(!e.repeat)R.hier.add(e.code);if(e.ctrlKey||e.metaKey||e.altKey&&e.key!=='AltGraph')return;
     if(e.key==='Escape'||/^r$/i.test(e.key)&&!/wu$/i.test(In.value)){e.preventDefault();R.zu();return}if(e.target!==In&&(e.key==='Enter'||e.key===' '))return;if(e.key==='Enter'||e.key==='='){e.preventDefault();gleich();return}
     const m={'*':'·','/':':','-':'−','.':',','+':'+',':':':'}[e.key]||(/^[\d,()%π]$/.test(e.key)?e.key:null);if(m){e.preventDefault();ein(m);zeige()}else if(e.key.length===1&&fertig){setz('',0);fertig=false}},true);
-  addEventListener('keyup',e=>{if(R.offen&&D.contains(e.target))e.stopImmediatePropagation()},true);
+  R.hier=new Set();addEventListener('keyup',e=>{/* nur schlucken, was im Rechner gedrückt wurde, sonst läuft die Figur weiter */if(R.hier.delete(e.code)&&R.offen&&D.contains(e.target))e.stopImmediatePropagation()},true);
   return R})();
 
 // ================= Maus lenkt den Blick (Baustein 1.0, 27.12.2026) =================
@@ -526,17 +526,18 @@ void main(){ vec4 q0 = texture2D(tCol, vUv); vec3 c = q0.rgb; float d0 = texture
     /* Umriss: außen kräftig, Innenkanten fein, in der Farbe der Fläche statt schwarz */
     float flach = smoothstep(0.85, 0.93, dot(n, hoch)), lap = l * z, nah = 1.0 - smoothstep(30.0, 70.0, z), e = max(smoothstep(0.03, 0.09, l) * smoothstep(0.35, 1.0, lap + nah * 1.2 * (1.0 - flach)), 0.55 * smoothstep(0.22, 0.9, l / px.y / 1.9) * nah * step(l, 0.03) * (1.0 - flach)) * (1.0 - smoothstep(120.0, 480.0, z));
 #ifdef STRICH
-    if (z < 60.0 && an.y > 0.5) { vec2 o = px * max(1.0, hoehe / 480.0); float l2 = max(abs(1.0 / inv(vUv - vec2(o.x, 0.0)) + 1.0 / inv(vUv + vec2(o.x, 0.0)) - 2.0 * z), abs(1.0 / inv(vUv - vec2(0.0, o.y)) + 1.0 / inv(vUv + vec2(0.0, o.y)) - 2.0 * z)); e = max(e, smoothstep(0.30, 0.75, l2 / (1.0 + 0.10 * z)) * 0.92 * (1.0 - smoothstep(22.0, 55.0, z)) * (1.0 - 0.8 * flach * step(l, 0.02))); }
+    if (z < 60.0 && an.y > 0.5) { vec2 o = px * max(1.0, floor(hoehe / 480.0 + 0.5)); float l2 = max(abs(1.0 / inv(vUv - vec2(o.x, 0.0)) + 1.0 / inv(vUv + vec2(o.x, 0.0)) - 2.0 * z), abs(1.0 / inv(vUv - vec2(0.0, o.y)) + 1.0 / inv(vUv + vec2(0.0, o.y)) - 2.0 * z)); e = max(e, smoothstep(0.30, 0.75, l2 / (1.0 + 0.10 * z)) * 0.92 * (1.0 - smoothstep(22.0, 55.0, z)) * (1.0 - 0.8 * flach * step(l, 0.02))); }
     /* Schraffur im Schatten, fest auf der Fläche */
     if (an.w > 0.5 && sch > 0.02 && z < 25.0) { /* nicht auf Rundem: auf Gesichtern und Ärmeln sähe sie wie Schmutz aus. Vergleich der Tiefe 5 cm links und rechts, oben und unten */
       { vec2 o = px * clamp(0.05 / max(1e-5, length(vonInv(vUv + vec2(px.x, 0.0), i0) - p)), 2.0, 90.0); vec2 rand = min(vUv, 1.0 - vUv); o = min(o, rand);   /* am Bildrand nie über den Rand hinaus messen, sonst reißt die Schraffur dort gerade ab */ float r2 = max(abs(inv(vUv - vec2(o.x, 0.0)) + inv(vUv + vec2(o.x, 0.0)) - 2.0 * i0), abs(inv(vUv - vec2(0.0, o.y)) + inv(vUv + vec2(0.0, o.y)) - 2.0 * i0)) * z * z; sch *= 1.0 - smoothstep(0.002, 0.005, r2);
         o = min(min(o * 3.0, px * 200.0), rand); r2 = max(abs(inv(vUv - vec2(o.x, 0.0)) + inv(vUv + vec2(o.x, 0.0)) - 2.0 * i0), abs(inv(vUv - vec2(0.0, o.y)) + inv(vUv + vec2(0.0, o.y)) - 2.0 * i0)) * z * z; sch *= 1.0 - smoothstep(0.004, 0.012, r2); }   /* und 15 cm: flach facettierte Rundungen (Boote, Vasen) */
+      float wa = floor(atan(n.z, n.x + 1e-5) * 11.459156 + 0.5) / 11.459156;
 #ifdef KUGEL
       float u = dot(wp, vec3(0.42, 0.55, 0.72))
 #else
-      float u = abs(n.y) > 0.6 ? wp.x * 0.42 + wp.z * 0.91 : dot(wp.xz, normalize(vec2(-n.z, n.x) + 1e-4)) * 0.66 + wp.y * 0.75
+      float u = abs(n.y) > 0.6 ? wp.x * 0.42 + wp.z * 0.91 : dot(wp.xz, vec2(-sin(wa), cos(wa))) * 0.66 + wp.y * 0.75
 #endif
-      , w = max(fwidth(u), 1e-4), r = texture2D(mRa, vec2(u * 0.7, dot(wp, vec3(0.13, 0.21, 0.17)))).b, k = abs(fract(u / 0.085) - 0.5) * 0.085; c *= 1.0 - 0.20 * clamp((0.0065 * (0.5 + r) - k) / w + 0.5, 0.0, 1.0) * (1.0 - smoothstep(0.006, 0.013, w)) * smoothstep(0.30, 0.46, r) * sch * (1.0 - abend); }
+      , w = max(fwidth(u), 1e-4), r = texture2D(mRa, vec2(floor(u / 0.085) * 0.37, dot(wp, vec3(0.13, 0.21, 0.17)) * 0.22)).b, k = abs(fract(u / 0.085) - 0.5) * 0.085; c *= 1.0 - 0.15 * clamp((0.0065 * (0.5 + r) - k) / w + 0.5, 0.0, 1.0) * (1.0 - smoothstep(0.006, 0.013, w)) * smoothstep(0.30, 0.46, r) * sch * (1.0 - abend); }
 #endif
     { vec2 r = min(vUv, 1.0 - vUv) / px; e *= step(2.6, min(r.x, r.y)); }
     /* Dünnes in der Ferne (Wimpel, Geländer, Laternen) behält seine Farbe */
@@ -701,7 +702,7 @@ addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.ctrlKey||e.metaK
   if(e.code==='KeyN'&&spielt()){offen==='handy'?closeOv():!busy()&&handy()}
   if(e.code==='KeyT'&&spielt()){if(offen==='talk')TIPPFELD.taste();else if(offen==='tipp')closeOv();else if(offen){const b=$('ovc').querySelector('[data-tipp]');if(b)b.click()}else if(!busy())tipp()}
   if(e.code==='Escape'&&spielt()){if(offen==='talk'&&TIPPFELD.zu());else if(offen&&zuKlappbar)closeOv();else if(!busy())menu()}});
-addEventListener('keyup',e=>{KEY[e.code]=0});addEventListener('blur',loslassen);document.addEventListener('visibilitychange',()=>{if(document.hidden)loslassen()});
+addEventListener('keyup',e=>{KEY[e.code]=0});addEventListener('blur',loslassen);{const auf=RECHNER.zeig;RECHNER.zeig=()=>{if(!RECHNER.offen)loslassen();auf()}}document.addEventListener('visibilitychange',()=>{if(document.hidden)loslassen()});
 {const joy=$('joy'),kn=$('knob');let jid=null,cx=0,cy=0;
   const mv=e=>{if(e.pointerId!==jid)return;let dx=e.clientX-cx,dy=e.clientY-cy;const l=Math.hypot(dx,dy),m=56;if(knapp){IN.renn=l>joy.offsetWidth/2+4&&l>m?1:0;joy.classList.toggle('renn',!!IN.renn)}if(l>m){dx*=m/l;dy*=m/l}kn.style.left=(41+dx)+'px';kn.style.top=(41+dy)+'px';IN.x=dx/m;IN.y=-dy/m};
   joy.addEventListener('pointerdown',e=>{jid=e.pointerId;joy.setPointerCapture(jid);const r=joy.getBoundingClientRect();cx=r.left+r.width/2;cy=r.top+r.height/2;sfx.init();mv(e)});joy.addEventListener('pointermove',mv);
@@ -2274,7 +2275,7 @@ const TIPPS={
 // Alle Werte stehen in GOLD_VOLL und lassen sich im Aufruf einzeln überschreiben:
 //   weit Länge in m · nahstueck dichtes Stück davor · vorn Beginn vor der Figur · schwung seitliches Schwingen · streuung Breite · groesse, deckung, funkeln Faktoren · puls Pulsieren
 //   tempo Fluggeschwindigkeit · tief, hoch Höhe über dem Boden · zug, takt, fluss gemeinsames Aufleuchten in Wellen · wach beginnt vor Ecken früher · stufen 1 für Welten in Farbstufen (Schulgelände)
-const GOLD_VOLL={weit:24,nahstueck:6,vorn:1.9,bogen:1.5,winke:260,schwung:.16,streuung:.32,strang:.25,groesse:1.7,deckung:1.7,funkeln:1.5,puls:.15,tempo:.9,hoch:.3,tief:.1,zug:.3,takt:5,fluss:2.6,wach:1,gasse:.74,schimmer:0};
+const GOLD_VOLL={weit:24,nahstueck:6,vorn:1.9,bogen:1.5,winke:150,schwung:.85,streuung:.26,strang:.25,groesse:1.45,deckung:1.5,funkeln:1.2,puls:.15,tempo:.9,hoch:.3,tief:.1,zug:.3,takt:5,fluss:2.6,wach:1,gasse:.74,schimmer:0};
 function goldspur(o){o=Object.assign({},GOLD_VOLL,o);
 const cl=(v,a,b)=>v<a?a:v>b?b:v,st=t=>t*t*(3-2*t);
 const O=(n,v)=>o[n]==null?v:o[n],DS=.32,LANG=O('weit',17),N1=Math.ceil((LANG+5.5)/DS)+1,BREIT=O('breite',.62),NP=o.punkte||200,NW=O('winke',30),NZ=o.zielschein?22:0,NA=NP+NW+NZ,NAH=O('nahstueck',7.5),HINTEN=3.2,SCHWUNG=O('schwung',1.45),WELLE=.6;
@@ -2356,7 +2357,7 @@ const blick=[0,0],ort=[0,0,0],auge=[0,0,0];punkte.onBeforeRender=(r,sz,c)=>{if(o
 // Drei von fünf Punkten bleiben auf den ersten Metern: Dort ist der Schwarm dichter
 const korn=Array.from({length:NP},(_,i)=>({u:Math.random()*LANG,nah:i%2<1,fern:Math.pow((i*.618034)%1,1.25),q:Math.random()+Math.random()-1,h:Math.pow(Math.random(),1.6),v:.75+Math.random()*.55,g:.022+Math.pow(Math.random(),2)*.026,w:.8+Math.random()*1.1,f:Math.random()*6.3,z:i%3,p:1.3+Math.random()*2.2,e:Math.random(),ok:true,zu:0,da:1}));let runde=0;
 const winke=Array.from({length:NW},()=>({t:Math.random(),r:o.bogen?o.bogen+.1+Math.random()*.55:2.3+Math.random()*.9,h:o.bogen?.1+Math.random()*.3:.35+Math.random()*1.1,g:.022+Math.random()*.02,v:.2+Math.random()*.1,f:Math.random()*6.3,p:1.4+Math.random()*2,e:Math.random(),ok:true}));// Auf Stufen liegt die Weghöhe zwischen zwei Tritten: auch eine halbe Stufe höher oder tiefer gilt als Platz
-const gFreiAn=(x,z,y)=>o.frei(x,z,y)||o.frei(x,z,y+.12)||o.frei(x,z,y-.12);let gAuf=0,gLage=1,gSeite=1,gWink=0,gSperr=0,gBlock=0,gFrei=0;let wk=0,seite=1,tempoW=0,sAlt=null;
+const gFreiAn=(x,z,y)=>o.frei(x,z,y)||o.frei(x,z,y+.12)||o.frei(x,z,y-.12);let gGerade=1,gAuf=0,gLage=1,gSeite=1,gWink=0,gSperr=0,gBlock=0,gFrei=0;let wk=0,seite=1,tempoW=0,sAlt=null;
 // Vorausschau: Strecke in vier Bildern (bis zur nächsten Frage) und in der Zeit zum Verlöschen. bild: Bilddauer, bei Rucklern sofort höher
 let bild=.033,neu=true;
 // Mit bogen: 0, wo der Funke im Bild auf dem Körper der Figur läge (davor oder dahinter), 1 ab einer Handbreit daneben oder darüber. Vor der Kamera verlischt er ebenfalls
@@ -2385,7 +2386,7 @@ function lege(dt,weg,p,tag){zeit=Math.max(0,zeit+dt);if(!weg||weg.length<3)W=nul
   // Gasse: Führt der Weg geradeaus und steht die Kamera tief, läge der ganze Strom hinter dem Körper der Figur. Dann läuft er auf der Wegseite an ihr vorbei und mündet nach gut zehn Metern in den Weg ein.
   // Sieht man den Weg ohnehin über ihrem Kopf, ist die Gasse zu. Ist auf der Seite kein Platz, wechselt sie die Seite
   let gasse=0,tiefe=1;if(BG&&GA&&mitBlick){tiefe=Math.max(.6,(p[0]-auge[0])*blick[0]+(p[2]-auge[2])*blick[1]);const j=Math.min(n-1,Math.round((HINTEN+Math.min(5,Math.max(1,w.rest)))/DS)),T=tiefe+Math.max(.5,(pkt[j][0]-p[0])*blick[0]+(pkt[j][2]-p[2])*blick[1]),ho=auge[1]+(hoch(j)+.25-auge[1])*tiefe/T-p[1];
-    if(gSperr<=0&&gBlock>gFrei&&gBlock>12){gSperr=9;gSeite=-gSeite}gSperr-=dt;gBlock=gFrei=0;if(gSperr<=0&&gWink)gSeite=gWink;gAuf+=((1-st(cl((ho-1.6)/.8,0,1)))-gAuf)*Math.min(1,dt*2.5);gLage+=(gSeite-gLage)*Math.min(1,neu?1:dt*2.5);gasse=GA*gAuf*Math.abs(gLage)}
+    if(gSperr<=0&&gBlock>gFrei&&gBlock>12){gSperr=9;gSeite=-gSeite}gSperr-=dt;gBlock=gFrei=0;if(gSperr<=0&&gWink)gSeite=gWink;gAuf+=((1-st(cl((ho-1.6)/.8,0,1)))-gAuf)*Math.min(1,dt*2.5);gLage+=(gSeite-gLage)*Math.min(1,neu?1:dt*2.5);const wg=Math.abs(Math.atan2((pkt[j][2]-p[2])*blick[0]-(pkt[j][0]-p[0])*blick[1],(pkt[j][0]-p[0])*blick[0]+(pkt[j][2]-p[2])*blick[1]));gGerade+=((1-st(cl((wg-.22)/.25,0,1)))-gGerade)*Math.min(1,neu?1:dt*3);gasse=GA*gAuf*Math.abs(gLage)*gGerade}
   for(let i=0;i<NP;i++){const t=korn[i],weit=BG?Math.min(lang,NAH+(LANG-NAH)*t.fern):t.nah?Math.min(NAH,lang):lang,ganz=Math.max(.5,weit-VO),unten=w.rest-weit;t.u-=dt*(t.v*TE+tempoW*.85);t.u=unten+(((t.u-unten)%ganz)+ganz)%ganz;
     const s=w.rest-t.u,f=cl((s+HINTEN)/DS,0,n-1.001),j=f|0,k=f-j,a=pkt[j],b=pkt[j+1],br=Math.min(raum[j],raum[j+1]),sm=Math.min(SR,br),q=cl(sm*(ST*Math.sin((t.u+ph)*.85+t.z*2.1+zeit*.22)+(1-ST)*t.q)+Math.min(.05,br*.2)*Math.sin(zeit*.8+t.f),-br,br),qk=q-cl(q,-.1,.1);
     // Jeder Punkt fragt reihum alle vier Bilder, ob dort Platz ist, wo er gleich ankommt, sonst verlischt er vorher: An Hausecken schneidet die geglättete Linie sonst in die Wand.
@@ -2393,7 +2394,7 @@ function lege(dt,weg,p,tag){zeit=Math.max(0,zeit+dt);if(!weg||weg.length<3)W=nul
     t.zu-=dt;const prf=i%4===runde||dt===0||neu||t.gl==null;if(prf&&t.gl==null){t.gl=2;t.gp=true}if(i%4===runde||dt===0||neu){const vor=dt===0?0:Math.min(1.6,(t.v*TE+tempoW)*(bild*4+.1)),m=Math.ceil(vor/.3);let zu=false;
       for(let e=0;e<=m&&!zu;e++){const f2=cl(f+vor*e/(m||1)/DS,0,n-1.001),j2=f2|0,k2=f2-j2,c=pkt[j2],g=pkt[j2+1];zu=!o.frei(c[0]+(g[0]-c[0])*k2+quer[j2][0]*qk,c[2]+(g[2]-c[2])*k2+quer[j2][1]*qk,c[1]+(g[1]-c[1])*k2);if(!e&&br>2.2)e=Math.max(0,m-1)}
       if(zu){t.zu=bild*4+.05;if(neu)t.da=0}t.ok=t.zu<=0}
-    let x=a[0]+(b[0]-a[0])*k+quer[j][0]*q,z=a[2]+(b[2]-a[2])*k+quer[j][1]*q,vb=1;if(BG&&mitBlick){const mx=x-quer[j][0]*q-p[0],mz=z-quer[j][1]*q-p[2],v=mx*blick[0]+mz*blick[1],r=(mz*blick[0]-mx*blick[1])*seite,soll=BG*st(cl((1.6-v)/1.8,0,1)),d=soll-r,yw=a[1]+(b[1]-a[1])*k;if(d>0&&soll>0){x-=blick[1]*seite*d;z+=blick[0]*seite*d;if(d>.3){if(prf)t.gp=gFreiAn(x,z,yw);if(!t.gp)vb=0}}else if(gasse>.01&&v>0){const sg=gLage<0?-1:1,e=gasse*(tiefe+v)/tiefe*st(cl((13-v)/8,0,1))-r*seite*sg;if(e>0){x-=blick[1]*sg*e;z+=blick[0]*sg*e;if(e>.2){const zx=x+blick[1]*sg*e*.35,zz=z-blick[0]*sg*e*.35;if(prf)t.gl=gFreiAn(x,z,yw)?2:gFreiAn(zx,zz,yw)?1:0;if(t.gl<2){x=zx;z=zz;if(v<6)gBlock++;if(!t.gl)vb=0}else if(v<6)gFrei++}}}}pp[i*3]=x;pp[i*3+2]=z;pp[i*3+1]=hoch(j)*(1-k)+hoch(j+1)*k+Math.max(.02,TI+HO*(.42+.3*Math.sin((t.u+ph)*.6+t.z*2.1+zeit*.17)+.28*t.h)+WI*Math.sin(zeit*.9+t.f));
+    let x=a[0]+(b[0]-a[0])*k+quer[j][0]*q,z=a[2]+(b[2]-a[2])*k+quer[j][1]*q,vb=1;if(BG&&mitBlick){const mx=x-quer[j][0]*q-p[0],mz=z-quer[j][1]*q-p[2],v=mx*blick[0]+mz*blick[1],r=(mz*blick[0]-mx*blick[1])*seite,soll=BG*st(cl((1.6-v)/1.8,0,1)),d=soll-r,yw=a[1]+(b[1]-a[1])*k;if(d>0&&soll>0){x-=blick[1]*seite*d;z+=blick[0]*seite*d;if(d>.3){if(prf)t.gp=gFreiAn(x,z,yw);if(!t.gp)vb=0}}else if(gasse>.01&&v>0){const sg=gLage<0?-1:1,gw=gasse*(tiefe+v)/tiefe*st(cl((13-v)/8,0,1)),qs=r*seite*sg,e=(gw-qs)*(1-st(cl((-qs/Math.max(.01,gw)-.9)/.8,0,1)));if(e>0){x-=blick[1]*sg*e;z+=blick[0]*sg*e;if(e>.2){const zx=x+blick[1]*sg*e*.35,zz=z-blick[0]*sg*e*.35;if(prf)t.gl=gFreiAn(x,z,yw)?2:gFreiAn(zx,zz,yw)?1:0;if(t.gl<2){x=zx;z=zz;if(v<6)gBlock++;if(!t.gl)vb=0}else if(v<6)gFrei++}}}}pp[i*3]=x;pp[i*3+2]=z;pp[i*3+1]=hoch(j)*(1-k)+hoch(j+1)*k+Math.max(.02,TI+HO*(.42+.3*Math.sin((t.u+ph)*.6+t.z*2.1+zeit*.17)+.28*t.h)+WI*Math.sin(zeit*.9+t.f));
     // Nichts dicht an, neben oder hinter der Figur, vom Blick der Kamera aus gesehen
     const dx=x-p[0],dz=z-p[2],ab1=Math.hypot(dx,dz),vd=dx*blick[0]+dz*blick[1],hinten=!mitBlick?1:BG?vb*frei3(x,pp[i*3+1],z,p):st(cl((vd-.5)/.7,0,1))*st(cl((vd/(ab1||1)-.2)/.3,0,1));
     // Wo Wände in Reichweite sind, zählt zuletzt der genaue Ort: Wer trotz Vorausschau anstößt, ist sofort weg
@@ -2462,7 +2463,7 @@ const tippKnopf='<button class="btn zwei tk" data-tipp>Tipp</button>';
 $('bTipp').onclick=()=>!busy()&&tipp();
 // ---------- Goldspur: kürzester Fußweg über Straße, Treppen, Rows und Mauer ----------
 let spurAn=false;
-const SPUR=(()=>{const GS=goldspur({scene:STADT,renderer,punkte:TOUCH?700:1800,frei:(x,z,y)=>!RAUM.schieb(x,z,y,.2).hit&&Math.abs(RAUM.boden(x,z,y)-y)<.15}),aus=()=>GS.lege(0,null);
+const SPUR=(()=>{const GS=goldspur({scene:STADT,renderer,punkte:TOUCH?360:600,frei:(x,z,y)=>!RAUM.schieb(x,z,y,.2).hit&&Math.abs(RAUM.boden(x,z,y)-y)<.15}),aus=()=>GS.lege(0,null);
   let fuer=null,Z=null,P=null,such=null,i=0,warte=0;const G=.7,DIR=[[1,0],[-1,0],[0,1],[0,-1],[.7071,.7071],[-.7071,.7071],[.7071,-.7071],[-.7071,-.7071]],key=(x,y,z)=>Math.round(x/G)+'|'+Math.round(z/G)+'|'+Math.round(y/1.3);
   const boden=k=>{const z=zielP(k);return k==='ella'||k==='tafel'||k==='koffer'||k==='rolle'&&S.rolle!==1?[z[0],MH,z[2]]:k==='seil'?[z[0],2.6,z[2]]:[z[0],0,z[2]]};
   const h=(x,y,z)=>(Math.hypot(x-Z[0],z-Z[2])+Math.abs(y-Z[1])*2)*1.1;
