@@ -1920,6 +1920,8 @@ const LEIB = (() => {
     const P = new Float32Array(21), Q = new Float32Array(21), Z = Array.from({ length: LANG }, () => V3()), a = V3(), m = V3(), z = V3(), p0 = V3(), h0 = V3(), a0 = V3(), qH = new THREE.Quaternion(), qB = new THREE.Quaternion(), qR = new THREE.Quaternion(), e = new THREE.Euler(), eB = new THREE.Euler(), fuss = [[0, 0, 0, 0], [0, 0, 0, 0]], knie = [[0, 0, 1], [0, 0, 1]], ell = [[0, 0, -1], [0, 0, -1]], hueft = [0, 0, 0], R0 = new Float32Array(26), R1 = new Float32Array(26), bg = new Float32Array(2); let lauf = 0, faust = 0;   /* faust = Hände beim Laufen geschlossen */
     /* Ein Ring: Mitte c, Achsen N und B */
     const ring = (o, r, c, ra, rb) => { for (let i = 0; i < o.n; i++) { const w = i / o.n * 2 * PI, k = (o.ab + r * o.n + i) * 3, s = Math.sin(w), t = Math.cos(w); PO[k] = c.x + N.x * t * ra + B.x * s * rb; PO[k + 1] = c.y + N.y * t * ra + B.y * s * rb; PO[k + 2] = c.z + N.z * t * ra + B.z * s * rb } };
+    /* Oberschenkel oben schmaler, je schmaler die Figur, sonst schaut die Hose durch den Bund */
+    const eng = cl(0.03 + (1 - Math.min(A.breit, A.dick)) * 0.9, 0, 0.12), BRO = BR.map((v, r) => v * (1 - eng * (1 - weich((r - 6) / 4))));
     function glied(o, rad, dick) { N.set(0, 0, 1); for (let r = 0; r < LANG; r++) { T.subVectors(Z[Math.min(LANG - 1, r + 1)], Z[Math.max(0, r - 1)]).normalize(); N.addScaledVector(T, -N.dot(T)).normalize(); B.crossVectors(T, N); ring(o, r, Z[r], rad[r] * dick, rad[r] * dick) } }
     /* Normalen aus den Nachbarn im Gitter: Richtung im Ring × Richtung entlang des Schlauchs. Rund achtmal so schnell wie computeVertexNormals */
     function normalen() { for (const o of T0) { const n = o.n, e = o.ringe - 1; for (let r = 0; r <= e; r++) { const ru = (o.ab + (r < e ? r + 1 : r) * n) * 3, rd = (o.ab + (r > 0 ? r - 1 : 0) * n) * 3, rr = (o.ab + r * n) * 3; for (let i = 0; i < n; i++) { const k = i * 3, v = rr + (i + 1 < n ? k + 3 : 0), w = rr + (i > 0 ? k - 3 : (n - 1) * 3), ax = PO[v] - PO[w], ay = PO[v + 1] - PO[w + 1], az = PO[v + 2] - PO[w + 2], bx = PO[ru + k] - PO[rd + k], by = PO[ru + k + 1] - PO[rd + k + 1], bz = PO[ru + k + 2] - PO[rd + k + 2], x = ay * bz - az * by, y = az * bx - ax * bz, z = ax * by - ay * bx, l = 1 / (Math.sqrt(x * x + y * y + z * z) || 1), q = rr + k; NO[q] = x * l; NO[q + 1] = y * l; NO[q + 2] = z * l } } } }
@@ -1941,7 +1943,7 @@ const LEIB = (() => {
         if (lauf > 0) { fx += (v * F[3] - fx) * lauf; fz += (F[0] - fz) * lauf; fy = F[1] * lauf; fw += (F[2] - fw) * lauf; hoch *= ruht; vor *= ruht }   /* im Lauf ist die Bahn des Knöchels aufgezeichnet */
         if (boden) { const b = cl(boden(fx * A.gross, fz * A.gross) / A.gross, -0.2, 0.2); bg[i] += (b - bg[i]) * 0.35; fy += bg[i] } else bg[i] = 0;
         a.set(v * 0.083 * A.breit, -0.02, 0).applyQuaternion(qH).add(h0); p0.set(v * 0.066 * A.breit, 0.012, 0).applyQuaternion(qH).add(h0); z.set(fx, FH + fy + hoch, fz + vor); beuge(m, a, z, OS, US, v * (0.12 * ruht + knie[i][0] * lauf), 0.35 * ruht + knie[i][1] * lauf, ruht + knie[i][2] * lauf);
-        const s = schuhe[i]; knick(s, fw > 0.03 && lauf > 0.02 ? cl((FH * Math.cos(fw) + 0.17 * Math.sin(fw) - FH - fy) / 0.085, 0, 0.75) * lauf : 0); s.position.copy(z); s.rotation.set(fw, v * (0.15 - 0.1 * lauf), 0, 'YXZ'); E2.subVectors(z, m).normalize(); z.addScaledVector(E2, 0.006); linie(Z, p0, a, m, z, 0.06, 0.06); glied(beine[i], BR, 0.7 + 0.3 * A.breit); ende(saum[i], [[-0.03, 0.057], [0.008, 0.0585], [0.008, 0.03]]) }
+        const s = schuhe[i]; knick(s, fw > 0.03 && lauf > 0.02 ? cl((FH * Math.cos(fw) + 0.17 * Math.sin(fw) - FH - fy) / 0.085, 0, 0.75) * lauf : 0); s.position.copy(z); s.rotation.set(fw, v * (0.15 - 0.1 * lauf), 0, 'YXZ'); E2.subVectors(z, m).normalize(); z.addScaledVector(E2, 0.006); linie(Z, p0, a, m, z, 0.06, 0.06); glied(beine[i], BRO, 0.7 + 0.3 * A.breit); ende(saum[i], [[-0.03, 0.057], [0.008, 0.0585], [0.008, 0.03]]) }
       if (ding) { const t = A.tablet; ding.position.set(P[9] + (t ? -0.115 : -0.05), P[10] + 0.018, P[11] + (t ? 0.035 : 0.09)); ding.rotation.set(-0.5, t ? 0.05 : 0.25, 0) }
       aP.needsUpdate = true; normalen(); aN.needsUpdate = true }
 
@@ -20941,4 +20943,67 @@ window.RAUM3 = (() => {
   return { bau, an(v) { if (v !== undefined) { an = !!v; for (const k in R3) if (R3[k].E) zeig(R3[k]) } return an }, raeume: R3, fertig: async ort => { for (const id in R3) if (R3[id].E && (!ort || R3[id].E.ort === ort)) { await packe(id); if (R3[id].da) setze(R3[id]) } } } })();
 </script>
 <!-- <<< RAUM3 ENDE -->
+<!-- >>> FOTO ANFANG --><script id="foto-src">
+/* Fotorealistische Grafik fürs Außengelände, zusätzliche Wahl im Fenster „Grafik“ (30.12.2026).
+   Legt eine zweite Leinwand über die alte und lenkt nur das Zeichnen um: zu Fuß draußen und im Überblick. Häuser von innen, Karte, Schulfestabend, Handy und Tablet bleiben gezeichnet.
+   Spiellogik, Spielstand und alle Knöpfe bleiben, wie sie sind. Die große Datei foto/welt2.js wird erst geholt, wenn jemand die Stufe wählt; vorbereitet wird im Hintergrund, solange spielt man gezeichnet weiter.
+   Fehlt die Datei oder steigt die Grafikkarte aus, bleibt es bei der gezeichneten Grafik. Eigener Speicherplatz studio-foto-grafik = { an, spar, licht }. */
+window.STIL2 = (() => {
+  const alt = R.render, c0 = R.domElement, c = document.createElement('canvas'), SP = 'studio-foto-grafik', o = { an: false, laedt: null, fehler: '', stufe: '', bilder: 0, bps: 0, licht: 'mittag', w: null, spar: false, bereit: false }; let t0 = 0, pannen = 0, z0 = 0, z = 0, misst = false;
+  const merk = (k, v) => { try { const a = JSON.parse(localStorage.getItem(SP) || '{}'); if (v !== undefined) { a[k] = v; localStorage.setItem(SP, JSON.stringify(a)) } return a[k] } catch (e) { return undefined } };
+  const Q = new URLSearchParams(location.search), HANDY = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || /Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1;
+  c.id = 'c2'; c.setAttribute('aria-hidden', 'true'); c.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;visibility:hidden'; c0.after(c);
+  const ganz = () => { const g = CAMPUS.GB.stand(); for (const b in g) if (g[b] !== null) return false; return true }, abend = () => !!(window.HAUT_NACHT && HAUT_NACHT.value.x < 0.97);
+  o.dran = () => o.an && o.bereit && !!window.SCHULE && !!SCHULE.frei && !abend() && (FREI.modus === 'lauf' ? !(SCHULE.frei.innen && SCHULE.frei.innen()) : !FREI.modus && ganz());
+  const zeig = an => { const v = an ? 'visible' : 'hidden'; if (c.style.visibility !== v) c.style.visibility = v };
+  const film = () => !!(window.GMISSION && GMISSION.FILM.an), lage = () => ({ breite: innerWidth, hoehe: innerHeight, spur: FREI.spurInfo ? FREI.spurInfo() : [], figur: FREI.modus === 'lauf' && !film() ? [FREI.x, hT(FREI.x, FREI.z) + 1, FREI.z] : null, takt: o.takt });
+  R.render = function (s, k) {
+    if (s === SC && k === CAM && !R.getRenderTarget() && o.dran()) {
+      /* Mehr als rund 80 Bilder je Sekunde sieht niemand, sie heizen nur die Grafikkarte. Das letzte Bild bleibt so lange stehen. */
+      const t = performance.now(); if (!misst && !o.takt && t - t0 < 11.5) return; try { SC.updateMatrixWorld(); o.w.bild(k, Math.min(0.1, (t - t0) / 1000), lage()); pannen = 0 } catch (e) { console.error(e); if (++pannen > 3) o.aus('Die fotorealistische Grafik ist ausgefallen.'); zeig(false); return alt.apply(R, arguments) }
+      t0 = t; o.bilder++; z++; if (t - z0 > 1000) { o.bps = Math.round(z * 1000 / (t - z0)); z = 0; z0 = t; anpassen() } zeig(true); return }
+    if (s === SC) zeig(false); return alt.apply(R, arguments) };
+
+  /* Bildpunkte nach Bedarf: erst weniger rechnen, dann von selbst auf Sparsam, zuletzt zurück zur gezeichneten Grafik */
+  const FEIN = [1, 0.85, 0.72, 0.6, 0.5]; let lahm = 0, probe = null, fest = false;
+  const anfang = () => { const d = o.w.spar ? 1 : Math.min(devicePixelRatio || 1, 1.5), p = innerWidth * innerHeight * d * d; o.w.fein = Math.min(1, Math.max(0.5, Math.round(Math.sqrt((o.spar ? 1.4e6 : 2.1e6) / p) * 50) / 50)); lahm = 0; probe = null; fest = false };
+  function anpassen() { if (misst || o.ruhe || document.hidden || o.takt || !document.hasFocus() || o.bps < 1) { lahm = 0; return }
+    if (probe) { if (--probe.warten) return; if (o.bps < probe.bps * 1.07) { o.w.fein = probe.fein; fest = true } probe = null; lahm = 0; return }
+    const unten = fest || o.w.fein <= 0.5; lahm = o.bps < (unten ? 24 : 50) ? lahm + 1 : 0; if (lahm < (unten ? 8 : 4)) return; lahm = 0;
+    if (!unten) { probe = { fein: o.w.fein, bps: o.bps, warten: 4 }; o.w.fein = FEIN.find(f => f < o.w.fein - 0.02) || 0.5; return }
+    if (!o.spar) return void guete(true); merk('an', 0); o.aus('Das lief auf diesem PC nicht flüssig, deshalb siehst du wieder die gezeichnete Grafik.') }
+  addEventListener('resize', () => { if (o.w) anfang() });
+
+  o.aus = warum => { o.an = false; o.fehler = warum || ''; zeig(false); hinweis(''); ui() };
+  o.pfad = 'foto/'; o.stand = '78d53d2fe0';
+  o.lade = (p = {}) => o.laedt || (o.laedt = new Promise((ok, no) => { const s = document.createElement('script'); window.WELT2_WIRT = { leinwand: c, webgl: !!p.webgl || Q.has('webgl'), leicht: p.leicht, spar: p.spar ?? merk('spar') === 1, szene: SC, verkehr: window.VERKEHR, orte: p.orte, ein: p.ein, stimmung: p.stimmung || o.licht, personen: null, melde: p.melde, bereit: ok, fehler: no, verloren: () => { o.bereit = false; o.aus('Die Grafikkarte hat abgebrochen. Lade die Seite neu, wenn du es noch einmal versuchen möchtest.') } }; s.src = o.pfad + 'welt2.js' + (o.stand ? '?v=' + o.stand : ''); s.onerror = () => { s.remove(); no(new Error('Die Datei dafür fehlt.')) }; document.head.append(s) }).then(w => { o.w = w; o.spar = !!w.spar; anfang(); return w }));
+  const vorbereiten = async p => { o.bereit = false; const an = n => fort('Letzter Schliff', Math.min(98, 80 + n / 5)); SC.updateMatrixWorld(); const e = await o.w.vorwaermen(CAM, { ...lage(), spur: [[0, 0, 0], [0, 0, 1]] }, an); o.vorbereitet = e; o.bereit = true; t0 = performance.now() };
+
+  /* kleiner Hinweis, solange im Hintergrund vorbereitet wird; er nimmt keine Klicks an */
+  const st = document.createElement('style'); st.textContent = '#fotoHin{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:70;pointer-events:none;background:#16222ce6;color:#fff;border-radius:12px;padding:9px 16px 11px;font:15px/1.35 Inter,system-ui,sans-serif;text-align:center;max-width:calc(100vw - 32px)}#fotoHin[hidden]{display:none}#fotoHin i{display:block;height:4px;border-radius:2px;background:#f2b632;width:0;margin-top:6px;transition:width .3s}#ovGrafik .foto button{flex:1 1 100%}#ovGrafik .foto small{display:block;font-size:14px;font-weight:400;margin-top:3px}#ovGrafik.fotoan fieldset:not(.fotoT),#ovGrafik:not(.fotoan) .fotoT{display:none}'; document.head.append(st);
+  const hin = document.createElement('div'); hin.id = 'fotoHin'; hin.hidden = true; hin.setAttribute('role', 'status'); hin.innerHTML = '<span></span><i></i>'; const hinweis = (t, x) => { hin.hidden = !t; if (t) { hin.firstChild.textContent = t; hin.lastChild.style.width = (x || 0) + '%' } };
+  const fort = (t, x) => { if (!o.an) return; o.stufe = 'Wird im Hintergrund vorbereitet: ' + Math.round(x) + ' %'; hinweis('Fotorealistische Grafik wird vorbereitet, spiel ruhig weiter', x); satz() };
+
+  const LICHT = { mittag: 'Mittag', morgen: 'Morgen', regen: 'Nach dem Regen', blau: 'Blaue Stunde' };
+  /* ---------- im Fenster „Grafik“ ---------- */
+  const F = () => document.getElementById('ovGrafik');
+  const satz = () => { const f = F(); if (!f || !(o.an || o.fehler)) return; const p = f.querySelector('.satz'), t = o.fehler || (!o.bereit ? o.stufe || 'Wird im Hintergrund vorbereitet.' : abend() ? 'Fotorealistisch: Am Schulfestabend und drinnen bleibt die gezeichnete Grafik.' : 'Fotorealistisch: gilt draußen auf dem ganzen Schulgelände. Drinnen und auf der Karte bleibt die gezeichnete Grafik.'); if (p.textContent !== t) p.textContent = t };
+  function ui() { const f = F(); if (!f) return; if (!f.querySelector('.foto')) { const a = document.createElement('div'); a.className = 'wahl2 foto'; a.innerHTML = '<button type="button" data-foto="1">Fotorealistisch<small>nur draußen, starke PCs, lädt rund 13 MB nach</small></button>'; f.querySelector('.stufen').after(a); const b = document.createElement('fieldset'); b.className = 'fotoT'; b.innerHTML = '<h3>Licht</h3><div class="wahl2">' + Object.entries(LICHT).map(([k, n]) => `<button type="button" data-fl="${k}">${n}</button>`).join('') + '</div><h3>Güte</h3><div class="wahl2"><button type="button" data-fs="0">Voll</button><button type="button" data-fs="1">Sparsam</button></div>'; f.querySelector('.satz').after(b); f.addEventListener('click', klick) }
+    f.classList.toggle('fotoan', o.an); f.querySelector('[data-foto]').setAttribute('aria-pressed', o.an); if (o.an) for (const b of f.querySelectorAll('[data-stil]')) b.setAttribute('aria-pressed', false); for (const b of f.querySelectorAll('[data-fl]')) { b.setAttribute('aria-pressed', b.dataset.fl === o.licht); b.disabled = !o.bereit } for (const b of f.querySelectorAll('[data-fs]')) { b.setAttribute('aria-pressed', !!+b.dataset.fs === !!(o.w ? o.spar : merk('spar') === 1)); b.disabled = !o.bereit } satz() }
+  async function klick(e) { const b = e.target.closest('button'); if (!b) return; if (b.dataset.stil) { merk('an', 0); o.fehler = ''; if (o.an) o.aus(); else ui(); return } if (b.dataset.foto) { merk('an', 1); return void o.start() } if (b.dataset.fl) { await o.stimmung(b.dataset.fl); return } if (b.dataset.fs) { merk('spar', +b.dataset.fs); await guete(!!+b.dataset.fs) } }
+  o.stimmung = async n => { o.licht = n; merk('licht', n); if (o.w) { await o.w.stimmung(n) } ui() };
+  /* Voll oder Sparsam ohne neues Laden: andere Kette, im Hintergrund vorbereitet */
+  async function guete(spar) { if (!o.bereit || spar === o.spar) return ui(); o.spar = spar; o.w.einstellen({ ecken: !spar, strahlen: !spar, spiegel: !spar }); ui(); await vorbereiten(); anfang(); hinweis(''); ui() } o.guete = guete;
+  o.start = async (p = {}) => { if (o.an) return; o.fehler = ''; o.an = true; ui(); if (o.bereit) return; if (o.w) { if (o.laeuft) return } const l0 = performance.now(); if (o.laeuft) return; o.laeuft = true; fort('', 2);
+    try { await o.lade({ ...p, melde: (t, x) => fort(t, x) }); await vorbereiten(p); o.ladezeit = Math.round((performance.now() - l0) / 100) / 10; hinweis('') } catch (e) { console.error(e); if (!o.w) o.laedt = null; o.aus('Fotorealistisch geht hier nicht: ' + (e && e.message || e)) } o.laeuft = false; ui() };
+
+  /* Messen für den PC-Vergleich, ohne Knopf: STIL2.messen() */
+  const warte = ms => new Promise(r => setTimeout(r, ms));
+  o.messen = async (sek = 3.5, orte = [['Haltestelle', -32.2, 117.2], ['Hof', -22, 30], ['Innenhof', 20, 9], ['Lehrerzimmer', -16, -40]]) => { if (misst) return; misst = true; const da = [FREI.x, FREI.z], E = { technik: o.w.technik, karte: o.w.karte, groesse: [innerWidth, innerHeight, devicePixelRatio], spar: o.spar, fein: o.w.fein, laden: o.ladezeit, vorbereitet: o.vorbereitet, speicher: o.w.speicher, licht: o.licht, orte: {} }; try { for (const [n, x, y] of orte) { SCHULE.frei.stellen(x, y); await warte(1500); const T = []; let t = performance.now(), an = true; const zaehl = () => { const j = performance.now(); T.push(j - t); t = j; if (an) requestAnimationFrame(zaehl) }; requestAnimationFrame(zaehl); await warte(sek * 1000); an = false; T.shift(); T.sort((a, b) => a - b); const m = T.reduce((a, b) => a + b, 0) / T.length; E.orte[n] = { bps: Math.round(1000 / m), p99: Math.round(T[Math.floor(T.length * 0.99)]), ...await o.w.zeiten(40) } } } finally { SCHULE.frei.stellen(...da); misst = false } return o.bericht = E };
+
+  if (!HANDY && window.GRAFIK && matchMedia('(pointer: fine)').matches) { document.body.append(hin); o.licht = LICHT[merk('licht')] ? merk('licht') : 'mittag'; const auf = GRAFIK.auf; GRAFIK.auf = function () { const r = auf.apply(this, arguments); ui(); return r }; for (const n of ['vollweg', 'mittelweg']) document.addEventListener(n, () => ui());
+    /* beim nächsten Besuch von selbst, sobald man zu Fuß unterwegs ist */
+    if (merk('an') === 1 && !Q.has('gezeichnet') && !window.STIL2_WARTE) { const u = setInterval(() => { if (typeof FREI !== 'undefined' && FREI.modus === 'lauf' && !document.hidden) { clearInterval(u); if (merk('an') === 1) o.start() } }, 1500) } }
+  return o })();
+</script><!-- <<< FOTO ENDE -->
 </body></html>
