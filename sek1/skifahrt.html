@@ -68,6 +68,11 @@ h2{font-size:1.7rem;font-weight:600}
 .unter{max-width:22rem}
 #auswahl{display:flex;flex-wrap:wrap;gap:.55rem 1.1rem}
 #wahl,#weise{display:flex;gap:.4rem}
+#wetter{display:grid;grid-template-columns:repeat(4,1fr);gap:.4rem;width:100%}
+#wetter button{padding:.35rem .3rem;line-height:1.2;background:rgba(255,255,255,.75)}
+#wetter small{display:block;font-size:.78rem;font-weight:400;color:#3d5164}
+#wetter button[aria-pressed=true]{background:#fff;border-color:#14324f;box-shadow:inset 0 0 0 2px #14324f;font-weight:600}
+#sText{line-height:1.35;max-width:24rem}
 #weise button{padding:.4rem .8rem;background:rgba(255,255,255,.75)}
 #weise button[aria-pressed=true]{background:#fff;border-color:#14324f;box-shadow:inset 0 0 0 2px #14324f;font-weight:600}
 #wahl button{display:flex;align-items:center;gap:.5rem;padding:.4rem .8rem;background:rgba(255,255,255,.75)}
@@ -145,6 +150,7 @@ body:not(.faehrt) #pauseknopf{display:none}
 .faehrt #oben button{cursor:pointer}
 #takt{position:fixed;left:1.8rem;bottom:1.2rem;z-index:4;background:rgba(16,32,47,.6);color:#fff;padding:.2rem .6rem;border-radius:4px;font-size:.85rem}
 #blende{position:fixed;inset:0;background:#f4f8fc;opacity:0;pointer-events:none;z-index:2}
+@media (max-height:760px) and (min-width:900px){body:not(.hand) .links{width:min(35rem,52vw);padding-right:3.2rem}body:not(.hand) #wahl button,body:not(.hand) #weise button{padding:.35rem .65rem}body:not(.hand) #wetter{max-width:27rem}body:not(.hand) #sText,body:not(.hand) .unter{max-width:none}}
 @media (max-height:720px){.links{gap:.48rem;padding-top:1rem;padding-bottom:1rem;font-size:.92rem}.tasten{gap:.2rem}body:not(.hand) #hilfe{padding:1.1rem 1.5rem;gap:.5rem}body:not(.hand) .blatt{font-size:.88rem;line-height:1.38}}
 .quelle{font-size:.74rem;opacity:.85}
 
@@ -183,6 +189,7 @@ body:not(.faehrt) #flaeche,body:not(.faehrt) #knoepfe{display:none!important}
   .links{top:auto;width:100%;padding:4.5rem 1.4rem max(1.4rem,env(safe-area-inset-bottom));gap:.8rem;background:linear-gradient(rgba(236,243,250,0),rgba(236,243,250,.95) 4.2rem)}
   .los .haupt{flex:1}
   .unter{max-width:none}
+  #sText{max-width:none}
   .blatt{grid-template-columns:1fr}
   .hand #ziel{padding:1.1rem 1.3rem;gap:.55rem}
   .hand #ziel .gross{font-size:2.8rem}
@@ -196,7 +203,9 @@ body:not(.faehrt) #flaeche,body:not(.faehrt) #knoepfe{display:none!important}
   .hand .links{width:min(36rem,78vw);padding:.8rem 4rem .8rem max(1.4rem,env(safe-area-inset-left));gap:.45rem;font-size:.88rem}
   .hand h1{font-size:clamp(1.5rem,9vh,2.1rem)}
   .hand .unter{display:none}
-  .hand #auswahl{flex-wrap:nowrap;gap:.9rem}
+  .hand #auswahl{gap:.4rem .9rem}
+  .hand #wetter button{min-height:38px;padding:.1rem .3rem}
+  .hand .tasten{display:none}
   .hand #wahl,.hand #weise{gap:.25rem}
   .hand #auswahl button{white-space:nowrap}
   .hand .quelle{white-space:nowrap}
@@ -228,8 +237,12 @@ body:not(.faehrt) #flaeche,body:not(.faehrt) #knoepfe{display:none!important}
   .hand .tempo b{font-size:2.6rem}
   .hand #hinweis{top:25%}
 }
-@media (max-height:310px) and (orientation:landscape){.hand #ziel{gap:.2rem .5rem;padding:.5rem .9rem}.hand #ziel button{min-height:36px}.hand #zListe small,.hand #zBest,.hand #best:not(.voll){display:none}.hand #ziel .gross{font-size:1.6rem}.hand #ziel .erg{font-size:.86rem;line-height:1.25}.hand #hinweis{top:36%;font-size:1.15rem}.hand h1,.hand #pause h2,.hand #start .tasten~.klein:not(.quelle):not(#meldung){display:none}.hand .links{gap:.35rem}.hand #auswahl{gap:.6rem}.hand #auswahl button{font-size:.8rem;padding:.2rem .4rem;gap:.3rem}.hand:not(.faehrt) #heim:not([hidden])~#ton{display:none}}
-@media (max-height:240px) and (orientation:landscape){.hand .links .tasten{display:none}.hand .links{font-size:.8rem;padding-top:.4rem;padding-bottom:.4rem}.hand .links .tasten{font-size:.78rem;gap:0}.hand #wahl button,.hand #weise button,.hand .links .haupt{min-height:34px;padding:.15rem .8rem;font-size:.95rem}.hand .links .quelle{font-size:.66rem}}
+@media (max-height:310px) and (orientation:landscape){.hand #ziel{gap:.2rem .5rem;padding:.5rem .9rem}.hand #ziel button{min-height:36px}.hand #zListe small,.hand #zBest,.hand #best:not(.voll){display:none}.hand #ziel .gross{font-size:1.6rem}.hand #ziel .erg{font-size:.86rem;line-height:1.25}.hand #hinweis{top:36%;font-size:1.15rem}.hand h1,.hand #pause h2,.hand #start .tasten~.klein:not(.quelle):not(#meldung){display:none}.hand .links{gap:.35rem}.hand #auswahl{gap:.3rem .6rem}.hand #auswahl button{font-size:.8rem;padding:.15rem .4rem;gap:.3rem}.hand #sText{font-size:.8rem;line-height:1.25}.hand .links{padding-top:.4rem;padding-bottom:.4rem}.hand .links .hilfe,.hand #wetter button{min-height:32px}.hand .links .haupt,.hand #fenster{min-height:38px;padding-top:.3rem;padding-bottom:.3rem}.hand:not(.faehrt) #heim:not([hidden])~#ton{display:none}}
+@media (max-height:240px) and (orientation:landscape){.hand .links .tasten{display:none}.hand .links{font-size:.8rem;padding-top:.4rem;padding-bottom:.4rem}.hand .links .tasten{font-size:.78rem;gap:0}.hand .links{gap:.25rem}.hand #wahl button,.hand #weise button,.hand #wetter button{min-height:32px;font-size:.78rem;padding:.1rem .38rem}.hand .links .haupt{min-height:34px;padding:.15rem .8rem;font-size:.95rem}.hand #best{display:none}.hand .links .hilfe{min-height:30px;padding:.15rem .8rem}.hand .links .quelle{font-size:.66rem}}
+@media (max-height:660px){body:not(.hand) #hilfe{padding:.8rem 1.4rem}body:not(.hand) .blatt{font-size:.84rem;line-height:1.32}}
+@media (max-height:620px){body:not(.hand) .links .tasten{display:none}}
+@media (max-height:360px) and (orientation:landscape){.hand #bListe small,.hand #bText{display:none}.hand #best:not(.voll) #bText{display:block}}
+@media (orientation:portrait) and (max-width:700px) and (max-height:760px){.hand .links .tasten{display:none}}
 @media (prefers-reduced-motion:reduce){#laden,#hinweis{transition:none}}
 </style>
 </head>
@@ -244,8 +257,9 @@ body:not(.faehrt) #flaeche,body:not(.faehrt) #knoepfe{display:none!important}
   <div id="auswahl">
   <div id="wahl" role="group" aria-label="Piste wählen"><button data-p="blau">Blau</button><button data-p="rot">Rot</button><button data-p="schwarz">Schwarz</button></div>
   <div id="weise" role="group" aria-label="Fahrweise wählen"><button data-w="locker">Locker</button><button data-w="real">Realistisch</button></div>
+  <div id="wetter" role="group" aria-label="Wetter und Schnee wählen"><button data-a="sonne">Sonne<small>griffig</small></button><button data-a="abendrot">Abendrot<small>vereist</small></button><button data-a="schneefall">Schneefall<small>Neuschnee</small></button><button data-a="nebel">Nebel<small>Buckel</small></button></div>
   </div>
-  <p class="klein" id="wText"></p>
+  <p id="sText"></p>
   <div class="los"><button id="los" class="haupt">Losfahren</button><button id="fenster" hidden>Im Fenster</button></div>
   <div id="best" hidden><p class="klein" id="bText"></p><ol class="liste" id="bListe"></ol></div>
   <dl class="tasten nurhand">
@@ -304,7 +318,7 @@ body:not(.faehrt) #flaeche,body:not(.faehrt) #knoepfe{display:none!important}
       </ol>
       </div>
       <h3>Fahren</h3>
-      <p>„Locker“ verzeiht mehr, „Realistisch“ fordert mehr. Beide haben eigene Bestzeiten.</p>
+      <p>„Locker“ verzeiht mehr, „Realistisch“ fordert mehr. Auf Eis früher bremsen, durch Buckel führt am Rand eine glatte Gasse. Jede Auswahl hat eigene Bestzeiten.</p>
       <p class="nurpc">Die Maus lenkt: Mitte heißt talwärts, außen heißt quer zum Hang. Bögen kosten Tempo. Vor engen Toren bremsen, sonst rutschen die Ski weg. <kbd>W</kbd> Hocke, schneller. Bei „Realistisch“ ermüden dabei die Beine. <kbd>S</kbd> oder rechte Maustaste bremst.</p>
       <p class="nurhand">Links oder rechts halten lenkt, weiter außen enger. Vor engen Toren bremsen, sonst rutschen die Ski weg. Beide Daumen zugleich bremsen. „Hocke“ macht schneller. Bei „Realistisch“ ermüden dabei die Beine.</p>
     </div>
@@ -441,8 +455,73 @@ const HOEHEN = [{"x0": -3.0, "y0": -2.5, "s": 0.1, "nx": 61, "ny": 61, "d": "aRN
 </script>
 <script>
 'use strict';
+/* Wetter, Tageszeit und der Schnee, der dazugehört. Alles steht in dieser Tabelle, die anderen Dateien lesen nur Werte daraus.
+   Ein Wechsel baut die Piste neu auf, weil Schatten, Bäume und Buckel davon abhängen. */
+const WETTER = {
+  art: 'sonne',
+  ARTEN: {
+    sonne: { name: 'Sonne', lage: '', kurz: 'griffig', satz: 'Griffige Piste: Die Kanten halten, normales Tempo.',
+      sonne: [.70, .47, .42], schnee: {}, licht: {} },
+    abendrot: { name: 'Abendrot', lage: 'eis', kurz: 'vereist', satz: 'Vereiste Piste: Die Kanten halten schlechter, der Bremsweg wird länger. Früh bremsen.',
+      grad: [-35, 9, 3.6],
+      schnee: { halt: .82, brems: .62, gleit: .028, staub: .3, fein: .10, spur: .5, laut: 1.45, hell: 1.6 },
+      licht: { sonneF: [2.62, 1.66, .86], blauF: [.25, .34, .66], himH: [1.00, .74, .60], himZ: [.17, .30, .70], himS: [1.25, .62, .26], glutF: [.42, .20, .02], wolkeF: [1.10, .74, .62], scheibeF: [1, .74, .42], bel: .66, ref: .62, fenster: .35, dunst: 1.25 },
+      ende: { sonneF: [1.95, .74, .27], blauF: [.24, .27, .52], himH: [.82, .46, .40], himZ: [.12, .19, .48], himS: [1.15, .42, .14], glutF: [.62, .20, .02], wolkeF: [1.05, .48, .40], scheibeF: [1, .48, .20], bel: .74, ref: .46, fenster: 1, dunst: 1.5 } },
+    schneefall: { name: 'Schneefall', lage: 'neu', kurz: 'Neuschnee', satz: 'Neuschnee: Er bremst, die Bögen werden weicher.',
+      sonne: [.52, .70, .49],
+      schnee: { halt: .90, brems: 1.12, gleit: .058, bogen: .33, staub: 1.7, fein: .34, spur: 1.45, pulver: .10, laut: .55, hell: .5 },
+      licht: { sonneF: [.62, .64, .68], blauF: [.56, .63, .76], himH: [.80, .87, .98], himZ: [.70, .78, .92], himS: [0, 0, 0], wolkeF: [.80, .86, .97], scheibeF: [0, 0, 0], nebelF: [.80, .87, .97], bel: .64, ref: .95, fenster: .55, schatten: .32 },
+      nebel: { dichte: .0050, hoehe: 40, schein: 0 }, flocken: 1 },
+    nebel: { name: 'Nebel', lage: 'buckel', kurz: 'Buckel', satz: 'Buckelpiste im Nebel: Am Rand der Buckelfelder ist eine glatte Gasse.',
+      sonne: [.62, .52, .55],
+      schnee: { halt: .96, gleit: .036, staub: .8 },
+      licht: { himH: [.80, .96, 1.20], nebelF: [.96, 1.00, 1.06], bel: .60 },
+      /* unter der Obergrenze: weniger Sonne, graueres Licht */
+      ende: { sonneF: [.70, .72, .75], blauF: [.52, .59, .70], himH: [.80, .87, .98], himZ: [.70, .78, .92], himS: [.2, .2, .2], wolkeF: [.80, .86, .97], scheibeF: [0, 0, 0], nebelF: [.74, .80, .89], bel: .64, ref: .9, fenster: .5, schatten: .3 },
+      nebel: { dichte: .0092, hoehe: 20, unter: .15, schein: .05 } }
+  },
+  t: 0
+};
+/* Grundlicht: klarer Vormittag */
+WETTER.LICHT = { sonneF: [2.75, 2.51625, 2.1725], blauF: [.2646, .4606, .931], himH: [.74, .96, 1.28], himZ: [.13, .34, .92], himS: [1, .82, .58], glutF: [0, 0, 0], wolkeF: [1.02, 1.03, 1.06], scheibeF: [1, .93, .78], nebelF: [.8, .87, .97], bel: .60, ref: 1, fenster: 0, dunst: 1, schatten: 1 };
+WETTER.jetzt = () => WETTER.ARTEN[WETTER.art];
+(() => {
+  const W = WETTER, q = /[?&]wetter=([a-z]+)/.exec(location.search); if (q && W.ARTEN[q[1]]) W.art = q[1];
+  const FARBEN = { sonneF: 'uSonneF', blauF: 'uBlauF', himH: 'uHimH', himZ: 'uHimZ', himS: 'uHimS', glutF: 'uGlutF', wolkeF: 'uWolkeF', scheibeF: 'uScheibeF', nebelF: 'uNebelF' }, WERTE = { bel: 'uBel', ref: 'uRef', fenster: 'uFenster', dunst: 'uDunst', schatten: 'uSchatten' };
+  let a = null, e = null, basis = null;
+  const richtung = (v, az, hoch) => { az *= Math.PI / 180; hoch *= Math.PI / 180; return v.set(Math.sin(az) * Math.cos(hoch), Math.sin(hoch), Math.cos(az) * Math.cos(hoch)); };
+  /* Licht zwischen Anfang und Ende mischen: k = 0 oben, 1 unten */
+  const licht = k => {
+    for (const n in FARBEN) U[FARBEN[n]].value.set(misch(a[n][0], e[n][0], k), misch(a[n][1], e[n][1], k), misch(a[n][2], e[n][2], k));
+    for (const n in WERTE) U[WERTE[n]].value = misch(a[n], e[n], k);
+    /* Die fernen Bäume sind Bilder mit eingerechnetem Licht. Ändert es sich unterwegs, werden sie im selben Verhältnis nachgefärbt. */
+    const t = i => (misch(a.sonneF[i], e.sonneF[i], k) * .35 + misch(a.blauF[i], e.blauF[i], k) * .5) / (a.sonneF[i] * .35 + a.blauF[i] * .5); U.uBaumT.value.set(t(0), t(1), t(2));
+  };
+  /* Vor dem Aufbau der Piste: Sonnenstand, Schnee, Buckel und Licht. Schatten gelten für den mittleren Sonnenstand, damit unterwegs nichts springt. */
+  W.setze = art => {
+    const A = W.ARTEN[W.art = art]; if (!basis) basis = Object.assign({}, SCHNEE); Object.assign(SCHNEE, basis, A.schnee);
+    if (A.grad) richtung(SONNE, A.grad[0], (A.grad[1] + A.grad[2]) / 2); else SONNE.set(...A.sonne).normalize();
+    a = Object.assign({}, W.LICHT, A.licht); e = Object.assign({}, a, A.ende);
+    const N = A.nebel; U.uNebel.value.set(N ? N.dichte : 0, N && N.unter ? G.profil(G.START) * (1 - N.unter) : 1e6, N ? N.hoehe : 1, N ? N.schein : 0);
+    U.uLage.value.set(A.lage === 'eis' ? 1 : 0, A.lage === 'neu' ? 1 : 0); W.t = 0; W.neu(); W.schritt(0, G.START, G.profil(G.START));
+    const l = Math.hypot(SONNE.x, SONNE.z); U.uMaskeX.value.set(SONNE.z / l, 0, -SONNE.x / l); U.uMaskeY.value.crossVectors(SONNE, U.uMaskeX.value).normalize();
+  };
+  W.neu = () => { W.sofort = true; };
+  /* Je Bild: Beim Abendrot sinkt die Sonne mit dem Weg ins Tal, im Nebel wird es unter der Obergrenze grau */
+  W.schritt = (dt, z, y) => {
+    const A = W.jetzt(), N = A.nebel; let k = 0;
+    if (A.grad) k = klemm((z - G.START) / (G.ZIEL - G.START), 0, 1); else if (N && N.unter) k = stufe(U.uNebel.value.y + 45, U.uNebel.value.y - 25, y);
+    W.t = W.sofort ? k : daempf(W.t, k, 1.6, dt); W.sofort = false;
+    if (A.grad) richtung(U.uScheibe.value, A.grad[0], misch(A.grad[1], A.grad[2], W.t)); else U.uScheibe.value.copy(SONNE);
+    licht(W.t);
+  };
+})();
+
+</script>
+<script>
+'use strict';
 /* Gelände. Talwärts ist +z, +x liegt in Fahrtrichtung links, y ist die Höhe in Metern über dem Ziel. */
-const G = {};
+const G = { lage: WETTER.jetzt().lage };
 (() => {
   const ZA = -400, ZE = 3000, N = ZE - ZA + 1;
   G.START = 14; G.ZIEL = 2380; G.MEER = 1010; G.LIFTX = 128;
@@ -455,12 +534,14 @@ const G = {};
       gef: [[14, .12], [40, .23], [130, .24], [330, .18], [500, .21], [700, .16], [900, .21], [1100, .17], [1300, .22], [1500, .18], [1700, .22], [1950, .19], [2150, .15], [2280, .10]],
       mit: [[-400, 0], [0, 0], [200, 30], [450, -45], [720, 50], [1000, -40], [1280, 45], [1560, -30], [1820, 35], [2080, -25], [2400, -10], [3000, -10]],
       bre: [[-400, 20], [0, 17], [300, 20], [1200, 19], [2100, 24], [2300, 30], [2420, 44], [3000, 44]],
-      rampen: [{ z: 325, d: 5, h: 1.3, b: 4 }, { z: 590, d: -5, h: 1.3, b: 4 }, { z: 1140, d: 5, h: 1.4, b: 4 }, { z: 1420, d: -5, h: 1.4, b: 4 }, { z: 1950, d: 5, h: 1.6, b: 5 }], wellen: null },
+      rampen: [{ z: 325, d: 5, h: 1.3, b: 4 }, { z: 590, d: -5, h: 1.3, b: 4 }, { z: 1140, d: 5, h: 1.4, b: 4 }, { z: 1420, d: -5, h: 1.4, b: 4 }, { z: 1950, d: 5, h: 1.6, b: 5 }], wellen: null,
+      buckelMehr: [{ a: 160, e: 245, h: .13, l: 9.5, gasse: 1 }, { a: 715, e: 1020, h: .14, l: 10, gasse: -1 }, { a: 1535, e: 1840, h: .14, l: 10, gasse: 1 }] },
     rot: { name: 'Rote Piste', art: 'mittel', farbe: 0xb3262b,
       gef: [[14, .22], [40, .44], [130, .46], [210, .34], [330, .30], [430, .40], [500, .52], [600, .49], [690, .32], [760, .23], [980, .24], [1060, .31], [1250, .29], [1420, .31], [1540, .30], [1590, .34], [1700, .41], [1950, .39], [2080, .23], [2250, .13]],
       mit: [[-400, 0], [0, 0], [190, 12], [420, -26], [660, 18], [880, 46], [1070, 0], [1250, -60], [1430, 8], [1570, 24], [1750, 2], [2050, -22], [2400, -10], [3000, -10]],
       bre: [[-400, 18], [0, 14], [200, 15], [480, 19], [700, 17], [900, 15], [1050, 12], [1450, 11.5], [1560, 16], [1750, 20], [2100, 24], [2300, 30], [2420, 44], [3000, 44]],
-      rampen: [{ z: 300, d: -4, h: 2.1, b: 7 }, { z: 1015, d: 3.5, h: 1.6, b: 3.5 }, { z: 1375, d: -3, h: 1.6, b: 3.5 }, { z: 1604, d: 4.5, h: 2.1, b: 7 }, { z: 1850, d: -6, h: 2.1, b: 7 }], wellen: { a: 748, e: 958, h: .6, l: 52 } },
+      rampen: [{ z: 300, d: -4, h: 2.1, b: 7 }, { z: 1015, d: 3.5, h: 1.6, b: 3.5 }, { z: 1375, d: -3, h: 1.6, b: 3.5 }, { z: 1604, d: 4.5, h: 2.1, b: 7 }, { z: 1850, d: -6, h: 2.1, b: 7 }], wellen: { a: 748, e: 958, h: .6, l: 52 },
+      buckelMehr: [{ a: 120, e: 225, h: .19, l: 9, gasse: -1 }, { a: 420, e: 660, h: .21, l: 9, gasse: 1 }, { a: 1135, e: 1300, h: .20, l: 9, gasse: -1 }, { a: 1965, e: 2190, h: .22, l: 9.4, gasse: 1 }] },
     /* Steilhänge bis 80 Prozent, dazwischen kurze flachere Stücke. haengt: Quergefälle nach außen, buckel: Feld mit einer glatten Gasse am Rand */
     schwarz: { name: 'Schwarze Piste', art: 'schwer', farbe: 0x15181c,
       gef: [[14, .30], [40, .60], [110, .74], [190, .70], [250, .40], [305, .36], [345, .58], [430, .74], [500, .72], [550, .50], [600, .62], [680, .78], [760, .74], [830, .36], [920, .28], [1010, .34], [1060, .38], [1100, .60], [1200, .74], [1310, .70], [1400, .36], [1500, .30], [1560, .36], [1610, .60], [1700, .78], [1770, .66], [1840, .80], [1920, .66], [2000, .34], [2120, .20], [2250, .12]],
@@ -468,7 +549,8 @@ const G = {};
       bre: [[-400, 18], [0, 13], [250, 12], [480, 10.5], [640, 9], [740, 10.5], [900, 12], [1080, 11], [1190, 8.5], [1310, 9], [1430, 11.5], [1700, 12.5], [2000, 18], [2300, 30], [2420, 44], [3000, 44]],
       haengt: [[600, 0], [660, .17], [730, .19], [800, 0], [1130, 0], [1180, .17], [1250, .17], [1310, 0]],
       buckel: [{ a: 852, e: 1000, h: .27, l: 8.6, gasse: -1 }, { a: 1905, e: 2020, h: .29, l: 9.2, gasse: 1 }],
-      rampen: [{ z: 310, d: 3, h: 1.8, b: 4 }, { z: 560, d: -4, h: 1.6, b: 4 }, { z: 1070, d: 3, h: 1.8, b: 4 }, { z: 1570, d: -3, h: 2.0, b: 5 }, { z: 1780, d: 4, h: 1.8, b: 5 }], wellen: null }
+      rampen: [{ z: 310, d: 3, h: 1.8, b: 4 }, { z: 560, d: -4, h: 1.6, b: 4 }, { z: 1070, d: 3, h: 1.8, b: 4 }, { z: 1570, d: -3, h: 2.0, b: 5 }, { z: 1780, d: 4, h: 1.8, b: 5 }], wellen: null,
+      buckelMehr: [{ a: 125, e: 205, h: .24, l: 8.8, gasse: 1 }, { a: 690, e: 800, h: .24, l: 8.8, gasse: -1 }, { a: 852, e: 1000, h: .27, l: 8.6, gasse: -1 }, { a: 1335, e: 1480, h: .26, l: 8.8, gasse: 1 }, { a: 1905, e: 2130, h: .28, l: 9.2, gasse: 1 }] }
   };
 
   const gef = new Float64Array(N), hoe = new Float64Array(N), mit = new Float64Array(N), mit1 = new Float64Array(N), mit2 = new Float64Array(N), bre = new Float64Array(N);
@@ -488,7 +570,7 @@ const G = {};
     glatt(mit2, 10, 2);
     hoe[0] = 0; for (let i = 1; i < N; i++) hoe[i] = hoe[i - 1] - (gef[i - 1] + gef[i]) / 2;
     const h0 = hoe[G.ZIEL - ZA]; for (let i = 0; i < N; i++) hoe[i] -= h0;
-    G.SCHANZEN = RAMPEN = P.rampen; G.SCHANZE = RAMPEN[3]; G.WELLEN = WELLEN = P.wellen; G.BUCKEL = BUCKEL = P.buckel || []; HAENGT = P.haengt || null;
+    G.SCHANZEN = RAMPEN = P.rampen; G.SCHANZE = RAMPEN[3]; G.WELLEN = WELLEN = P.wellen; G.BUCKEL = BUCKEL = (G.lage === 'buckel' && P.buckelMehr) || P.buckel || []; HAENGT = P.haengt || null;
     KOR = []; for (let z = 0; z <= 2700; z += 100) KOR.push([z, z > 2450 ? 0 : echt(les(mit, z), z) - profil(z)]);
   };
 
@@ -617,6 +699,9 @@ const SONNE = new THREE.Vector3(0.70, 0.47, 0.42).normalize();
 const U = {
   uSonne: { value: SONNE }, uZeit: { value: 0 }, uBel: { value: 0.60 }, tRausch: { value: null }, tKarte: { value: null }, tSchatten: { value: null },
   tMaske: { value: null }, uMaskeP: { value: new THREE.Vector3(0, -9999, 0) }, uMaskeX: { value: new THREE.Vector3() }, uMaskeY: { value: new THREE.Vector3() },
+  /* Licht und Wetter, Werte aus 15_wetter.js */
+  uScheibe: { value: SONNE.clone() }, uSonneF: { value: new THREE.Vector3() }, uBlauF: { value: new THREE.Vector3() }, uHimH: { value: new THREE.Vector3() }, uHimZ: { value: new THREE.Vector3() }, uHimS: { value: new THREE.Vector3() }, uGlutF: { value: new THREE.Vector3() }, uWolkeF: { value: new THREE.Vector3() }, uScheibeF: { value: new THREE.Vector3() }, uNebelF: { value: new THREE.Vector3() }, uBaumT: { value: new THREE.Vector3(1, 1, 1) },
+  uNebel: { value: new THREE.Vector4(0, 1e6, 1, 0) }, uLage: { value: new THREE.Vector2() }, uRef: { value: 1 }, uFenster: { value: 0 }, uDunst: { value: 1 }, uSchatten: { value: 1 },
   uBacken: { value: 0 }, uFigur: { value: new THREE.Vector3(0, -9999, 0) }
 };
 const SCHATTEN = { x0: -190, z0: -100, bx: 358, bz: 2867, px: 1024, pz: 8192, feld: null };
@@ -624,23 +709,38 @@ const MASKE_HALB = 3.6;
 
 const KOPF = `
 precision highp float;
-uniform vec3 uSonne; uniform float uZeit, uBel, uBacken;
+uniform vec3 uSonne, uScheibe, uSonneF, uBlauF, uHimH, uHimZ, uHimS, uGlutF, uNebelF; uniform vec4 uNebel; uniform float uZeit, uBel, uBacken, uRef, uDunst, uSchatten;
 uniform sampler2D tRausch;
-const vec3 SONNE = vec3(1.0, .915, .79) * 2.75;
-const vec3 BLAU = vec3(.27, .47, .95) * .98;
+#define SONNE uSonneF
+#define BLAU uBlauF
 vec3 himmel(vec3 r){
   float h = max(r.y, 0.);
-  vec3 c = mix(vec3(.74,.96,1.28), vec3(.13,.34,.92), pow(smoothstep(0.,.75,h), .62));
-  float s = max(dot(r, uSonne), 0.);
-  c += vec3(1.,.82,.58) * (pow(s, 5.) * .16 + pow(s, 48.) * .35);
+  vec3 c = mix(uHimH, uHimZ, pow(smoothstep(0.,.75,h), .62));
+  float s = max(dot(r, uScheibe), 0.);
+  c += uHimS * (pow(s, 5.) * .16 + pow(s, 48.) * .35);
+  c += uGlutF * pow(.5 + .5 * dot(normalize(r.xz + 1e-4), normalize(uScheibe.xz)), 4.) * exp(-h * 6.);   // Abendrot über dem Horizont
   return c;
 }
+/* Nebel: unter uNebel.y gleich dicht, darüber läuft er in der Höhe uNebel.z aus. Die Dichte wird entlang des Blicks genau aufsummiert. */
+float nebelS(float y){ float t = y - uNebel.y; return t < 0. ? t : uNebel.z * (1. - exp(-t / uNebel.z)); }
+float nebelAn(float d, float ya, float yb){
+  float q = yb - ya, m = abs(q) < .5 ? (ya < uNebel.y ? 1. : exp(-(ya - uNebel.y) / uNebel.z)) : (nebelS(yb) - nebelS(ya)) / q;
+  return 1. - exp(-d * uNebel.x * m);
+}
+vec3 nebelFarbe(vec3 v){
+  vec3 c = uNebelF * (.95 + .10 * smoothstep(-.2, .7, v.y)) + uSonneF * uNebel.w * pow(max(dot(v, uScheibe), 0.), 6.); float oben = cameraPosition.y - uNebel.y - 14.;
+  if (oben > 0. && v.y < -.004) {   // von oben gesehen: Wogen auf dem Nebelmeer
+    float t = -oben / v.y; vec2 q = cameraPosition.xz + v.xz * t; vec2 e = vec2(.00022, .00034); float n = texture2D(tRausch, q * e).r * .62 + texture2D(tRausch, q * e * 3.7 + .3).r * .38, m = texture2D(tRausch, (q + normalize(uScheibe.xz) * 260.) * e).r * .62 + texture2D(tRausch, (q + normalize(uScheibe.xz) * 90.) * e * 3.7 + .3).r * .38;
+    c = mix(c, uNebelF * vec3(.90, .95, 1.04) * (.93 + .55 * (n - m) + .30 * (n - .5)), smoothstep(0., 45., oben) * smoothstep(16000., 5000., t)); }
+  return c; }
 vec3 dunst(vec3 c, vec3 p){
   vec3 v = p - cameraPosition; float d = length(v); v /= d;
   float tief = exp(-max(p.y, 0.) / 900.);
-  float f = 1. - exp(-pow(d * (.000026 + .000034 * tief), 1.2));
+  float f = 1. - exp(-pow(d * (.000026 + .000034 * tief) * uDunst, 1.2));
   vec3 h = himmel(normalize(vec3(v.x, .035, v.z))) * .93;
-  return mix(c, h, clamp(f, 0., .93));
+  c = mix(c, h, clamp(f, 0., .93));
+  if (uNebel.x > 0.) c = mix(c, nebelFarbe(v), nebelAn(d, cameraPosition.y, p.y));
+  return c;
 }
 vec3 bild(vec3 c){
   c *= uBel;
@@ -660,7 +760,7 @@ float baumLicht(vec3 p){
   vec2 q = vec2((p.x - (${SCHATTEN.x0}.)) / ${SCHATTEN.bx}., (p.z - (${SCHATTEN.z0}.)) / ${SCHATTEN.bz}.);
   float r = texture2D(tSchatten, clamp(q, 0., 1.)).r;
   vec2 e = smoothstep(vec2(0.), vec2(.02), q) * smoothstep(vec2(0.), vec2(.02), 1. - q);
-  return mix(.75, r, e.x * e.y);
+  return mix(1., mix(.75, r, e.x * e.y), uSchatten);
 }
 float fahrerLicht(vec3 p){
   vec3 d = p - uMaskeP;
@@ -669,7 +769,7 @@ float fahrerLicht(vec3 p){
   float t = 1.6 / 512.;
   float m = texture2D(tMaske, q).r * .4 + (texture2D(tMaske, q + vec2(t, t)).r + texture2D(tMaske, q + vec2(-t, t)).r
           + texture2D(tMaske, q + vec2(t, -t)).r + texture2D(tMaske, q - vec2(t, t)).r) * .15;
-  return 1. - m;
+  return 1. - m * uSchatten;
 }
 `;
 
@@ -704,7 +804,7 @@ const SCHNEE_VS = `
 attribute vec2 aP, aB; varying vec3 vP, vN; varying vec2 vU, vB;
 void main(){ vP = position; vN = normal; vU = aP; vB = aB; gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.); }`;
 const SCHNEE_FS = KOPF + SCHATTEN_GLSL + `
-varying vec3 vP, vN; varying vec2 vU, vB;
+uniform vec2 uLage; varying vec3 vP, vN; varying vec2 vU, vB;
 void main(){
   vec3 N = normalize(vN), V = cameraPosition - vP; float d = length(V); V /= d;
   vec4 r0 = texture2D(tRausch, vP.xz * .0031), r1 = texture2D(tRausch, vP.xz * .019), r2 = texture2D(tRausch, vP.xz * .11), r3 = texture2D(tRausch, vP.xz * .83);
@@ -714,36 +814,44 @@ void main(){
 
   /* Pistenraupe: Rillen, Bahnen und zerfahrene Stellen */
   float zerf = smoothstep(.45, .70, r1.r * .62 + r0.r * .38 + .14 * smoothstep(.85, .2, abs(vU.x) / vU.y)); zerf = mix(zerf, .9, vB.x);   // im Buckelfeld fährt keine Raupe
+  /* Vereist: blanke, abgerutschte Stellen in Falllinie. Neuschnee: Eine weiche Decke liegt über Rillen und Spuren. */
+  float neu = uLage.y, eis = uLage.x > 0. ? piste * smoothstep(.45, .54, texture2D(tRausch, vec2(vU.x * .060, vP.z * .0105)).r * .62 + r1.r * .22 + r2.r * .16) : 0.;
+  zerf *= 1. - .85 * neu;
   vec4 kr = texture2D(tRausch, vec2(vU.x * .42, vP.z * .021)), kr2 = texture2D(tRausch, vec2(vU.x * .11 + vP.z * .012, vP.z * .013));
   float ril = vU.x / .115, rf = fwidth(ril);
-  float rille = sin(ril * 6.2832) * (1. - smoothstep(.18, .55, rf)) * (1. - zerf * .85) * (1. - vB.x);
+  float rille = sin(ril * 6.2832) * (1. - smoothstep(.18, .55, rf)) * (1. - zerf * .85) * (1. - vB.x) * (1. - neu) * (1. - .75 * eis);
   float bahn = vU.x / 5.4 + .5, bf = fract(bahn);
-  float naht = exp(-pow((bf - .5) * 34., 2.));
+  float naht = exp(-pow((bf - .5) * 34., 2.)) * (1. - neu);
   float ton = (texture2D(tRausch, vec2(floor(bahn) * .37, vP.z * .0009)).r - .5);
 
   vec2 g = vec2(0.);
   g += piste * (vec2(rille * (.08 + .19 * r3.r), 0.) + vec2((kr.g - .5) * .75 + (kr2.g - .5) * .55, 0.) * (.25 + .75 * zerf) * (1. - smoothstep(50., 260., d) * .7) + (r3.gb - .5) * (.20 + .9 * zerf) * nah + (r2.gb - .5) * (.14 + .75 * zerf));
   g += (1. - piste) * ((r1.gb - .5) * .95 + (r2.gb - .5) * .62 + (r3.gb - .5) * .30 * nah);
   g.x += piste * naht * sin((bf - .5) * 30.) * .35 * (1. - smoothstep(60., 220., d));
-  N = normalize(N + vec3(g.x, 0., g.y));
+  if (neu > 0.) g = mix(g, (r1.gb - .5) * .80 + (r2.gb - .5) * .42 + (r3.gb - .5) * .16 * nah, piste * neu);
+  vec3 glatt = normalize(N + vec3(r2.g - .5, 0., r2.b - .5) * .10 + vec3(kr.g - .5, 0., 0.) * .10);
+  N = normalize(N + vec3(g.x, 0., g.y)); N = normalize(mix(N, glatt, eis * .85));
 
   float licht = baumLicht(vP) * fahrerLicht(vP);
   float nl = dot(N, uSonne);
   float so = max(nl, 0.) * .93 + .07 * smoothstep(-.4, .4, nl);
   vec3 alb = mix(vec3(.93, .95, .985), vec3(.79, .855, .945), clamp(piste * (zerf * .75 + (kr.r - .5) * .9 * zerf), 0., 1.));
   alb *= 1. + piste * ton * .075; alb *= mix(vec3(1.), mix(vec3(.66, .77, .93), vec3(1.06), smoothstep(-.7, .45, vB.y)), vB.x);
+  alb = mix(alb, vec3(.20, .42, .60) * (.60 + .80 * kr.r), eis * .88);
   vec3 c = alb * (SONNE * so * licht * .60 + BLAU * (.62 + .38 * N.y) * mix(.80, 1., licht) * .62 + vec3(.05, .055, .07));
   /* Schnee streut Licht nach vorn: heller Schimmer Richtung Sonne */
   vec3 R = reflect(-V, N); float gl = max(dot(R, uSonne), 0.);
-  c += SONNE * licht * (pow(gl, 14.) * .10 + pow(gl, 90.) * .22 * (.4 + zerf * piste));
+  c += SONNE * licht * uSchatten * (pow(gl, 14.) * .10 + pow(gl, 90.) * .22 * (.4 + zerf * piste)) * (1. - eis);
+  if (eis > .01) { float fr = .05 + .95 * pow(1. - max(dot(N, V), 0.), 5.); vec3 S = himmel(normalize(vec3(R.x, max(R.y, .02), R.z)));   // Eis spiegelt Himmel und Sonne
+    c = mix(c, S, eis * min(.30, fr * .8 + .03)); c += SONNE * licht * eis * (pow(gl, 26.) * .16 + pow(gl, 240.) * 1.5); }
   /* Glitzern */
-  if (d < 34.) {
+  if (d < 34. && uSchatten > .5) {
     vec2 q = vP.xz * 34.; vec2 z = floor(q);
     vec2 zu = z + floor(z.yx / 256.) * vec2(17., 59.);
     float h = texture2D(tRausch, (zu + .5) / 256., -16.).a, h2 = texture2D(tRausch, (zu.yx + vec2(37.5, 101.5)) / 256., -16.).a;
     float bl = pow(max(0., cos(h * 40. + dot(V, vec3(h, h2, 1. - h)) * 46.)), 60.);
     vec2 m = fract(q) - .5;
-    c += vec3(1., .97, .92) * step(.90, h2) * bl * smoothstep(.36, .05, length(m)) * 3.2 * licht * (1. - smoothstep(12., 34., d));
+    c += vec3(1., .97, .92) * step(.90, h2) * bl * smoothstep(.36, .05, length(m)) * 3.2 * licht * (1. - .6 * eis) * min(vec3(1.), SONNE * .5) * (1. - smoothstep(12., 34., d));
   }
   gl_FragColor = vec4(bild(dunst(c, vP)), 1.);
 }`;
@@ -787,17 +895,18 @@ void main(){
 
 const HIMMEL_VS = `varying vec3 vR; void main(){ vR = position; vec4 p = projectionMatrix * vec4(mat3(viewMatrix) * position, 1.); gl_Position = p.xyww; }`;
 const HIMMEL_FS = KOPF + `
-varying vec3 vR;
+uniform vec3 uWolkeF, uScheibeF; varying vec3 vR;
 void main(){
   vec3 r = normalize(vR), c = himmel(r);
-  float s = max(dot(r, uSonne), 0.);
-  c += vec3(1., .93, .78) * (pow(s, 420.) * 1.6 + smoothstep(.99985, .99994, s) * 24.);
+  float s = max(dot(r, uScheibe), 0.);
+  c += uScheibeF * (pow(s, 420.) * 1.6 + smoothstep(.99985, .99994, s) * 24.);
   if (r.y > .015) {
     vec2 q = r.xz / (r.y + .16);
     float a = texture2D(tRausch, q * vec2(.045, .16) + uZeit * .00022).r, b = texture2D(tRausch, q * vec2(.13, .52) + a * .12).r;
     float w = smoothstep(.56, .92, a * .66 + b * .42) * smoothstep(.02, .20, r.y);
-    c = mix(c, vec3(1.02, 1.03, 1.06) + vec3(.5, .4, .25) * pow(s, 8.), w * .50);
+    c = mix(c, uWolkeF + uHimS * vec3(.5, .49, .43) * pow(s, 8.), w * .50);
   }
+  if (uNebel.x > 0.) c = mix(c, nebelFarbe(r), nebelAn(30000., cameraPosition.y, cameraPosition.y + r.y * 30000.));
   gl_FragColor = vec4(bild(c), 1.);
 }`;
 
@@ -984,7 +1093,7 @@ LAND.schattenMalen = (baeume, sonst) => {
 };
 LAND.lichtAn = (x, z) => {
   const S = SCHATTEN, i = ((x - S.x0) / S.bx * S.px) | 0, j = ((z - S.z0) / S.bz * S.pz) | 0;
-  return i < 0 || j < 0 || i >= S.px || j >= S.pz ? 1 : S.feld[j * S.px + i] / 255;
+  return i < 0 || j < 0 || i >= S.px || j >= S.pz ? 1 : misch(1, S.feld[j * S.px + i] / 255, U.uSchatten.value);
 };
 
 </script>
@@ -995,7 +1104,7 @@ const WALD = { alle: [], kacheln: new Map(), NAH: FEIN.baum };
 
 WALD.pflanzen = frei => {
   /* Bäume am schattigen Hang bekommen weniger Licht */
-  const hell = (x, z) => { const y = G.gross(x, z), a = (G.gross(x + 25, z) - G.gross(x - 25, z)) / 50, b = (G.gross(x, z + 25) - G.gross(x, z - 25)) / 50, l = (-a * SONNE.x + SONNE.y - b * SONNE.z) / Math.hypot(a, 1, b); return misch(.36, 1, Math.min(LAND.bergLicht(x, y, z), stufe(.0, .5, l))); };
+  const hell = (x, z) => { const y = G.gross(x, z), a = (G.gross(x + 25, z) - G.gross(x - 25, z)) / 50, b = (G.gross(x, z + 25) - G.gross(x, z - 25)) / 50, l = (-a * SONNE.x + SONNE.y - b * SONNE.z) / Math.hypot(a, 1, b); return misch(misch(1, .36, U.uSchatten.value), 1, Math.min(LAND.bergLicht(x, y, z), stufe(.0, .5, l))); };
   const r = zufall(4711), dicht = z => stufe(20, 170, z) * (1 - .8 * stufe(1780, 2080, z)) * (1 - stufe(2230, 2360, z));
   const setze = (x, z, s) => { WALD.alle.push({ x, z, y: G.sichtHoehe(x, z) - 0.15, s, b: 0.85 + r() * 0.35, v: (r() * 4) | 0, t: (0.82 + r() * 0.3) * (z > 2600 || Math.abs(x) > 420 ? hell(x, z) : 1) }); };
   for (let z = 30; z < 2440; z += 4.7) for (let q = -150; q < 150; q += 4.7) {
@@ -1122,7 +1231,7 @@ vec3 baumFarbe(vec3 alb, vec3 N, vec3 V, float ao, float ton){
   float so = max(nl * .82 + .18, 0.);
   float weiss = smoothstep(.25, .6, alb.g);
   vec3 c = alb * (SONNE * so * .56 * mix(.45, 1., ao) + BLAU * (.62 + .38 * N.y) * .62 * ao + vec3(.05, .055, .07));
-  c += SONNE * pow(max(dot(-V, uSonne), 0.), 6.) * .10 * ao * (1. - weiss) * vec3(.6, .8, .4);
+  c += SONNE * pow(max(dot(-V, uSonne), 0.), 6.) * .10 * ao * (1. - weiss) * vec3(.6, .8, .4) * uSchatten;
   return c * ton;
 }`;
 const BAUM_VS = `
@@ -1166,7 +1275,7 @@ void main(){
   gl_Position = d < uNah - 10. ? vec4(2., 2., 2., 1.) : projectionMatrix * viewMatrix * vec4(vP, 1.);
 }`;
 const BILD_FS = KOPF + `
-uniform sampler2D tBild; uniform float uNah; varying vec2 vU; varying vec3 vP; varying float vT, vD, vH;
+uniform sampler2D tBild; uniform vec3 uBaumT; uniform float uNah; varying vec2 vU; varying vec3 vP; varying float vT, vD, vH;
 void main(){
   if (vH > .955 || vH < .022) discard;
   vec4 t = texture2D(tBild, vU);
@@ -1174,7 +1283,7 @@ void main(){
   float h = raster();
   if (smoothstep(uNah - 9., uNah, vD) <= h) discard;
   vec3 c = t.rgb / max(t.a, .4); c = c * c * 3. * vT * mix(vec3(.72, .96, 1.40), vec3(1.), smoothstep(.45, .8, vT));
-  gl_FragColor = vec4(bild(dunst(c, vP)), 1.);
+  gl_FragColor = vec4(bild(dunst(c * uBaumT, vP)), 1.);
 }`;
 
 WALD.bauen = (szene, renderer) => {
@@ -1189,7 +1298,11 @@ WALD.bauen = (szene, renderer) => {
     const m = new THREE.Mesh(g, mat); m.frustumCulled = false; m.renderOrder = 1; szene.add(m);
     WALD.nahe.push({ g, aI, aJ });
   }
-  /* Bilder aus acht Richtungen rechnen */
+  WALD.mat = mat; WALD.backen(renderer);
+};
+/* Bilder der Bäume aus acht Richtungen, mit dem Licht des gewählten Wetters */
+WALD.backen = renderer => {
+  const mat = WALD.mat; if (WALD.rt) WALD.rt.dispose();
   const Z = 256, rt = new THREE.WebGLRenderTarget(Z * 8, Z * 2 * 4, { generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter });
   const s2 = new THREE.Scene(), kam = new THREE.OrthographicCamera(-3.8, 3.8, 15.8, -1.4, 1, 100), alt = renderer.autoClear;
   U.uBacken.value = 1;
@@ -1205,7 +1318,7 @@ WALD.bauen = (szene, renderer) => {
     s2.remove(m); n.g.instanceCount = 0;
   }
   U.uBacken.value = 0; renderer.setRenderTarget(null); renderer.autoClear = alt;
-  WALD.uBild = { value: rt.texture };
+  WALD.rt = rt; WALD.uBild = { value: rt.texture };
 };
 /* Ferne Bäume: hängen von der Piste ab */
 WALD.stellen = szene => {
@@ -1350,9 +1463,9 @@ void main(){
   if (f == 2) { gl = .55; sch = 60.; } if (f == 3) { gl = 1.; sch = 160.; } if (f == 6 || f == 7) { gl = .40; sch = 40.; } if (f == 8) { gl = .8; sch = 50.; }
   float nl = dot(N, uSonne), fr = pow(1. - max(dot(N, V), 0.), 4.);
   vec3 H = normalize(V + uSonne), R = reflect(-V, N);
-  vec3 c = alb * (SONNE * max(nl, 0.) * uLicht * .62 + BLAU * (.5 + .5 * N.y) * .75 + vec3(.60, .66, .78) * (.5 - .5 * N.y) * .75 * (.45 + .55 * uLicht));
+  vec3 c = alb * (SONNE * max(nl, 0.) * uLicht * .62 + BLAU * (.5 + .5 * N.y) * .75 + vec3(.60, .66, .78) * uRef * (.5 - .5 * N.y) * .75 * (.45 + .55 * uLicht));
   c += SONNE * pow(max(dot(N, H), 0.), sch) * gl * uLicht * step(0., nl) * .8;
-  vec3 um = R.y > 0. ? himmel(R) : vec3(.62, .68, .80);
+  vec3 um = R.y > 0. ? himmel(R) : vec3(.62, .68, .80) * uRef;
   c += um * (.03 + .55 * fr) * (stoff > .5 ? .25 : 1.) * (f == 3 ? 1.6 : gl + .15);
   gl_FragColor = vec4(bild(dunst(c, vP)), uA);
 }`;
@@ -1459,8 +1572,8 @@ class Figur {
 'use strict';
 /* Fahrt: fester Zeitschritt, Kräfte in m/s² */
 const ERD = 9.81, SCHRITT = 1 / 120;
-/* Schnee: halt (Kante), brems, gleit (Reibung), bogen (Tempo, das ein Bogen kostet), staub (was die Kante aufwirbelt) */
-const SCHNEE = { halt: 1, brems: 1, gleit: .034, bogen: .25, staub: 1 };
+/* Schnee: halt (Kante), brems, gleit (Reibung), bogen (Tempo, das ein Bogen kostet), staub (was die Kante aufwirbelt), fein (Anteil Pulver daran), pulver (Fahne auch geradeaus), spur (Tiefe der Skispur), laut und hell (Klang unter den Ski). 15_wetter.js ändert die Werte je Wetter. */
+const SCHNEE = { halt: 1, brems: 1, gleit: .034, bogen: .25, staub: 1, fein: .17, pulver: 0, spur: 1, laut: 1, hell: 1 };
 /* Fahrweise. griff: Halt der Kante, zug: wie eng der Ski dreht, bogen und quer: was Bögen und Rutschen an Tempo kosten, kante: verkanten möglich,
    stoss, schief, tx, ty: was eine Landung verzeiht, netz: ab wann das Netz umwirft, tor: Breite der Tore. fach trennt die Bestenlisten. */
 const WEISEN = {
@@ -1952,7 +2065,7 @@ const BAU_LICHT = `
 vec3 bauFarbe(vec3 alb, vec3 N, vec3 V, vec3 p, float licht){
   vec4 r = texture2D(tRausch, vec2(p.x + p.z, p.y) * .37); alb *= .86 + .28 * r.r;
   float nl = max(dot(N, uSonne), 0.);
-  vec3 c = alb * (SONNE * nl * licht * .60 + BLAU * (.55 + .45 * N.y) * .80 + vec3(.60, .68, .84) * (.5 - .5 * N.y) * .62 + .05);
+  vec3 c = alb * (SONNE * nl * licht * .60 + BLAU * (.55 + .45 * N.y) * .80 + (vec3(.60, .68, .84) * (.5 - .5 * N.y) * .62 + .05) * uRef);
   vec3 R = reflect(-V, N); c += himmel(R) * pow(1. - max(dot(N, V), 0.), 4.) * .10;
   return c;
 }`;
@@ -1960,13 +2073,16 @@ vec3 bauFarbe(vec3 alb, vec3 N, vec3 V, vec3 p, float licht){
 const BAU_VS = `attribute vec3 aC; attribute float aE; varying vec3 vP, vN, vC; void main(){ vP = position; vN = normal; vC = aC;
   if (aE > .5) { vec3 s = cameraPosition - position; float d = length(s); vP += s / d * aE * min(.9, d * .0007); vC = mix(vC, vec3(.30, .26, .22), .75 * smoothstep(350., 1100., d)); } gl_Position = projectionMatrix * viewMatrix * vec4(vP, 1.); }`;
 const BAU_FS = KOPF + BAU_LICHT + `varying vec3 vP, vN, vC; void main(){ vec3 N = normalize(vN), V = normalize(cameraPosition - vP); if (!gl_FrontFacing) N = -N; gl_FragColor = vec4(bild(dunst(bauFarbe(vC, N, V, vP, 1.), vP)), 1.); }`;
+/* Häuser: Hinter vielen Scheiben brennt Licht, sobald es dämmert (aE 2 sind die Scheiben) */
+const HAUS_VS = BAU_VS.replace('varying vec3 vP, vN, vC;', 'varying vec3 vP, vN, vC; varying float vF;').replace('vC = aC;', 'vC = aC; vF = step(1.5, aE) * step(aE, 2.5);');
+const HAUS_FS = BAU_FS.replace('varying vec3 vP, vN, vC;', 'varying vec3 vP, vN, vC; varying float vF; uniform float uFenster;').replace('gl_FragColor = vec4(bild(dunst(bauFarbe(vC, N, V, vP, 1.), vP)), 1.);', 'vec3 c = bauFarbe(vC, N, V, vP, 1.); if (vF > .5 && uFenster > 0.) { vec3 z = floor(vP / vec3(2.7, 2.6, 2.7)); float r = fract(sin(dot(z, vec3(12.7, 71.9, 37.3))) * 9173.7); c = mix(c, vec3(2.3, 1.15, .38) * (.55 + .7 * fract(r * 7.)), step(.42, r) * min(1., uFenster * 1.2)); } gl_FragColor = vec4(bild(dunst(c, vP)), 1.);');
 const SESSEL_VS = `attribute vec3 aC; attribute vec4 aI; varying vec3 vP, vN, vC; void main(){ float c = cos(aI.w), s = sin(aI.w); mat3 m = mat3(c, 0., -s, 0., 1., 0., s, 0., c); vP = m * position + aI.xyz; vN = m * normal; vC = aC; gl_Position = projectionMatrix * viewMatrix * vec4(vP, 1.); }`;
 const NETZ_VS = `uniform vec4 uB; uniform vec2 uR; varying vec3 vP; varying vec2 vU; void main(){ vP = position; vU = uv; vec2 q = position.xz - uB.xy; float h = uv.y / 1.7; vP.xz += uR * uB.z * exp(-dot(q, q) / 2.4) * (mix(.45, .8, h) + .5 * sin(3.14 * h)); gl_Position = projectionMatrix * viewMatrix * vec4(vP, 1.); }`;
 const NETZ_FS = KOPF + `varying vec3 vP; varying vec2 vU; void main(){
   vec2 q = vec2(vU.x + vU.y, vU.x - vU.y) / .16, f = abs(fract(q) - .5), w = fwidth(q);
   float a = max(smoothstep(.40 - w.x, .46, f.x), smoothstep(.40 - w.y, .46, f.y)); a = mix(a, .34, smoothstep(.25, .9, max(w.x, w.y)));
   float s = step(1.65, vU.y) + step(vU.y, .05); a = max(a, s) * smoothstep(.45, 1.5, length(vP - cameraPosition));
-  gl_FragColor = vec4(bild(dunst(vec3(.72, .13, .05) * 1.25, vP)), a * .92); }`;
+  gl_FragColor = vec4(bild(dunst(vec3(.72, .13, .05) * 1.25 * uRef, vP)), a * .92); }`;
 
 const ORT = { schatten: [], sperren: [] };
 ORT.frei = (x, z) => { for (const s of ORT.sperren) if (Math.hypot(x - s[0], z - s[1]) < s[2]) return false; return true; };
@@ -2096,13 +2212,13 @@ for (const S of G.SCHANZEN) { const q = m(S.z) + S.d;
   for (const s of [ORT.berg, ORT.tal]) ZAUN.kiste(G.LIFTX, s.z, 8.4, 16.8, 0); ZAUN.kiste(ORT.berg.x - 12, ORT.berg.z - 3, 6.6, 7.2, 0); ZAUN.kiste(ORT.tal.x - 12, ORT.tal.z + 4, 6.6, 7.2, 0);
   ZAUN.bauen(szene);
 
-  const mat = werkstoff(BAU_VS, BAU_FS, {}, { side: THREE.DoubleSide }), netz = new THREE.Mesh(b.geo(), mat); netz.frustumCulled = false; szene.add(netz);
+  const mat = werkstoff(HAUS_VS, HAUS_FS, {}, { side: THREE.DoubleSide }), netz = new THREE.Mesh(b.geo(), mat); netz.frustumCulled = false; szene.add(netz);
 
   /* Zieltafel */
   { const c = document.createElement('canvas'); c.width = 1024; c.height = 64; const q = c.getContext('2d'); q.fillStyle = '#1d3f63'; q.fillRect(0, 0, 1024, 64); q.fillStyle = '#f4f6f8'; q.font = '700 46px "Segoe UI",Arial,sans-serif'; q.textAlign = 'center'; q.textBaseline = 'middle'; for (const x of [170, 512, 854]) q.fillText('Z I E L', x, 34);
     const t = new THREE.CanvasTexture(c); t.anisotropy = 8;
     const g = new THREE.PlaneGeometry(24, 1.4), f = new THREE.Mesh(g, werkstoff(`varying vec2 vU; varying vec3 vP; void main(){ vU = uv; vec4 p = modelMatrix * vec4(position, 1.); vP = p.xyz; gl_Position = projectionMatrix * viewMatrix * p; }`,
-      KOPF + `uniform sampler2D tT; varying vec2 vU; varying vec3 vP; void main(){ vec3 c = texture2D(tT, vU).rgb; gl_FragColor = vec4(bild(dunst(c * c * .85, vP)), 1.); }`, { tT: { value: t } }));
+      KOPF + `uniform sampler2D tT; varying vec2 vU; varying vec3 vP; void main(){ vec3 c = texture2D(tT, vU).rgb; gl_FragColor = vec4(bild(dunst(c * c * .85 * uRef, vP)), 1.); }`, { tT: { value: t } }));
     f.position.set(m(G.ZIEL), ORT.zielY + .2, G.ZIEL - .27); f.rotation.y = Math.PI; szene.add(f); }
 
 };
@@ -2127,7 +2243,7 @@ ORT.felsen = szene => {
     vec3 N = normalize(vN), V = normalize(cameraPosition - vP); float s = smoothstep(.50, .66, N.y + (r.r - .5) * .55);
     N = normalize(N + (vec3(r.g, q.g, r.b) - .5) * mix(1.7, .3, s) + (vec3(k.g, k.b, q.b) - .5) * mix(.9, .1, s));
     vec3 alb = mix(vC * (.55 + .9 * q.r) * (.7 + .5 * k.r), vec3(.92, .945, .985), s); float nl = max(dot(N, uSonne), 0.);
-    vec3 c = alb * (SONNE * nl * .60 + BLAU * (.62 + .38 * N.y) * .62 + vec3(.06, .065, .08) + vec3(.75, .84, 1.) * (1. - s) * (.55 - .4 * N.y) * alb * 2.);
+    vec3 c = alb * (SONNE * nl * .60 + BLAU * (.62 + .38 * N.y) * .62 + vec3(.06, .065, .08) + vec3(.75, .84, 1.) * uRef * (1. - s) * (.55 - .4 * N.y) * alb * 2.);
     gl_FragColor = vec4(bild(dunst(c, vP)), 1.); }`)); m.frustumCulled = false; szene.add(m);
 };
 
@@ -2283,12 +2399,13 @@ class Staub {
           float n = texture2D(tRausch, q * .5 + vec2(k * 5., k * 11.)).r; a = mix(smoothstep(1., .45, r), smoothstep(1., .0, r + (n - .5) * 1.3) * .62, sch) * vS.y; c = vec3(.93, .96, 1.) * (SONNE * (mix(.24 + .5 * k * k, .22 + n * .34, sch) - q.y * .55 + .45 * g * g) * uL + BLAU * (.46 + .2 * k)); }
         else { vec2 o = vec2(vS.w * 3.7, vS.w * 9.1); float n = texture2D(tRausch, q * .30 + o).r * .62 + texture2D(tRausch, q * .85 + o.yx).r * .38;
           a = smoothstep(1., .1, r + (n - .5) * 1.5) * vS.y * smoothstep(-.02, .22, vS.z - q.y * vS.x); c = vec3(.92, .955, 1.) * (SONNE * (.27 + (n - .5) * .5 - q.y * .42 + .85 * pow(g, 5.)) * uL + BLAU * .60); }
+        c = mix(vec3(.93, .96, 1.) * (SONNE * .46 + BLAU * .64), c, smoothstep(.25, 1., uSchatten));   // ohne Sonne gleichmäßig hell
         if (a < .004) discard; gl_FragColor = vec4(bild(dunst(c, vP)), a); }`,
       { uH: this.uH, uL: this.uL }, { transparent: true, depthWrite: false }));
     m.frustumCulled = false; m.renderOrder = 9; szene.add(m);
     /* Schatten der Wolke auf dem Schnee: Weiß vor Weiß wird erst dadurch sichtbar */
-    const w = new THREE.Points(this.geo, werkstoff(`attribute vec4 aS; uniform float uH; uniform vec3 uSonne; varying vec2 vS; varying vec3 vP; void main(){ float korn = step(2., aS.w), d; vP = position - uSonne * (aS.z / max(uSonne.y, .2)); vP.y += .03; vec4 p = viewMatrix * vec4(vP, 1.); d = -p.z; gl_Position = projectionMatrix * p; gl_Position.z -= .0004 * gl_Position.w; gl_PointSize = clamp(aS.x * uH / max(d, .4) * mix(1.3, 2.6, korn), 1.5, 260.); vS = vec2(aS.y * mix(1.5, .22, korn) * smoothstep(1.2, 2.6, d), aS.w); if (vS.x <= .003) gl_Position = vec4(2., 2., 2., 1.); }`,
-      KOPF + `uniform float uL; varying vec2 vS; varying vec3 vP; void main(){ vec2 q = gl_PointCoord - .5; q.y *= 2.6; float a = smoothstep(1., .0, length(q) * 2.) * vS.x * uL; if (a < .004) discard; gl_FragColor = vec4(bild(dunst(vec3(.30, .40, .62), vP)), min(a, .5)); }`, { uH: this.uH, uL: this.uL }, { transparent: true, depthWrite: false }));
+    const w = new THREE.Points(this.geo, werkstoff(`attribute vec4 aS; uniform float uH, uSchatten; uniform vec3 uSonne; varying vec2 vS; varying vec3 vP; void main(){ float korn = step(2., aS.w), d; vP = position - uSonne * (aS.z / max(uSonne.y, .2)); vP.y += .03; vec4 p = viewMatrix * vec4(vP, 1.); d = -p.z; gl_Position = projectionMatrix * p; gl_Position.z -= .0004 * gl_Position.w; gl_PointSize = clamp(aS.x * uH / max(d, .4) * mix(1.3, 2.6, korn), 1.5, 260.); vS = vec2(aS.y * uSchatten * mix(1.5, .22, korn) * smoothstep(1.2, 2.6, d), aS.w); if (vS.x <= .003) gl_Position = vec4(2., 2., 2., 1.); }`,
+      KOPF + `uniform float uL; varying vec2 vS; varying vec3 vP; void main(){ vec2 q = gl_PointCoord - .5; q.y *= 2.6; float a = smoothstep(1., .0, length(q) * 2.) * vS.x * uL; if (a < .004) discard; gl_FragColor = vec4(bild(dunst(vec3(.30, .40, .62) * uRef, vP)), min(a, .5)); }`, { uH: this.uH, uL: this.uL }, { transparent: true, depthWrite: false }));
     w.frustumCulled = false; w.renderOrder = 7; szene.add(w);
   }
   /* n: Neigung des Schnees an dieser Stelle, damit nichts darin verschwindet */
@@ -2318,8 +2435,23 @@ function flocken(szene) {
   const N = 420, p = new Float32Array(N * 3), r = zufall(3); for (let i = 0; i < N * 3; i++) p[i] = r();
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); const uH = { value: 800 };
   const m = new THREE.Points(g, werkstoff(`uniform float uH, uZeit; varying float vA; void main(){ vec3 b = vec3(26., 14., 26.); vec3 q = position * b + vec3(uZeit * .5, -uZeit * .35, uZeit * .2); vec3 w = mod(q - cameraPosition + b * .5, b) - b * .5; vec4 v = viewMatrix * vec4(w + cameraPosition, 1.); gl_Position = projectionMatrix * v; float d = -v.z; gl_PointSize = max(1.2, .014 * uH / max(d, .5)); vA = smoothstep(.8, 2.5, d) * smoothstep(13., 7., length(w)) * (.35 + .65 * fract(position.x * 91. + uZeit * (.4 + position.y))); }`,
-    KOPF + `varying float vA; void main(){ float r = length(gl_PointCoord - .5) * 2.; gl_FragColor = vec4(1., .985, .95, smoothstep(1., .3, r) * vA * .75); }`, { uH }, { transparent: true, depthWrite: false }));
+    KOPF + `varying float vA; void main(){ float r = length(gl_PointCoord - .5) * 2.; gl_FragColor = vec4(min(vec3(1.), vec3(1., .985, .95) * uSonneF * .5), smoothstep(1., .3, r) * vA * .75 * uSchatten); }`, { uH }, { transparent: true, depthWrite: false }));
   m.frustumCulled = false; m.renderOrder = 10; szene.add(m); return uH;
+}
+
+/* Schneefall: Flocken als kleine Flächen, die sich in Richtung ihrer Bewegung zur Kamera strecken. uRel ist die Geschwindigkeit der Kamera. */
+function schneefall(szene) {
+  const N = HAND ? 1500 : 4200, a = new Float32Array(N * 4), r = zufall(17); for (let i = 0; i < N * 4; i++) a[i] = r();
+  const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-1, 0, 0, 1, 0, 0, -1, 1, 0, 1, 1, 0], 3)); g.setIndex([0, 1, 2, 1, 3, 2]); g.setAttribute('aI', new THREE.InstancedBufferAttribute(a, 4)); g.instanceCount = N;
+  const u = { uRel: { value: new THREE.Vector3() }, uFeld: { value: new THREE.Vector2(1, 1) } };
+  const m = new THREE.Mesh(g, werkstoff(`attribute vec4 aI; uniform float uZeit; uniform vec3 uRel; uniform vec2 uFeld; varying vec3 vU; varying float vR; void main(){
+    vec3 b = vec3(38., 20., 38.), w = vec3(1.1 + .5 * sin(aI.w * 40.), -1.25 - .6 * aI.w, .5), q = aI.xyz * b + w * uZeit + vec3(sin(uZeit * 1.3 + aI.w * 50.), 0., cos(uZeit * 1.1 + aI.x * 50.)) * .35;
+    vec3 p = mod(q - cameraPosition + b * .5, b) - b * .5; float d = length(p); vec4 A = projectionMatrix * viewMatrix * vec4(p + cameraPosition, 1.), B = projectionMatrix * viewMatrix * vec4(p + cameraPosition + (uRel - w) * .011, 1.);
+    vR = smoothstep(.7, 2.2, d) * smoothstep(19., 12., d); if (A.w < .3 || B.w < .3 || vR < .01) { gl_Position = vec4(2., 2., 2., 1.); return; }
+    vec2 s0 = A.xy / A.w * uFeld, s1 = B.xy / B.w * uFeld, l = s1 - s0; float n = length(l), gr = max((.011 + .012 * aI.y) * projectionMatrix[1][1] * uFeld.y / A.w, .75); vec2 t = n > .001 ? l / n : vec2(0., 1.), o = vec2(-t.y, t.x);
+    vec2 s = mix(s0 - t * gr, s1 + t * gr, position.y) + o * gr * position.x; vR *= min(1., 2.6 * gr / (gr + n * .5)); vU = vec3(position.x, position.y, (n + 2. * gr) / gr); gl_Position = vec4(s / uFeld * A.w, A.z, A.w); }`,
+    KOPF + `varying vec3 vU; varying float vR; void main(){ float y = vU.y * vU.z, k = max(0., max(1. - y, y - vU.z + 1.)), r = length(vec2(vU.x, k)); float a = smoothstep(1., .25, r) * vR * .88; if (a < .01) discard; gl_FragColor = vec4(bild(uNebelF * 1.35), a); }`, u, { transparent: true, depthWrite: false, side: THREE.DoubleSide }));
+  m.frustumCulled = false; m.renderOrder = 11; szene.add(m); return { m, u };
 }
 
 /* Fahrtwind: Schneekörner ziehen bei hohem Tempo zu kurzen Strichen aus */
@@ -2338,7 +2470,7 @@ class Flecken {
     const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-1, 0, 0, 1, 0, 0, -1, 1, 0, 1, 1, 0], 3)); g.setIndex([0, 1, 2, 1, 3, 2]);
     this.a = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4); this.b = new THREE.InstancedBufferAttribute(new Float32Array(n * 3), 3); g.setAttribute('aI', this.a); g.setAttribute('aN', this.b); g.instanceCount = n; this.n = n;
     const m = new THREE.Mesh(g, werkstoff(`attribute vec4 aI; attribute vec3 aN; varying vec2 vU; varying vec3 vP; varying float vA; uniform vec3 uSonne; void main(){ vU = position.xy; vA = aI.w; vec3 s = -uSonne; float t = 1.75 / max(.25, dot(uSonne, aN)); vec3 l = s * t + aN * 1.75; vec3 q = normalize(cross(l, aN)); vP = aI.xyz + l * position.y + q * position.x * .34 + aN * .05; gl_Position = projectionMatrix * viewMatrix * vec4(vP, 1.); gl_Position.z -= .0002 * gl_Position.w; }`,
-      KOPF + `varying vec2 vU; varying vec3 vP; varying float vA; void main(){ float b = mix(.45, .95, smoothstep(0., .5, vU.y)) * (1. - .55 * smoothstep(.78, 1., vU.y)); float a = smoothstep(b, b - .45, abs(vU.x)) * smoothstep(0., .05, vU.y) * smoothstep(1., .93, vU.y); gl_FragColor = vec4(bild(dunst(vec3(.25, .34, .56), vP)), a * .62 * vA); }`, {}, { transparent: true, depthWrite: false, side: THREE.DoubleSide }));
+      KOPF + `varying vec2 vU; varying vec3 vP; varying float vA; void main(){ float b = mix(.45, .95, smoothstep(0., .5, vU.y)) * (1. - .55 * smoothstep(.78, 1., vU.y)); float a = smoothstep(b, b - .45, abs(vU.x)) * smoothstep(0., .05, vU.y) * smoothstep(1., .93, vU.y); gl_FragColor = vec4(bild(dunst(vec3(.25, .34, .56) * uRef, vP)), a * .62 * vA * mix(.35, 1., uSchatten)); }`, {}, { transparent: true, depthWrite: false, side: THREE.DoubleSide }));
     m.frustumCulled = false; m.renderOrder = 6; szene.add(m);
   }
   setze(i, p, n, a) { this.a.setXYZW(i, p.x, p.y, p.z, a); this.b.setXYZ(i, n.x, n.y, n.z); this.a.needsUpdate = this.b.needsUpdate = true; }
@@ -2357,8 +2489,8 @@ TON.lauf = (tempo, kante, rutsch, luft, zf = 1) => {   // zf: Zeitlupe macht den
   const tief = .35 + .65 * zf;
   if (!TON.k) return; const t = TON.k.currentTime, s = (p, v) => p.setTargetAtTime(v, t, .06);
   s(TON.wind.g.gain, Math.min(.62, tempo * tempo * .00048) * (.55 + .45 * zf)); s(TON.wind.fi.frequency, Math.min(4000, 220 + tempo * 24) * tief);
-  s(TON.ski.g.gain, luft ? 0 : Math.min(.13, tempo * .006)); s(TON.ski.fi.frequency, Math.min(6000, 700 + tempo * 45));
-  s(TON.kante.g.gain, luft ? 0 : Math.min(.30, tempo * (.004 * kante + .022 * rutsch)));
+  s(TON.ski.g.gain, luft ? 0 : Math.min(.13, tempo * .006) * SCHNEE.laut); s(TON.ski.fi.frequency, Math.min(6000, (700 + tempo * 45) * SCHNEE.hell));
+  s(TON.kante.g.gain, luft ? 0 : Math.min(.30, tempo * (.004 * kante + .022 * rutsch)) * SCHNEE.laut); s(TON.kante.fi.frequency, 2600 * (.5 + .5 * SCHNEE.hell));
 };
 TON.stoss = (st, f = 160) => {
   if (!TON.k) return; const k = TON.k, s = k.createBufferSource(), fi = k.createBiquadFilter(), g = k.createGain(); s.buffer = TON.b; fi.type = 'lowpass'; fi.frequency.value = f + st * 300;
@@ -2388,7 +2520,8 @@ TORE.ART = {
   rot: { halb: 2.3, ab: 45, aus: 4.8, takt: [1, 1, .94, 1.06] },
   schwarz: { halb: 2.1, ab: 43, aus: 5.4, takt: [1, .9, .9, 1.2], steil: .32 } };
 TORE.planen = () => {
-  const L = TORE.liste = [], A = TORE.ART[G.piste]; TORE.HALB = A.halb * FAHR.tor;
+  const L = TORE.liste = [], A = Object.assign({}, TORE.ART[G.piste]); if (G.lage === 'eis') { const r = G.piste === 'rot'; A.ab *= r ? 1.2 : 1.12; A.aus *= r ? .76 : .84; }   // auf Eis weiter auseinander und weniger versetzt, das letzte Tor vor einer Schanze steht näher an ihrer Linie
+  TORE.HALB = A.halb * FAHR.tor;
   let z = 95, s = 1;
   const dazu = (z, d) => { const x = G.mitte(z) + d; L.push({ x, z, d, r: Math.atan(G.mitte1(z)), farbe: L.length % 2, k: [0, 0], w: [0, 0], ok: 0 }); };
   for (const S of G.SCHANZEN.concat([{ z: 2330, d: 0, ende: true }])) {
@@ -2398,7 +2531,8 @@ TORE.planen = () => {
     for (let i = 0; i < n; i++) {
       /* Durch ein Buckelfeld führen die Tore in der glatten Gasse, das Tor davor steht schon auf ihrer Seite */
       const F = G.BUCKEL.find(B => q > B.a - 45 && q < B.e + 4), rand = G.breite(q) - A.halb - 2.4; if (F) s = F.gasse;
-      dazu(q, F && q > F.a + 4 ? s * (G.breite(q) - 3.3) : s * Math.min(A.aus, rand) * (1 - .5 * Math.min(1, G.haengt(q)))); s = -s; q += (ziel - z) * W[i] / summe; }
+      const weit = F && q > F.a + 4 ? s * (G.breite(q) - 3.3) : s * Math.min(A.aus, rand) * (1 - .5 * Math.min(1, G.haengt(q)));
+      dazu(q, G.lage === 'eis' && i === n - 1 && !S.ende ? misch(weit, S.d, .55) : weit); s = -s; q += (ziel - z) * W[i] / summe; }
     dazu(ziel, S.d); s = S.d > 0 ? -1 : 1; z = S.z + 100;
   }
 };
@@ -2573,16 +2707,16 @@ class Geist {
 <script>
 'use strict';
 /* Ablauf: Laden, Startbild, Fahrt, Pause, Ziel */
-const SKI = { zustand: 'laden', fassung: '1.4.1' };
+const SKI = { zustand: 'laden', fassung: '1.5' };
 window.SKI = SKI;
 (() => {
   const $ = id => document.getElementById(id), frage = new URLSearchParams(location.search), AUTO = frage.has('auto');
   const zahl = (x, n = 0) => x.toFixed(n).replace('.', ','), zeitText = t => { t = Math.round(t * 10) / 10; const m = Math.floor(t / 60), s = t - m * 60; return m + ':' + (s < 10 ? '0' : '') + zahl(s, 1); };
   /* Bestwerte und Ton liegen in einem eigenen Speicherplatz. Fremde oder kaputte Einträge stören nicht. */
-  const PLATZ = 'sek1-skifahrt-v1', merk = { v: 1, best: {}, ton: 1, kennt: 0, geist: 1, weise: 'locker' };
+  const PLATZ = 'sek1-skifahrt-v1', merk = { v: 1, best: {}, ton: 1, kennt: 0, geist: 1, weise: 'locker', wetter: 'sonne' };
   try { const q = JSON.parse(localStorage.getItem(PLATZ)), z = (x, a, b) => typeof x === 'number' && x >= a && x <= b ? x : 0;
-    if (q && typeof q === 'object') { if (q.ton === 0) merk.ton = TON.an = 0; if (q.kennt === 1) merk.kennt = 1; if (q.geist === 0) merk.geist = 0; if (q.weise === 'real') merk.weise = 'real'; ZEITEN.lesen(q); for (const p in G.PISTEN) { const w = q.best && q.best[p]; if (w && z(w.zeit, 20, 3600)) merk.best[p] = { zeit: w.zeit, tore: Math.round(z(w.tore, 0, 60)), sprung: z(w.sprung, 0, 200) }; } } } catch (x) { /* kein Speicher: ohne Bestwerte */ }
-  if (WEISEN[frage.get('weise')]) merk.weise = frage.get('weise'); FAHR = WEISEN[merk.weise];
+    if (q && typeof q === 'object') { if (q.ton === 0) merk.ton = TON.an = 0; if (q.kennt === 1) merk.kennt = 1; if (q.geist === 0) merk.geist = 0; if (q.weise === 'real') merk.weise = 'real'; if (typeof q.wetter === 'string' && WETTER.ARTEN.hasOwnProperty(q.wetter)) merk.wetter = q.wetter; ZEITEN.lesen(q); for (const p in G.PISTEN) { const w = q.best && q.best[p]; if (w && z(w.zeit, 20, 3600)) merk.best[p] = { zeit: w.zeit, tore: Math.round(z(w.tore, 0, 60)), sprung: z(w.sprung, 0, 200) }; } } } catch (x) { /* kein Speicher: ohne Bestwerte */ }
+  if (WEISEN[frage.get('weise')]) merk.weise = frage.get('weise'); FAHR = WEISEN[merk.weise]; if (WETTER.ARTEN[frage.get('wetter')]) merk.wetter = frage.get('wetter'); WETTER.art = merk.wetter; G.lage = WETTER.jetzt().lage; G.waehle(G.piste);
   const merke = () => { ZEITEN.schreiben(merk); try { localStorage.setItem(PLATZ, JSON.stringify(merk)); } catch (x) { /* kein Speicher */ } };
   /* Rückweg zur Schule: nur wenn die Rahmenseite ihn anbietet */
   let heim = null; try { heim = parent !== self && parent.SEK1_HEIM; } catch (x) { /* fremder Rahmen */ }
@@ -2596,7 +2730,7 @@ window.SKI = SKI;
   $('bild').addEventListener('webglcontextlost', e => { e.preventDefault(); SKI.zustand = 'aus'; $('verloren').hidden = false; });
   const szene = new THREE.Scene(), maske = new THREE.Scene(), nah = new THREE.Scene(), kam = new THREE.PerspectiveCamera(62, 1, .4, 60000);
   const maskeRT = new THREE.WebGLRenderTarget(512, 512, { depthBuffer: true }), maskeKam = new THREE.OrthographicCamera(-MASKE_HALB, MASKE_HALB, MASKE_HALB, -MASKE_HALB, 1, 60);
-  let geist, diffT = 0, guete = 1, uH, uV, staub, spur, fig, mit = [], flecken, breit = 1, hoch = 1, puffer = null;
+  let flug, geist, diffT = 0, guete = 1, uH, uV, staub, spur, fig, mit = [], flecken, breit = 1, hoch = 1, puffer = null;
   const f = new Fahrer(), lotse = new Lotse(), e = { lenk: 0, hocke: false, brems: false, sprung: false }, taste = {};
   Object.assign(SKI, { renderer, szene, kam, f, lotse, taste, bilder: [], WALD, G });
 
@@ -2618,21 +2752,20 @@ window.SKI = SKI;
     const t0 = performance.now();
     groesse(); await fort(.04, 'Gelände wird vermessen');
     U.tRausch.value = rauschBild();
-    WALD.bauen(szene, renderer); szene.add(LAND.himmel());
+    WETTER.setze(WETTER.art); WALD.bauen(szene, renderer); szene.add(LAND.himmel());
     await pisteBauen();
     fig = new Figur(0, szene, maske, nah); for (let i = 0; i < 5; i++) mit.push(new Mitfahrer(i, szene));
-    geist = new Geist(szene); spur = [new Spur(szene), new Spur(szene)]; staub = new Staub(szene); uH = flocken(szene); uV = striche(szene); flecken = new Flecken(szene, 5);
+    geist = new Geist(szene); spur = [new Spur(szene), new Spur(szene)]; staub = new Staub(szene); uH = flocken(szene); flug = schneefall(szene); uV = striche(szene); flecken = new Flecken(szene, 5);
     SKI.fig = fig; SKI.mit = mit; U.tMaske.value = maskeRT.texture;
-    const l = Math.hypot(SONNE.x, SONNE.z); U.uMaskeX.value.set(SONNE.z / l, 0, -SONNE.x / l); U.uMaskeY.value.crossVectors(SONNE, U.uMaskeX.value).normalize();
     await bereit(t0); if (AUTO) losfahren();
   }
   /* Alles, was von der gewählten Piste abhängt. Beim Wechsel wird das Alte vorher freigegeben. */
   let teile = [];
   async function pisteBauen() {
-    for (const o of teile) { szene.remove(o); if (o.geometry) o.geometry.dispose(); }
+    for (const o of teile) { szene.remove(o); if (o.geometry) o.geometry.dispose(); const b = o.material && o.material.uniforms && o.material.uniforms.tT && o.material.uniforms.tT.value; if (b) b.dispose(); }
     if (teile.length) for (const t of [U.tSchatten.value, U.tKarte.value]) if (t) t.dispose();
     WALD.alle = []; WALD.kacheln.clear(); WALD.stand = null; ORT.schatten.length = ORT.sperren.length = LAND.stuecke.length = 0; RASTER.h = null;
-    ZAUN.leer(); const da = new Set(szene.children);
+    WETTER.setze(WETTER.art); ZAUN.leer(); const da = new Set(szene.children);
     for (let i = 0; i < G.netz.ZEI; i += 200) { G.netzZeilen(i, Math.min(i + 200, G.netz.ZEI)); await fort(.04 + .28 * i / G.netz.ZEI, 'Gelände wird vermessen'); }
     LAND.waldKarte(); ORT.planen(); WALD.pflanzen(ORT.frei); await fort(.36, 'Wald wächst');
     ORT.bauen(szene); TORE.bauen(szene); LIFT.bauen(szene); ORT.felsen(szene); await fort(.44, 'Schatten fallen');
@@ -2661,17 +2794,16 @@ window.SKI = SKI;
 
   function liste(id, jetzt) { $(id).innerHTML = (ZEITEN.top[ZEITEN.fach()] || []).map((e, i) => `<li${i === jetzt ? ' class="jetzt"' : ''}><b>${zeitText(e.zeit)}</b><small>${e.tore} ${e.tore === 1 ? 'Tor' : 'Tore'}</small></li>`).join(''); }
   const geistText = () => { $('geist').hidden = !ZEITEN.lauf[ZEITEN.fach()]; $('geist').textContent = 'Bester Lauf fährt mit: ' + (merk.geist ? 'an' : 'aus'); $('geist').setAttribute('aria-pressed', !!merk.geist); };
-  const WTEXT = { locker: 'Mehr Halt, breitere Tore, keine müden Beine', real: 'Weniger Halt, engere Tore, müde Beine' };
   function wahlZeigen() {
-    for (const b of $('weise').children) b.setAttribute('aria-pressed', b.dataset.w === merk.weise); $('wText').textContent = WTEXT[merk.weise]; $('wHocke').textContent = 'Hocke, schneller' + (FAHR.ausdauer ? ', kostet Kraft' : '');
+    for (const b of $('weise').children) b.setAttribute('aria-pressed', b.dataset.w === merk.weise); for (const b of $('wetter').children) b.setAttribute('aria-pressed', b.dataset.a === WETTER.art); $('sText').textContent = WETTER.jetzt().satz; $('wHocke').textContent = 'Hocke, schneller' + (FAHR.ausdauer ? ', kostet Kraft' : '');
     const P = G.PISTEN[G.piste]; for (const b of $('wahl').children) b.setAttribute('aria-pressed', b.dataset.p === G.piste);
-    $('unter').textContent = P.name + ', ' + P.art + ': ' + zahl(Math.round(G.profil(G.START) / 10) * 10) + ' Höhenmeter hinunter ins Tal';
-    const l = ZEITEN.top[ZEITEN.fach()] || [], echt = FAHR.fach ? (ZEITEN.top[G.piste] || []).length > 0 : !!merk.best[G.piste]; $('best').hidden = !l.length && !echt; $('best').classList.toggle('voll', l.length > 0); $('bText').textContent = l.length ? 'Deine besten Zeiten' : FAHR.fach ? 'Deine bisherigen Zeiten stehen unter „Realistisch“.' : 'Neue Kurven und Tore, die Bestenliste beginnt neu.'; liste('bListe', -1);
+    $('unter').textContent = P.name + ', ' + P.art + ': ' + zahl(Math.round(G.profil(G.START) / 10) * 10) + ' Höhenmeter';
+    const l = ZEITEN.top[ZEITEN.fach()] || [], echt = FAHR.fach ? (ZEITEN.top[ZEITEN.fach().replace(FAHR.fach, '')] || []).length > 0 : !G.lage && !!merk.best[G.piste]; $('best').hidden = !l.length && !echt; $('best').classList.toggle('voll', l.length > 0); $('bText').textContent = l.length ? 'Deine besten Zeiten' : FAHR.fach ? 'Deine bisherigen Zeiten stehen unter „Realistisch“.' : 'Neue Kurven und Tore, die Bestenliste beginnt neu.'; liste('bListe', -1);
   }
-  async function pisteWechseln(art) {
-    if (SKI.zustand !== 'start' || art === G.piste) return;
+  async function pisteWechseln(art, wetter = WETTER.art) {
+    if (SKI.zustand !== 'start' || (art === G.piste && wetter === WETTER.art)) return;
     SKI.zustand = 'laden'; const t0 = performance.now(); $('start').hidden = true; document.body.classList.remove('fertig'); await fort(.02, 'Gelände wird vermessen');
-    G.waehle(art); tipp = 0; await pisteBauen(); await bereit(t0);
+    if (wetter !== WETTER.art) { merk.wetter = WETTER.art = wetter; merke(); G.lage = WETTER.jetzt().lage; } G.waehle(art); tipp = 0; await pisteBauen(); await bereit(t0);
   }
   /* Andere Fahrweise: nur die Tore werden breiter oder enger, dazu ihre Schatten */
   async function weiseWechseln(w) {
@@ -2683,6 +2815,7 @@ window.SKI = SKI;
   SKI.wechseln = pisteWechseln;
   const pisteFehler = er => { console.error(er); $('ladetext').textContent = 'Das Laden ist fehlgeschlagen. Bitte die Seite neu öffnen.'; };
   for (const b of $('weise').children) b.onclick = () => weiseWechseln(b.dataset.w).catch(pisteFehler);
+  for (const b of $('wetter').children) b.onclick = () => pisteWechseln(G.piste, b.dataset.a).catch(pisteFehler);
   for (const b of $('wahl').children) b.onclick = () => pisteWechseln(b.dataset.p).catch(pisteFehler);
 
   /* ---------- Eingabe ---------- */
@@ -2785,7 +2918,7 @@ window.SKI = SKI;
   /* ---------- Zustände ---------- */
   let zeit = 0, spitze = 0, weitester = 0, tricks = 0, tipp = 0, vor = 0, sicht = 0, blende = 0, warten = 0, hinweisT = 0, takt = [], kraft = 0, zf = 1, kenntT = 0, tippT = 0, tippS = -1;
   const zeigen = z => { SKI.zustand = z; $('hilfe').hidden = true; hilfeVon = null; $('start').hidden = z !== 'start'; $('pause').hidden = z !== 'pause'; $('ziel').hidden = z !== 'ziel'; $('anzeige').hidden = !(z === 'fahrt' || z === 'pause'); document.body.classList.toggle('faehrt', z === 'fahrt'); document.body.dataset.fertig = z === 'fahrt' || z === 'pause' ? '' : '1'; if (z === 'start') wahlZeigen(); };
-  function neuStart() { ZEITEN.neu(); diffT = 0; $('aDiff').className = ''; f.neu(); TORE.neu(); ZAUN.neu(); kraft = tippT = 0; tippS = -1; zf = 1; zeit = spitze = weitester = tricks = 0; warten = 0; vor = 0; blende = 0; spur.forEach(s => s.leer()); mit.forEach((m, i) => m.setze(150 + i * 105)); kamNeu(); loslassen(); }
+  function neuStart() { ZEITEN.neu(); WETTER.neu(); diffT = 0; $('aDiff').className = ''; f.neu(); TORE.neu(); ZAUN.neu(); kraft = tippT = 0; tippS = -1; zf = 1; zeit = spitze = weitester = tricks = 0; warten = 0; vor = 0; blende = 0; spur.forEach(s => s.leer()); mit.forEach((m, i) => m.setze(150 + i * 105)); kamNeu(); loslassen(); }
   function losfahren() { neuStart(); f.neu(G.START, 5); TON.start(); zeigen('fahrt'); hinweis(HAND ? 'Links oder rechts halten und Bögen fahren' : 'Maus zur Mitte, dann nach links und rechts lenken', 5); if (document.activeElement) document.activeElement.blur(); }
   function pause() { geistText(); zeigen('pause'); loslassen(); TON.lauf(0, 0, 0, true); fokus('weiter'); }
   function weiter() { TON.start(); zeigen('fahrt'); }
@@ -2795,7 +2928,7 @@ window.SKI = SKI;
     loslassen();
     zeigen('ziel'); TON.lauf(0, 0, 0, true);
     const strafe = TORE.strafe(), zeit = SKI.stand().zeit + strafe; $('zZeit').textContent = zeitText(zeit); $('zSpitze').textContent = zahl(tacho(spitze)) + ' km/h'; $('zSprung').textContent = weitester > 2 ? zahl(weitester, 1) + ' m' : 'keiner'; $('zTricks').textContent = tricks; $('zTore').textContent = TORE.sauber + ' von ' + TORE.liste.length + (strafe ? ', +' + zahl(strafe) + ' s' : '');
-    const { platz, alt } = ZEITEN.eintragen(zeit, TORE.sauber); $('zBest').textContent = !alt ? 'Deine erste Zeit auf dieser Piste' : !platz ? 'Neue Bestzeit, ' + zahl(alt - zeit, 1) + ' s schneller' : platz < 5 ? 'Platz ' + (platz + 1) + ', ' + zahl(zeit - alt, 1) + ' s hinter deiner Bestzeit' : zahl(zeit - alt, 1) + ' s hinter deiner Bestzeit'; liste('zListe', platz);
+    const { platz, alt } = ZEITEN.eintragen(zeit, TORE.sauber); $('zBest').textContent = !alt ? 'Deine erste Zeit auf dieser Piste' + (G.lage ? ' bei ' + WETTER.jetzt().name : '') : !platz ? 'Neue Bestzeit, ' + zahl(alt - zeit, 1) + ' s schneller' : platz < 5 ? 'Platz ' + (platz + 1) + ', ' + zahl(zeit - alt, 1) + ' s hinter deiner Bestzeit' : zahl(zeit - alt, 1) + ' s hinter deiner Bestzeit'; liste('zListe', platz);
     merke(); fokus('nochmal');
   }
   const trickName = (y, x) => [x ? (Math.abs(x) > 1 ? 'Doppelter ' : '') + (x > 0 ? 'Salto vorwärts' : 'Salto rückwärts') : '', y ? Math.abs(y) * 360 + ' Grad' : ''].filter(Boolean).join(' mit ');
@@ -2834,7 +2967,7 @@ window.SKI = SKI;
   function kantenschnee(k, v, n, dx, dz, sx, sz, menge, vor, dt, tempo) {
     puls += dt * Math.min(menge * 7500, 4600) * SCHNEE.staub * (HAND ? .55 : 1); const auf = Math.min(4.6, 1.2 + 6.5 * menge), weg = tempo * (.07 + .26 * menge);
     while (puls > 1) { puls -= 1; const lang = rz() * 1.35, t = Math.random() * dt, r = Math.random(), x = k.x + dx * lang - v.x * t, z = k.z + dz * lang - v.z * t, y = G.sichtHoehe(x, z);
-      if (Math.random() < .17) { const m = vor * (.35 + .35 * r); staub.neu(1, x + sx * .15, y + .06 + .15 * r, z + sz * .15, v.x * m + sx * weg * r + rz() * .7, v.y * m + .15 + auf * (.25 + .55 * r), v.z * m + sz * weg * r + rz() * .7, .18 + .26 * Math.random(), .12 + .16 * menge, .7 + Math.random() * 1.1, n); }
+      if (Math.random() < SCHNEE.fein) { const m = vor * (.35 + .35 * r); staub.neu(1, x + sx * .15, y + .06 + .15 * r, z + sz * .15, v.x * m + sx * weg * r + rz() * .7, v.y * m + .15 + auf * (.25 + .55 * r), v.z * m + sz * weg * r + rz() * .7, .18 + .26 * Math.random(), .12 + .16 * menge, .7 + Math.random() * 1.1, n); }
       else { const m = vor * (.72 + .22 * r), w = weg * (.35 + 1.1 * r * r); staub.neu(0, x, y + .02, z, v.x * m + sx * w + rz() * .5, v.y * m + .2 + auf * (.2 + .8 * Math.random()) * (.5 + .5 * r), v.z * m + sz * w + rz() * .5, Math.random() < .5 ? .09 + .15 * Math.random() : .012 + Math.random() * Math.random() * .034, .95, .4 + Math.random() * .5, n); } }
   }
 
@@ -2882,6 +3015,7 @@ window.SKI = SKI;
   function zeichnen(dt, u) {
     const fahrt = SKI.zustand === 'fahrt' || SKI.zustand === 'warm';
     U.uZeit.value += SKI.zustand === 'pause' ? 0 : dt;
+    WETTER.schritt(dt, f.p.z, f.p.y);
     pos.lerpVectors(f.pa, f.p, u); const ri = f.richtA + winkel(f.richtung - f.richtA) * u, boden = G.hoehe(pos.x, pos.z);
     const frei = pos.y - boden; if (!f.luft || frei < .02) pos.y = Math.max(pos.y, 0 * boden + G.sichtHoehe(pos.x, pos.z)); if (!f.luft) pos.y = G.sichtHoehe(pos.x, pos.z);
     if (!f.luft) nv.lerp(f.n, 1 - Math.exp(-16 * dt)).normalize(); if (f.luft) nv.lerp(f.rest < .45 && f.luftZeit > .1 ? f.nl : t1.set(0, 1, 0), 1 - Math.exp(-(f.rest < .45 ? 7 : 1.2) * dt)).normalize();   // vor dem Aufsetzen die Ski an den Hang legen
@@ -2898,12 +3032,12 @@ window.SKI = SKI;
       LIFT.bewegen(U.uZeit.value); TORE.bewegen(dt, mit); ZAUN.bewegen(dt);
       /* Spuren und Schneestaub an den Kanten */
       if (fahrt) for (const s of [0, 1]) {
-        const k = fig.kante[s], an = !f.luft && !f.sturz && frei < .1, ru = klemm(f.rutsch * 2.2 + f.brems * .9, 0, 1), br = misch(.055 + .035 * Math.abs(f.lenk), .42, ru) * (1 + f.neben * .8);
-        spur[s].weiter(k.x, k.z, br, an ? misch(.55, .8, Math.max(ru, f.neben, Math.abs(f.lenk) * .6)) : 0, ru);
+        const k = fig.kante[s], an = !f.luft && !f.sturz && frei < .1, ru = klemm(f.rutsch * 2.2 + f.brems * .9, 0, 1), br = misch(.055 + .035 * Math.abs(f.lenk), .42, ru) * (1 + f.neben * .8) * (.6 + .4 * SCHNEE.spur);
+        spur[s].weiter(k.x, k.z, br, an ? misch(.55, .8, Math.max(ru, f.neben, Math.abs(f.lenk) * .6)) * Math.min(1.15, SCHNEE.spur) : 0, ru);
         if (!an || f.tempo < 2.5) continue;
         /* Schnee fliegt nur, wo eine Kante belastet ist: im Bogen vor allem vom Außenski, beim Querstellen und Bremsen von beiden, geradeaus fast nichts */
         const aus = -Math.sign(f.brems > .3 ? f.seite : f.lage || 1), aussen = (aus < 0) === (s === 1), lx = Math.cos(ri), lz = -Math.sin(ri), schnell = stufe(3, 24, f.tempo), bogen = stufe(.16, .95, Math.abs(f.lage)) * klemm(f.last / 14, .5, 1.6) * (aussen ? 1 : .22);
-        const menge = klemm(schnell * (.006 + .42 * bogen + .9 * stufe(.05, .5, f.rutsch) * (aussen ? 1 : .5) + .75 * f.brems * (aussen ? 1 : .7) + .35 * f.neben), 0, 1.15), voraus = f.brems * .16 / Math.max(f.tempo, 1);
+        const menge = klemm(schnell * (.006 + SCHNEE.pulver + .42 * bogen + .9 * stufe(.05, .5, f.rutsch) * (aussen ? 1 : .5) + .75 * f.brems * (aussen ? 1 : .7) + .35 * f.neben), 0, 1.15), voraus = f.brems * .16 / Math.max(f.tempo, 1);
         kantenschnee(k, f.v, f.n, fv.x, fv.z, lx * aus * (1 - .5 * f.brems) + f.v.x * voraus * 5, lz * aus * (1 - .5 * f.brems) + f.v.z * voraus * 5, menge, 1, dt, f.tempo);
       }
       if (fahrt) for (const m of mit) if (!m.puppe && m.f.netz.visible && Math.abs(m.p.z - f.p.z) < 60) { const v = m.v, q = Math.hypot(v.x, v.z) || 1, w = -Math.sign(m.lage || 1); m.f.kante && kantenschnee(m.f.kante[w < 0 ? 1 : 0], v, m.n, v.x / q, v.z / q, v.z / q * w, -v.x / q * w, .22 * stufe(5, 20, q) * stufe(.15, .6, Math.abs(m.lage)), 1, dt, q); }
@@ -2914,6 +3048,7 @@ window.SKI = SKI;
     const ph = renderer.domElement.height / (2 * Math.tan(kam.fov * Math.PI / 360)); staub.uH.value = uH.value = ph; if (SKI.zustand === 'fahrt') uV.value.copy(f.v); else if (SKI.zustand !== 'pause') uV.value.set(0, 0, 0);
     /* Schattenbild des Fahrers aus Sicht der Sonne */
     U.uMaskeP.value.copy(fig.mitte); U.uFigur.value.copy(fig.mitte); maskeKam.position.copy(fig.mitte).addScaledVector(SONNE, 30); maskeKam.up.copy(U.uMaskeY.value); maskeKam.lookAt(fig.mitte); maskeKam.updateMatrixWorld();
+    flug.m.visible = !!WETTER.jetzt().flocken; if (flug.m.visible) { flug.u.uRel.value.copy(SKI.zustand === 'fahrt' ? f.v : t1.set(0, 0, 0)); flug.u.uFeld.value.set(renderer.domElement.width / 2, renderer.domElement.height / 2); }
     renderer.setRenderTarget(maskeRT); renderer.setClearColor(0x000000, 0); renderer.clear(); renderer.render(maske, maskeKam); renderer.setRenderTarget(null);
     /* Ich-Ansicht: Arme, Stöcke, Beine und Ski kommen in einem zweiten Durchgang mit kurzer Naheinstellung dazu, sonst schneidet die Kamera die Arme ab */
     const ich = sicht === 1 && SKI.zustand !== 'start' && !f.sturz && !(f.luft && Math.abs(f.dx) + Math.abs(f.dy) > .02);
