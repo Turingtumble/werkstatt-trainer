@@ -11157,21 +11157,16 @@ void main(){float x=abs(d.x),fl=d.y+fort;
   float t=min(1.,a*1.25);vec4 m=vec4(vec3(.93,.68,.28)*t,t);float u=min(1.,g*.8);m=vec4(vec3(1.,.93,.70)*u,u)+m*(1.-u);
   gl_FragColor=mix(n,m,hell);}`},misch));
 // Betriebsart licht: Ergebnis = 2 · Ausgabe · Boden, 0,5 lässt ihn unverändert. So bleiben Fugen, Halme und Schatten stehen
-if(o.licht){bandM.defines={STIL:o.licht};bandM.fragmentShader=`precision highp float;uniform float an,lang,bv,takt,fort,kraft,zeit;varying vec4 d;
-// n: Lichtnetz wie Sonne, die von Wasser auf Stein zurückfällt
-void main(){float x=d.x,r=clamp(1.-x*x,0.,1.),ein=smoothstep(bv,bv+2.4,d.z)*(1.-smoothstep(lang*.6,lang,d.z))*an*d.w;
-  float mitte=r*r*(3.-2.*r);                                             // zum Rand hin immer durchsichtiger, keine Kante
-  float w=fract((d.y+fort)/takt),welle=smoothstep(0.,.22,w)*pow(1.-w,1.6)*1.55;  // heller Schein, der zum Ziel zieht, vorn weich, hinten lang auslaufend
-  vec2 p=vec2(x*1.9,(d.y+fort*.22)*1.15);float a=zeit*.6;        // zwei Scharen aus drei Wellen, hell, wo die Summe durch null geht
+if(o.licht){bandM.fragmentShader=`precision highp float;uniform float an,lang,bv,takt,fort,kraft,zeit;varying vec4 d;
+void main(){float x=d.x,r=clamp(1.-x*x,0.,1.),ein=smoothstep(bv,bv+3.,d.z)*(1.-smoothstep(lang*.6,lang,d.z))*an*min(d.w,1.),schein=max(d.w-1.,0.);
+  float w=fract((d.y+fort)/takt),welle=smoothstep(0.,.3,w)*pow(1.-w,1.4)*1.5;   // die Flecken werden nacheinander etwas heller, zum Ziel hin
+  vec2 p=vec2(x*1.7,(d.y+fort*.22)*1.05);float a=zeit*.5;                       // Lichtnetz aus zwei Wellenscharen, weich, wie Sonne, die ein Fenster oder Wasser auf den Boden spiegelt
   vec2 u=p+.42*vec2(sin(p.y*1.3+a),sin(p.x*1.6-a*.8))+.17*vec2(sin(p.y*2.9-a*1.3),sin(p.x*3.1+a*1.1));
   float s=sin(u.x*1.9+u.y*.6+a)+sin(u.y*1.5-u.x*1.2-a*.9)+sin(u.x*1.3-u.y*1.9+a*.7),q=sin(u.x*2.4-u.y*1.2-a*1.1)+sin(u.y*2.3+u.x*.9+a*.8)+sin(u.x*1.8+u.y*1.6-a*.6);
-  float n=.8/(1.+s*s*9.)+.5/(1.+q*q*7.);n=clamp(n*n*.66,0.,1.);
-#if STIL==1
-  float l=.40+.08*welle+n*(.12+.22*welle);vec3 f=mix(vec3(1.,.90,.62),vec3(1.,.98,.88),n);
-#else
-  float l=.60+.12*welle+n*(.22+.42*welle);vec3 f=mix(vec3(1.,.89,.58),vec3(1.,.98,.88),n);
-#endif
-  gl_FragColor=vec4(min(vec3(1.),f*l*kraft*mitte*ein),1.);}`;bandM.blendSrc=THREE.OneMinusDstColorFactor;bandM.blendDst=THREE.OneFactor}
+  float n=.75/(1.+s*s*5.)+.55/(1.+q*q*4.);n=clamp(n*n*.75,0.,1.);
+  float insel=smoothstep(-.65,1.15,sin(p.y*1.15+x*1.4+a*.5)+.6*sin(p.y*2.3-x*2.2-a*.4)+.3*sin(p.y*.47+a*.3));   // nur einzelne Stücke davon sind zu sehen, kein durchgehendes Band
+  float l=n*insel*(.80+.46*welle)+schein*(.10+.75*n);
+  gl_FragColor=vec4(min(vec3(1.),vec3(1.,.95,.80)*l*kraft*r*r*(3.-2.*r)*ein),1.);}`;bandM.blendSrc=THREE.OneMinusDstColorFactor;bandM.blendDst=THREE.OneFactor}
 const band=new THREE.Mesh(bandG,bandM);band.frustumCulled=false;band.visible=false;band.renderOrder=2;o.scene.add(band);
 // ---------- Schimmer am Ziel (nur mit zielschein) ----------
 let schein=null;const sU={stelle:{value:new THREE.Vector3()},stark:{value:1},zeit:U.zeit,an:U.an,hell:U.hell,stufen:U.stufen},ziele=Array.from({length:NZ},()=>({t:Math.random(),v:.13+Math.random()*.1,r:.35+Math.random()*.6,w:Math.random()*6.3,g:.03+Math.random()*.03,p:1.2+Math.random()*1.8,e:Math.random()}));
@@ -11216,6 +11211,10 @@ const blitz=t=>{const u=((zeit/t.p+t.e)%1)*t.p;return u<.12?st(u/.12):u<.6?Math.
 let vIst=null;function anfang(p,w,dt){const v=O('vorn',2.2);if(!O('wach',0)||!(blick[0]||blick[1]))return v;let z=v;
   for(let u=.8;u<v+2.5&&u<w.rest;u+=.4){const j=Math.min(w.n-1,Math.round((u+HINTEN)/DS)),x=pkt[j][0]-p[0],y=pkt[j][2]-p[2],l=Math.hypot(x,y)||1;let weg=Math.abs(y*blick[0]-x*blick[1])>(x*blick[0]+y*blick[1]+4)*.75;for(let k=.4,zu=0;k<l&&!weg;k+=.4){zu=o.frei(p[0]+x*k/l,p[2]+y*k/l,p[1])?0:zu+1;weg=zu>2}if(weg){z=cl(u-1.8,1.2,v);break}}
   return vIst=vIst===null||dt===0?z:vIst+(z-vIst)*Math.min(1,dt*(z<vIst?6:1.5))}
+let sOrt=-1,sPause=9,sSteht=0,sFalsch=0,sWar=0;   // Ort des Scheins in Metern vor der Figur (-1: aus), Zeit seit dem letzten, Zeit im Stand und in falscher Richtung
+const SCHEIN=(dt,n)=>{if(!(dt>0))return;const v=(s0-sWar)/dt;sWar=s0;sPause+=dt;sSteht=Math.abs(v)<.25?sSteht+dt:0;sFalsch=v<-.5&&v>-20||abst>2.2&&Math.abs(v)<.8&&sSteht<.3?sFalsch+dt:Math.max(0,sFalsch-dt);
+  if(sOrt<0&&(neu&&sPause>1||sSteht>1.5&&sPause>7||sFalsch>.7&&sPause>3)){sOrt=U.bv.value;sPause=sFalsch=0}if(sOrt>=0){sOrt+=dt*11;if(sOrt>lauf[n-1]+7)sOrt=-1}};
+const schein3=u=>{if(sOrt<0)return 0;const q=(u-sOrt)/(u<sOrt?4.2:1.8);return Math.exp(-q*q)};
 let zeit=0,an=0;const hoch=i=>pkt[i][1]+(o.licht?hub[i]+.05:halb[i]?.24:.06),sicht=(j,n)=>{let a=0;for(let k=-3;k<=3;k++)a+=passt[cl(j+k,0,n-1)];return a/7};
 function lege(dt,weg,p,tag){zeit=Math.max(0,zeit+dt);if(!weg||weg.length<3)W=null;else if(!W||W.P!==weg){if(o.abbild&&W&&band.visible){altRest=W.ges-s0-tempoW*dt}else{neu=true;ph=0}const lauft=tempoW;W=bereite(weg);s0=0;let b=1e9;weg.forEach((q,i)=>{const d=Math.hypot(q[0]-p[0],q[2]-p[2])+Math.abs(q[1]-p[1])*2;if(d<b){b=d;s0=W.L[i]}});sAlt=altRest===null?null:s0;tempoW=altRest===null?0:lauft;if(band.visible===false)an=0}
   const w=W&&lageStuetz(p);if(!w||w.n<7){an=wk=0;sAlt=null;band.visible=punkte.visible=false;if(schein)schein.visible=false;return}
@@ -11225,9 +11224,10 @@ function lege(dt,weg,p,tag){zeit=Math.max(0,zeit+dt);if(!weg||weg.length<3)W=nul
   if(dt>0){const v=sAlt===null?0:cl((s0-sAlt)/dt,0,8);tempoW+=(v-tempoW)*Math.min(1,dt*4);sAlt=s0}
   // Fortschritt der Wellen; mit wach laufen sie der Figur voraus, sonst kämen sie ihr beim Rennen entgegen
   U.fort.value=O('wach',0)?(U.fort.value+Math.max(0,dt)*(O('fluss',1.15)+tempoW*.85))%(U.takt.value*600):(zeit%4000)*O('fluss',1.15);
+  if(o.licht)SCHEIN(dt,n);
   // Ragt das Band in eine Wand (die geglättete Linie schneidet Ecken), blendet es dort aus. Jede vierte Stelle je Bild wird geprüft
   if(SM>0)for(let i=0;i<n;i++){if(!neu&&dt>0&&i%4!==runde)continue;const B=Math.min(BREIT,raum[i])*.8;let g=lauf[i]<-.5&&!o.abbild?1:0;if(!g){g=1;if(o.licht){g=0;for(const e of[0,-.3,.3])if(o.frei(pkt[i][0]+quer[i][0]*e,pkt[i][2]+quer[i][1]*e,pkt[i][1])){g=1;break}}else for(const e of[-B,0,B])if(!o.frei(pkt[i][0]+quer[i][0]*e,pkt[i][2]+quer[i][1]*e,pkt[i][1])){g=0;break}}passt[i]=neu||dt===0?g:passt[i]+(g-passt[i])*Math.min(1,g?dt*12:dt*40)}
-  for(let i=0;i<N1;i++){const j=Math.min(i,n-1),y=hoch(j);for(let k=0;k<3;k++){const c=(i*3+k)*3,e=(i*3+k)*4,B=(k-1)*(o.licht?BREIT:Math.min(BREIT,raum[j]));if(o.abbild){o.abbild(pkt[j][0]+quer[j][0]*B,pkt[j][2]+quer[j][1]*B,.07,ort);pos.set(ort,c)}else{pos[c]=pkt[j][0]+quer[j][0]*B;pos[c+1]=y-.03;pos[c+2]=pkt[j][2]+quer[j][1]*B}dat[e]=k-1;dat[e+1]=w.rest-lauf[j]+ph;dat[e+2]=lauf[j];dat[e+3]=o.licht?sicht(j,n):Math.max(halb[j],halb[Math.max(0,j-1)],halb[Math.min(n-1,j+1)])?0:Math.min(passt[j],passt[Math.max(0,j-1)],passt[Math.min(n-1,j+1)])}}
+  for(let i=0;i<N1;i++){const j=Math.min(i,n-1),y=hoch(j);for(let k=0;k<3;k++){const c=(i*3+k)*3,e=(i*3+k)*4,B=(k-1)*(o.licht?BREIT:Math.min(BREIT,raum[j]));if(o.abbild){o.abbild(pkt[j][0]+quer[j][0]*B,pkt[j][2]+quer[j][1]*B,.07,ort);pos.set(ort,c)}else{pos[c]=pkt[j][0]+quer[j][0]*B;pos[c+1]=y-.03;pos[c+2]=pkt[j][2]+quer[j][1]*B}dat[e]=k-1;dat[e+1]=w.rest-lauf[j]+ph;dat[e+2]=lauf[j];dat[e+3]=o.licht?sicht(j,n)*(1+schein3(lauf[j])):Math.max(halb[j],halb[Math.max(0,j-1)],halb[Math.min(n-1,j+1)])?0:Math.min(passt[j],passt[Math.max(0,j-1)],passt[Math.min(n-1,j+1)])}}
   bandG.attributes.position.needsUpdate=bandG.attributes.dat.needsUpdate=true;bandG.setDrawRange(0,(n-1)*12);
   if(dt>0)bild=Math.min(.07,Math.max(dt,bild*.95));runde=(runde+1)%4;
   const mitBlick=blick[0]||blick[1];
@@ -11933,7 +11933,7 @@ FREI.rufAn = () => !!ruf; FREI.rufWeg = () => { ruf = null; SPUR.neu() };
 const ohneSpur = t => FREI.naviAn() ? t : t.replace('Folge dem hellen Weg. Er führt ', 'Geh ').replace('Folge dem hellen Weg.', 'Schau auf die Karte.');
 let ruf = null;   /* Ziel vor Missionsbeginn: über die Karte „Anwenden“ gewählt, dann führt die Spur zu Brandt oder Jule */
 /* Aufgehellter Boden (30.12.2026) statt Goldspur: Der Weg vor der Figur liegt da wie in der Sonne, auf den Steinen selbst, ohne Farbe und ohne Funken. Eine ruhige, kaum merkliche Welle läuft zum Ziel. */
-const BODENLICHT = { licht: 2, weit: 26, schwung: 0, breite: 1.05, vorn: 1.6, bandvorn: .9, bandab: .3, schimmer: 1, takt: 9, fluss: 2.2, wach: 1, winke: 0 };
+const BODENLICHT = { licht: 2, weit: 26, schwung: 0, breite: 1.05, vorn: 1.6, bandvorn: 2.8, bandab: 1.75, schimmer: 1, takt: 9, fluss: 2.2, wach: 1, winke: 0 };
 const SPUR = (() => {
   let tore = []; const GS = goldspur({ ...BODENLICHT, scene: SC, renderer: R, punkte: 1, hoehe: (x, z) => HH(x, z), frei: (x, z) => SCHULE.frei.spurFrei(x, z), tor: (x, z) => { if (!tore.length) tore = SCHULE.frei.tueren(); let d = 9; for (const q of tore) d = Math.min(d, Math.hypot(q.x - x, q.z - z)); return Math.max(0, Math.min(1, (d - 1.2) / 3)) } }); OHNE.push(GS.band, GS.punkte); GS.band.name = 'navi-spur'; GS.band.raycast = GS.punkte.raycast = () => { }; let weg = null, key = '', warte = 0, roh = null, fuehr = null;
   /* v2.5.2: eine Spur für das ganze Gelände. FREI.spurWeg ist der Weg zum gewählten Ziel, zum Laufzettel-Ort oder im Gebäude (frei.js); er ist leer, solange eine Mission ohne gewähltes Ziel führt. */
@@ -19049,15 +19049,15 @@ html.vb body.handy #hMenu{right:calc(${R_} + 40px)}html.vb body.handy #frIn{righ
   document.head.appendChild(Object.assign(document.createElement('style'), { textContent: `
 #rad{position:fixed;inset:0;z-index:35;display:none;touch-action:none}#rad.on{display:block}#rad.mit{pointer-events:none}#rad.mit .bg{pointer-events:auto}#rad.mit button{pointer-events:auto}
 #rad .ring{position:absolute;width:0;height:0}#rad .bg{position:absolute;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none}
-#rad .mitte{position:absolute;transform:translate(-50%,-50%);box-sizing:border-box;width:124px;padding:9px 8px;border-radius:14px;background:#fff;text-align:center;color:#17202d;font:700 15px/1.25 Inter,system-ui;pointer-events:none;box-shadow:0 0 0 1px rgba(23,32,45,.3),0 3px 12px rgba(0,0,0,.35)}#rad .mitte small{display:block;margin-top:4px;font:500 12px/1.35 Inter,system-ui;color:#4a5a6d}
-#rad button{position:absolute;transform:translate(-50%,-50%);width:116px;height:68px;border-radius:14px;border:1px solid #fff;background:#fff;color:#17202d;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:3px 6px;font:650 13px/1.15 Inter,system-ui;cursor:pointer;box-shadow:0 0 0 1px rgba(23,32,45,.3),0 3px 12px rgba(0,0,0,.35)}#rad button.gr{border:2px solid #8ea2b8}
-#rad button i{font-style:normal;font-size:22px;line-height:1}#rad button.hl{background:#1f66bd;border-color:#1f66bd;color:#fff;transform:translate(-50%,-50%) scale(1.1)}` }));
+#rad .mitte{position:absolute;transform:translate(-50%,-50%);box-sizing:border-box;width:128px;height:128px;padding:8px;border-radius:50%;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#17202d;font:700 15px/1.2 Inter,system-ui;pointer-events:none;box-shadow:0 0 0 1px rgba(23,32,45,.3),0 3px 12px rgba(0,0,0,.35)}#rad .mitte small{display:block;margin-top:4px;font:500 12px/1.35 Inter,system-ui;color:#4a5a6d}
+#rad button{position:absolute;transform:translate(-50%,-50%);width:116px;height:68px;border-radius:14px;border:1px solid #fff;background:#fff;color:#17202d;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:3px 6px;font:650 13px/1.15 Inter,system-ui;cursor:pointer;box-shadow:0 0 0 1px rgba(23,32,45,.3),0 3px 12px rgba(0,0,0,.35)}#rad button.gr{border:2px solid #5f7fa6}#rad button.gr:after{content:"›";position:absolute;right:7px;top:2px;color:#0b6bcb;font-size:16px}#rad button.gr.hl:after{color:#fff}
+#rad button i{font-style:normal;font-size:22px;line-height:1}#rad button.hl{background:#0b6bcb;border-color:#fff;color:#fff;transform:translate(-50%,-50%) scale(1.1)}` }));
   const el = document.createElement('div'); el.id = 'rad'; el.setAttribute('role', 'menu'); el.setAttribute('aria-label', 'Menü-Rad'); document.body.appendChild(el);
   const T = FREI.tun, MISSION = () => document.body.classList.contains('gm-an'), NEU = () => document.body.classList.contains('ein-ruhig');
   const ein = k => ({ k, w: T[k].kw || T[k].w, b: FREI.bildVon(k), f: () => T[k].f() }), hilfe = (k, w) => ({ k, w, b: FREI.bild(k), f: () => k === 'tipp' && MISSION() ? $('gmTipp').click() : FREI.antwort(k) });
   const gruppe = g => ({ k: g.k, w: g.w, b: FREI.bild(g.k), g, L: () => FREI.inhalt(g).slice(0, 8).map(ein) });
   const oben = () => FREI.gruppen.filter(g => g.k === 'spiel' || !NEU()).map(gruppe).concat($('bGrafik') && !NEU() && innerWidth > 385 ? [{ ...ein('grafik') }] : [], MISSION() || !document.body.classList.contains('gm-zu') ? [hilfe('tipp', 'Tipp')].concat(MISSION() ? [] : [hilfe('lina', 'Lina')], [hilfe('hilfe', 'Hilfe')]) : []);
-  let auf = null, halten = false, warte = 0, alt = true, freiSeit = 0, X = innerWidth / 2, Y = innerHeight / 2; const steuern = new Set(); /* TAB-RAD 1 */
+  let auf = null, halten = false, warte = 0, alt = true, freiSeit = 0, X = innerWidth / 2, Y = innerHeight / 2; const steuern = new Set(); /* TAB-RAD 1 */ /* TAB-RAD 2 */
   const fest = () => !!document.pointerLockElement, leisteAuf = () => !!(FREI.ruhe && FREI.ruhe.offen);
   /* Neben Leiste und Auftragskarte rücken, wenn dort Platz ist */
   function platz(x, y, rx, ry) { const R = ['mAuf', 'gruppen', 'bGrafik', 'ecke', 'gmHud', 'ekMeld'].map(i => $(i)).filter(e => e && e.getClientRects().length).map(e => e.getBoundingClientRect()).filter(r => r.width && r.left < innerWidth * 0.7); if (!R.length) return [x, y];
@@ -21111,7 +21111,7 @@ window.STIL2 = (() => {
   let weg = 0; const karte = () => { const k = o.w && o.w.karte; return k ? ' Grafik: ' + k + '.' : '' };
   o.aus = (warum, art) => { o.an = false; o.fehler = warum ? warum + karte() : ''; merk('grund', o.fehler); merk('art', art || ''); zeig(false); hinweis(warum || ''); clearTimeout(weg); if (warum) weg = setTimeout(() => { if (!o.an) hinweis('') }, 14000); ui() };
   const HALT = new Error('angehalten');   /* zurück auf die gezeichnete Grafik gestellt, während noch vorbereitet wird: aufhören, sonst ruckelt das Spiel bis zum Ende der Vorbereitung weiter */
-  o.pfad = 'foto/'; o.figuren = Q.get('figuren') !== '0'; o.stand = 'b7d9dc18aa';
+  o.pfad = 'foto/'; o.figuren = Q.get('figuren') !== '0'; o.stand = 'fa02f1061f';
   /* Eingebaute Grafik (Intel ohne eigene Karte) beginnt mit Sparsam, solange niemand selbst gewählt hat. Sonst liefe erst „Voll“ an und müsste gleich wieder umgestellt werden. */
   /* Voreinstellung (seit 30.12.2026): Wer nie selbst eine Grafik gewählt hat, bekommt „Fotorealistisch“ von selbst, wenn der Rechner dafür reicht. Sonst bleibt alles gezeichnet, und es wird nichts nachgeladen. */
   o.eignung = async () => { try { if (localStorage.getItem('sek1-grafik') || merk('an') !== undefined) return 'selbst gewählt'; const N = navigator, C = N.connection || {}; const S = performance.getEntriesByType('navigation')[0] || {}; /* gemessen am Laden der Seite selbst, C.downlink ist in einem frischen Browser nur ein Startwert */ if (C.saveData || /2g|3g/.test(C.effectiveType || '') || S.transferSize > 1e6 && S.transferSize * 8 / Math.max(1, S.responseEnd - S.responseStart) / 1000 < 5) return 'langsames Netz'; if (N.deviceMemory && N.deviceMemory < 8) return 'wenig Speicher'; if (N.hardwareConcurrency && N.hardwareConcurrency < 6) return 'kleiner Prozessor'; const a = N.gpu && await N.gpu.requestAdapter({ powerPreference: 'high-performance' }); if (!a || !a.info || a.info.isFallbackAdapter) return 'keine passende Grafikkarte'; const v = a.info.vendor + ' ' + a.info.architecture; if (!/^(intel|amd|nvidia|apple|qualcomm)/i.test(v) || /intel gen-?([1-9]|1[01])(\D|$)|amd gcn|amd terascale|nvidia (fermi|kepler|maxwell)/i.test(v)) return 'ältere Grafikkarte: ' + v; return '' } catch (e) { return 'nicht prüfbar' } };
