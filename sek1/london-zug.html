@@ -2076,6 +2076,7 @@ function zeichneFiguren(){du.position.set(car.x,0,car.z);du.rotation.y=car.th;be
 function begleiter(f){begl=f||rhys;rhys.visible=begl===rhys}
 
 // ---------- Kamera hinter der Figur, rückt vor Mauern heran ----------
+FIGUREN.zeit=()=>T;   // Spielzeit für die gezeichneten Figuren, sonst bleibt der Körper am Start stehen
 let camD=4.4;const HOCH=K.all.filter(o=>o.P&&o.h>3.5);
 const drin=(P,x,z)=>{let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])c=!c}return c};
 const wand=(x,z)=>{for(const o of HOCH)if(x>o.x0-0.35&&x<o.x1+0.35&&z>o.z0-0.35&&z<o.z1+0.35&&(o.P.length===4||drin(o.P,x,z)))return true;return false};
