@@ -831,15 +831,18 @@ const RAUM=(()=>{const Z=8,G=new Map(),sol=[],ramp=[],seg=[];const key=(i,j)=>i*
   function solid(P,y0,y1,o){const s=Object.assign({P,y0,y1,b:bb(P)},o);sol.push(s);ein('sol',s,...s.b);if(!s.blick&&!s.offen)for(let i=0;i<P.length;i++)wand(P[i],P[(i+1)%P.length],y0,y1);return s}
   function wand(a,b,y0,y1,tag){if(Math.hypot(a[0]-b[0],a[1]-b[1])<1e-3)return;const s={a,b,y0,y1,tag};seg.push(s);ein('seg',s,Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.max(a[0],b[0]),Math.max(a[1],b[1]))}
   // Treppe von u (unten) nach o (oben), halbe Breite w; Wangen als Geländer, damit niemand seitlich hineinläuft oder herunterfällt
-  function treppe(t){const dx=t.o[0]-t.u[0],dz=t.o[1]-t.u[1],L=Math.hypot(dx,dz),ux=dx/L,uz=dz/L,w=t.w,r={u:t.u,ux,uz,L,w,y0:t.y0,y1:t.y1};ramp.push(r);
+  function treppe(t){const dx=t.o[0]-t.u[0],dz=t.o[1]-t.u[1],L=Math.hypot(dx,dz),ux=dx/L,uz=dz/L,w=t.w,r={u:t.u,ux,uz,L,w,y0:t.y0,y1:t.y1,st:t.st};ramp.push(r);
     const p=(s,q)=>[t.u[0]+ux*s-uz*q,t.u[1]+uz*s+ux*q],E=[p(0,-w),p(0,w),p(L,w),p(L,-w)];ein('ramp',r,...bb(E));const n=8;
     for(const q of[-w,w])for(let i=0;i<n;i++){const h=lerp(t.y0,t.y1,(i+1)/n);if(h>0.45)wand(p(L*i/n,q),p(L*(i+1)/n,q),t.y0,h+0.9)}return r}
+  // Gezeichnete Stufen unter einem Punkt, nur bei Treppen mit st = [Anzahl, Abstand der ersten Stufe vom Fuß, Länge aller Stufen]
+  function treppeBei(x,z,y){const c=zelle(x,z);if(!c)return null;for(const r of c.ramp){if(!r.st)continue;const a=(x-r.u[0])*r.ux+(z-r.u[1])*r.uz,q=(z-r.u[1])*r.ux-(x-r.u[0])*r.uz;if(a<-.02||a>r.L||Math.abs(q)>r.w+.3)continue;if(Math.abs(lerp(r.y0,r.y1,clamp(a/r.L,0,1))-y)>1)continue;return{r,a}}return null}
+  const stufeBei=(r,a)=>{const n=r.st[0],b=a-(r.st[1]||0);return b<0?r.y0:r.y0+(r.y1-r.y0)*Math.min(n,Math.floor(b/(r.st[2]||r.L)*n)+1)/n};
   function boden(x,z,y){const c=zelle(x,z);let h=0;if(!c)return 0;for(const s of c.sol)if(s.geh&&s.y1>h&&s.y1<=y+0.55&&x>=s.b[0]-.12&&x<=s.b[2]+.12&&z>=s.b[1]-.12&&z<=s.b[3]+.12&&(drin(s.P,x,z)||nah(s.P,x,z)<.12))h=s.y1;
     for(const r of c.ramp){const a=(x-r.u[0])*r.ux+(z-r.u[1])*r.uz,q=(z-r.u[1])*r.ux-(x-r.u[0])*r.uz;if(a>=0&&a<=r.L+0.35&&Math.abs(q)<=r.w+0.05){const yy=lerp(r.y0,r.y1,clamp(a/r.L,0,1));if(yy>h&&yy<=y+0.55)h=yy}}return h}
   function schieb(x,z,y,R){let hit=0,tag=null;const c=zelle(x,z);if(c)for(const s of c.seg){if(s.y1<=y+0.45||s.y0>=y+1.6)continue;const ex=s.b[0]-s.a[0],ez=s.b[1]-s.a[1],t=clamp(((x-s.a[0])*ex+(z-s.a[1])*ez)/(ex*ex+ez*ez),0,1),px=s.a[0]+ex*t,pz=s.a[1]+ez*t;let dx=x-px,dz=z-pz,d=Math.hypot(dx,dz);if(d<R){if(d<1e-5){dx=-ez;dz=ex;d=Math.hypot(ex,ez)}x=px+dx/d*R;z=pz+dz/d*R;hit++;tag=s.tag||tag}}return{x,z,hit,tag}}
   const fest=(x,y,z,r)=>{const c=zelle(x,z);if(!c)return false;r=r||0;for(const s of c.sol)if(y>s.y0-r&&y<s.y1+r&&x>=s.b[0]-r&&x<=s.b[2]+r&&z>=s.b[1]-r&&z<=s.b[3]+r&&(drin(s.P,x,z)||(r&&nah(s.P,x,z)<r)))return true;return false};
   const nah=(P,x,z)=>{let m=1e9;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[j],b=P[i],ex=b[0]-a[0],ez=b[1]-a[1],t=clamp(((x-a[0])*ex+(z-a[1])*ez)/(ex*ex+ez*ez||1),0,1);m=Math.min(m,Math.hypot(x-a[0]-ex*t,z-a[1]-ez*t))}return m};
-  return{solid,wand,treppe,boden,schieb,fest,drin,sol,seg,ramp}})();
+  return{solid,wand,treppe,treppeBei,stufeBei,boden,schieb,fest,drin,sol,seg,ramp}})();
 
 // ---------- Netze sammeln: ein Körper je Werkstoff ----------
 let BAU={};
@@ -1423,7 +1426,7 @@ const FW=.5,DL=Math.asin(.144),RK=HR+.2,RF=WR-.3,S0=ORT.treppeU?Math.hypot(ORT.t
   vq('mziegel',[P3(S0,qi,0),P3(S0,qo,0),P3(S0,qo,yU),P3(S0,qi,yU)],N3(MDIR,1),MZ,2.4);vq('mziegel',[P3(SW,qi,0),P3(SW,qo,0),P3(SW,qo,yO),P3(SW,qi,yO)],N3(MDIR,-1),MZ,2.4);
   const q=g*1.76;for(let i=0;i<5;i++){const s=lerp(S0-.25,SW+.2,i/4),p=ml(s,q);kasten('mfarbe',p[0],yW(s)-.02,p[1],.05,.62,.05,MW,EISEN,1,true)}stab('mfarbe',P3(S0-.25,q,yW(S0-.25)+.6),P3(SW+.2,q,yW(SW+.2)+.6),.06,EISEN);
   RAUM.wand(ml(S0,qi),ml(SW,qi),-1,4);RAUM.wand(ml(S0,qi),ml(S0,qo),-1,2);RAUM.wand(ml(S0,qo),ml(WR-.3,qo),-1,2)}
- RAUM.treppe({u:ml(S0,0),o:ml(S1,0),w:1.3,y0:0,y1:HY});
+ RAUM.treppe({u:ml(S0,0),o:ml(S1,0),w:1.3,y0:0,y1:HY,st:[NS,0]});
  // Hecke am Rand der Kuppe
  const wH=.2,h0=A0+wH,h1=A0+TAU-wH,HH=.75;band('mhecke',pa,9.85,HY,9.85,HY+HH,h0,h1,40,0xffffff,1.2);band('mhecke',pa,9.35,HY,9.35,HY+HH,h0,h1,40,0xe6f0d8,1.2,1);band('mhecke',pa,9.85,HY+HH,9.35,HY+HH,h0,h1,40,0xf4ffe2,1.2);
  for(const g of[-1,1]){const a=mp(9.35,g*wH),b=mp(9.85,g*wH),z=ml(9.3,0);vq('mhecke',[[a[0],HY,a[1]],[b[0],HY,b[1]],[b[0],HY+HH,b[1]],[a[0],HY+HH,a[1]]],[z[0]-a[0],0,z[1]-a[1]],0xe6f0d8,1.2);RAUM.wand(mp(9.3,g*wH),ml(SW,g*1.42),HY-.4,HY+1.5)}
@@ -2112,6 +2115,8 @@ const LEIB = (() => {
     /* Ein Ring: Mitte c, Achsen N und B */
     const kreis = (n, k, x, y, z, nx, ny, nz, bx, by, bz) => { const W = winkel(n); for (let i = 0; i < n; i++, k += 3) { const t = W[2 * i], s = W[2 * i + 1]; PO[k] = x + nx * t + bx * s; PO[k + 1] = y + ny * t + by * s; PO[k + 2] = z + nz * t + bz * s } };
     const ring = (o, r, c, ra, rb) => kreis(o.n, (o.ab + r * o.n) * 3, c.x, c.y, c.z, N.x * ra, N.y * ra, N.z * ra, B.x * rb, B.y * rb, B.z * rb);
+    /* Oberschenkel oben schmaler, je schmaler die Figur, sonst schaut die Hose durch den Bund */
+    const eng = cl(0.03 + (1 - Math.min(A.breit, A.dick)) * 0.9, 0, 0.12), BRO = BRK.map((v, r) => v * (1 - eng * (1 - weich((r - 6) / 4))));
     function glied(o, rad, dick) { let nx = 0, ny = 0, nz = 1, tx = 0, ty = 0, tz = 0, bx = 0, by = 0, bz = 0; for (let r = 0; r < LANG; r++) { const p = Z[r < LANG - 1 ? r + 1 : r], q = Z[r > 0 ? r - 1 : 0], c = Z[r], ra = rad[r] * dick; tx = p.x - q.x; ty = p.y - q.y; tz = p.z - q.z; let l = 1 / (Math.sqrt(tx * tx + ty * ty + tz * tz) || 1); tx *= l; ty *= l; tz *= l; l = nx * tx + ny * ty + nz * tz; nx -= tx * l; ny -= ty * l; nz -= tz * l; l = 1 / (Math.sqrt(nx * nx + ny * ny + nz * nz) || 1); nx *= l; ny *= l; nz *= l; bx = ty * nz - tz * ny; by = tz * nx - tx * nz; bz = tx * ny - ty * nx; kreis(o.n, (o.ab + r * o.n) * 3, c.x, c.y, c.z, nx * ra, ny * ra, nz * ra, bx * ra, by * ra, bz * ra) } T.set(tx, ty, tz); N.set(nx, ny, nz); B.set(bx, by, bz) }
     /* Normalen aus den Nachbarn im Gitter: Richtung im Ring × Richtung entlang des Schlauchs. Rund achtmal so schnell wie computeVertexNormals */
     function normalen() { for (const o of T0) { const n = o.n, e = o.ringe - 1; for (let r = 0; r <= e; r++) { const ru = (o.ab + (r < e ? r + 1 : r) * n) * 3, rd = (o.ab + (r > 0 ? r - 1 : 0) * n) * 3, rr = (o.ab + r * n) * 3; for (let i = 0; i < n; i++) { const k = i * 3, v = rr + (i + 1 < n ? k + 3 : 0), w = rr + (i > 0 ? k - 3 : (n - 1) * 3), ax = PO[v] - PO[w], ay = PO[v + 1] - PO[w + 1], az = PO[v + 2] - PO[w + 2], bx = PO[ru + k] - PO[rd + k], by = PO[ru + k + 1] - PO[rd + k + 1], bz = PO[ru + k + 2] - PO[rd + k + 2], x = ay * bz - az * by, y = az * bx - ax * bz, z = ax * by - ay * bx, l = 1 / (Math.sqrt(x * x + y * y + z * z) || 1), q = rr + k; NO[q] = x * l; NO[q + 1] = y * l; NO[q + 2] = z * l } } } }
@@ -2139,7 +2144,7 @@ const LEIB = (() => {
         if (lauf > 0) { fx += (v * F[3] - fx) * lauf; fz += (F[0] - fz) * lauf; fy = F[1] * lauf; fw += (F[2] - fw) * lauf; hoch *= ruht; vor *= ruht }   /* im Lauf ist die Bahn des Knöchels aufgezeichnet */
         if (boden) { fy += bg[i] }
         a.set(v * 0.083 * A.breit, -0.02, 0).applyQuaternion(qH).add(h0); p0.set(v * 0.066 * A.breit, 0.012, 0).applyQuaternion(qH).add(h0); z.set(fx, FH + fy + hoch, fz + vor); beuge(m, a, z, OS, US, v * (0.12 * ruht + knie[i][0] * lauf), 0.35 * ruht + knie[i][1] * lauf, ruht + knie[i][2] * lauf);
-        const s = schuhe[i]; knick(s, fw > 0.03 && lauf > 0.02 ? cl((FH * Math.cos(fw) + 0.17 * Math.sin(fw) - FH - fy) / 0.085, 0, 0.75) * lauf : 0); s.position.copy(z); s.rotation.set(fw, v * (0.15 - 0.1 * lauf), 0, 'YXZ'); E2.subVectors(z, m).normalize(); z.addScaledVector(E2, 0.006); bein[i][0].copy(a); bein[i][1].copy(m); bein[i][2].copy(z); linie(Z, p0, a, m, z, 0.06, 0.06, TB); glied(beine[i], BRK, 0.7 + 0.3 * A.breit); ende(saum[i], A.kurzhose || A.rock ? [[-0.03, 0.036], [0.008, 0.036], [0.008, 0.03]] : [[-0.03, 0.057], [0.008, 0.0585], [0.008, 0.03]]) }
+        const s = schuhe[i]; knick(s, fw > 0.03 && lauf > 0.02 ? cl((FH * Math.cos(fw) + 0.17 * Math.sin(fw) - FH - fy) / 0.085, 0, 0.75) * lauf : 0); s.position.copy(z); s.rotation.set(fw, v * (0.15 - 0.1 * lauf), 0, 'YXZ'); E2.subVectors(z, m).normalize(); z.addScaledVector(E2, 0.006); bein[i][0].copy(a); bein[i][1].copy(m); bein[i][2].copy(z); linie(Z, p0, a, m, z, 0.06, 0.06, TB); glied(beine[i], BRO, 0.7 + 0.3 * A.breit); ende(saum[i], A.kurzhose || A.rock ? [[-0.03, 0.036], [0.008, 0.036], [0.008, 0.03]] : [[-0.03, 0.057], [0.008, 0.0585], [0.008, 0.03]]) }
       if (rock) rocken();
       if (ding && A.traegt) LEIB.HALT[A.traegt](ding, haende, P); else if (ding) { const t = A.tablet; ding.position.set(P[9] + (t ? -0.115 : -0.05), P[10] + 0.018, P[11] + (t ? 0.035 : 0.09)); ding.rotation.set(-0.5, t ? 0.05 : 0.25, 0) }
       aP.needsUpdate = true; normalen(); aN.needsUpdate = true }
@@ -2755,14 +2760,14 @@ function laufen(dt,lock){
     ds=Math.hypot(car.x-ox,car.z-oz)}
   const b=RAUM.boden(car.x,car.z,car.y);if(car.y>b+.01){car.vy-=dt*14;car.y=Math.max(b,car.y+car.vy*dt)}else car.vy=0;
   if(car.seiteT>0){car.seiteT-=dt;if(car.seiteT<=0)car.seite=0}
-  car.weg+=ds;car.echt=dt>0?ds/dt:0;const p0=Math.floor(car.ph/Math.PI);if(car.rad){du.gang(1.6,ds*.22,car);if(RADG){RADG.raeder.forEach(r=>r.rotation.x+=ds/.34)}}else{if(car.v>.1||ds>0)du.gang(Math.min(car.v,car.echt+.4),ds,car);else du.gang(0,0,car);if(Math.floor(car.ph/Math.PI)!==p0&&ds>0)sfx.schritt(car.innen||car.y>5||car.holz)}}
+  car.weg+=ds;car.echt=dt>0?ds/dt:0;const p0=Math.floor(car.ph/Math.PI);if(car.rad){du.gang(1.6,ds*.22,car);if(RADG){RADG.raeder.forEach(r=>r.rotation.x+=ds/.34)}}else{const t2=car.rad?null:RAUM.treppeBei(car.x,car.z,car.y);{const vt=t2?Math.sin(car.th)*t2.r.ux+Math.cos(car.th)*t2.r.uz:0,z=t2?ds>0?(t2.r.y1-t2.r.y0)/t2.r.st[0]/2:Math.max(RAUM.stufeBei(t2.r,t2.a+.16*vt),RAUM.stufeBei(t2.r,t2.a-.06*vt))-car.y:0;car.hub=(car.hub||0)+(z-(car.hub||0))*(1-Math.exp(-dt*12))}if(t2&&ds>0){const v=Math.sin(car.th)*t2.r.ux+Math.cos(car.th)*t2.r.uz;du.treppe(ds,car,(t2.r.st[2]||t2.r.L)/t2.r.st[0]/Math.max(.35,Math.abs(v)),z=>Math.max(RAUM.stufeBei(t2.r,t2.a+(z+.17)*v),RAUM.stufeBei(t2.r,t2.a+(z-.06)*v))-car.y-car.hub,dt)}else if(car.v>.1||ds>0)du.gang(Math.min(car.v,car.echt+.4),ds,car);else du.gang(0,0,car);if(Math.floor(car.ph/Math.PI)!==p0&&ds>0)sfx.schritt(car.innen||car.y>5||car.holz)}}
 // Personen sind weich: Die Figur gleitet an ihnen vorbei. Lässt eine Wand keinen Platz, kommt man trotzdem durch, niemand versperrt Tore oder Treppen.
 function vorbei(dt){let n=0;const schieb=(x,z,R)=>{const dx=car.x-x,dz=car.z-z,d=Math.hypot(dx,dz);if(d>=R||n>3)return;n++;const l=d||1,nx=d<.02?1:dx/l,nz=d<.02?0:dz/l,vor=-(Math.sin(car.th)*nx+Math.cos(car.th)*nz),s=car.v>.1&&vor>0?(Math.sin(car.th)*nz-Math.cos(car.th)*nx>0?1:-1)*car.v*dt*.85:0,
     // Seitlich weiterrutschen, auch wenn man genau mittig dagegenläuft; ist dort kein Platz, zur anderen Seite
     geh=q=>{const r=schrittWeg(car.x,car.z,nx*(R-d)+nz*q,nz*(R-d)-nx*q);if(Math.abs(RAUM.boden(r.x,r.z,car.y)-car.y)>=.3)return false;const w=Math.hypot(r.x-car.x,r.z-car.z);if(q&&w<Math.abs(q)*.5)return false;car.x=r.x;car.z=r.z;return true};if(!geh(s))s?geh(-s)||geh(0):0};
   if(!car.innen)for(const p of LEUTE.P)if(!p.zu&&Math.abs(p.l.y-car.y)<1.2&&Math.abs(p.x-car.x)<.6&&Math.abs(p.z-car.z)<.6)schieb(p.x,p.z,.52);
   for(const k in NPC){const q=NPC[k];if(q.visible&&!!q.innen===car.innen&&Math.abs(q.position.y-car.y)<1.2)schieb(q.position.x,q.position.z,.56)}}
-function zeichne(){du.position.set(car.x,car.y+(car.rad?.2:0),car.z);du.rotation.y=car.th;if(car.rad&&RADG){RADG.position.set(car.x,car.y,car.z);RADG.rotation.y=car.th}}
+function zeichne(){du.position.set(car.x,car.y+(car.rad?.2:0)+(car.hub||0),car.z);du.rotation.y=car.th;if(car.rad&&RADG){RADG.position.set(car.x,car.y,car.z);RADG.rotation.y=car.th}}
 function kamera(dt){const cp=Math.cos(LOOK.pitch),sp=Math.sin(LOOK.pitch),sx=Math.sin(LOOK.yaw),sz=Math.cos(LOOK.yaw);camY+=(car.y-camY)*(1-Math.exp(-dt*12));if(Math.abs(camY-car.y)>3)camY=car.y;const y0=camY+1.58;let ziel=(TOUCH?4.6:4.2)+(car.rad?1.2:0);
   if(sp<0)ziel=Math.min(ziel,(y0-camY-.3)/-sp);const zu=d=>(car.innen&&(Math.hypot(car.x-sx*cp*d-WX.x,car.z-sz*cp*d-WX.z)>IR-.35||y0+sp*d>IH-.35))||RAUM.fest(car.x-sx*cp*d,y0+sp*d,car.z-sz*cp*d,.22);
   for(let d=.3;d<=ziel;d+=.2)if(zu(d)){let a=Math.max(0,d-.2),b=d;for(let k=0;k<5;k++){const m=(a+b)/2;zu(m)?b=m:a=m}ziel=Math.max(.45,a-.08);break}

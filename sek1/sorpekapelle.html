@@ -1046,15 +1046,18 @@ const RAUM=(()=>{const Z=8,G=new Map(),sol=[],ramp=[],seg=[];const key=(i,j)=>i*
   function solid(P,y0,y1,o){const s=Object.assign({P,y0,y1,b:bb(P)},o);sol.push(s);ein('sol',s,...s.b);if(!s.blick&&!s.offen)for(let i=0;i<P.length;i++)wand(P[i],P[(i+1)%P.length],y0,y1,s.tag);return s}
   function wand(a,b,y0,y1,tag){if(Math.hypot(a[0]-b[0],a[1]-b[1])<1e-3)return;const s={a,b,y0,y1,tag};seg.push(s);ein('seg',s,Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.max(a[0],b[0]),Math.max(a[1],b[1]))}
   // Treppe von u (unten) nach o (oben), halbe Breite w; Wangen als Geländer, damit niemand seitlich hineinläuft oder herunterfällt
-  function treppe(t){const dx=t.o[0]-t.u[0],dz=t.o[1]-t.u[1],L=Math.hypot(dx,dz),ux=dx/L,uz=dz/L,w=t.w,r={u:t.u,ux,uz,L,w,y0:t.y0,y1:t.y1};ramp.push(r);
+  function treppe(t){const dx=t.o[0]-t.u[0],dz=t.o[1]-t.u[1],L=Math.hypot(dx,dz),ux=dx/L,uz=dz/L,w=t.w,r={u:t.u,ux,uz,L,w,y0:t.y0,y1:t.y1,st:t.st};ramp.push(r);
     const p=(s,q)=>[t.u[0]+ux*s-uz*q,t.u[1]+uz*s+ux*q],E=[p(0,-w),p(0,w),p(L,w),p(L,-w)];ein('ramp',r,...bb(E));const n=8;
     for(const q of[-w,w])for(let i=0;i<n;i++){const h=lerp(t.y0,t.y1,(i+1)/n);if(h>0.45)wand(p(L*i/n,q),p(L*(i+1)/n,q),t.y0,h+0.9)}return r}
+  // Gezeichnete Stufen unter einem Punkt, nur bei Treppen mit st = [Anzahl, Abstand der ersten Stufe vom Fuß, Länge aller Stufen]
+  function treppeBei(x,z,y){const c=zelle(x,z);if(!c)return null;for(const r of c.ramp){if(!r.st)continue;const a=(x-r.u[0])*r.ux+(z-r.u[1])*r.uz,q=(z-r.u[1])*r.ux-(x-r.u[0])*r.uz;if(a<-.02||a>r.L||Math.abs(q)>r.w+.3)continue;if(Math.abs(lerp(r.y0,r.y1,clamp(a/r.L,0,1))-y)>1)continue;return{r,a}}return null}
+  const stufeBei=(r,a)=>{const n=r.st[0],b=a-(r.st[1]||0);return b<0?r.y0:r.y0+(r.y1-r.y0)*Math.min(n,Math.floor(b/(r.st[2]||r.L)*n)+1)/n};
   function boden(x,z,y){const c=zelle(x,z);let h=0;if(!c)return 0;for(const s of c.sol)if(s.geh&&!(s.tag&&s.tag.aus)&&s.y1>h&&s.y1<=y+0.55&&x>=s.b[0]-.12&&x<=s.b[2]+.12&&z>=s.b[1]-.12&&z<=s.b[3]+.12&&(drin(s.P,x,z)||nah(s.P,x,z)<.12))h=s.y1;
     for(const r of c.ramp){const a=(x-r.u[0])*r.ux+(z-r.u[1])*r.uz,q=(z-r.u[1])*r.ux-(x-r.u[0])*r.uz;if(a>=0&&a<=r.L+0.35&&Math.abs(q)<=r.w+0.05){const yy=lerp(r.y0,r.y1,clamp(a/r.L,0,1));if(yy>h&&yy<=y+0.55)h=yy}}return h}
   function schieb(x,z,y,R){let hit=0,tag=null;const c=zelle(x,z);if(c)for(const s of c.seg){if(s.tag&&s.tag.aus)continue;if(s.y1<=y+0.45||s.y0>=y+1.6)continue;const ex=s.b[0]-s.a[0],ez=s.b[1]-s.a[1],t=clamp(((x-s.a[0])*ex+(z-s.a[1])*ez)/(ex*ex+ez*ez),0,1),px=s.a[0]+ex*t,pz=s.a[1]+ez*t;let dx=x-px,dz=z-pz,d=Math.hypot(dx,dz);if(d<R){if(d<1e-5){dx=-ez;dz=ex;d=Math.hypot(ex,ez)}x=px+dx/d*R;z=pz+dz/d*R;hit++;tag=s.tag||tag}}return{x,z,hit,tag}}
   const fest=(x,y,z,r)=>{const c=zelle(x,z);if(!c)return false;r=r||0;for(const s of c.sol)if(!(s.tag&&s.tag.aus)&&y>s.y0-r&&y<s.y1+r&&x>=s.b[0]-r&&x<=s.b[2]+r&&z>=s.b[1]-r&&z<=s.b[3]+r&&(drin(s.P,x,z)||(r&&nah(s.P,x,z)<r)))return true;return false};
   const nah=(P,x,z)=>{let m=1e9;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[j],b=P[i],ex=b[0]-a[0],ez=b[1]-a[1],t=clamp(((x-a[0])*ex+(z-a[1])*ez)/(ex*ex+ez*ez||1),0,1);m=Math.min(m,Math.hypot(x-a[0]-ex*t,z-a[1]-ez*t))}return m};
-  return{solid,wand,treppe,boden,schieb,fest,drin,sol,seg,ramp}})();
+  return{solid,wand,treppe,treppeBei,stufeBei,boden,schieb,fest,drin,sol,seg,ramp}})();
 
 // ---------- Netze sammeln: ein Körper je Werkstoff ----------
 let BAU={};
@@ -1308,7 +1311,7 @@ function stufen(t,k,col,sh){const dx=t.o[0]-t.u[0],dz=t.o[1]-t.u[1],L=Math.hypot
   for(const q of[-t.w-.12,t.w+.12]){const A=[t.u[0]-uz*q,t.u[1]+ux*q],B=[t.o[0]-uz*q,t.o[1]+ux*q],N=14;for(let i=0;i<N;i++){const p=mix2(A,B,(i+.5)/N),h=H*(i+1)/N;kasten('sandstein',p[0],t.y0-.4,p[1],L/N,h+.55,.26,w,SAND,3,true)}
     for(let i=0;i<=N;i++){const p=mix2(A,B,i/N);kasten('eisen',p[0],t.y0+H*i/N,p[1],.045,1,.045,w,EISEN,1,true)}
     const m=mix2(A,B,.5),ml=Math.hypot(L,H),mm=new THREE.Matrix4().compose(V(m[0],t.y0+H/2+1,m[1]),new THREE.Quaternion().setFromUnitVectors(V(1,0,0),V(B[0]-A[0],H,B[1]-A[1]).normalize()),V(1,1,1));einbacken('eisen',new THREE.BoxGeometry(ml,.06,.07),mm,EISEN)}}
-RAUM.treppe(TREPPE);stufen(TREPPE,'beton',0xf4efe4,.17);
+TREPPE.st=[Math.round((TREPPE.y1-TREPPE.y0)/.17),0];RAUM.treppe(TREPPE);stufen(TREPPE,'beton',0xf4efe4,.17);
 RAUM.solid(PLATZ,2,TOPY,{geh:1,offen:1});deckel('weg',PLATZ,TOPY,5);{const Q=aussen(PLATZ);for(let i=0;i<4;i++)wandF('sandstein',Q[i],Q[(i+1)%4],1.5,TOPY,[0,0,L2(Q[i],Q[(i+1)%4])/3,1.5],SAND)}
 const gelaender=(a,b,y)=>{const L=L2(a,b),w=Math.atan2(-(b[1]-a[1]),b[0]-a[0]),m=mix2(a,b,.5),n=Math.max(1,Math.round(L/.24));kasten('eisen',m[0],y+.98,m[1],L+.05,.06,.07,w,EISEN,1);kasten('eisen',m[0],y+.1,m[1],L,.04,.05,w,EISEN,1);for(let i=0;i<=n;i++){const p=mix2(a,b,i/n);kasten('eisen',p[0],y,p[1],i%8?.022:.05,1,i%8?.022:.05,w,EISEN,1,true)}RAUM.wand(a,b,y-.3,y+1.05)};
 {const y=TOPY,a=TREPPE.o[0]-TREPPE.w,b=TREPPE.o[0]+TREPPE.w;gelaender([-128.8,13.8],[a-.12,13.8],y);gelaender([b+.12,13.8],[-111.2,13.8],y);gelaender([-128.8,4.8],[-128.8,13.8],y);gelaender([-111.2,13.8],[-111.2,4.8],y);
@@ -1394,7 +1397,7 @@ const TANZWEG={aus:false};let TANZBAU;{const alt=BAU;BAU={};const{x,z,b,t,h}=TAN
  // Geländer zum Wasser, seitlich Aufgang
  const g=(a,c)=>gelaender(a,c,h);g(q(-b/2+.15,-t/2+.15),q(b/2-.15,-t/2+.15));g(q(b/2-.15,-t/2+.15),q(b/2-.15,t/2-.3));g(q(-b/2+.15,t/2-.3),q(-b/2+.15,-t/2+.15));
  // Aufgang vorn links, vom Publikum aus
- const T={u:q(-5.3,t/2+2),o:q(-5.3,t/2),y0:0,y1:h,w:1.1};RAUM.treppe(T);{const n=5;for(let i=0;i<n;i++){const p=mix2(T.u,T.o,(i+.5)/n);kasten('holz',p[0],0,p[1],2.2,h*(i+1)/n,2/n,w,0xc79c6b,1.4,true)}}
+ const T={u:q(-5.3,t/2+2),o:q(-5.3,t/2),y0:0,y1:h,w:1.1,st:[5,0]};RAUM.treppe(T);{const n=5;for(let i=0;i<n;i++){const p=mix2(T.u,T.o,(i+.5)/n);kasten('holz',p[0],0,p[1],2.2,h*(i+1)/n,2/n,w,0xc79c6b,1.4,true)}}
  for(const s of[-1,1]){const A=q(-5.3+s*1.1,t/2+2),B=q(-5.3+s*1.1,t/2);for(let i=0;i<=4;i++){const p=mix2(A,B,i/4);kasten('eisen',p[0],h*i/4,p[1],.045,1,.045,w,EISEN,1)}const m=mix2(A,B,.5);einbacken('eisen',new THREE.BoxGeometry(Math.hypot(2,h)+.05,.06,.07),new THREE.Matrix4().compose(V(m[0],h/2+1,m[1]),new THREE.Quaternion().setFromUnitVectors(V(1,0,0),V(B[0]-A[0],h,B[1]-A[1]).normalize()),V(1,1,1)),EISEN)}
  for(let r=0;r<4;r++)for(let k=-2;k<=2;k++){const p=q(k*2.25+(r%2?.3:-.3),t/2+4.6+r*1.75);if(!inGeh(p[0],p[1])||!inGeh(...q(k*2.25,t/2+5.4+r*1.75)))continue;BANK.push([p[0],p[1],w+Math.PI,1]);const z=v=>{const m=q(k*2.25+(r%2?.3:-.3),t/2+4.6+r*1.75+v);return m};for(const v of[-.13,.13])kasten('holz',z(v)[0],.4,z(v)[1],2,.05,.22,w,0xd6b083,1);for(const u of[-.8,.8]){const m=q(k*2.25+(r%2?.3:-.3)+u,t/2+4.6+r*1.75);kasten('eisen',m[0],0,m[1],.06,.4,.4,w,EISEN,1)}const c=k*2.25+(r%2?.3:-.3),v0=t/2+4.6+r*1.75;RAUM.solid([q(c-1,v0+.25),q(c+1,v0+.25),q(c+1,v0-.25),q(c-1,v0-.25)],0,.5,{})}}
 // ---------- Wassertreppe und Anlegestelle ----------
@@ -2167,6 +2170,8 @@ const LEIB = (() => {
     /* Ein Ring: Mitte c, Achsen N und B */
     const kreis = (n, k, x, y, z, nx, ny, nz, bx, by, bz) => { const W = winkel(n); for (let i = 0; i < n; i++, k += 3) { const t = W[2 * i], s = W[2 * i + 1]; PO[k] = x + nx * t + bx * s; PO[k + 1] = y + ny * t + by * s; PO[k + 2] = z + nz * t + bz * s } };
     const ring = (o, r, c, ra, rb) => kreis(o.n, (o.ab + r * o.n) * 3, c.x, c.y, c.z, N.x * ra, N.y * ra, N.z * ra, B.x * rb, B.y * rb, B.z * rb);
+    /* Oberschenkel oben schmaler, je schmaler die Figur, sonst schaut die Hose durch den Bund */
+    const eng = cl(0.03 + (1 - Math.min(A.breit, A.dick)) * 0.9, 0, 0.12), BRO = BRK.map((v, r) => v * (1 - eng * (1 - weich((r - 6) / 4))));
     function glied(o, rad, dick) { let nx = 0, ny = 0, nz = 1, tx = 0, ty = 0, tz = 0, bx = 0, by = 0, bz = 0; for (let r = 0; r < LANG; r++) { const p = Z[r < LANG - 1 ? r + 1 : r], q = Z[r > 0 ? r - 1 : 0], c = Z[r], ra = rad[r] * dick; tx = p.x - q.x; ty = p.y - q.y; tz = p.z - q.z; let l = 1 / (Math.sqrt(tx * tx + ty * ty + tz * tz) || 1); tx *= l; ty *= l; tz *= l; l = nx * tx + ny * ty + nz * tz; nx -= tx * l; ny -= ty * l; nz -= tz * l; l = 1 / (Math.sqrt(nx * nx + ny * ny + nz * nz) || 1); nx *= l; ny *= l; nz *= l; bx = ty * nz - tz * ny; by = tz * nx - tx * nz; bz = tx * ny - ty * nx; kreis(o.n, (o.ab + r * o.n) * 3, c.x, c.y, c.z, nx * ra, ny * ra, nz * ra, bx * ra, by * ra, bz * ra) } T.set(tx, ty, tz); N.set(nx, ny, nz); B.set(bx, by, bz) }
     /* Normalen aus den Nachbarn im Gitter: Richtung im Ring × Richtung entlang des Schlauchs. Rund achtmal so schnell wie computeVertexNormals */
     function normalen() { for (const o of T0) { const n = o.n, e = o.ringe - 1; for (let r = 0; r <= e; r++) { const ru = (o.ab + (r < e ? r + 1 : r) * n) * 3, rd = (o.ab + (r > 0 ? r - 1 : 0) * n) * 3, rr = (o.ab + r * n) * 3; for (let i = 0; i < n; i++) { const k = i * 3, v = rr + (i + 1 < n ? k + 3 : 0), w = rr + (i > 0 ? k - 3 : (n - 1) * 3), ax = PO[v] - PO[w], ay = PO[v + 1] - PO[w + 1], az = PO[v + 2] - PO[w + 2], bx = PO[ru + k] - PO[rd + k], by = PO[ru + k + 1] - PO[rd + k + 1], bz = PO[ru + k + 2] - PO[rd + k + 2], x = ay * bz - az * by, y = az * bx - ax * bz, z = ax * by - ay * bx, l = 1 / (Math.sqrt(x * x + y * y + z * z) || 1), q = rr + k; NO[q] = x * l; NO[q + 1] = y * l; NO[q + 2] = z * l } } } }
@@ -2194,7 +2199,7 @@ const LEIB = (() => {
         if (lauf > 0) { fx += (v * F[3] - fx) * lauf; fz += (F[0] - fz) * lauf; fy = F[1] * lauf; fw += (F[2] - fw) * lauf; hoch *= ruht; vor *= ruht }   /* im Lauf ist die Bahn des Knöchels aufgezeichnet */
         if (boden) { fy += bg[i] }
         a.set(v * 0.083 * A.breit, -0.02, 0).applyQuaternion(qH).add(h0); p0.set(v * 0.066 * A.breit, 0.012, 0).applyQuaternion(qH).add(h0); z.set(fx, FH + fy + hoch, fz + vor); beuge(m, a, z, OS, US, v * (0.12 * ruht + knie[i][0] * lauf), 0.35 * ruht + knie[i][1] * lauf, ruht + knie[i][2] * lauf);
-        const s = schuhe[i]; knick(s, fw > 0.03 && lauf > 0.02 ? cl((FH * Math.cos(fw) + 0.17 * Math.sin(fw) - FH - fy) / 0.085, 0, 0.75) * lauf : 0); s.position.copy(z); s.rotation.set(fw, v * (0.15 - 0.1 * lauf), 0, 'YXZ'); E2.subVectors(z, m).normalize(); z.addScaledVector(E2, 0.006); bein[i][0].copy(a); bein[i][1].copy(m); bein[i][2].copy(z); linie(Z, p0, a, m, z, 0.06, 0.06, TB); glied(beine[i], BRK, 0.7 + 0.3 * A.breit); ende(saum[i], A.kurzhose || A.rock ? [[-0.03, 0.036], [0.008, 0.036], [0.008, 0.03]] : [[-0.03, 0.057], [0.008, 0.0585], [0.008, 0.03]]) }
+        const s = schuhe[i]; knick(s, fw > 0.03 && lauf > 0.02 ? cl((FH * Math.cos(fw) + 0.17 * Math.sin(fw) - FH - fy) / 0.085, 0, 0.75) * lauf : 0); s.position.copy(z); s.rotation.set(fw, v * (0.15 - 0.1 * lauf), 0, 'YXZ'); E2.subVectors(z, m).normalize(); z.addScaledVector(E2, 0.006); bein[i][0].copy(a); bein[i][1].copy(m); bein[i][2].copy(z); linie(Z, p0, a, m, z, 0.06, 0.06, TB); glied(beine[i], BRO, 0.7 + 0.3 * A.breit); ende(saum[i], A.kurzhose || A.rock ? [[-0.03, 0.036], [0.008, 0.036], [0.008, 0.03]] : [[-0.03, 0.057], [0.008, 0.0585], [0.008, 0.03]]) }
       if (rock) rocken();
       if (ding && A.traegt) LEIB.HALT[A.traegt](ding, haende, P); else if (ding) { const t = A.tablet; ding.position.set(P[9] + (t ? -0.115 : -0.05), P[10] + 0.018, P[11] + (t ? 0.035 : 0.09)); ding.rotation.set(-0.5, t ? 0.05 : 0.25, 0) }
       aP.needsUpdate = true; normalen(); aN.needsUpdate = true }
@@ -2558,12 +2563,12 @@ function laufen(dt,lock){
     ds=Math.hypot(car.x-ox,car.z-oz)}
   const b=RAUM.boden(car.x,car.z,car.y);if(car.y>b+.01){car.vy-=dt*14;car.y=Math.max(b,car.y+car.vy*dt)}else car.vy=0;
   if(car.seiteT>0){car.seiteT-=dt;if(car.seiteT<=0)car.seite=0}
-  car.weg+=ds;car.echt=dt>0?ds/dt:0;const p0=Math.floor(car.ph/Math.PI);if(car.v>.1||ds>0)du.gang(Math.min(car.v,car.echt+.4),ds,car);else du.gang(0,0,car);if(Math.floor(car.ph/Math.PI)!==p0&&ds>0)sfx.schritt(holzBoden(car.x,car.y,car.z))}
+  car.weg+=ds;car.echt=dt>0?ds/dt:0;const p0=Math.floor(car.ph/Math.PI);const t2=car.rad?null:RAUM.treppeBei(car.x,car.z,car.y);{const vt=t2?Math.sin(car.th)*t2.r.ux+Math.cos(car.th)*t2.r.uz:0,z=t2?ds>0?(t2.r.y1-t2.r.y0)/t2.r.st[0]/2:Math.max(RAUM.stufeBei(t2.r,t2.a+.16*vt),RAUM.stufeBei(t2.r,t2.a-.06*vt))-car.y:0;car.hub=(car.hub||0)+(z-(car.hub||0))*(1-Math.exp(-dt*12))}if(t2&&ds>0){const v=Math.sin(car.th)*t2.r.ux+Math.cos(car.th)*t2.r.uz;du.treppe(ds,car,(t2.r.st[2]||t2.r.L)/t2.r.st[0]/Math.max(.35,Math.abs(v)),z=>Math.max(RAUM.stufeBei(t2.r,t2.a+(z+.17)*v),RAUM.stufeBei(t2.r,t2.a+(z-.06)*v))-car.y-car.hub,dt)}else if(car.v>.1||ds>0)du.gang(Math.min(car.v,car.echt+.4),ds,car);else du.gang(0,0,car);if(Math.floor(car.ph/Math.PI)!==p0&&ds>0)sfx.schritt(holzBoden(car.x,car.y,car.z))}
 // Personen sind weich: Die Figur gleitet an ihnen vorbei. Lässt eine Wand keinen Platz, kommt man trotzdem durch, niemand versperrt Tore oder Treppen.
 function vorbei(){let n=0;const schieb=(x,z,R)=>{const dx=car.x-x,dz=car.z-z,d=Math.hypot(dx,dz);if(d>=R||n>3)return;n++;const l=d||1,k=d<.02?0:car.v>.1?.45*(Math.sin(car.th)*dz-Math.cos(car.th)*dx>0?-1:1):0,w=Math.atan2(d<.02?1:dx/l,d<.02?0:dz/l)+k,r=schrittWeg(car.x,car.z,Math.sin(w)*(R-d),Math.cos(w)*(R-d));if(Math.abs(RAUM.boden(r.x,r.z,car.y)-car.y)<.3){car.x=r.x;car.z=r.z}};
   for(const p of LEUTE.P)if(!p.zu&&Math.abs(car.y)<1.2&&Math.abs(p.x-car.x)<.6&&Math.abs(p.z-car.z)<.6)schieb(p.x,p.z,.52);
   for(const k in NPC){const q=NPC[k];if(q.visible&&q.parent===STADT&&Math.abs(q.position.y-car.y)<1.2)schieb(q.position.x,q.position.z,.56)}}
-function zeichne(){du.position.set(car.x,car.y,car.z);du.rotation.y=car.th}
+function zeichne(){du.position.set(car.x,car.y+(car.hub||0),car.z);du.rotation.y=car.th}
 function kamera(dt){const cp=Math.cos(LOOK.pitch),sp=Math.sin(LOOK.pitch),sx=Math.sin(LOOK.yaw),sz=Math.cos(LOOK.yaw);camY+=(car.y-camY)*(1-Math.exp(-dt*12));if(Math.abs(camY-car.y)>3)camY=car.y;const y0=camY+1.58;let ziel=TOUCH?4.6:4.2;
   if(sp<0)ziel=Math.min(ziel,(y0-camY-.3)/-sp);const zu=d=>{const x=car.x-sx*cp*d,y=y0+sp*d,z=car.z-sz*cp*d;return RAUM.fest(x,y,z,.22)||y<Math.max(WY+.4,hoehe(x,z)+.35)};
   for(let d=.3;d<=ziel;d+=.2)if(zu(d)){let a=Math.max(0,d-.2),b=d;for(let k=0;k<5;k++){const m=(a+b)/2;zu(m)?b=m:a=m}ziel=Math.max(.45,a-.08);break}
