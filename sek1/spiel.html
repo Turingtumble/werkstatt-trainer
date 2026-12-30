@@ -39,6 +39,12 @@ dialog button:focus-visible,.panne button:focus-visible{outline:2px solid var(--
 #hinweis.reise span{font-size:56px;line-height:1.2;animation:reise 5s linear infinite}
 @keyframes reise{0%{transform:translateX(-60vw)}100%{transform:translateX(60vw)}}
 @media (prefers-reduced-motion:reduce){#hinweis.reise span{animation:none}}
+/* Rückfahrt vom Hönne-Werk: dasselbe Bild in demselben Ausschnitt, mit dem das Schulgelände gleich weitermacht. Davor kurz eine winzige unscharfe Fassung */
+#hinweis.werk{z-index:2;display:block;padding:0;overflow:hidden;background:#0b141b;color:#fff;text-align:left;transition:opacity .35s}
+#hinweis.werk.weg{opacity:0;pointer-events:none}
+#hinweis.werk i{position:absolute;inset:0;transform:scale(1.111);background:url(studio/werk.jpg) center/cover,url(data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABALDA4MChAODQ4SERATGCgaGBYWGDEjJR0oOjM9PDkzODdASFxOQERXRTc4UG1RV19iZ2hnPk1xeXBkeFxlZ2P/2wBDARESEhgVGC8aGi9jQjhCY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2P/wAARCAAbADADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDf20m3nqK5ZtVnlbaJNijvuxTDcSbS3n9P9unzEo6wpRtrmY9amgUHzQ4HUE5p51+WZG2AqAMkgUcyCx0e0YySBWde6kIyY7bDP3Y9BWMmo3U7lGkPlsM81OzxRoAQSQOcHFCkBQfS7rvEG+lRGwmDAG2P5V1MRO8DPFLfEpbsy8HHWsI1OYtJM5sW8dqv71VLf3RUD3BdugVewUYp1wSW5Oc0+3VTK2QD8h/lWiQEEdzJE3HKntV1RFdKSGKsRgjNUXA2GmhiAGBwfWnYR//Z) center/cover}
+#hinweis.werk div{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:94px;padding:30px max(20px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(24px,env(safe-area-inset-left));background:linear-gradient(transparent,rgba(15,24,34,.75));font:700 clamp(18px,3vw,28px)/1.2 Inter,system-ui,sans-serif}
+#hinweis.werk small{font-size:15px;font-weight:500}
 @media (max-width:520px){.lang{display:none}}
 /* Finger statt Maus: langes Drücken beim Steuern markiert nichts und öffnet kein Menü */
 @media (pointer:coarse){html{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;-webkit-text-size-adjust:100%}}
@@ -133,15 +139,18 @@ function lade() {
   gespielt = false; document.body.classList.remove('knapp');
   buehne.querySelectorAll('iframe').forEach(f => f.remove());
   const f = document.createElement('iframe'), h = $('hinweis');
-  if (ersterStart && spiel.reise && (heim || rueck)) { h.className = 'reise'; h.innerHTML = '<span aria-hidden="true"></span><div></div>'; const r = rueck && spiel.rueckreise || spiel.reise; h.firstChild.textContent = r.bild; h.lastChild.textContent = r.text }
+  if (ersterStart && rueck === 'betrieb') { h.className = 'werk'; h.innerHTML = '<i></i><div>Zurück zur Schule<small>Lädt …</small></div>' }
+  else if (ersterStart && spiel.reise && (heim || rueck)) { h.className = 'reise'; h.innerHTML = '<span aria-hidden="true"></span><div></div>'; const r = rueck && spiel.rueckreise || spiel.reise; h.firstChild.textContent = r.bild; h.lastChild.textContent = r.text }
   f.title = spiel.name; f.allow = 'accelerometer; gyroscope; gamepad; fullscreen; autoplay; clipboard-write';
-  clearTimeout(uhr); uhr = setTimeout(() => melde('Das Spiel lädt ungewöhnlich lange.', 'Vielleicht ist das WLAN gerade langsam. Du kannst noch warten oder neu laden.'), 15000);
+  clearTimeout(uhr); uhr = setTimeout(() => h.className === 'werk' ? h.querySelector('small').textContent = 'Lädt noch. Dauert es zu lange, oben neu laden.' : melde('Das Spiel lädt ungewöhnlich lange.', 'Vielleicht ist das WLAN gerade langsam. Du kannst noch warten oder neu laden.'), 15000);
   f.onload = () => {
     clearTimeout(uhr);
     // Netz weg oder Datei fehlt: Der Rahmen meldet trotzdem „geladen“, enthält aber kein Spiel
     let da = false; try { da = !!f.contentDocument.querySelector('script') && !/not found/i.test(f.contentDocument.title) } catch (e) { }
     if (!da) return melde('Das Spiel konnte nicht geladen werden.', 'Prüfe die Internetverbindung und lade dann neu.');
-    $('hinweis').className = $('hinweis').textContent = ''; f.contentWindow.focus(); belausche(f); oeffneZiel(f);
+    const h2 = $('hinweis'), leeren = () => { h2.className = h2.textContent = '' };
+    if (h2.className === 'werk') { h2.classList.add('weg'); setTimeout(() => { if (h2.className === 'werk weg') leeren() }, 400) } else leeren(); // das Bild blendet aus, darunter steht schon dasselbe
+    f.contentWindow.focus(); belausche(f); oeffneZiel(f);
   };
   f.src = spiel.datei + (window.STAND && STAND[spiel.datei] ? '?v=' + STAND[spiel.datei] : '') + (ersterStart && rueck ? '#rueck=' + rueck : kapitel ? '#' + kapitel : ''); ersterStart = false; buehne.appendChild(f); rahmen = f; merke(true);
 }
