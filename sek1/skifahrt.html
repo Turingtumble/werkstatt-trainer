@@ -66,7 +66,10 @@ button:focus-visible{outline:3px solid #d8622b;outline-offset:2px}
 h1{font-size:clamp(2.6rem,7vh,4.4rem);line-height:1;font-weight:600;letter-spacing:-.02em}
 h2{font-size:1.7rem;font-weight:600}
 .unter{max-width:22rem}
-#wahl{display:flex;gap:.4rem}
+#auswahl{display:flex;flex-wrap:wrap;gap:.55rem 1.1rem}
+#wahl,#weise{display:flex;gap:.4rem}
+#weise button{padding:.4rem .8rem;background:rgba(255,255,255,.75)}
+#weise button[aria-pressed=true]{background:#fff;border-color:#14324f;box-shadow:inset 0 0 0 2px #14324f;font-weight:600}
 #wahl button{display:flex;align-items:center;gap:.5rem;padding:.4rem .8rem;background:rgba(255,255,255,.75)}
 #wahl button::before{content:"";width:.85rem;height:.85rem;border-radius:50%;background:#1f5fa8}
 #wahl button[data-p=rot]::before{background:#b3262b}
@@ -142,7 +145,7 @@ body:not(.faehrt) #pauseknopf{display:none}
 .faehrt #oben button{cursor:pointer}
 #takt{position:fixed;left:1.8rem;bottom:1.2rem;z-index:4;background:rgba(16,32,47,.6);color:#fff;padding:.2rem .6rem;border-radius:4px;font-size:.85rem}
 #blende{position:fixed;inset:0;background:#f4f8fc;opacity:0;pointer-events:none;z-index:2}
-@media (max-height:720px){.links{gap:.55rem;padding-top:1rem;padding-bottom:1rem;font-size:.92rem}.tasten{gap:.2rem}body:not(.hand) #hilfe{padding:1.1rem 1.5rem;gap:.5rem}body:not(.hand) .blatt{font-size:.88rem;line-height:1.38}}
+@media (max-height:720px){.links{gap:.48rem;padding-top:1rem;padding-bottom:1rem;font-size:.92rem}.tasten{gap:.2rem}body:not(.hand) #hilfe{padding:1.1rem 1.5rem;gap:.5rem}body:not(.hand) .blatt{font-size:.88rem;line-height:1.38}}
 .quelle{font-size:.74rem;opacity:.85}
 
 /* Handy und Tablet */
@@ -190,11 +193,14 @@ body:not(.faehrt) #flaeche,body:not(.faehrt) #knoepfe{display:none!important}
   .hand.faehrt #oben{flex-direction:column-reverse;align-items:flex-end}
 }
 @media (max-height:460px) and (orientation:landscape){
-  .hand .links{width:min(30rem,62vw);padding:.8rem 4rem .8rem max(1.4rem,env(safe-area-inset-left));gap:.45rem;font-size:.88rem}
+  .hand .links{width:min(36rem,78vw);padding:.8rem 4rem .8rem max(1.4rem,env(safe-area-inset-left));gap:.45rem;font-size:.88rem}
   .hand h1{font-size:clamp(1.5rem,9vh,2.1rem)}
   .hand .unter{display:none}
+  .hand #auswahl{flex-wrap:nowrap;gap:.9rem}
+  .hand #wahl,.hand #weise{gap:.25rem}
+  .hand #auswahl button{white-space:nowrap}
   .hand .quelle{white-space:nowrap}
-  .hand #wahl button{min-height:38px;padding:.2rem .7rem}
+  .hand #wahl button,.hand #weise button{min-height:38px;padding:.2rem .55rem}
   .hand .tasten dt{min-width:8.4rem}
   .hand .tasten dd{white-space:nowrap}
   .hand .links .haupt{padding:.5rem 1.4rem}
@@ -222,8 +228,8 @@ body:not(.faehrt) #flaeche,body:not(.faehrt) #knoepfe{display:none!important}
   .hand .tempo b{font-size:2.6rem}
   .hand #hinweis{top:25%}
 }
-@media (max-height:310px) and (orientation:landscape){.hand #ziel{gap:.2rem .5rem;padding:.5rem .9rem}.hand #ziel button{min-height:36px}.hand #zListe small,.hand #zBest,.hand #best:not(.voll){display:none}.hand #ziel .gross{font-size:1.6rem}.hand #ziel .erg{font-size:.86rem;line-height:1.25}.hand #hinweis{top:36%;font-size:1.15rem}.hand h1,.hand #pause h2,.hand #start .tasten~.klein:not(.quelle):not(#meldung){display:none}.hand .links{gap:.35rem}}
-@media (max-height:240px) and (orientation:landscape){.hand .links{font-size:.8rem;padding-top:.4rem;padding-bottom:.4rem}.hand .links .tasten{font-size:.78rem;gap:0}.hand #wahl button,.hand .links .haupt{min-height:34px;padding:.15rem .8rem;font-size:.95rem}.hand .links .quelle{font-size:.66rem}}
+@media (max-height:310px) and (orientation:landscape){.hand #ziel{gap:.2rem .5rem;padding:.5rem .9rem}.hand #ziel button{min-height:36px}.hand #zListe small,.hand #zBest,.hand #best:not(.voll){display:none}.hand #ziel .gross{font-size:1.6rem}.hand #ziel .erg{font-size:.86rem;line-height:1.25}.hand #hinweis{top:36%;font-size:1.15rem}.hand h1,.hand #pause h2,.hand #start .tasten~.klein:not(.quelle):not(#meldung){display:none}.hand .links{gap:.35rem}.hand #auswahl{gap:.6rem}.hand #auswahl button{font-size:.8rem;padding:.2rem .4rem;gap:.3rem}.hand:not(.faehrt) #heim:not([hidden])~#ton{display:none}}
+@media (max-height:240px) and (orientation:landscape){.hand .links .tasten{display:none}.hand .links{font-size:.8rem;padding-top:.4rem;padding-bottom:.4rem}.hand .links .tasten{font-size:.78rem;gap:0}.hand #wahl button,.hand #weise button,.hand .links .haupt{min-height:34px;padding:.15rem .8rem;font-size:.95rem}.hand .links .quelle{font-size:.66rem}}
 @media (prefers-reduced-motion:reduce){#laden,#hinweis{transition:none}}
 </style>
 </head>
@@ -235,7 +241,11 @@ body:not(.faehrt) #flaeche,body:not(.faehrt) #knoepfe{display:none!important}
 <section id="start" class="tafel links" hidden>
   <h1>Abfahrt</h1>
   <p class="unter" id="unter"></p>
+  <div id="auswahl">
   <div id="wahl" role="group" aria-label="Piste wählen"><button data-p="blau">Blau</button><button data-p="rot">Rot</button><button data-p="schwarz">Schwarz</button></div>
+  <div id="weise" role="group" aria-label="Fahrweise wählen"><button data-w="locker">Locker</button><button data-w="real">Realistisch</button></div>
+  </div>
+  <p class="klein" id="wText"></p>
   <div class="los"><button id="los" class="haupt">Losfahren</button><button id="fenster" hidden>Im Fenster</button></div>
   <div id="best" hidden><p class="klein" id="bText"></p><ol class="liste" id="bListe"></ol></div>
   <dl class="tasten nurhand">
@@ -246,7 +256,7 @@ body:not(.faehrt) #flaeche,body:not(.faehrt) #knoepfe{display:none!important}
   <dl class="tasten nurpc">
     <div><dt><kbd class="lang">Maus</kbd></dt><dd>Nach links und rechts lenken</dd></div>
     <div><dt><kbd class="lang">Linksklick</kbd></dt><dd>Halten und loslassen: springen</dd></div>
-    <div><dt><kbd>W</kbd></dt><dd>Hocke, schneller, kostet Kraft</dd></div>
+    <div><dt><kbd>W</kbd></dt><dd id="wHocke">Hocke, schneller</dd></div>
     <div><dt><kbd>S</kbd></dt><dd>Bremsen</dd></div>
     <div><dt><kbd>C</kbd><kbd>R</kbd><kbd>Esc</kbd></dt><dd>Blick, Neustart, Pause</dd></div>
   </dl>
@@ -294,8 +304,9 @@ body:not(.faehrt) #flaeche,body:not(.faehrt) #knoepfe{display:none!important}
       </ol>
       </div>
       <h3>Fahren</h3>
-      <p class="nurpc">Die Maus lenkt: Mitte heißt talwärts, außen heißt quer zum Hang. Bögen kosten Tempo. Vor engen Toren bremsen, sonst rutschen die Ski weg. <kbd>W</kbd> Hocke, schneller, aber nur so lange die Beine mitmachen. Aufrecht erholen sie sich. <kbd>S</kbd> oder rechte Maustaste bremst.</p>
-      <p class="nurhand">Links oder rechts halten lenkt, weiter außen enger. Vor engen Toren bremsen, sonst rutschen die Ski weg. Beide Daumen zugleich bremsen. „Hocke“ macht schneller, aber nur so lange die Beine mitmachen. Aufrecht erholen sie sich.</p>
+      <p>„Locker“ verzeiht mehr, „Realistisch“ fordert mehr. Beide haben eigene Bestzeiten.</p>
+      <p class="nurpc">Die Maus lenkt: Mitte heißt talwärts, außen heißt quer zum Hang. Bögen kosten Tempo. Vor engen Toren bremsen, sonst rutschen die Ski weg. <kbd>W</kbd> Hocke, schneller. Bei „Realistisch“ ermüden dabei die Beine. <kbd>S</kbd> oder rechte Maustaste bremst.</p>
+      <p class="nurhand">Links oder rechts halten lenkt, weiter außen enger. Vor engen Toren bremsen, sonst rutschen die Ski weg. Beide Daumen zugleich bremsen. „Hocke“ macht schneller. Bei „Realistisch“ ermüden dabei die Beine.</p>
     </div>
     <div>
       <h3>Springen und Tricks</h3>
@@ -529,7 +540,7 @@ const G = {};
   /* Buckelfeld: versetzte Buckel, am Rand bleibt eine glatte Gasse. da: wie sehr Buckel (0..1), f: Form (-1..1), h: Höhe */
   const BU = { da: 0, f: 0, h: 0 };
   G.buckel = (d, s, w) => {
-    for (const B of BUCKEL) if (s > B.a && s < B.e) { BU.da = stufe(B.a, B.a + 18, s) * stufe(B.e, B.e - 18, s) * stufe(w - 1.5, w - 6, d * B.gasse) * stufe(w + 1, w - 1.5, Math.abs(d)); BU.f = Math.cos(s * TAU / B.l) * Math.cos(d * TAU / (B.l * .86)) + .3 * rausch(d / 5, s / 5); BU.h = B.h * BU.da * BU.f; return BU; }
+    for (const B of BUCKEL) if (s > B.a && s < B.e) { BU.da = stufe(B.a, B.a + 18, s) * stufe(B.e, B.e - 18, s) * stufe(w - 4, w - 8.5, d * B.gasse) * stufe(w + 1, w - 1.5, Math.abs(d)); BU.f = Math.cos(s * TAU / B.l) * Math.cos(d * TAU / (B.l * .86)) + .3 * rausch(d / 5, s / 5); BU.h = B.h * BU.da * BU.f; return BU; }
     return null;
   };
   /* Höhe an einer Stelle. Dieselbe Funktion gilt für Bild und Fahrt. */
@@ -1424,7 +1435,7 @@ class Figur {
       const hin = t[15].set(vz * misch(.34, .30, hk), -.9, -.42).normalize();
       const eb = this.gelenk(sch, hand, .295, .30, hin, t[16]); const vorn = t[17].set(0, .4, 1).normalize();
       this.glied(9 + s, sch, eb, vorn); this.glied(11 + s, eb, hand, vorn);
-      const sp = t[15].set(vz * misch(.12, .27, hk) + sla * .1, misch(-.46 - .64 * st, -.10, hk), misch(-.92 + .95 * st, -1, hk) - sb * .5).normalize();
+      const sp = t[15].set(vz * (misch(.12, .27, hk) + .20 * stufe(.45, .9, Math.abs(la))) + sla * .1, misch(-.46 - .64 * st, -.10, hk), misch(-.92 + .95 * st, -1, hk) - sb * .5).normalize();
       if (ich > 0) sp.lerp(t[16].set(vz * .74 + sla * .1, -.66, misch(.06, .30, st)), ich).normalize();   // aus den eigenen Augen hängen die Stöcke im Blick
       /* Die Spitze bleibt über dem Schnee, nur beim Stockeinsatz tippt sie kurz auf */
       for (let i = 0; i < 6; i++) { const q = t[16].copy(hand).addScaledVector(sp, 1.16).applyMatrix4(this.R), u = G.sichtHoehe(q.x, q.z) + misch(.09, -.02, Math.min(1, st * 1.5 + sb)) - q.y; if (u <= .002) break; sp.y += u; sp.z -= (u * 1.2 + .02) * (1 - ich); sp.x += vz * (u * .6 + .01) * ich; sp.normalize(); }
@@ -1450,6 +1461,13 @@ class Figur {
 const ERD = 9.81, SCHRITT = 1 / 120;
 /* Schnee: halt (Kante), brems, gleit (Reibung), bogen (Tempo, das ein Bogen kostet), staub (was die Kante aufwirbelt) */
 const SCHNEE = { halt: 1, brems: 1, gleit: .034, bogen: .25, staub: 1 };
+/* Fahrweise. griff: Halt der Kante, zug: wie eng der Ski dreht, bogen und quer: was Bögen und Rutschen an Tempo kosten, kante: verkanten möglich,
+   stoss, schief, tx, ty: was eine Landung verzeiht, netz: ab wann das Netz umwirft, tor: Breite der Tore. fach trennt die Bestenlisten. */
+const WEISEN = {
+  locker: { fach: '-locker', griff: 1.35, zug: 1.2, bogen: .5, quer: .7, kante: false, ausdauer: false, stoss: 23, schief: 1.5, tx: 1.35, ty: 1.6, netz: 11, tor: 1.3, neigung: .92 },
+  real: { fach: '', griff: 1, zug: 1, bogen: 1, quer: 1, kante: true, ausdauer: true, stoss: 17, schief: 1.15, tx: .95, ty: 1.15, netz: 8, tor: 1, neigung: 1.02 }
+};
+let FAHR = WEISEN.locker;
 class Fahrer {
   /* Drehung in der Luft: gedrückt halten dreht, loslassen dreht bis zur nächsten vollen Runde zu Ende.
      Wer weniger Luft hat, zieht sich enger zusammen und dreht schneller (bis max). Eine Runde, die nicht mehr passt, wird nicht angefangen. */
@@ -1502,7 +1520,7 @@ class Fahrer {
     this.brems = daempf(this.brems, br ? 1 : 0, br ? 5 : 8, dt);
     /* Ausdauer: Die Hocke kostet Kraft, aufrecht erholen sich die Beine rasch. Sind sie leer, richtet man sich auf, bis wieder etwas Kraft da ist. */
     const tief = e.hocke && !e.brems && this.tempo > 5;
-    this.beine = klemm(this.beine + (tief && !this.muede && !this.luft ? -dt / 13 : this.luft ? 0 : dt / (this.muede && tief ? 45 : 7)), 0, 1);   // müde in der Hocke bleiben hilft nicht
+    this.beine = !FAHR.ausdauer ? 1 : klemm(this.beine + (tief && !this.muede && !this.luft ? -dt / 13 : this.luft ? 0 : dt / (this.muede && tief ? 45 : 7)), 0, 1);   // müde in der Hocke bleiben hilft nicht
     if (this.beine <= 0 && !this.muede) { this.muede = true; this.melde('muede'); } else if (this.beine > .5) this.muede = false;
     this.zittern = daempf(this.zittern, this.muede ? 1 : tief ? stufe(.3, 0, this.beine) * .8 : 0, 4, dt);
     this.hocke = daempf(this.hocke, e.hocke && !e.brems && this.tempo > 4 ? (1 - .45 * Math.abs(this.lenk)) * (this.muede ? .12 : 1) : 0, this.muede ? 2.2 : 5, dt);
@@ -1514,7 +1532,7 @@ class Fahrer {
       /* Drehen: durch den Seitenzug begrenzt */
       /* Zurück zur Falllinie hilft der Hang mit: Gegensteuern geht deshalb deutlich schneller als weiter hinausdrehen */
       const heim = 1 + .8 * stufe(0, .22, -Math.sign(this.lenk) * winkel(this.richtung - Math.atan2(n.x, n.z)));
-      const om = this.lenk * heim * Math.min(2.1, Math.min(15.5, 3.2 + .72 * t) / Math.max(t, 1)) * (1 + .55 * this.brems) * (1 - .28 * this.hocke) * (1 - .22 * this.neben);
+      const om = this.lenk * heim * Math.min(2.1, FAHR.zug * Math.min(15.5, 3.2 + .72 * t) / Math.max(t, 1)) * (1 + .55 * this.brems) * (1 - .28 * this.hocke) * (1 - .22 * this.neben);
       this.richtung += om * dt;
       const fall = Math.atan2(n.x, n.z), st = Math.hypot(n.x, n.z);
       if (Math.abs(this.lenk) < .12 && this.brems < .2) this.richtung += Math.sin(fall - this.richtung) * .55 * st * Math.min(1, t / 6) * dt;
@@ -1526,14 +1544,14 @@ class Fahrer {
       if (t < 1.8 && this.brems < .2 && vf >= 0) this.richtung += Math.sin(fall - this.richtung) * 1.2 * stufe(1.8, .4, t) * dt;
       if (t < 2.2 && vf < 0) { this.richtung += Math.sin(fall - this.richtung) * 2.4 * dt + (Math.cos(fall - this.richtung) < -.9 ? this.seite * .8 * dt : 0); t *= Math.exp(-2 * dt); }
       /* Der Ski dreht sofort, der Körper folgt nur so schnell, wie die Kante hält: gut ein g. Bei hohem Tempo wird der Bogen deshalb weit, und wer schärfer lenkt, rutscht quer und verliert Tempo. */
-      const kante = Math.abs(this.lenk), griff = SCHNEE.halt * (1 + (heim - 1) * .85) * Math.min(this.last, 14) * (.80 + .36 * kante) * (1 - .30 * this.neben) * (1 - .35 * this.brems) * (1 - .25 * stufe(.15, .6, Math.abs(be)));
+      const kante = Math.abs(this.lenk), griff = SCHNEE.halt * FAHR.griff * (1 + (heim - 1) * .85) * Math.min(this.last, 14) * (.80 + .36 * kante) * (1 - .30 * this.neben) * (1 - .35 * this.brems) * (1 - .25 * stufe(.15, .6, Math.abs(be)));
       const dreh = Math.min(Math.abs(be), griff * dt / Math.max(t, .8));
       be -= Math.sign(be) * dreh; this.rutsch = Math.abs(Math.sin(be));
       /* Widerstände */
       const luftw = misch(.0034, .0017, this.hocke), zugG = dreh / dt * t / ERD;   // Querbeschleunigung in g
-      let a = SCHNEE.gleit * (this.muede ? 1.35 : 1) * this.last + luftw * t * t + .22 * Math.max(0, t - 42) + SCHNEE.halt * .62 * this.last * this.rutsch * (1 - .9 * stufe(1.8, .4, t) * (1 - this.brems)) + ERD * SCHNEE.bogen * zugG * zugG + SCHNEE.brems * .82 * this.last * this.brems;
+      let a = SCHNEE.gleit * (this.muede ? 1.35 : 1) * this.last + luftw * t * t + .22 * Math.max(0, t - 42) + SCHNEE.halt * FAHR.quer * .62 * this.last * this.rutsch * (1 - .9 * stufe(1.8, .4, t) * (1 - this.brems)) + ERD * SCHNEE.bogen * FAHR.bogen * zugG * zugG + SCHNEE.brems * .82 * this.last * this.brems;
       /* Zu scharf bei hohem Tempo: erst rudert man, dann verkantet der Ski */
-      const zuQuer = t > 19 && this.brems < .3 && Math.abs(be) > .50; this.scharf = klemm(this.scharf + (zuQuer ? dt * (Math.abs(be) - .3) * 3 : -dt * 1.5), 0, 1); if (this.scharf > .25 && !this.wank) { this.wank = .7; this.wankS = Math.sign(be) || 1; }
+      const zuQuer = FAHR.kante && t > 19 && this.brems < .3 && Math.abs(be) > .50; this.scharf = klemm(this.scharf + (zuQuer ? dt * (Math.abs(be) - .3) * 3 : -dt * 1.5), 0, 1); if (this.scharf > .25 && !this.wank) { this.wank = .7; this.wankS = Math.sign(be) || 1; }
       if (this.scharf >= 1) { this.scharf = 0; this.stuerzen('kante'); return; }
       a += this.neben * (.055 * this.last + .006 * t * t);
       t = Math.max(0, t - a * dt);
@@ -1543,7 +1561,7 @@ class Fahrer {
       this.tempo = t;
       /* Schräglage: so weit, dass Seitenzug und Schwerkraft im Gleichgewicht sind */
       const zug = (om / heim * t - ERD * n.y * l.dot(n) * 0 - ERD * (l.y * -1)) / Math.max(4, ERD * n.y);
-      this.lage = daempf(this.lage, klemm(Math.atan(zug), -1.02, 1.02), 7, dt);
+      this.lage = daempf(this.lage, klemm(Math.atan(zug), -FAHR.neigung, FAHR.neigung), 7, dt);
       /* Sprungkraft sammeln */
       if (e.sprung) this.laden = Math.min(1, this.laden + 2.4 * dt);
       let hoch = 0; if (!e.sprung && this.sprungAlt) { hoch = 1.6 + 2 * this.laden; }
@@ -1571,7 +1589,10 @@ class Fahrer {
       if (this.luftZeit > .06) { [this.dy, this.wy] = Fahrer.drehen(this.dy, this.wy, this.freiD ? ed : 0, 6.9, 9.6, this.rest, dt); [this.dx, this.wx] = Fahrer.drehen(this.dx, this.wx, this.freiS ? es : 0, 6.6, 8.6, this.rest, dt); }
       this.richtung += this.lenk * 1.5 * (Math.abs(this.dy) > .1 && !e.frei ? 0 : 1) * dt; this.lage = daempf(this.lage, this.lenk * .16, 4, dt);
       const f = Math.exp(-misch(.0034, .0017, this.hocke) * v.length() * dt); v.multiplyScalar(f);
-      v.y -= ERD * dt * (!this.gesprungen && hoch < .28 ? 1.9 : 1);          // kleine Wellen mit den Knien schlucken
+      /* Kleine Wellen schlucken die Knie. In den Buckeln strecken sich die Beine ins Tal nach, der Ski bleibt am Schnee und lässt sich lenken. */
+      const bu = this.gesprungen || hoch > .8 ? null : G.buckel(p.x - G.mitte(p.z), p.z, G.breite(p.z)), da = bu ? bu.da : 0;
+      v.y -= ERD * dt * (!this.gesprungen && hoch < .28 ? 1.9 + 2.6 * da : 1 + 2.6 * da);
+      if (da > .1) { const w = this.lenk * da * Math.min(.62, 7 / Math.max(this.tempo, 8)) * dt, c = Math.cos(w), s = Math.sin(w), x = v.x; v.x = x * c + v.z * s; v.z = v.z * c - x * s; }
       p.addScaledVector(v, dt); this.tempo = v.length(); this.laden = e.sprung ? Math.min(1, this.laden + 2 * dt) : 0;
       const y = G.hoehe(p.x, p.z);
       if (p.y <= y) {
@@ -1580,9 +1601,9 @@ class Fahrer {
         this.luft = false; this.last = ERD + stoss * 4;
         const echt = this.luftZeit > .28, weite = this.absprung ? Math.hypot(p.x - this.absprung[0], p.y - this.absprung[1], p.z - this.absprung[2]) : 0;
         const ry = winkel(this.dy), rx = winkel(this.dx), ny = Math.round(this.dy / TAU), nx = Math.round(this.dx / TAU);
-        if (Math.abs(ry) > 1.15 || Math.abs(rx) > .95) { this.stuerzen('trick'); this.dx = this.dy = 0; return; }
+        if (Math.abs(ry) > FAHR.ty || Math.abs(rx) > FAHR.tx) { this.stuerzen('trick'); this.dx = this.dy = 0; return; }
         this.dy = ry; this.dx = rx;
-        if (stoss > 17 || (echt && schief > 1.15 && this.tempo > 7)) { this.stuerzen('landung'); return; }
+        if (stoss > FAHR.stoss || (echt && schief > FAHR.schief && this.tempo > 7)) { this.stuerzen('landung'); return; }
         v.addScaledVector(n, stoss); if (stoss > 5) v.multiplyScalar(1 - (stoss - 5) * .035);
         this.tiefV += Math.min(stoss, 9) * (echt ? 1.75 : .55); this.nach = echt ? klemm(stoss / 6, .35, 1) : 0; this.restX = rx; this.restY = ry;
         /* Nicht sauber herum: man rudert und verliert Tempo, steht es aber */
@@ -1623,7 +1644,7 @@ class Fahrer {
     else {
       const neu = !this.netz; this.netz = .5; ZAUN.druecken(p.x - nx * d, p.z - nz * d, nx, nz, tief + .12);
       if (neu && auf > 1.2) { this.melde('netz', auf); const k = 1 - Math.min(.45, auf * .045); v.x *= k; v.z *= k; this.wank = Math.max(this.wank, Math.min(1, auf * .14)); this.wankS = Math.sign(nx * Math.cos(this.richtung) - nz * Math.sin(this.richtung)) || 1; }
-      if (auf > 8) { this.stuerzen('netz'); return; }
+      if (auf > FAHR.netz) { this.stuerzen('netz'); return; }
       const w = v.x * nx + v.z * nz, zu = w < 0 ? -w * (1 - Math.exp(-13 * dt)) : 0, k = zu + 22 * tief * dt; v.x += nx * k; v.z += nz * k;
       if (d < .1) { p.x += nx * (.1 - d); p.z += nz * (.1 - d); const q = v.x * nx + v.z * nz; if (q < 0) { v.x -= q * nx; v.z -= q * nz; } }
       if (this.tempo > 4) { const b = Math.max(0, 1 - 9 * tief * dt / this.tempo * 2); v.x *= b; v.z *= b; }
@@ -2364,17 +2385,20 @@ const TOR_VS = `attribute vec3 aC; attribute float aE; attribute vec4 aI; attrib
 /* halb: halbe Durchfahrt, ab: Abstand, aus: Versatz zur Mitte, takt: Abstände im Wechsel. Blau verzeiht viel, auf Schwarz muss man vor engen Folgen bremsen. */
 TORE.ART = {
   blau: { halb: 2.5, ab: 46, aus: 5, takt: [1] },
-  rot: { halb: 2.1, ab: 41, aus: 5.8, takt: [1, 1, .88, 1.12] },
-  schwarz: { halb: 1.8, ab: 36, aus: 6, takt: [1, .82, .82, 1.36] } };
+  rot: { halb: 2.3, ab: 45, aus: 4.8, takt: [1, 1, .94, 1.06] },
+  schwarz: { halb: 2.1, ab: 43, aus: 5.4, takt: [1, .9, .9, 1.2], steil: .32 } };
 TORE.planen = () => {
-  const L = TORE.liste = [], A = TORE.ART[G.piste]; TORE.HALB = A.halb;
+  const L = TORE.liste = [], A = TORE.ART[G.piste]; TORE.HALB = A.halb * FAHR.tor;
   let z = 95, s = 1;
   const dazu = (z, d) => { const x = G.mitte(z) + d; L.push({ x, z, d, r: Math.atan(G.mitte1(z)), farbe: L.length % 2, k: [0, 0], w: [0, 0], ok: 0 }); };
   for (const S of G.SCHANZEN.concat([{ z: 2330, d: 0, ende: true }])) {
-    const ziel = S.z - (S.ende ? 40 : 50), hang = Math.max(...[.1, .3, .5].map(u => G.haengt(z + (ziel - z) * u))), n = Math.max(1, Math.round((ziel - z) / A.ab) - (hang > .5 ? 1 : 0)), W = [];
-    /* wo die Piste hängt, stehen die Tore weiter auseinander */
-    let summe = 0, q = z; for (let i = 0; i < n; i++) { W[i] = A.takt[i % A.takt.length] * (1 + .5 * Math.min(1, G.haengt(z + (ziel - z) * (i + .5) / n))); summe += W[i]; }
-    for (let i = 0; i < n; i++) { dazu(q, s * Math.min(A.aus, G.breite(q) - A.halb - 2.4) * (1 - .5 * Math.min(1, G.haengt(q)))); s = -s; q += (ziel - z) * W[i] / summe; }
+    const ziel = S.z - (S.ende ? 40 : 50), hang = Math.max(...[.1, .3, .5].map(u => G.haengt(z + (ziel - z) * u))), holprig = q => Math.max(0, ...G.BUCKEL.map(B => stufe(B.a - 30, B.a + 5, q) * stufe(B.e + 25, B.e, q))), weiter = u => 1 + .3 * holprig(z + (ziel - z) * u) + (A.steil || 0) * stufe(.45, .75, G.gefaelle(z + (ziel - z) * u)), n = Math.max(1, Math.round((ziel - z) / A.ab / ((weiter(.1) + weiter(.3) + weiter(.5) + weiter(.7) + weiter(.9)) / 5)) - (hang > .5 ? 1 : 0)), W = [];
+    /* im Steilhang, in den Buckeln und wo die Piste hängt, stehen die Tore weiter auseinander */
+    let summe = 0, q = z; for (let i = 0; i < n; i++) { W[i] = A.takt[i % A.takt.length] * (1 + .5 * Math.min(1, G.haengt(z + (ziel - z) * (i + .5) / n))) * weiter((i + .5) / n); summe += W[i]; }
+    for (let i = 0; i < n; i++) {
+      /* Durch ein Buckelfeld führen die Tore in der glatten Gasse, das Tor davor steht schon auf ihrer Seite */
+      const F = G.BUCKEL.find(B => q > B.a - 45 && q < B.e + 4), rand = G.breite(q) - A.halb - 2.4; if (F) s = F.gasse;
+      dazu(q, F && q > F.a + 4 ? s * (G.breite(q) - 3.3) : s * Math.min(A.aus, rand) * (1 - .5 * Math.min(1, G.haengt(q)))); s = -s; q += (ziel - z) * W[i] / summe; }
     dazu(ziel, S.d); s = S.d > 0 ? -1 : 1; z = S.z + 100;
   }
 };
@@ -2383,9 +2407,9 @@ TORE.bauen = szene => {
   b.ort(0, 0, 0, 0); b.lage = 1; for (const x of [-.36, .36]) b.z(0xffffff, x, .85, 0, .017, .015, 1.9, 7); b.k(0xffffff, 0, 1.36, 0, .70, .52, .012); b.lage = 0; b.k(0xf2f4f6, 0, 1.36, 0, .72, .07, .016);
   const s = b.geo(), h = new THREE.InstancedBufferGeometry(); h.index = s.index; h.attributes = s.attributes;
   const a = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4); TORE.t = new THREE.InstancedBufferAttribute(new Float32Array(n * 2), 2); TORE.t.setUsage(THREE.DynamicDrawUsage);
-  TORE.liste.forEach((T, i) => { for (const e of [0, 1]) { const q = (e ? -1 : 1) * (TORE.HALB + .4), x = T.x + Math.cos(T.r) * q, z = T.z - Math.sin(T.r) * q, y = G.sichtHoehe(x, z); a.setXYZW(i * 2 + e, x, y, z, T.r); TORE.t.setXY(i * 2 + e, 0, T.farbe); ORT.schatten.push({ x, z, y, bx: .7, bz: .1, r: T.r, h: 1.6 }); } });
+  TORE.liste.forEach((T, i) => { for (const e of [0, 1]) { const q = (e ? -1 : 1) * (TORE.HALB + .4), x = T.x + Math.cos(T.r) * q, z = T.z - Math.sin(T.r) * q, y = G.sichtHoehe(x, z); a.setXYZW(i * 2 + e, x, y, z, T.r); TORE.t.setXY(i * 2 + e, 0, T.farbe); ORT.schatten.push({ x, z, y, bx: .7, bz: .1, r: T.r, h: 1.6, tor: 1 }); } });
   h.setAttribute('aI', a); h.setAttribute('aT', TORE.t); h.instanceCount = n;
-  const m = new THREE.Mesh(h, werkstoff(TOR_VS, BAU_FS, {}, { side: THREE.DoubleSide })); m.frustumCulled = false; szene.add(m); TORE.neu();
+  const m = new THREE.Mesh(h, werkstoff(TOR_VS, BAU_FS, {}, { side: THREE.DoubleSide })); m.frustumCulled = false; szene.add(m); TORE.netz = m; TORE.neu();
 };
 TORE.neu = () => { TORE.naechstes = TORE.sauber = 0; for (const T of TORE.liste) { T.ok = 0; T.k[0] = T.k[1] = T.w[0] = T.w[1] = 0; } };
 /* Lage zu einem Tor: l entlang der Fahrtrichtung, q seitlich (links positiv) */
@@ -2476,13 +2500,13 @@ const ZEITEN = { BAHN: 3, TAKT: .25, MARKEN: [480, 860, 1240, 1620, 2000], top: 
   /* Zeichenvorrat ab U+00C0: keine spitzen Klammern und Anführungszeichen, die ein Schutzfilter beim Laden einer Datei ersetzen würde.
      Aufzeichnungen aus 1.2 lagen zwischen 0 und } und werden beim Lesen verschoben. */
   const neuer = s => /^[0-}]*$/.test(s) ? s.replace(/[^]/g, c => String.fromCharCode(c.charCodeAt(0) - 48 + C)) : s;
-  /* Ein Fach je Piste und Schneelage, die Regelpiste ohne Zusatz */
-  Z.fach = () => G.piste + (G.lage ? '-' + G.lage : '');
+  /* Ein Fach je Piste, Schneelage und Fahrweise. Ohne Zusatz: Regelpiste, realistisch */
+  Z.fach = () => G.piste + (G.lage ? '-' + G.lage : '') + FAHR.fach;
   Z.lesen = q => {
     if (!q || (q.bahn !== Z.BAHN && q.bahn !== 2)) return;
     /* Bahn 2 kannte noch keine Strafe für ausgelassene Tore: sie wird mit den gespeicherten Torzahlen nachgerechnet. Zwischenzeiten passen dann nicht mehr. */
     const alt = q.bahn === 2, zahlTore = { blau: 38, rot: 41, schwarz: 45 };
-    for (const p of Object.keys(G.PISTEN).flatMap(p => [p, p + '-eis', p + '-neu', p + '-buckel'])) {
+    for (const p of Object.keys(G.PISTEN).flatMap(p => [p, p + '-eis', p + '-neu', p + '-buckel']).flatMap(p => [p, p + '-locker'])) {
       const l = q.top && q.top[p], a = q.lauf && q.lauf[p]; if (Array.isArray(l)) Z.top[p] = l.filter(e => e && gut(e.zeit, 20, 3600)).map(e => ({ zeit: e.zeit, tore: gut(e.tore, 0, 99) ? Math.round(e.tore) : 0 })).map((e, i) => { if (alt) { e.zeit = Math.round((e.zeit + 2 * Math.max(0, zahlTore[p.split('-')[0]] - e.tore)) * 10) / 10; e.erste = !i; } return e; }).sort((x, y) => x.zeit - y.zeit).slice(0, 5);
       const passt = !alt || (Z.top[p] && Z.top[p][0] && Z.top[p][0].erste); if (alt && Z.top[p]) for (const e of Z.top[p]) delete e.erste;
       if (a && passt && Z.top[p] && Z.top[p].length && Array.isArray(a.zw) && a.zw.length <= Z.MARKEN.length && a.zw.every(x => gut(x, 0, 3600)) && typeof a.spur === 'string' && a.spur.length < 12000 && a.spur.length % 5 === 0 && /^[\u00C0-\u010D]*$/.test(neuer(a.spur))) Z.lauf[p] = { zw: alt ? [] : a.zw, spur: neuer(a.spur) };
@@ -2549,15 +2573,16 @@ class Geist {
 <script>
 'use strict';
 /* Ablauf: Laden, Startbild, Fahrt, Pause, Ziel */
-const SKI = { zustand: 'laden', fassung: '1.3' };
+const SKI = { zustand: 'laden', fassung: '1.4.1' };
 window.SKI = SKI;
 (() => {
   const $ = id => document.getElementById(id), frage = new URLSearchParams(location.search), AUTO = frage.has('auto');
   const zahl = (x, n = 0) => x.toFixed(n).replace('.', ','), zeitText = t => { t = Math.round(t * 10) / 10; const m = Math.floor(t / 60), s = t - m * 60; return m + ':' + (s < 10 ? '0' : '') + zahl(s, 1); };
   /* Bestwerte und Ton liegen in einem eigenen Speicherplatz. Fremde oder kaputte Einträge stören nicht. */
-  const PLATZ = 'sek1-skifahrt-v1', merk = { v: 1, best: {}, ton: 1, kennt: 0, geist: 1 };
+  const PLATZ = 'sek1-skifahrt-v1', merk = { v: 1, best: {}, ton: 1, kennt: 0, geist: 1, weise: 'locker' };
   try { const q = JSON.parse(localStorage.getItem(PLATZ)), z = (x, a, b) => typeof x === 'number' && x >= a && x <= b ? x : 0;
-    if (q && typeof q === 'object') { if (q.ton === 0) merk.ton = TON.an = 0; if (q.kennt === 1) merk.kennt = 1; if (q.geist === 0) merk.geist = 0; ZEITEN.lesen(q); for (const p in G.PISTEN) { const w = q.best && q.best[p]; if (w && z(w.zeit, 20, 3600)) merk.best[p] = { zeit: w.zeit, tore: Math.round(z(w.tore, 0, 60)), sprung: z(w.sprung, 0, 200) }; } } } catch (x) { /* kein Speicher: ohne Bestwerte */ }
+    if (q && typeof q === 'object') { if (q.ton === 0) merk.ton = TON.an = 0; if (q.kennt === 1) merk.kennt = 1; if (q.geist === 0) merk.geist = 0; if (q.weise === 'real') merk.weise = 'real'; ZEITEN.lesen(q); for (const p in G.PISTEN) { const w = q.best && q.best[p]; if (w && z(w.zeit, 20, 3600)) merk.best[p] = { zeit: w.zeit, tore: Math.round(z(w.tore, 0, 60)), sprung: z(w.sprung, 0, 200) }; } } } catch (x) { /* kein Speicher: ohne Bestwerte */ }
+  if (WEISEN[frage.get('weise')]) merk.weise = frage.get('weise'); FAHR = WEISEN[merk.weise];
   const merke = () => { ZEITEN.schreiben(merk); try { localStorage.setItem(PLATZ, JSON.stringify(merk)); } catch (x) { /* kein Speicher */ } };
   /* Rückweg zur Schule: nur wenn die Rahmenseite ihn anbietet */
   let heim = null; try { heim = parent !== self && parent.SEK1_HEIM; } catch (x) { /* fremder Rahmen */ }
@@ -2636,18 +2661,28 @@ window.SKI = SKI;
 
   function liste(id, jetzt) { $(id).innerHTML = (ZEITEN.top[ZEITEN.fach()] || []).map((e, i) => `<li${i === jetzt ? ' class="jetzt"' : ''}><b>${zeitText(e.zeit)}</b><small>${e.tore} ${e.tore === 1 ? 'Tor' : 'Tore'}</small></li>`).join(''); }
   const geistText = () => { $('geist').hidden = !ZEITEN.lauf[ZEITEN.fach()]; $('geist').textContent = 'Bester Lauf fährt mit: ' + (merk.geist ? 'an' : 'aus'); $('geist').setAttribute('aria-pressed', !!merk.geist); };
+  const WTEXT = { locker: 'Mehr Halt, breitere Tore, keine müden Beine', real: 'Weniger Halt, engere Tore, müde Beine' };
   function wahlZeigen() {
+    for (const b of $('weise').children) b.setAttribute('aria-pressed', b.dataset.w === merk.weise); $('wText').textContent = WTEXT[merk.weise]; $('wHocke').textContent = 'Hocke, schneller' + (FAHR.ausdauer ? ', kostet Kraft' : '');
     const P = G.PISTEN[G.piste]; for (const b of $('wahl').children) b.setAttribute('aria-pressed', b.dataset.p === G.piste);
     $('unter').textContent = P.name + ', ' + P.art + ': ' + zahl(Math.round(G.profil(G.START) / 10) * 10) + ' Höhenmeter hinunter ins Tal';
-    const l = ZEITEN.top[ZEITEN.fach()] || [], alt = merk.best[G.piste]; $('best').hidden = !l.length && !alt; $('best').classList.toggle('voll', l.length > 0); $('bText').textContent = l.length ? 'Deine besten Zeiten' : 'Neue Kurven und Tore, die Bestenliste beginnt neu.'; liste('bListe', -1);
+    const l = ZEITEN.top[ZEITEN.fach()] || [], echt = FAHR.fach ? (ZEITEN.top[G.piste] || []).length > 0 : !!merk.best[G.piste]; $('best').hidden = !l.length && !echt; $('best').classList.toggle('voll', l.length > 0); $('bText').textContent = l.length ? 'Deine besten Zeiten' : FAHR.fach ? 'Deine bisherigen Zeiten stehen unter „Realistisch“.' : 'Neue Kurven und Tore, die Bestenliste beginnt neu.'; liste('bListe', -1);
   }
   async function pisteWechseln(art) {
     if (SKI.zustand !== 'start' || art === G.piste) return;
     SKI.zustand = 'laden'; const t0 = performance.now(); $('start').hidden = true; document.body.classList.remove('fertig'); await fort(.02, 'Gelände wird vermessen');
     G.waehle(art); tipp = 0; await pisteBauen(); await bereit(t0);
   }
+  /* Andere Fahrweise: nur die Tore werden breiter oder enger, dazu ihre Schatten */
+  async function weiseWechseln(w) {
+    if (SKI.zustand !== 'start' || w === merk.weise || !WEISEN[w]) return;
+    SKI.zustand = 'laden'; merk.weise = w; FAHR = WEISEN[w]; merke(); wahlZeigen(); await luft();
+    szene.remove(TORE.netz); TORE.netz.geometry.dispose(); teile = teile.filter(o => o !== TORE.netz); ORT.schatten = ORT.schatten.filter(s => !s.tor); TORE.bauen(szene); teile.push(TORE.netz);
+    U.tSchatten.value.dispose(); U.tSchatten.value = LAND.schattenMalen(WALD.alle, ORT.schatten); neuStart(); SKI.zustand = 'start';
+  }
   SKI.wechseln = pisteWechseln;
   const pisteFehler = er => { console.error(er); $('ladetext').textContent = 'Das Laden ist fehlgeschlagen. Bitte die Seite neu öffnen.'; };
+  for (const b of $('weise').children) b.onclick = () => weiseWechseln(b.dataset.w).catch(pisteFehler);
   for (const b of $('wahl').children) b.onclick = () => pisteWechseln(b.dataset.p).catch(pisteFehler);
 
   /* ---------- Eingabe ---------- */
@@ -2837,7 +2872,8 @@ window.SKI = SKI;
     if (kp.y < -9e4) kp.copy(t1); else { kp.x = t1.x; kp.z = t1.z; kp.y = daempf(kp.y, t1.y, 9, dt); }
     kp.y = Math.max(kp.y, G.hoehe(kp.x, kp.z) + 1.05);
     kam.position.copy(kp); kam.position.x += w1; kam.position.y += w2;
-    const g = G.gefaelle(pos.z + 8); kz.set(pos.x + Math.sin(kr) * 9, py + (HAND ? kam.aspect < 1 ? -.9 : .75 : 1.35) - 9 * g * (.34 + .34 * kSt), pos.z + Math.cos(kr) * 9); if (kStu > .01) kz.lerp(t2.copy(fig.mitte).setY(fig.mitte.y + .55), .80 * kStu);
+    const g = G.gefaelle(pos.z + 8); kz.set(pos.x + Math.sin(kr) * 9, py + (HAND ? kam.aspect < 1 ? -.9 : .75 : 1.35) - 9 * g * (.34 + .34 * kSt), pos.z + Math.cos(kr) * 9); if (kStu > .01) {   // Blickrichtungen mischen, nicht Zielpunkte: sonst rutscht der Gestürzte aus dem Bild, wenn die Kamera am Netz dicht bei ihm steht
+      const nah = t2.copy(fig.mitte).sub(kp); nah.y += .45; nah.normalize(); kz.sub(kp).normalize().lerp(nah, .9 * kStu).normalize().multiplyScalar(9).add(kp); }
     kam.up.set(0, 1, 0); kam.lookAt(kz); kam.rotateZ(kRoll * .17); kam.fov = weit(kF); kam.updateProjectionMatrix(); void u; void t2; void kAb;
   }
 
