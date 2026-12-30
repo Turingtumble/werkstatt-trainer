@@ -2533,7 +2533,7 @@ const LEUTE=(()=>{const NG=TOUCH?26:46,NK=TOUCH?4:7,m=new THREE.MeshLambertMater
     if(Math.abs(py)<1.2&&Math.abs(px-p.x)<3&&Math.abs(pz-p.z)<3)pruef(px,pz,2.8,PL);
     p.halt=halt;p.wart=halt?p.wart+dt:0;if(p.wart>2){p.d*=-1;p.wart=0;p.halt=0}
     const z=will===null?0:will,v=(will===null?.7:2.4)*dt;p.av+=clamp(z-p.av,-v,v)}
-  return{P,PUB,/* Lage des Schuhs, nur für die Prüfung */fuss:(i,e,Z)=>Z.fromArray(LISTE.find(l=>l.q===FU).m,(i*2+e)*16),publikum(an){platz=an;let j=0;P.forEach((p,i)=>{if(p.fest)return;p.steht=an&&j<Math.min(PUB.length,NG+NK-(an>1?0:6))?PUB[j++]:null;p.zu=false;if(!p.steht)p.th=undefined})},step(dt,px,py,pz,t){mal.t=t;const spaetA=DUNKEL>.3;FEST_AUS.aus=spaetA;P.forEach((p,i)=>{if(p.fest){p.zu=!!p.tags&&spaetA||p.fest==='theke';const v=p.zu;p.zu=!!p.tags&&spaetA;const q=p.steht;mal(p,i,q[0],0,q[1],q[2],0,0,0,p.fest==='sitz'?1:p.fest==='boden'?2:0);p.zu=v;return}
+  return{P,PUB,netze:()=>LISTE.filter(l=>l.q!==BAL).flatMap(l=>l.z?[l.q,l.z]:[l.q]),/* Lage des Schuhs, nur für die Prüfung */fuss:(i,e,Z)=>Z.fromArray(LISTE.find(l=>l.q===FU).m,(i*2+e)*16),publikum(an){platz=an;let j=0;P.forEach((p,i)=>{if(p.fest)return;p.steht=an&&j<Math.min(PUB.length,NG+NK-(an>1?0:6))?PUB[j++]:null;p.zu=false;if(!p.steht)p.th=undefined})},step(dt,px,py,pz,t){mal.t=t;const spaetA=DUNKEL>.3;FEST_AUS.aus=spaetA;P.forEach((p,i)=>{if(p.fest){p.zu=!!p.tags&&spaetA||p.fest==='theke';const v=p.zu;p.zu=!!p.tags&&spaetA;const q=p.steht;mal(p,i,q[0],0,q[1],q[2],0,0,0,p.fest==='sitz'?1:p.fest==='boden'?2:0);p.zu=v;return}
       if(p.kind&&!p.steht){const e=p.kind,k=Math.min(1,dt*5),s=Math.sin(e.th||0),co=Math.cos(e.th||0),x=e.x+co*.52*p.seite-s*.1,z=e.z-s*.52*p.seite-co*.1;if(p.th===undefined||Math.hypot(x-p.x,z-p.z)>3){p.x=x;p.z=z;p.th=e.th||0}p.x+=(x-p.x)*k;p.z+=(z-p.z)*k;let q=(e.th||0)-p.th;q=Math.atan2(Math.sin(q),Math.cos(q));p.th+=q*Math.min(1,dt*5);p.cur=e.cur;geht(p,i);return}
       if(p.steht){const q=p.steht;p.x=q[0];p.z=q[1];mal(p,i,q[0],Math.abs(Math.sin(t*3.2+i))*(q[3]?0:.025),q[1],q[2],0,0,(t*.13+i*.37)%1<.55?t:0,q[3]);return}
       const l=p.l.l;p.cur+=((p.halt?0:1)-p.cur)*Math.min(1,dt*6);p.s+=p.d*p.v*dt*p.cur;if(p.s<1.2){p.s=1.2;p.d=1}if(p.s>l.g-1.2){p.s=l.g-1.2;p.d=-1}
@@ -3876,6 +3876,8 @@ addEventListener('pagehide',merke);
 if(location.hash==='#pruefung')window.__C={get S(){return S},BAND,MUSIK,FESTHOF,schulfest,get TALKK(){return talkK},zu:()=>closeOv(),zumSteg,beiJupp,pruefeAlles,RUF,TEXN:m=>Object.keys(TEX).find(k=>TEX[k]===m),TAST,SPUR,TIPPS,tipp,offeneTipps,hilfeTakt,get HINT(){return hint},wegZeigen,IN,scene,camera,renderer,car,setze,RAUM,D,LOOK,laufen,kamera,LEUTE,MOEWEN,sonneFolgt,HIMMEL,WASSER,abend,dunkel,tickL:()=>LEBEN.takt(0,T),LEBEN,DREIECKE,KEY,du,GR,THREE,FAHRTEN,rechne,ROUTE,FLOSS,WELLEN,fuenf,tick,bildRaus,G,ORTE,NPC,act,sucheOrt,plan,planVon,fahre,konzert,plaetze,einlass,boden,FLASCHE_P,INTRO,STADT,FASS_P,get FROSCH_NR(){return S.fn},BP,TANZ,TREPPE,zielB,BUSY:busy,get CS(){return CS},nextShot,los,hoehe,inGeh,offenF:()=>offen,BUCH,D_GEH:GEH,save,boxZeichnen,seekarte,handy,menu,
  bild(p,z,k){if(k!==undefined)abend(k);camAt(V(...p),V(...z));HIMMEL.q.position.copy(camera.position);const v=V(0,0,-1).applyQuaternion(camera.quaternion);sonneFolgt(camera.position.x+v.x*42,0,camera.position.z+v.z*42);for(const f of WALDTAKT)f();renderer.render(scene,camera)}};
 
+
+{const TN=new Map();for(const k in TEX)TN.set(TEX[k],k);window.STIL2_SPIEL={THREE,renderer,scene,camera,STADT,TEX,name:q=>TN.get([].concat(q.material)[0]),D,hoehe,netzHoehe,seeAbstand,rausch,inGeh,dammLage,DAMM,HAUS,WALD,LAT,TANZ,WY,WASSER,HIMMEL,SR,FESTHOF,SPUR:{GS:SPUR.GS},FLECK,STOFF_M,du,NPC,LEUTE,RAUM,KOMIK,get phase(){return S.phase},get FLOSSZUG(){return FLOSS.zug},car,setze,merke,get ABEND(){return ABEND},get DUNKEL(){return DUNKEL},get lauf(){return modus==='spiel'&&du.visible},get frei(){return modus==='spiel'&&!busy()&&!FESTHOF.an}}}
 })();
 </script>
 <style>/* KNOPFLEISTE 1.0 · Missionen */
@@ -3928,6 +3930,69 @@ function KNOPFLEISTE(o) {
   (window.__KL = window.__KL || []).push(schau); setInterval(schau, 200); addEventListener('resize', schau); addEventListener('click', () => warte(schau, 30), true); document.addEventListener('scroll', schau, true); warte(schau, 60); return { schau, aus };
 }
 KNOPFLEISTE({kasten:'#ovc main',knopf:'.btn',erst:'.btn:not(.zwei)',ohne:'.liste .btn,.antw .btn,.ans .btn',max:3});
+</script>
+<script id="stil2-src">
+/* Fotorealistische Grafik für die Sorpesee, freiwillige Stufe im Fenster „Grafik“ (30.12.2026).
+   Zweite Leinwand über der alten, nur das Zeichnen wird umgelenkt. Rätsel, Texte, Spielstand und Knöpfe bleiben, wie sie sind. Handy und Tablet bleiben gezeichnet.
+   see2.js und personen/ werden erst geholt, wenn jemand die Stufe wählt. Vorbereitet wird im Hintergrund, solange spielt man in der gezeichneten Grafik weiter.
+   Eigener Speicherplatz sek1-stil2-sorpesee = { an, spar }. window.STIL2_VOREIN = true (nur in der Probe): startet von selbst. */
+window.STIL2 = (() => {
+  const G = window.STIL2_SPIEL, R = G.renderer, SC = G.scene, CAM = G.camera, alt = R.render, c0 = R.domElement, c = document.createElement('canvas'), SP = 'sek1-stil2-sorpesee', o = { an: false, bereit: false, laedt: null, fehler: '', stufe: '', bilder: 0, bps: 0, w: null, pfad: 'sorpesee-foto/', stand: '13e28e9c57' }; let pannen = 0, z0 = 0, z = 0, t0 = 0, misst = false, festMit = null;
+  const merk = (k, v) => { try { const a = JSON.parse(localStorage.getItem(SP) || '{}'); if (v !== undefined) { a[k] = v; localStorage.setItem(SP, JSON.stringify(a)) } return a[k] } catch (e) { return undefined } };
+  const Q = new URLSearchParams(location.search), HANDY = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || /Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1;
+  c.id = 'c2'; c.setAttribute('aria-hidden', 'true'); c.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;display:block;pointer-events:none;visibility:hidden'; c0.after(c);
+  o.dran = () => o.an && o.bereit && G.STADT.visible;
+  const zeig = an => { const v = an ? 'visible' : 'hidden'; if (c.style.visibility !== v) c.style.visibility = v };
+  const lage = () => ({ takt: o.takt, breite: innerWidth, hoehe: innerHeight, figur: G.lauf ? [G.car.x, G.car.y + 1, G.car.z] : null });
+  const panne = e => { console.error(e); if (++pannen > 3) o.aus('Die fotorealistische Grafik ist ausgefallen.'); zeig(false); o.bildquelle = null };
+  R.render = function (s, k) { const ziel = R.getRenderTarget(), t = performance.now();
+    if (s === SC && k === CAM && !ziel) { festMit = null; if (o.dran()) {
+      /* Mehr als rund 80 Bilder je Sekunde sieht niemand, sie heizen nur die Grafikkarte. Das letzte Bild bleibt so lange stehen. */
+      if (!misst && !o.takt && t - t0 < 11.5) return; try { SC.updateMatrixWorld(); if (G.phase >= 3 && !o.festVor) { o.festVor = true; o.w.festVor() } o.w.bild(k, Math.min(0.1, (t - t0) / 1000), lage()); pannen = 0 } catch (e) { panne(e); return alt.apply(R, arguments) }
+      t0 = t; o.bildquelle = c; o.bilder++; z++; if (t - z0 > 1000) { o.bps = Math.round(z * 1000 / (t - z0)); z = 0; z0 = t; anpassen(); if (o.anzeige) o.anzeige() } zeig(true); return } }
+    /* Schlussszene im Innenhof: eigene Szene und Kamera. Liegt sie beim Beginn noch nicht bereit, bleibt sie bis zum Ende gezeichnet. */
+    if (G.FESTHOF.an && s === G.FESTHOF.szene && !ziel) { if (festMit === null) festMit = o.an && o.bereit && (o.takt || o.w.festBereit); if (festMit && o.an) { const dt = Math.min(0.1, (t - t0) / 1000); t0 = t; try { s.updateMatrixWorld(); if (!k.parent) k.updateMatrixWorld(); o.w.fest(s, k, dt, lage()); pannen = 0; o.bildquelle = c; zeig(true); return } catch (e) { panne(e) } } zeig(false); o.bildquelle = null }
+    if (s === SC) { zeig(false); o.bildquelle = null } return alt.apply(R, arguments) };
+
+  /* ---------- Güte: eingebaute Grafik beginnt mit „Sparsam“, sonst „Voll“, außer es lief hier schon einmal zu langsam oder jemand hat gewählt */
+  const vonHand = () => merk('spar') !== undefined, schwach = () => { try { const g = R.getContext(), x = g.getExtension('WEBGL_debug_renderer_info'), n = x ? g.getParameter(x.UNMASKED_RENDERER_WEBGL) : ''; return /Basic Render|SwiftShader|llvmpipe|Intel(?!.*Arc\(TM\) [AB]\d)|Radeon(\(TM\))?( Vega \d+)? Graphics/i.test(n) } catch (e) { return false } };
+  const sparen = () => vonHand() ? merk('spar') === 1 : merk('sparAuto') === 1 || schwach();
+  /* Bildpunkte nach Bedarf: Beginn nach Fenstergröße, dann schrittweise weniger. Hilft auch das nicht, zurück zur gezeichneten Grafik. Neu geladen wird im Spiel nie. */
+  const FEINER = [1, 0.85, 0.72, 0.6, 0.5]; let lahm = 0, probe = null, fest = false;
+  const anfang = () => { const d = o.w.spar ? 1 : Math.min(devicePixelRatio || 1, 1.5), p = innerWidth * innerHeight * d * d; o.w.fein = Math.min(1, Math.max(0.5, Math.round(Math.sqrt((o.w.spar ? 1.4e6 : 2.1e6) / p) * 50) / 50)); lahm = 0; probe = null; fest = false };
+  function anpassen() { if (misst || o.takt || document.hidden || !document.hasFocus() || !G.frei || o.bps < 1) { lahm = 0; return }
+    if (probe) { if (--probe.warten) return; if (o.bps < probe.bps * 1.07) { o.w.fein = probe.fein; fest = true } probe = null; lahm = 0; return }
+    const unten = fest || o.w.fein <= 0.5; lahm = o.bps < (unten ? 24 : 45) ? lahm + 1 : 0; if (lahm < (unten ? 8 : 4)) return; lahm = 0;
+    if (!unten) { probe = { fein: o.w.fein, bps: o.bps, warten: 4 }; o.w.fein = FEINER.find(f => f < o.w.fein - 0.02) || 0.5; return }
+    if (!o.w.spar) merk('sparAuto', 1); else merk('an', 0); o.aus(o.w.spar ? 'Das lief auf diesem PC nicht flüssig, deshalb siehst du wieder die gezeichnete Grafik.' : 'Das lief auf diesem PC nicht flüssig. Beim nächsten Laden der Seite wird die Güte „Sparsam“ versucht.') }
+  addEventListener('resize', () => { if (o.w && o.bereit) anfang() });
+
+  o.aus = warum => { o.an = false; o.fehler = warum || ''; zeig(false); o.bildquelle = null; hinweis(''); ui() };
+  o.lade = (p = {}) => o.laedt || (o.laedt = new Promise((ok, no) => { const pfad = p.pfad || o.pfad, s = document.createElement('script'); window.SEE2_WIRT = { leinwand: c, mission: G, sofort: p.sofort, webgl: !!p.webgl || Q.has('webgl'), spar: p.spar ?? sparen(), karte: p.karte, halme: p.halme, nah: p.nah, ein: p.ein, personen: p.personen === false || Q.get('figuren') === '0' ? null : pfad + 'personen/', melde: p.melde, bereit: ok, fehler: no, verloren: () => { o.bereit = false; o.aus('Die Grafikkarte hat abgebrochen. Lade die Seite neu, wenn du es noch einmal versuchen möchtest.') } }; s.src = pfad + 'see2.js' + (o.stand ? '?v=' + o.stand : ''); s.onerror = () => { s.remove(); no(new Error('Die Datei dafür fehlt.')) }; document.head.append(s) }).then(w => { o.w = w; return w }));
+
+  /* ---------- kleiner Hinweis, solange im Hintergrund vorbereitet wird; er nimmt keine Klicks an */
+  const st = document.createElement('style'); st.textContent = '#fotoHin{position:fixed;right:14px;bottom:14px;z-index:70;pointer-events:none;background:#16222ce6;color:#fff;border-radius:12px;padding:9px 16px 11px;font:15px/1.35 Inter,system-ui,sans-serif;text-align:center;max-width:min(270px,calc(100vw - 32px))}#fotoHin[hidden]{display:none}#fotoHin i{display:block;height:4px;border-radius:2px;background:#f2b632;width:0;margin-top:6px;transition:width .3s}.foto-w{margin:0 0 12px}.foto-w button{width:100%}.foto-w .paar{display:flex;gap:8px;align-items:center;margin-top:8px}.foto-w .paar b{flex:0 0 auto}.foto-w .paar button{flex:1;width:auto}.foto-w p{margin:8px 0 0;font-size:14.5px;line-height:1.4}.foto-w textarea{width:100%;font:13px/1.4 Inter,system-ui,sans-serif;border:1px solid #c9d2d8;border-radius:8px;padding:8px;resize:none;margin-top:8px}'; document.head.append(st);
+  const hin = document.createElement('div'); hin.id = 'fotoHin'; hin.hidden = true; hin.setAttribute('role', 'status'); hin.innerHTML = '<span></span><i></i>'; const hinweis = (t, x) => { hin.hidden = !t; if (t) { hin.firstChild.textContent = t; hin.lastChild.style.width = (x || 0) + '%' } };
+  const fort = (t, x) => { if (!o.an) return; o.stufe = 'Wird im Hintergrund vorbereitet: ' + Math.round(x) + ' %'; hinweis('Fotorealistische Grafik wird vorbereitet, spiel ruhig weiter', x); o.anzeige() };
+
+  /* ---------- im Fenster „Grafik“ der Mission ---------- */
+  let feld = null; const satz = () => o.fehler || (!o.an ? '' : !o.bereit ? o.stufe : `${o.w.spar && !vonHand() ? '„Sparsam“ wurde für diesen PC von selbst gewählt. ' : ''}${o.bps ? o.bps + ' Bilder je Sekunde.' : ''}`);
+  o.anzeige = () => { if (feld && feld.isConnected) { const p = feld.querySelector('p'), t = satz(); if (p.textContent !== t) p.textContent = t } };
+  function ui() { if (!feld || !feld.isConnected) return; const spar = o.w ? o.w.spar : sparen(); feld.innerHTML = `<button type="button" class="btn zwei" data-foto="1" aria-pressed="${o.an}">Fotorealistisch<small style="display:block;font-weight:400">starke PCs, lädt rund 40 MB nach</small></button>${o.an ? `<div class="paar"><b>Güte</b><button type="button" class="btn zwei" data-fs="0" aria-pressed="${!spar}">Voll</button><button type="button" class="btn zwei" data-fs="1" aria-pressed="${!!spar}">Sparsam</button></div>` : ''}<p role="status"></p>${o.an && o.bereit && window.STIL2_VOREIN ? '<div class="paar"><button type="button" class="btn zwei" data-fm="1">20 Sekunden messen</button></div>' : ''}`; const w = feld.parentElement; if (o.an && w) for (const b of w.querySelectorAll('[data-stil]')) b.setAttribute('aria-pressed', false); const z = w && w.querySelector('.stil-s'); if (z) z.hidden = o.an; o.anzeige() }
+  async function klick(e) { const b = e.target.closest('button'); if (!b) return; if (b.dataset.stil) { merk('an', 0); o.fehler = ''; if (o.an) o.aus(); else ui(); return } if (b.dataset.foto) { merk('an', 1); return void o.start() } if (b.dataset.fm) return void o.messen(); if (b.dataset.fs) { const alt = o.w ? !!o.w.spar : sparen(); merk('spar', +b.dataset.fs); if (!!+b.dataset.fs === alt) return ui(); if (!o.w && !o.laedt) return ui(); merk('an', 1); G.merke(); feld.querySelector('p').textContent = 'Die Seite lädt neu …'; setTimeout(() => location.reload(), 300) } }
+  if (!HANDY && G.KOMIK) { const K = G.KOMIK, binde = K.binde; K.binde = w => { const r = binde.call(K, w), m = w.querySelector('.stil-3'); if (m) { feld = document.createElement('div'); feld.className = 'foto-w'; m.before(feld); m.parentElement.addEventListener('click', klick); ui() } return r } }
+
+  o.start = async (p = {}) => { if (o.an) return; o.fehler = ''; o.an = true; if (o.bereit) { anfang(); ui(); return } o.stufe = 'Wird im Hintergrund vorbereitet.'; ui(); if (o.laeuft) return; o.laeuft = true; const l0 = performance.now(); fort('', 2);
+    try { const w = await o.lade({ ...p, melde: fort }); o.geladen = Math.round((performance.now() - l0) / 100) / 10; SC.updateMatrixWorld(); anfang(); o.vorbereitet = await w.vorwaermen(CAM, lage(), n => fort('Letzter Schliff', Math.min(98, 80 + n / 25))); o.ladezeit = Math.round((performance.now() - l0) / 100) / 10; o.bereit = true; t0 = performance.now(); hinweis('') } catch (e) { console.error(e); if (!o.w) o.laedt = null; o.aus('Fotorealistisch geht hier nicht: ' + (e && e.message || e)) } o.laeuft = false; ui() };
+
+  /* Messen: vier Orte je fünf Sekunden, danach steht die Figur wieder, wo sie war. Ergebnis als Text zum Kopieren. */
+  const warte = ms => new Promise(r => setTimeout(r, ms));
+  o.messen = async () => { if (misst) return; misst = true; const F = G.car, da = [F.x, F.y, F.z, F.th], Z = [`Fotorealistische Grafik Sorpesee, ${new Date().toLocaleString('de-DE')}`, `${o.w.technik}${o.w.karte ? ', ' + o.w.karte.replace(/^ANGLE \((.*)\)$/, '$1').slice(0, 70) : ''}, ${innerWidth} x ${innerHeight}, Faktor ${devicePixelRatio}`, `Güte ${o.w.spar ? 'sparsam' : 'voll'}, ${vonHand() ? 'von Hand' : 'automatisch'} gewählt, Feinheit ${o.w.fein}, bereit nach ${o.ladezeit || '?'} s (davon Laden ${o.geladen || '?'} s), Grafikspeicher rund ${o.w.speicher} MB`]; const w = feld && feld.closest('#ov,.ov,dialog'); if (feld) feld.querySelector('p').textContent = 'Misst, bitte 20 Sekunden nichts drücken …';
+    try { for (const [n, p, y, t] of [['Am Steg', [-88, 42], 0, 0], ['Promenade', [-60, 38], 0, -1.5], ['Oben am Platz', [-120, 10], 6, 0.6], ['Seebühne', [88, -28], 0, 1.2]]) { G.setze(p[0], y, p[1], t); await warte(1500); const T = []; let a = performance.now(), an = true; const zaehl = () => { const j = performance.now(); T.push(j - a); a = j; if (an) requestAnimationFrame(zaehl) }; requestAnimationFrame(zaehl); await warte(3500); an = false; T.shift(); T.sort((x, y) => x - y); const m = T.reduce((x, y) => x + y, 0) / T.length; Z.push(`${n}: ${Math.round(1000 / m)} Bilder je Sekunde, langsamstes Hundertstel ${Math.round(T[Math.floor(T.length * 0.99)])} ms`) } } finally { G.setze(...da); misst = false }
+    if (o.fehler) Z.push(o.fehler); o.bericht = Z.join('\n'); ui(); if (feld && feld.isConnected) { const t = document.createElement('textarea'); t.readOnly = true; t.rows = 9; t.value = o.bericht; feld.append(t); t.focus(); t.select() } return o.bericht };
+
+  if (!HANDY) { document.body.append(hin); if (!Q.has('gezeichnet') && !window.STIL2_WARTE && (merk('an') === 1 || window.STIL2_VOREIN && merk('an') !== 0)) setTimeout(() => o.start(), 1200) }
+  return o })();
 </script>
 </body>
 </html>

@@ -19,7 +19,7 @@ window.STAND = {
  "mond.html": "7a43886546",
  "london-zug.html": "7168d545db",
  "chester.html": "a9aaacf07f",
- "sorpekapelle.html": "fb307830dd",
+ "sorpekapelle.html": "956b5d9038",
  "doetinchem.html": "c3443b493d",
  "nimes.html": "f088ff35ca",
  "reichstag.html": "19d7e58d39",
