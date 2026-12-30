@@ -1603,8 +1603,10 @@ void main(){ vec3 m = texture2D(t, vUv).rgb; float a = hl(texture2D(t, vUv + vec
     const m = this._mk; m[0] = p.x; m[1] = p.y; m[2] = p.z; m[3] = q._x; m[4] = q._y; m[5] = q._z; m[6] = q._w; m[7] = s.x; m[8] = s.y; m[9] = s.z; m[10] = TEMPO.n; this._mp = this.parent; uM.call(this) } }
   /* ================= Verdecktes auslassen (30.12.2026): Die großen Wandflächen der Häuser werfen einen Sichtschatten. Was ganz darin liegt, wird nicht gezeichnet.
      Rein gerechnet und in jedem Bild neu, deshalb taucht beim Umdrehen nichts verspätet auf. Eine Wand zählt nur, solange ihr Haus sichtbar und undurchsichtig ist und die Kamera sie nicht anschneidet. Abschalten: VERDECKT.aus = true ================= */
-  const VERDECKT = window.VERDECKT = (() => { const W = [], api = { aus: false, waende: W, kiste, stelle, neu }, a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), n = new THREE.Vector3(), AN = []; let nAn = 0, nr = 0;
-    function neu() { const da = new Set(W.map(w => w.o)); for (const o of SC.children) if (!da.has(o) && o.isMesh && !o.isInstancedMesh && !o.name && o.visible && !Array.isArray(o.material) && o.material.isMeshLambertMaterial && !o.material.transparent && !o.material.alphaTest && o.geometry.attributes.position && o.geometry.attributes.position.count < 20000 && !o.geometry.groups.length) haus(o) }
+  const VERDECKT = window.VERDECKT = (() => { const W = [], api = { aus: false, waende: W, kiste, stelle, neu, weiter }, a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), n = new THREE.Vector3(), AN = []; let nAn = 0, nr = 0;
+    const FERTIG = new WeakMap(), OFFEN = [];   /* jedes Haus nur einmal vermessen, und beim Spielen höchstens eins je Bild */
+    function neu(alles) { for (const o of SC.children) if (o.isMesh && !o.isInstancedMesh && !o.name && o.visible && !Array.isArray(o.material) && o.material.isMeshLambertMaterial && !o.material.transparent && !o.material.alphaTest && o.geometry.attributes.position && o.geometry.attributes.position.count < 20000 && !o.geometry.groups.length && !FERTIG.has(o)) { FERTIG.set(o, 1); OFFEN.push(o) } while (alles && OFFEN.length) haus(OFFEN.shift()) }
+    function weiter() { const o = OFFEN.shift(); if (!o) return; if (o.parent === SC && o.visible) haus(o); else FERTIG.delete(o) }
     function haus(o) { const P = o.geometry.attributes.position, I = o.geometry.index, N = I ? I.count : P.count, E = new Map(); let ganz = 0;
       for (let i = 0; i + 2 < N; i += 3) { a.fromBufferAttribute(P, I ? I.getX(i) : i).applyMatrix4(o.matrixWorld); b.fromBufferAttribute(P, I ? I.getX(i + 1) : i + 1).applyMatrix4(o.matrixWorld); c.fromBufferAttribute(P, I ? I.getX(i + 2) : i + 2).applyMatrix4(o.matrixWorld); n.crossVectors(b.clone().sub(a), c.clone().sub(a)); const l = n.length(); if (l < 0.02 || Math.abs(n.y) > 0.004 * l) continue; n.divideScalar(l); if (n.x < -1e-4 || Math.abs(n.x) <= 1e-4 && n.z < 0) n.negate(); ganz += l / 2; const d = n.dot(a), w = Math.atan2(n.z, n.x); let e = null; for (const x of E.values()) if (Math.abs(x.w - w) < 0.002 && Math.abs(x.d - d) < 0.02) { e = x; break } if (!e) E.set(E.size, e = { w, d, nx: n.x, nz: n.z, t: [] }); const s = v => -v.x * e.nz + v.z * e.nx; e.t.push([s(a), a.y, s(b), b.y, s(c), c.y]) }
       if (ganz < 40) return; const Q = 0.25; for (const e of E.values()) { let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (const t of e.t) for (let k = 0; k < 6; k += 2) { x0 = Math.min(x0, t[k]); x1 = Math.max(x1, t[k]); y0 = Math.min(y0, t[k + 1]); y1 = Math.max(y1, t[k + 1]) } if ((x1 - x0) * (y1 - y0) < 12) continue; const w = Math.floor((x1 - x0) / Q) + 1, h = Math.floor((y1 - y0) / Q) + 1; if (w * h > 60000) continue; const B = new Uint8Array(w * h);
@@ -1659,7 +1661,7 @@ void main(){ vec3 m = texture2D(t, vUv).rgb; float a = hl(texture2D(t, vUv + vec
     function reihe(t) { let k = 0; for (const q of t.q) if (q.an && !q.zu) { t.I.set(q.I, k); k += q.I.length } t.g.setDrawRange(0, k); t.M.visible = k > 0; t.g.index.updateRange.count = k || -1; t.g.index.needsUpdate = true; t.neu = false }
     function faerbe(q) { const m = q.m, a = q.g.attributes.color, c = q.c; if (c) c.copy(m.color); const f = c || { r: 1, g: 1, b: 1 }; for (let i = 0; i < q.n; i++) { const j = (q.at + i) * 3, b = m.vertexColors; q.C[j] = f.r * (b ? a.getX(i) : 1); q.C[j + 1] = f.g * (b ? a.getY(i) : 1); q.C[j + 2] = f.b * (b ? a.getZ(i) : 1) } }
     /* vor jedem Bild: stimmt noch alles? */
-    function vor(c) { if (api.aus) return false; takt++; SC.updateMatrixWorld(); if (takt % 90 === 1) { suche(); if (takt === 1 || takt % 360 === 1) VERDECKT.neu() } if (takt % 90 === 31) einzeln(); if (c) VERDECKT.stelle(c); if (warte.length && takt % 4 === 0) baue(warte.shift()); ohne();
+    function vor(c) { if (api.aus) return false; takt++; SC.updateMatrixWorld(); if (takt % 90 === 1) { suche(); if (takt === 1 || takt % 360 === 1) VERDECKT.neu(takt === 1) } VERDECKT.weiter(); if (takt % 90 === 31) einzeln(); if (c) VERDECKT.stelle(c); if (warte.length && takt % 4 === 0) baue(warte.shift()); ohne();
       let tot = false; for (const q of Q) { const o = q.o, m = q.m; let da = o.material === m && (o.layers.mask & 512) === q.d && !(R.flott && KLEIN.aus.has(o)) && m.visible && !m.transparent && !OHNE.has(o), weg = o.geometry !== q.g || q.g.attributes.position.version !== q.v || q.g.drawRange.count !== q.r || (q.g.index ? q.g.index.version : 0) !== q.i || !steht(q.e, o.matrixWorld.elements); if (!weg) { const w = auf(o.parent); if (!w) weg = true; else if (w === 1 || !o.visible) da = false }
         const bunt = da && q.c && !q.nurN && !q.c.equals(m.color); if (bunt) { if (q.fw !== m.color.getHex()) { q.fw = m.color.getHex(); q.seit = takt } da = false }
         if (weg) { q.tot = tot = true; if (q.an) for (const t of q.t) t.neu = true; q.an = false; KAND.delete(o); if ((q.o._bw = (q.o._bw || 0) + 1) > 3) NIE.add(o); continue }
@@ -1673,9 +1675,29 @@ void main(){ vec3 m = texture2D(t, vUv).rgb; float a = hl(texture2D(t, vUv + vec
     function ende() { F.visible = N.visible = false; for (let i = mn; i--;) MO[i].layers.mask = MM[i]; mn = 0 }
     return api })();
   R.flottAus = () => { TEMPO.an = false; R.flott = null; kleinteile(null, false); duenn(false) };
+  /* Vorrat: Was zum ersten Mal ins Bild kommt (Bus, Etage, Gespräch), muss die Grafikkarte erst übersetzen, das hält das Spiel sonst mitten im Lauf an.
+     Deshalb wird jeder Werkstoff vorher einmal in ein winziges, unsichtbares Bild gezeichnet: im Menü zügig, beim Spielen je Bild nur kurz. */
+  const VORRAT = window.VORRAT = (() => {
+    const da = new WeakMap(), halt = new WeakSet(), K = new THREE.PerspectiveCamera(), nix = () => { }, eigen = (o, k) => Object.prototype.hasOwnProperty.call(o, k), sorten = new Set(), api = { aus: false, n: 0, offen: 0, pannen: 0 }; let T = null, L = [], Q = [], W = [], z = 0, still = 0, fx = 0, fz = 0;
+    const art = o => 1 << ((o.isInstancedMesh ? 1 : 0) + (o.instanceColor ? 2 : 0) + (o.isSkinnedMesh ? 4 : 0) + (R.flott ? 8 : 0));
+    const fehlt = (m, o) => m && m.visible && !((da.get(m) || 0) & art(o)), merk = (m, o) => da.set(m, (da.get(m) || 0) | art(o));
+    const sorte = (m, o) => [m.type, art(o), +!!m.map, +!!m.vertexColors, +(m.alphaTest > 0), +m.transparent, m.side, +!!m.fog, +!!m.flatShading, +!!m.emissiveMap, +!!m.alphaMap, +!!m.normalMap, +!!m.envMap, +!!m.lightMap, m.blending, +m.toneMapped, m.customProgramCacheKey(), m.isShaderMaterial ? m.uuid : ''].join();
+    function such() { L = []; Q = []; W = []; SC.traverseVisible(o => { if (o.isLight) L.push(o) }); SC.traverse(o => { if (!o.geometry || !o.material || !(o.isMesh || o.isPoints || o.isLine)) return; if (Array.isArray(o.material) ? o.material.some(m => fehlt(m, o)) : fehlt(o.material, o)) Q.push(o) }); for (const o of window.VORRAT_DAZU || []) if (fehlt(o.material, o)) Q.push(o);
+      const P = []; for (const o of Q) { let neu = false; for (const m of Array.isArray(o.material) ? o.material : [o.material]) if (m) { const k = sorte(m, o); if (!sorten.has(k)) { sorten.add(k); neu = true } } (neu ? P : W).push(o) } Q = P;
+      /* einmal Übersetztes behalten, auch wenn gerade nichts mehr damit gezeichnet wird */ for (const p of R.info.programs) if (!halt.has(p)) { halt.add(p); p.usedTimes++ } }
+    function eins(o) { const M = Array.isArray(o.material) ? o.material : [o.material]; if (!M.some(m => fehlt(m, o))) return; for (const m of M) if (m) merk(m, o); let w = o; while (w.parent) w = w.parent; if (w !== SC && !o.userData.vorrat) return;
+      const a = [o.children, o.visible, o.frustumCulled, o.layers.mask, o.count], v = o.onBeforeRender, n = o.onAfterRender, ev = eigen(o, 'onBeforeRender'), en = eigen(o, 'onAfterRender');   /* nur eigene Haken stilllegen und nie mit delete zurücknehmen: ein gelöschtes Feld macht das Objekt für den Rest des Spiels langsam */
+      o.children = []; o.visible = true; o.frustumCulled = false; o.layers.mask = 1; if (o.isInstancedMesh && !o.count) o.count = 1; if (ev) o.onBeforeRender = nix; if (en) o.onAfterRender = nix; SC.children = L.concat(o);
+      try { orig(SC, K); api.n++; if (!R.flott && fehlt(normMat, o) && !o.isPoints) { merk(normMat, o); SC.overrideMaterial = normMat; orig(SC, K) } } finally { SC.overrideMaterial = null; [o.children, o.visible, o.frustumCulled, o.layers.mask] = a; if (o.isInstancedMesh) o.count = a[4]; if (ev) o.onBeforeRender = v; if (en) o.onAfterRender = n } }
+    api.bild = () => { if (api.aus || z++ < 6) return; const lauf = typeof FREI !== 'undefined' && FREI.modus === 'lauf'; if (lauf) { still = FREI.x === fx && FREI.z === fz ? still + 1 : 0; fx = FREI.x; fz = FREI.z }
+      if (!Q.length && !W.length) { if (z % 120 !== 7) return; such(); api.offen = Q.length; return } if (!Q.length && lauf && still < 30) { if (z % 120 === 7) such(); return }
+      const sm = R.shadowMap, alt = [SC.children, SC.autoUpdate, SC.background, SC.overrideMaterial, sm.autoUpdate, sm.needsUpdate], ziel = R.getRenderTarget(), t0 = performance.now(), frist = !lauf ? 10 : still < 30 ? 1 : 3, M = Q.length ? Q : W;
+      if (!T) { T = new THREE.WebGLRenderTarget(4, 4); T.texture.encoding = rt.texture.encoding } SC.autoUpdate = false; SC.background = null; SC.overrideMaterial = null; sm.autoUpdate = sm.needsUpdate = false; R.setRenderTarget(T);
+      try { while (M.length && performance.now() - t0 < frist) eins(M.pop()) } catch (e) { console.warn('Vorrat', e); if (++api.pannen > 5) api.aus = true } finally { [SC.children, SC.autoUpdate, SC.background, SC.overrideMaterial, sm.autoUpdate, sm.needsUpdate] = alt; R.setRenderTarget(ziel); api.offen = Q.length } };
+    return api })();
   R.render = (s, c) => {
     if (!an || (s !== SC && !s.userData.stil) || R.getRenderTarget() !== null) return orig(s, c);
-    if (R.flott) return flottBild(s, c);
+    if (R.flott) { flottBild(s, c); if (s === SC) VORRAT.bild(); return }
     R.getDrawingBufferSize(sz); if (rt.width !== sz.x || rt.height !== sz.y) { if (rt.samples) rt.samples = R.getPixelRatio() < 0.74 * Math.min(devicePixelRatio, 1.5) ? 2 : 4; rt.setSize(sz.x, sz.y); rtN.setSize(sz.x, sz.y); mat.uniforms.px.value.set(1 / sz.x, 1 / sz.y) }
     mat.uniforms.near.value = c.near; mat.uniforms.far.value = c.far; mat.uniforms.invProj.value.copy(c.projectionMatrixInverse); mat.uniforms.camW.value.copy(c.matrixWorld);
     if (s === SC) { if (!TEMPO.an && !TEMPO.aus) { TEMPO.an = true; TEMPO.n++ } }
@@ -1683,7 +1705,7 @@ void main(){ vec3 m = texture2D(t, vUv).rgb; float a = hl(texture2D(t, vUv + vec
     const bg = s.background, ca = R.getClearAlpha(); R.getClearColor(klar); s.background = null; s.overrideMaterial = normMat; R.setClearColor(0x8080ff, 1);
     const aus = (LOOK.ohneKontur || []).filter(o => o.visible && !(o.userData.nurKlar && o.material.opacity > 0.6)); for (const o of aus) o.visible = false; const nah = (LOOK.konturNah || []).map(m => [m, m.count]); for (const [m] of nah) m.count = Math.min(m.count, m.userData.nahN || 0);   /* v2.8: Vögel und Schüler nur in der Nähe mit Konturlinie, weit weg wären es schwarze Kleckse */   /* Schilder, die sich zur Kamera drehen: das Normalenmaterial kennt die Drehung nicht */
     s.autoUpdate = false; R.setRenderTarget(rtN); orig(s, c); s.autoUpdate = lage; for (const o of aus) o.visible = true; for (const [m, n] of nah) m.count = n; s.overrideMaterial = null; LINIEN.bild(sz, mat.uniforms, (m, z) => { const a = quad.material; quad.material = m; R.setRenderTarget(z); orig(qs, qc); quad.material = a }); if (LICHT) { R.setClearColor(0x8080ff, 1); LICHT.bild(s, c, sz) } if (bu) BUENDEL.ende(); s.background = bg; R.setClearColor(klar, ca);
-    R.setRenderTarget(null); orig(qs, qc);
+    R.setRenderTarget(null); orig(qs, qc); if (s === SC) VORRAT.bild();
   };
   return { set(o) { for (const k of ['kante', 'stufen', 'papier']) if (o[k] != null) mat.uniforms[k].value = o[k]; if (o.tinte != null) mat.uniforms.tinte.value.setHex(o.tinte); if (o.kFern) mat.uniforms.kFern.value.set(...o.kFern); if (o.rand != null) mat.uniforms.randArt.value = o.rand; if (o.feld) mat.uniforms.feld.value.set(...o.feld);
     if (o.huelle) { const H = huelle(o.huelle); mat.uniforms.polyN.value = H.length; H.forEach((q, i) => { const j = H[(i + H.length - 1) % H.length]; mat.uniforms.poly.value[i].set(q[0], q[1], j[0], j[1]) }); abstandsKarte(H) } }, an(v) { an = !!v } };
@@ -3749,7 +3771,7 @@ function Leistung(o) {
 
   // ---------- Messen: Abstand der Bilder und reine Rechenzeit ----------
   const raf = window.requestAnimationFrame;
-  let tBild = -1, gezeichnet = false, js = 0, lahm = 0, D = [], J = [], sperre = 1.5, fps = 0, rechen = 0;
+  let tBild = -1, gezeichnet = false, js = 0, lahm = 0, D = [], J = [], sperre = 1.5, fps = 0, rechen = 0, feinster = 21, unruhig = 0;
   window.requestAnimationFrame = function (f) {
     return raf.call(window, t => {
       if (t !== tBild) { const dt = t - tBild; if (tBild >= 0) neuesBild(dt); tBild = t; js = 0; gezeichnet = false }
@@ -3762,7 +3784,7 @@ function Leistung(o) {
     if (!gezeichnet || document.hidden || (dt > 400 && lahm < 4) || dt > 3000 || dt <= 0) { D.length = J.length = 0; sperre = Math.max(sperre, 0.8); return }  // Pause, Fensterwechsel, Laden
     if (sperre > 0) { sperre -= dt / 1000; return }
     D.push(dt); J.push(js); let s = 0; for (const d of D) s += d;
-    if ((s >= 1500 && D.length >= 12) || s >= 4000) { const m = J.slice().sort((a, b) => a - b); fps = D.length * 1000 / s; rechen = m[m.length >> 1]; D = []; J = []; if (modus === 'auto') urteil() }
+    if ((s >= 1500 && D.length >= 12) || s >= 4000) { const m = J.slice().sort((a, b) => a - b); fps = D.length * 1000 / s; rechen = m[m.length >> 1]; { const g = D.slice().sort((a, b) => a - b); feinster = Math.min(feinster, g[g.length * 0.1 | 0]); const grenze = 1.4 * Math.max(16.7, feinster); unruhig = g.filter(d => d > grenze).length / g.length } D = []; J = []; if (modus === 'auto') urteil() }
   }
 
   // ---------- Entscheiden ----------
@@ -3784,6 +3806,16 @@ function Leistung(o) {
     gegen = { st: Object.assign({}, st), fps }; for (const r in st) stelle(r, 0); sperre = 0.8;
   }
   function warteHoch(k) { const w = hochRuhe[k] || 40; hochAb[k] = takt + w; hochRuhe[k] = Math.min(400, w * 2) }
+  // Zwischen 48 und 60 Bildern fällt jedes fünfte bis zehnte Bild aus. Das ist schnell, ruckelt aber sichtbar. Am PC deshalb die Auflösung sanft senken, bis kaum noch Bilder ausfallen.
+  // Hilft es nicht, sofort zurück. Hilft es, bleibt es mindestens fünf Minuten so, sonst würde das Bild ständig umgestellt.
+  const unruheZiel = 0.08; let unruhe = 0, fein = null; const laedt = () => !!(window.VORRAT && window.VORRAT.offen || window.STIL2 && window.STIL2.laeuft);
+  function beruhigen() {
+    if (!o.zuegig || laedt()) { unruhe = 0; return false }
+    if (fein) { const f = fein; fein = null; if (unruhig > f.u * 0.6) { stelle('aufl', f.von); tot.aufl = takt + 160; sperre = 0.8; unruhe = 0; merke(); return true } }
+    if (unruhig <= unruheZiel) { unruhe = 0; return false }
+    gut = 0; if (++unruhe < 2 || !frei('aufl', false)) return true;
+    fein = { von: st.aufl, u: unruhig }; unruhe = 0; stelle('aufl', st.aufl + 1); hochAb.aufl = takt + 200; hochRuhe.aufl = 400; sperre = 0.8; merke(); return true;
+  }
   function urteil() {
     takt++;                                         // eine Runde = 1,5 s Messung
     beste = Math.max(fps, beste * 0.998);           // was dieses Gerät schafft (60, 50 oder weniger Bilder je Sekunde)
@@ -3793,7 +3825,7 @@ function Leistung(o) {
       if (fps >= deckel * 1.25) basis = 0; deckel = 0 }
     // Hat der letzte Schritt nach oben geschadet? Dann zurück und länger warten.
     if (hochProbe) {
-      if (fps < 48) { stelle(hochProbe, st[hochProbe] + 1); warteHoch(hochProbe); hochProbe = null; sperre = 0.8; gut = schlecht = 0; merke(); return }
+      if (fps < 48 || o.zuegig && !laedt() && unruhig > unruheZiel) { stelle(hochProbe, st[hochProbe] + 1); warteHoch(hochProbe); hochProbe = null; sperre = 0.8; gut = schlecht = 0; merke(); return }
       if (++gut >= 3) { hochProbe = null; gut = 0; merke() } return;
     }
     // Zwei Schritte am selben Regler (wenn es stark ruckelt: alle) ohne Wirkung: Der Regler ist nicht die Bremse, also zurück.
@@ -3803,7 +3835,7 @@ function Leistung(o) {
       probe = null;
     }
     if (fps < 48) {
-      gut = 0; if (++schlecht < 2 && !probe && fps >= (o.zuegig ? 30 : 18)) return;  // ein einzelner Hänger zählt nicht
+      fein = null; gut = 0; if (++schlecht < 2 && !probe && fps >= (o.zuegig ? 30 : 18)) return;  // ein einzelner Hänger zählt nicht
       const k = waehle(fps < 28);
       if (!k) { amEnde(); return }
       if (Object.values(st).every(v => !v)) { basis = fps; basisAlt = takt }
@@ -3811,7 +3843,7 @@ function Leistung(o) {
       if (!probe || probe.k !== k) probe = { k, von: st[k], fps };
       stelle(k, st[k] + (k !== 'aufl' ? 1 : o.zuegig ? (fps < 18 ? 3 : fps < 36 ? 2 : 1) : fps < 18 ? 2 : 1)); sperre = 0.8; merke(); return;
     }
-    schlecht = 0; probe = null;
+    schlecht = 0; probe = null; if (beruhigen()) return;
     // Lange flüssig: einen Schritt zurück zu mehr Qualität, das Auffälligste zuerst. Mit deutlicher Luft nach zehn Sekunden,
     // sonst (50-Hz-Bildschirm, viel Rechenzeit) nach einer halben Minute. Einzelne schwächere Runden zählen nur zurück.
     if (fps < Math.min(beste, 60) * 0.93) { gut = Math.max(0, gut - 1); return }
@@ -3830,7 +3862,7 @@ function Leistung(o) {
     amBoden: () => modus !== 'auto' || !REGLER.aufl.n || st.aufl >= REGLER.aufl.n || tot.aufl > takt,   /* bringt eine kleinere Auflösung noch etwas? */
     fest(w) { modus = w; const v = FEST[w] === undefined ? +w || 0 : FEST[w]; for (const k in st) stelle(k, k === 'sicht' && w === 'mittel' ? 0 : v); probe = hochProbe = null; return api },
     auto() { modus = 'auto'; schlecht = gut = 0; probe = hochProbe = gegen = null; deckel = basis = beste = gegenAb = neuAb = 0; gegenRuhe = deckelRuhe = neuRuhe = 80; for (const m of [tot, hochAb, hochRuhe, hochWann]) for (const k in m) delete m[k]; return api },
-    stand: () => ({ modus, fps: Math.round(fps), rechen: +rechen.toFixed(1), regler: Object.assign({}, st), max: Object.fromEntries(Object.entries(REGLER).map(([k, r]) => [k, r.n])), dpr: +AUFL[st.aufl].toFixed(2), sicht: SICHT[st.sicht], deckel: Math.round(deckel) }),
+    stand: () => ({ modus, fps: Math.round(fps), rechen: +rechen.toFixed(1), unruhig: +unruhig.toFixed(2), regler: Object.assign({}, st), max: Object.fromEntries(Object.entries(REGLER).map(([k, r]) => [k, r.n])), dpr: +AUFL[st.aufl].toFixed(2), sicht: SICHT[st.sicht], deckel: Math.round(deckel) }),
   };
   // Schalter für Tests und Bildvergleiche: ?leistung=hoch (auch #leistung=…, mittel, niedrig) hält die Stufe fest, auch in eingebetteten Spielen
   const adresse = f => { try { const m = /[?&#]leistung=(hoch|mittel|niedrig)\b/.exec(f.location.search + f.location.hash); return m && m[1] } catch (e) { return null } };
@@ -8351,6 +8383,10 @@ window.SCHULE.gespraech.raumBau = () => {
   const leucht = m => { m.emissive.setScalar(glut); m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n  totalEmissiveRadiance *= diffuseColor.rgb;') }; m.customProgramCacheKey = () => 'gespraech'; const k = m.clone; m.clone = () => { const n = leucht(k.call(m)); n.emissive.copy(m.emissive); return n }; return m };
   T3.MeshLambertMaterial = function (o) { const e = o && o.emissive, m = leucht(new THREE.MeshLambertMaterial(o)); if (e !== undefined && e !== 0) m.emissive.set(e); return m };
   T3.MeshPhongMaterial = function (o) { return leucht(new THREE.MeshPhongMaterial(Object.assign({}, o, { specular: 0x333333 }))) };
+  /* Muster für den Vorrat: jede Sorte Werkstoff der Gespräche einmal, damit die Grafikkarte sie schon vor dem ersten Gespräch kennt (nie in der Szene) */
+  { const g = new THREE.BoxGeometry(.01, .01, .01), n = g.attributes.position.count; g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(n * 3).fill(1), 3)); const t = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1, THREE.RGBAFormat); t.needsUpdate = true;
+    const D = window.VORRAT_DAZU = [], dazu = (m, art) => { const o = art ? new THREE.InstancedMesh(g, m, 1) : new THREE.Mesh(g, m); if (art === 2) o.setColorAt(0, new THREE.Color(1, 1, 1)); o.userData.vorrat = true; D.push(o) };
+    for (const A of [T3.MeshLambertMaterial, T3.MeshPhongMaterial]) { for (const art of [0, 1, 2]) dazu(new A({}), art); dazu(new A({ transparent: true, opacity: .5 })) } dazu(new T3.MeshLambertMaterial({ map: t })); dazu(new T3.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide })) }
   T3.PointLight = function () { const o = new THREE.Object3D(); o.intensity = 0; return o };
 
   /* ---------- Figur: gleiche Bauart wie alle Personen im Spiel, bedient wie figur() in den Gesprächen */
