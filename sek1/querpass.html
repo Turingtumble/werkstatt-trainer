@@ -288,10 +288,10 @@ const RECHNER=(()=>{let D=null,In,Aus,letzt=0,fertig=false,inv=false,ziel=null,v
   addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-rechner]');if(b){e.preventDefault();if(R.ton)R.ton();R.um()}});
   addEventListener('focusin',e=>{if(R.feld&&e.target.matches&&e.target.matches(R.feld)){ziel=e.target;if(D)feldKnopf()}});
   // Tasten gehören dem Rechner nur, solange man in ihm schreibt; das Spiel darunter läuft dabei nicht los
-  addEventListener('keydown',e=>{if(!R.offen||!D.contains(e.target))return;if(e.key==='Tab')return;e.stopImmediatePropagation();if(e.ctrlKey||e.metaKey||e.altKey&&e.key!=='AltGraph')return;
+  addEventListener('keydown',e=>{if(!R.offen||!D.contains(e.target))return;if(e.key==='Tab')return;e.stopImmediatePropagation();if(!e.repeat)R.hier.add(e.code);if(e.ctrlKey||e.metaKey||e.altKey&&e.key!=='AltGraph')return;
     if(e.key==='Escape'){e.preventDefault();R.zu();return}if(e.target!==In&&(e.key==='Enter'||e.key===' '))return;if(e.key==='Enter'||e.key==='='){e.preventDefault();gleich();return}
     const m={'*':'·','/':':','-':'−','.':',','+':'+',':':':'}[e.key]||(/^[\d,()%π]$/.test(e.key)?e.key:null);if(m){e.preventDefault();ein(m);zeige()}else if(e.key.length===1&&fertig){setz('',0);fertig=false}},true);
-  addEventListener('keyup',e=>{if(R.offen&&D.contains(e.target))e.stopImmediatePropagation()},true);
+  R.hier=new Set();addEventListener('keyup',e=>{/* nur schlucken, was im Rechner gedrückt wurde, sonst läuft die Figur weiter */if(R.hier.delete(e.code)&&R.offen&&D.contains(e.target))e.stopImmediatePropagation()},true);
   return R})();
 
 // ---------- Zusatz für das Hauptspiel: Knopf nur, wo wirklich gerechnet wird; der Rechner geht von selbst zu, wenn die Aufgabe weg ist ----------
@@ -2111,7 +2111,7 @@ function menue() {
     </div>`,
     `${knopf('mSteuer', 'Steuerung', 'grau')}${knopf('mHalle', '👀 Halle ansehen', 'grau')}${zurueckKnopf ? knopf('mZurueck', '← ' + esc(zurueckKnopf), 'grau') : ''}<span class="fassung">${FASSUNG}</span>`, true);
   auf('mLiga', ligaMenue); auf('mFreund', freundMenue); auf('mDuo', duoMenue); auf('mTraining', trainingMenue);
-  auf('mWerk', () => werkstatt()); auf('mGarage', garage); auf('mSteuer', steuerung); auf('mHalle', halleAnsehen); auf('mZurueck', () => melden({ typ: 'zurueck' }));
+  auf('mWerk', () => werkstatt()); auf('mGarage', garage); auf('mSteuer', () => steuerung()); auf('mHalle', halleAnsehen); auf('mZurueck', () => melden({ typ: 'zurueck' }));
   if (erst) { ST.gesehen = true; sichern() }
 }
 addEventListener('message', e => { const d = e.data; if (!d || d.querpass !== 1 || e.source !== window.parent) return; if (d.befehl === 'zurueck-knopf') { zurueckKnopf = String(d.text || 'Zurück'); if (!SP) menue() } if (d.befehl === 'menue' && SP) menue() });

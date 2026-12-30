@@ -188,10 +188,10 @@ const RECHNER=(()=>{let D=null,In,Aus,letzt=0,fertig=false,inv=false,ziel=null,v
   addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-rechner]');if(b){e.preventDefault();if(R.ton)R.ton();R.um()}});
   addEventListener('focusin',e=>{if(R.feld&&e.target.matches&&e.target.matches(R.feld)){ziel=e.target;if(D)feldKnopf()}});
   // Tasten gehören dem Rechner nur, solange man in ihm schreibt; das Spiel darunter läuft dabei nicht los
-  addEventListener('keydown',e=>{if(!R.offen||!D.contains(e.target))return;if(e.key==='Tab')return;e.stopImmediatePropagation();if(e.ctrlKey||e.metaKey||e.altKey&&e.key!=='AltGraph')return;
+  addEventListener('keydown',e=>{if(!R.offen||!D.contains(e.target))return;if(e.key==='Tab')return;e.stopImmediatePropagation();if(!e.repeat)R.hier.add(e.code);if(e.ctrlKey||e.metaKey||e.altKey&&e.key!=='AltGraph')return;
     if(e.key==='Escape'){e.preventDefault();R.zu();return}if(e.target!==In&&(e.key==='Enter'||e.key===' '))return;if(e.key==='Enter'||e.key==='='){e.preventDefault();gleich();return}
     const m={'*':'·','/':':','-':'−','.':',','+':'+',':':':'}[e.key]||(/^[\d,()%π]$/.test(e.key)?e.key:null);if(m){e.preventDefault();ein(m);zeige()}else if(e.key.length===1&&fertig){setz('',0);fertig=false}},true);
-  addEventListener('keyup',e=>{if(R.offen&&D.contains(e.target))e.stopImmediatePropagation()},true);
+  R.hier=new Set();addEventListener('keyup',e=>{/* nur schlucken, was im Rechner gedrückt wurde, sonst läuft die Figur weiter */if(R.hier.delete(e.code)&&R.offen&&D.contains(e.target))e.stopImmediatePropagation()},true);
   return R})();
 
 // ---------- Zusatz für das Hauptspiel: Knopf nur, wo wirklich gerechnet wird; der Rechner geht von selbst zu, wenn die Aufgabe weg ist ----------
@@ -211,7 +211,7 @@ const nz=(a,b)=>{let v;do{v=ri(a,b)}while(v===0);return v};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function fmt(n){if(typeof n!=='number')return String(n);let r=Math.round(n*1e4)/1e4;if(Object.is(r,-0))r=0;const neg=r<0;r=Math.abs(r);const [i,d]=String(r).split('.');return (neg?'−':'')+i+(d?','+d:'')}
 const fp=n=>n<0?'('+fmt(n)+')':fmt(n);
-function parseNum(s){s=String(s??'').trim().replace(/[−–—]/g,'-').replace(/\s+/g,'');if(!s)return NaN;
+function parseNum(s){s=String(s??'').trim().replace(/[−–—]/g,'-').replace(/^[^=]*=/,'').replace(/^[^0-9,.-]+/,'').replace(/[a-zA-ZäöüÄÖÜß°%€²³].*$/,'').replace(/[*·/] *$/,'').replace(/^.*[*·×+:].*$/,'').replace(/\s+/g,'');if(!s)return NaN;
   if(s.includes('/')){const [a,b]=s.split('/');const x=parseNum(a),y=parseNum(b);return y?x/y:NaN}
   s=s.replace(',','.').replace(/[^0-9.\-]/g,'');const v=Number(s);return s&&isFinite(v)?v:NaN}
 const strip=h=>{const d=document.createElement('div');d.innerHTML=h;return d.textContent.replace(/\s+/g,' ').trim()};

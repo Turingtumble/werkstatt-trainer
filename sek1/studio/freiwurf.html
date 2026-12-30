@@ -135,10 +135,10 @@ const RECHNER=(()=>{let D=null,In,Aus,letzt=0,fertig=false,inv=false,ziel=null,v
   addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-rechner]');if(b){e.preventDefault();if(R.ton)R.ton();R.um()}});
   addEventListener('focusin',e=>{if(R.feld&&e.target.matches&&e.target.matches(R.feld)){ziel=e.target;if(D)feldKnopf()}});
   // Tasten gehören dem Rechner nur, solange man in ihm schreibt; das Spiel darunter läuft dabei nicht los
-  addEventListener('keydown',e=>{if(!R.offen||!D.contains(e.target))return;if(e.key==='Tab')return;e.stopImmediatePropagation();if(e.ctrlKey||e.metaKey||e.altKey&&e.key!=='AltGraph')return;
+  addEventListener('keydown',e=>{if(!R.offen||!D.contains(e.target))return;if(e.key==='Tab')return;e.stopImmediatePropagation();if(!e.repeat)R.hier.add(e.code);if(e.ctrlKey||e.metaKey||e.altKey&&e.key!=='AltGraph')return;
     if(e.key==='Escape'){e.preventDefault();R.zu();return}if(e.target!==In&&(e.key==='Enter'||e.key===' '))return;if(e.key==='Enter'||e.key==='='){e.preventDefault();gleich();return}
     const m={'*':'·','/':':','-':'−','.':',','+':'+',':':':'}[e.key]||(/^[\d,()%π]$/.test(e.key)?e.key:null);if(m){e.preventDefault();ein(m);zeige()}else if(e.key.length===1&&fertig){setz('',0);fertig=false}},true);
-  addEventListener('keyup',e=>{if(R.offen&&D.contains(e.target))e.stopImmediatePropagation()},true);
+  R.hier=new Set();addEventListener('keyup',e=>{/* nur schlucken, was im Rechner gedrückt wurde, sonst läuft die Figur weiter */if(R.hier.delete(e.code)&&R.offen&&D.contains(e.target))e.stopImmediatePropagation()},true);
   return R})();
 
 // ================= Kern: Zahlen, Spielstand, Uhr, Ton, Fenster =================
@@ -483,7 +483,7 @@ async function bannerhoch() {
     pult(zettel(`y = ${term(w)}`)); rede(''); KO.geste = 'schau'; const y0 = BY, x0 = BX, xs = clamp(x, .2, 6.8), ys = y + .3; await film(1.1, t => banner(lerp(x0, clamp(x, 1.3, 5.8), sanft(t)), lerp(y0, ys, sanft(t)))); lampe(xs, y); await warte(.5); inHand();
     let klatsch = 0; await wirf(w, { kurz: 1, stopp: (bx, by) => { if (by + BALL > ys && Math.abs(bx - BX) < BB / 2) { klatsch = bx; return 1 } } }); ok = gx && gy;
     if (klatsch) { falsch(); vr = 1; TON.pling(110, 90); SEILE.forEach(s => s.visible = false); LAMPE.visible = false; KO.geste = 'schreck'; const by = hoehe(w, klatsch), y1 = ys, X = BX; await film(.8, t => { const e = t * t; BANNER.position.set(lerp(X, X + .5, t), lerp(y1, .05, e), .2 * t); BANNER.rotation.set(-1.45 * e, 0, .12 * Math.sin(t * 9)); ball(lerp(klatsch, klatsch - .4, t), Math.max(BALL, by - by * e)) }); WACKEL = 1; await warte(.6); sag(nah(y, q, .03) ? `Ratsch! ${r2(y)} m reichen nicht. Die Abwurfhöhe fehlt noch.` : `Ratsch! Bei ${r2(y)} m fliegt der Ball mitten hinein.`, 'weh', 'nein'); await weiter('Neu aufhängen'); banner(X, 4.55); BY = 4.55; pult(); ball(0, 9); BALLM.visible = true; inHand(); continue }
-    if (!ok) { falsch(); vr = 1; sag(!gy ? 'Der Ball kommt durch, aber das Banner hängt höher als nötig. Rechne die Höhe genau.' : nah(x, -p, .02) ? 'Die Höhe stimmt. Die Lampe leuchtet daneben: Du brauchst nur die Hälfte.' : nah(x, -s.x, .02) ? 'Die Höhe stimmt. Aber in (x − d)² steht schon ein Minus.' : 'Die Höhe stimmt, aber die Lampe leuchtet daneben.', 'weh', 'nein'); await weiter('Neu rechnen'); LAMPE.visible = false; pult(); inHand(); sag('Wo ist der höchste Punkt?') } }
+    if (!ok) { falsch(); vr = 1; sag(!gy ? y < s.y ? 'Der Ball kommt knapp durch, aber das ist noch nicht der höchste Punkt. Rechne die Höhe genau.' : 'Der Ball kommt durch, aber das Banner hängt höher als nötig. Rechne die Höhe genau.' : nah(x, -p, .02) ? 'Die Höhe stimmt. Die Lampe leuchtet daneben: Du brauchst nur die Hälfte.' : nah(x, -s.x, .02) ? 'Die Höhe stimmt. Aber in (x − d)² steht schon ein Minus.' : 'Die Höhe stimmt, aber die Lampe leuchtet daneben.', 'weh', 'nein'); await weiter('Neu rechnen'); LAMPE.visible = false; pult(); inHand(); sag('Wo ist der höchste Punkt?') } }
   gesicht('froh'); TON.pling(523, 784); sag('Haarscharf darunter durch! So sieht es toll aus.', 'gut', 'jubel'); pult(zettel(`y = ${f(w.a)}(x − ${f(h)})² + ${genau(s.y)}`, `Höchster Punkt: (${f(s.x)} | ${genau(s.y)})`)); await weiter() }
 // ---------- 3 Standort: quadratische Gleichung, zwei Lösungen, einmal kleben ----------
 async function standort() {

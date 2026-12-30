@@ -678,7 +678,7 @@ const eur=n=>Number.isInteger(n)?fmt(n):(n<0?'−':'')+Math.abs(n).toFixed(2).re
 const fr=(n,d)=>`<span class="fr"><span>${n}</span><span>${d}</span></span>`;
 const frS=(n,d)=>d===1?fmt(n):`${n<0?'−':''}${fr(Math.abs(n),d)}`;
 function parseNum(s){
-  s=String(s??'').trim().replace(/[−–—]/g,'-').replace(/\s+/g,'').replace(/[^0-9,.\-\/]/g,'');
+  s=String(s??'').trim().replace(/[−–—]/g,'-').replace(/^[^=]*=/,'').replace(/^[^0-9,.-]+/,'').replace(/[a-zA-ZäöüÄÖÜß°%€²³].*$/,'').replace(/[*·/] *$/,'').replace(/^.*[*·×+:].*$/,'').replace(/\s+/g,'').replace(/[^0-9,.\-\/]/g,'');
   if(!s)return NaN;
   if(s.includes('/')){const [a,b]=s.split('/');const x=parseNum(a),y=parseNum(b);return y?x/y:NaN}
   if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');
@@ -1874,7 +1874,7 @@ function misTreasure(t){if(koopTreasureAt(t))return;const m=MS('schatzkarte'),p=
 function misDig(t){const m=S.mis&&S.mis.schatzkarte;if(!m||!m.a.v||m.a.rev!==false||m.a.ok)return;const [X,Z]=m.a.v;if(t.x===X&&t.z===Z&&t.y<=m.a.top-2){m.a.rev=true;m.a.empty=true;m.a.w=(m.a.w||0)+1;save();snd('error');toast('Nichts. Nur Erde und Steine …');setTimeout(()=>openMission('schatzkarte'),1100)}}
 
 /* ---------- Missionstafel ---------- */
-function travel(s){P.x=s.x+.5;P.z=s.z+3.2;P.y=G+1;P.vy=0;P.yaw=0;P.pitch=-.15;let k=0;while(hits(P.x,P.y,P.z)&&k++<20)P.y++;camY=null;closeOv(true)}
+function travel(s){P.x=s.x+.5;P.z=s.z+(s.id==='mis_schmiede'?1.9:3.2);P.y=G+1;P.vy=0;P.yaw=0;P.pitch=-.15;let k=0;while(hits(P.x,P.y,P.z)&&k++<20)P.y++;camY=null;closeOv(true)}
 function openMissions(){const row=q=>{const I=misInfo(q.id),d=misDone(q.id),rec=misRec(q);return `<div class="card mrow ${rec?'rec':'norec'}${d?' done':''}"><div class="mhd"><b>${q.ic} ${q.nm}</b><span class="small">${q.tag}${rec&&!d?' · <b class="recb">empfohlen</b>':''}</span></div>${mBar(I.pct)}<p class="small" style="margin:6px 0">${d?'✅ Geschafft!':'➜ '+I.next}</p>
    <div class="row"><button class="btn${d||!rec?' ghost':''}" type="button" data-mo="${q.id}">Öffnen</button><button class="btn ghost" type="button" data-mg="${q.id}">Hinreisen</button>${d?'':`<button class="btn ghost" type="button" data-mt="${q.id}">🧭 Kompass</button>`}</div></div>`};
   const grp=k=>{const l=MIS.filter(q=>q.stufe===k),s=STUFE[k];return `<h3 style="border-left:8px solid ${s.col};padding-left:10px;margin-top:18px">${s.n} <span class="small">· ${s.sub}${k==='P'?` · ${pflichtDone()} von ${PFLICHT}`:''}</span></h3>${l.map(row).join('')}`};const pr=Sek1.profil()||'startfreigabe';
@@ -2888,7 +2888,7 @@ function openRiddle(forced,lvl){const A=AIRC(),m=s=>s%60?fmt(s/60):s/60;
     if(ok){give(lvl==='S'?{eisen:1}:lvl==='M'?{kupfer:1}:{kohle:1});addXP({L:2,M:4,S:6}[lvl]);row.innerHTML='<button class="btn" type="button">Weiterspielen</button><button class="btn ghost" type="button" data-more>Noch eine Aufgabe</button>';row.querySelector('button').onclick=()=>closeOv(true);row.querySelector('[data-more]').onclick=()=>openRiddle(false)}
     else{const easier=lvl==='S'?'M':'L';row.innerHTML=forced?`<button class="btn" type="button">Nächste Aufgabe (${LV[easier]})</button>`:'<button class="btn" type="button">Noch ein Rätsel</button><button class="btn ghost" data-x type="button">Zurück in die Welt</button>';
       row.querySelector('button').onclick=()=>openRiddle(forced,forced?easier:null);const c=row.querySelector('[data-x]');if(c)c.onclick=()=>closeOv(true)}
-    card.append(row);row.querySelector('button').focus()});
+    card.append(row);setTimeout(()=>{const b=row.querySelector('button');if(b&&b.isConnected)b.focus()},350)});
 }
 /* Prüfungshalle: Test wie die Klassenarbeit, mit Auswertung */
 function ansTxt(it,a){if(a==null)return '— (übersprungen)';if(it.kind==='num')return String(a).trim()?esc(a)+(it.unit?' '+it.unit:''):'—';if(it.kind==='nums')return a.map(v=>esc(v)||'—').join(' / ');if(it.kind==='mc')return it.pics?'Antwort '+'ABCDE'[a]:it.opts[a];
@@ -2995,7 +2995,7 @@ function openOre(B){
   openOv(`<p class="eb">Mathe-Erz · ${LV[B.ore]}</p><h2>${icon(B.res,34)} ${B.n}!</h2><p>Löse die Aufgabe, dann gehört ${ITEMS[B.res]==='Diamant'?'der Diamant':'das Erz'} dir. Bei einem Fehler zerbröselt es zu Bruchstein.</p><div id="ot"></div>`,{nolose:true});
   askItem(it,$('#ot'),'Abbauen!',(ok,card)=>{
     if(ok){S.ores=(S.ores||0)+1;give({[B.res]:1});addXP({L:2,M:4,S:7}[B.ore])}else{S.inv.stein=(S.inv.stein||0)+1;drawHUD();save()}
-    const row=document.createElement('div');row.className='row';row.innerHTML='<button class="btn" data-close type="button">Weiter abbauen</button>';row.querySelector('button').onclick=()=>closeOv(true);card.append(row);row.querySelector('button').focus()});
+    const row=document.createElement('div');row.className='row';row.innerHTML='<button class="btn" data-close type="button">Weiter abbauen</button>';row.querySelector('button').onclick=()=>closeOv(true);card.append(row);setTimeout(()=>{const b=row.querySelector('button');if(b&&b.isConnected)b.focus()},350)});
 }
 /* Mine */
 const LVLS=[{l:'L',n:'Y 60 · leicht',ore:['kohle','stein'],need:1,xp:2},{l:'M',n:'Y 16 · mittel',ore:['eisen','gold'],need:2,xp:4},{l:'S',n:'Y −58 · schwer',ore:['diamant'],need:3,xp:7}];
@@ -3018,7 +3018,7 @@ function mineTask(){
   if(!pool.length){box.innerHTML='<div class="card"><p style="margin:0">Zu dieser Auswahl gibt es auf dieser Ebene keine Aufgabe. Wähle mehr Themen.</p></div>';return}
   askItem(pick(pool),box,'Abbauen!',(ok,card)=>{
     if(ok){S.streak++;S.best=Math.max(S.best,S.streak);const o=pick(L.ore);const r={[o]:1};if(S.streak%5===0){r[o]=2;toast(`Serie ${S.streak}! Doppelte Ausbeute`)}give(r);addXP(L.xp)}else{S.streak=0;save()}
-    const row=document.createElement('div');row.className='row';row.innerHTML=`<button class="btn" type="button">Nächster Block</button><span class="small">Serie: ${S.streak}</span>`;row.querySelector('button').onclick=mineTask;card.append(row);row.querySelector('button').focus();
+    const row=document.createElement('div');row.className='row';row.innerHTML=`<button class="btn" type="button">Nächster Block</button><span class="small">Serie: ${S.streak}</span>`;row.querySelector('button').onclick=mineTask;card.append(row);setTimeout(()=>{const b=row.querySelector('button');if(b&&b.isConnected)b.focus()},350);
   });
 }
 /* Endkämpfe (werden gespeichert): Festung Klasse 7, Turm der Geraden Klasse 8 */
@@ -3038,7 +3038,7 @@ function fortTurn(gr){gr=gr||7;const F=FIGHT[gr],B=S[F.st];const it=pick(GEN(gr)
     if(B.hp<=0){S[F.done]=true;S[F.st]=null;give({diamant:3});addXP(50);sWin();setTimeout(sWin,600);row.innerHTML='<button class="btn" type="button">Sieg ansehen</button>';row.querySelector('button').onclick=()=>fortWin(gr)}
     else if(B.hearts<=0){S[F.st]={hp:8,hearts:5};row.innerHTML='<button class="btn" type="button">Respawn – neuer Versuch</button>';row.querySelector('button').onclick=()=>fortTurn(gr)}
     else{row.innerHTML=`<button class="btn" type="button">Weiter kämpfen</button><span class="small">Wächter: ${B.hp} · Herzen: ${B.hearts}</span>`;row.querySelector('button').onclick=()=>fortTurn(gr)}
-    save();card.append(row);row.querySelector('button').focus();
+    save();card.append(row);setTimeout(()=>{const b=row.querySelector('button');if(b&&b.isConnected)b.focus()},350);
   });
 }
 function fortWin(gr){
