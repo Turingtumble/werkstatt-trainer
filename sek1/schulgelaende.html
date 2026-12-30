@@ -9649,6 +9649,7 @@ REISEFILM.WERKBLICK = new Image(); REISEFILM.WERKBLICK.src = 'data:image/jpeg;ba
 
   // ---------- Hinfahrt
   const gross = n => ['Mit dem Bus zum Betrieb', 'Unterwegs zum Betrieb'][n ? 1 : 0];
+  REISEFILM.ZUSATZ.skifahrt = { szenen: ['schulbus'], ueber: 'Mit dem Bus in die Alpen' };
   REISEFILM.ZUSATZ.betrieb = { immer: 1, ohneKarte: 1, koffer: 0, anzeige: 'Hönne-Werk', ueber: 'Mit dem Bus zum Betrieb', dauer: { halt: 2.4 }, get unterwegs() { return gross(this.kurz) },
     szenen() { const n = zahl(); this.kurz = n.hin > 0; this.fahrt = n.hin + n.heim; zaehle('hin'); return ['schulbus', 'blick'] }, kurz: false, fahrt: 0 };
   Object.defineProperty(REISEFILM.ZUSATZ.betrieb.dauer, 'strasse', { enumerable: true, get: () => REISEFILM.ZUSATZ.betrieb.kurz ? 3.4 : 3 });
@@ -10050,6 +10051,7 @@ window.ORTSSUCHE = ORTSSUCHE;
     doetinchem: { n: 'Doetinchem', x: 6.29, y: 51.97, mit: 'bus', km: 150, min: 120, pass: 'doetinchem', stadt: 'Doetinchem', erasmus: 1 },
     nimes:      { n: 'Nîmes', x: 4.36, y: 43.84, mit: 'zug', km: 1300, min: 600, pass: 'nimes', stadt: 'Nîmes', erasmus: 1 },
     chester:  { n: 'Chester', x: -2.89, y: 53.19, mit: 'flug', km: 740, min: 95, pass: 'chester', stadt: 'Chester' },
+    skifahrt: { n: 'Alpen', zu: 'in die Alpen', x: 12.6, y: 47.4, mit: 'bus', km: 700, min: 540, stadt: 'Alpen', ausflug: 'Skiausflug' },   /* erfundenes Skigebiet, eigene Seite, optional: kein Stempel, keine Bedingung */
     betrieb:  { n: 'Hönne-Werk', zu: 'zum Betrieb', x: 7.71, y: 51.47, mit: 'bus', km: 6, min: 12, extern: 1 }   /* erfundener Betrieb aus Factory Sim, eigene Seite, kein Stempel */
   };
   /* Missionen auf eigenen Seiten (23.12.2026): Die Rahmenseite des Beta-Test-Studios bietet sie in SEK1_ZIELE an. Im claude.ai-Artefakt ist parent fremd, dann bleibt es bei „bald“. */
@@ -10058,7 +10060,7 @@ window.ORTSSUCHE = ORTSSUCHE;
   Object.assign(MISSION, { reichstag: ['sek1-berlin-v1', m => m.stempel === 1], sorpekapelle: ['sek1-sorpesee-kapelle-v1', m => m.stempel === 1] });
   /* Reiseziel zu einem Stempel im Reisepass: Berlin und Sauerland heißen dort anders als ihre Mission. Einladung nur für Flüge, Bus und Zug fahren für alle. */
   const zielZu = pass => Object.keys(MISSION).find(id => ZIELE[id] && ZIELE[id].pass === pass && kannHin(id)) || '', darfHin = id => !!id && ((ZIELE[id].mit !== 'flug' && !ZIELE[id].erasmus) || eingeladen());
-  const kannHin = id => !!(FERN && FERN.liste[id] && ZIELE[id] && (MISSION[id] || ZIELE[id].extern));
+  const kannHin = id => !!(FERN && FERN.liste[id] && ZIELE[id] && (MISSION[id] || ZIELE[id].extern || ZIELE[id].ausflug));
   const eingeladen = () => LEHR || !!S.alles || !!(S.lz && S.lz.ella) || !!(S.fest && S.fest.mo);
   /* Nur wer von hier aus losgefahren ist, bekommt den Stempel: Der Stand der Mission überlebt „Von vorn beginnen“ und soll ihn nicht verschenken. */
   const missionOk = id => { if (!MISSION[id] || !(S.hin || {})[id]) return false; try { return !!MISSION[id][1](JSON.parse(localStorage.getItem(MISSION[id][0]) || '{}') || {}) } catch (e) { return false } };
@@ -10067,7 +10069,7 @@ window.ORTSSUCHE = ORTSSUCHE;
   const londonOk = () => { if (!(S.hin || {}).chester) return false; try { const c = JSON.parse(localStorage.getItem('sek1-chester-v1') || '{}') || {}, l = JSON.parse(localStorage.getItem('sek1-london-zug-v1') || '{}') || {}; return c.london > (S.chesterAb || 0) && !!(l.m && l.m.fertig) } catch (e) { return false } };
   function hinfahren(id) {
     if (!kannHin(id) || R || ORTSSUCHE.vor(id, () => hinfahren(id))) return;   /* vor der ersten Fahrt: Wo liegt das? */
-    S.hin = S.hin || {}; S.hin[id] = 1; if (id === 'chester' && !S.chesterAb) S.chesterAb = Date.now(); if (S.lz && !LEHR && !ZIELE[id].extern) S.lz.in = id;   /* Laufzettel „Erster Busausflug“: gestempelt wird bei der Rückkehr */ save(); document.querySelectorAll('.ov:not(.hide)').forEach(o => o.classList.add('hide'));
+    S.hin = S.hin || {}; S.hin[id] = 1; if (id === 'chester' && !S.chesterAb) S.chesterAb = Date.now(); if (S.lz && !LEHR && !ZIELE[id].extern && !ZIELE[id].ausflug) S.lz.in = id;   /* Laufzettel „Erster Busausflug“: gestempelt wird bei der Rückkehr */ save(); document.querySelectorAll('.ov:not(.hide)').forEach(o => o.classList.add('hide'));
     reise(ZIELE[id], true, () => FERN.oeffne(id, SCHULE.frei && SCHULE.frei.figurNr ? SCHULE.frei.figurNr() : 0));   /* Figurnummer 1 bis 6 reist mit, der Rahmen hängt sie nur an fremde Adressen */
   }
   document.addEventListener('click', e => { const b = e.target.closest('[data-hin]'); if (b) { e.preventDefault(); hinfahren(b.dataset.hin) } });
@@ -10109,14 +10111,14 @@ window.ORTSSUCHE = ORTSSUCHE;
     let gitter = ''; for (let i = 0; i <= 12; i++) gitter += `<line x1="${i * 75}" y1="0" x2="${i * 75}" y2="${H}"/><line x1="0" y1="${i * 40}" x2="${W}" y2="${i * 40}"/>`;
     const steil = Math.abs(ax - bx) < 90, ort = (p, x, y) => `<circle cx="${x}" cy="${y}" r="9" fill="#ffd166" stroke="#fff" stroke-width="3"/><text x="${x}" y="${steil && y === Math.min(ay, by) ? y - 18 : y + (innerWidth < 600 ? 38 : 30)}" text-anchor="middle" font-size="${innerWidth < 600 ? 26 : 20}" font-weight="700" fill="#fff">${p.n}</text>`;
     const km = RO.km || Z.km, min = RO.min || Z.min, std = min >= 60 ? `${Math.floor(min / 60)} h ${min % 60 ? min % 60 + ' min' : ''}` : min + ' min';
-    o.innerHTML = `<div style="font-size:15px;opacity:.75;margin-bottom:6px">${hin ? (Z.mit === 'flug' ? (Z === ZIELE.london ? 'Erasmus-Fahrt · Tagesausflug von Chester' : 'Erasmus-Fahrt') : Z.extern ? 'Betriebstag' : Z.erasmus ? 'Erasmus-Fahrt' : 'Exkursion') : 'Heimreise'}</div>
+    o.innerHTML = `<div style="font-size:15px;opacity:.75;margin-bottom:6px">${hin ? (Z.mit === 'flug' ? (Z === ZIELE.london ? 'Erasmus-Fahrt · Tagesausflug von Chester' : 'Erasmus-Fahrt') : Z.extern ? 'Betriebstag' : Z.ausflug ? Z.ausflug : Z.erasmus ? 'Erasmus-Fahrt' : 'Exkursion') : 'Heimreise'}</div>
       <div style="font-size:26px;font-weight:800;margin-bottom:10px">${M.wort} ${hin ? (Z.zu || 'nach ' + Z.n) : 'zurück nach ' + (RO.heim || (Z.mit === 'flug' ? 'Dortmund, dann mit dem Bus nach Menden' : 'Menden'))}</div>
       <svg viewBox="0 0 ${W} ${H}" style="width:min(90vw,900px,calc((100vh - 170px)*1.95));height:auto;background:#13263d;border-radius:14px">
         ${Z.mit === 'flug' || RO.via ? REISEFILM.kueste(P, Z) : ''}<g stroke="#1e3756" stroke-width="1">${gitter}</g>
         <path d="${kurve}" fill="none" stroke="#9fb6d4" stroke-width="3" stroke-dasharray="8 8"/>
         <path id="rSpur" d="${kurve}" fill="none" stroke="#ffd166" stroke-width="5" stroke-linecap="round"/>
         ${VIA ? REISEFILM.orte([[a.n, ax, ay, a === Z], [RO.via.n + ' (Umstieg)', ...VIA], [b.n, bx, by, b === Z]]) : ort(a, ax, ay) + ort(b, bx, by)}
-        ${Z.mit === 'flug' ? '<path id="rFz" fill="#fff" stroke="#0e1a2b" stroke-width="1" d="M24 0C24 -3 20 -4 16 -4H6L-6 -22H-11L-5 -4H-15L-20 -10H-24L-21 0L-24 10H-20L-15 4H-5L-11 22H-6L6 4H16C20 4 24 3 24 0Z"/>' : `<text id="rFz" font-size="40" text-anchor="middle" dominant-baseline="middle">${M.ic}</text>`}
+        ${Z.mit === 'flug' ? '<path id="rFz" fill="#fff" stroke="#0e1a2b" stroke-width="1" d="M24 0C24 -3 20 -4 16 -4H6L-6 -22H-11L-5 -4H-15L-20 -10H-24L-21 0L-24 10H-20L-15 4H-5L-11 22H-6L6 4H16C20 4 24 3 24 0Z"/>' : `<text id="rFz" fill="#fff" font-size="40" text-anchor="middle" dominant-baseline="middle">${M.ic}</text>`}
       </svg>
       <div style="margin-top:12px;font-size:17px">Etwa <b>${km} km</b> in <b>${std}</b> · im Schnitt rund <b>${Math.round(km / (min / 60))} km/h</b></div>${hin && REISEFILM.weiter(Z) ? `<div style="margin-top:4px;font-size:15px;opacity:.85">${REISEFILM.weiter(Z)}</div>` : ''}
       <div style="margin-top:6px;font-size:13px;opacity:.6">Klick, Leertaste oder Esc überspringt</div>`;
@@ -12878,6 +12880,7 @@ function reiseKarte() { const E = window.EIN, R = window.SCHULE && SCHULE.REISE;
     return karte('formel', '🏎 E-Kartbahn Hemer', 'Eine Viertelstunde mit dem Bus. Dort fährst du selbst Rennen.', `<button class="btn" id="lzKart" data-abl-welt="formel" style="min-height:44px">Losfahren</button>${auf ? `<button class="btn sec" data-abl-welt="escape" style="min-height:44px">🔐 Zum Escape-Rätsel</button>` : ''}<span style="font-size:12.5px;color:#36414d">${/^[1-9]/.test(st) ? st : ''}</span>`)
       .replace(/<\/div>$/, x && !auf && thema ? `<div style="font-size:12.5px;color:#5b6775">🔒 In der Boxengasse gibt es auch ein Escape-Rätsel. Es öffnet, wenn du im Fachraum „${thema.name}“ erarbeitet hast.</div></div>` : '</div>');
   }
+  FAHRTEN.splice(FAHRTEN.findIndex(f => f.partner), 0, { id: 'skifahrt', ic: '⛷', name: 'Skifahren in den Alpen', txt: 'Drei Pisten, Schanzen und Tore. Kein Auftrag, einfach fahren.' });
   SCHULE.FAHRTEN = FAHRTEN;
   /* Ellas Karte kommt aus reise.js, hier nur gleich angeordnet: am breiten Bildschirm Knopf rechts, damit der Knopf zum Betrieb ohne Scrollen zu sehen ist */
   document.head.insertAdjacentHTML('beforeend', '<style>#lzChester .btn{min-height:44px}@media (min-width:640px){#lzChester{display:grid;grid-template-columns:1fr auto;column-gap:14px;align-items:center}#lzChester .kopf,#lzChester .txt{grid-column:1}#lzChester .zeile{grid-column:2;grid-row:1/span 2}}</style>');
@@ -19000,7 +19003,7 @@ html.vb body.handy #hMenu{right:calc(${R_} + 40px)}html.vb body.handy #frIn{righ
       const F = FREI, i = SCHULE.frei.innen && SCHULE.frei.innen(), z = (a, b) => `<tr><td>${a}</td><td>${b}</td></tr>`, T = [];
       if (!F.modus) T.push(z('Drehen', TIPPT ? 'mit einem Finger ziehen' : 'mit der Maus ziehen'), z('Zoomen', TIPPT ? 'mit zwei Fingern' : 'Mausrad'), z('Ort öffnen', TIPPT ? 'antippen' : 'anklicken'));
       else if (TIPPT) T.push(z('Laufen', 'Kreis unten links'), z('Umsehen', 'wischen'), z('Benutzen', 'gelber Knopf unten rechts'), z('Menü', '☰ oben rechts'));
-      else { T.push(z('W A S D', 'laufen, mit Shift schneller'), z(F.maus && F.maus.lenkt ? 'Maus' : 'Maus ziehen', F.maus && F.maus.lenkt ? 'umsehen: erst ins Bild klicken. Esc gibt den Zeiger frei' : 'umsehen'), z('E', 'benutzen, was vor dir ist'), z('M', 'Lageplan auf und zu'), z('N', 'Ziel wählen'), z('Tab', 'Menü auf und zu. Gehalten: Menü-Rad')); if (i) T.push(z('H', 'nach draußen')) }
+      else { T.push(z('W A S D', 'laufen, mit Shift schneller'), z(F.maus && F.maus.lenkt ? 'Maus' : 'Maus ziehen', F.maus && F.maus.lenkt ? 'umsehen: erst ins Bild klicken. Esc gibt den Zeiger frei' : 'umsehen'), z('E', 'benutzen, was vor dir ist'), z('M', 'Lageplan auf und zu'), z('N', 'Ziel wählen'), z('Tab', 'Menü und Rad auf und zu. Gehalten: nur das Rad')); if (i) T.push(z('H', 'nach draußen')) }
       return ['Hilfe', `<table>${T.join('')}</table>`, !TIPPT && F.modus && F.maus && F.maus.da ? [[F.maus.lenkt ? 'Lieber mit der Maus ziehen' : 'Maus soll den Blick lenken', TUN.maus.f]] : []] } };
   function antwort(a) { if (mArt === a) return mZu(); laufT = null; const [t, h, K] = ANTWORT[a](); mArt = a; mKey = zKey(); { const h = FREI.handy() ? document.body : document.body.classList.contains('gm-an') ? $('gmHud') : $('ecke'); mBox.style.top = ''; if (mBox.parentNode !== h) h.appendChild(mBox) }
     mBox.innerHTML = `<b>${t}</b>${h}${K.length ? `<div class="kn">${K.map(([w], i) => `<button type="button" class="btn ${i ? 'sec' : ''} klein" data-mk="${i}">${w}</button>`).join('')}</div>` : ''}<button type="button" class="zu" aria-label="Schließen">✕</button>`; document.body.classList.add('ek-meld'); zeigAn();
@@ -19044,45 +19047,62 @@ html.vb body.handy #hMenu{right:calc(${R_} + 40px)}html.vb body.handy #frIn{righ
 // Alles darin steht auch in der Leiste (FREI.tun und FREI.gruppen in handy.js). In Fenstern, Listen, Eingabefeldern und Spielen springt Tab wie gewohnt weiter.
 (() => {
   document.head.appendChild(Object.assign(document.createElement('style'), { textContent: `
-#rad{position:fixed;inset:0;z-index:35;display:none;touch-action:none}#rad.on{display:block}
-#rad .ring{position:absolute;width:0;height:0}#rad .bg{position:absolute;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none;background:radial-gradient(circle,rgba(15,22,34,.93) 0,rgba(15,22,34,.86) 30%,rgba(15,22,34,.6) 60%,rgba(15,22,34,0) 72%)}
-#rad .mitte{position:absolute;transform:translate(-50%,-50%);width:138px;text-align:center;color:#fff;font:700 15px/1.25 Inter,system-ui;pointer-events:none}#rad .mitte small{display:block;margin-top:5px;font:500 12px/1.35 Inter,system-ui;color:#b9c8d8}
-#rad button{position:absolute;transform:translate(-50%,-50%);width:116px;height:68px;border-radius:14px;border:1px solid #3c4b60;background:#1d2838;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:3px 6px;font:600 12.5px/1.15 Inter,system-ui;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.35)}#rad button.gr{border-width:2px;border-color:#6c819c}
-#rad button i{font-style:normal;font-size:22px;line-height:1}#rad button.hl{background:#2f7bd6;border-color:#9fd0ff;transform:translate(-50%,-50%) scale(1.1)}` }));
+#rad{position:fixed;inset:0;z-index:35;display:none;touch-action:none}#rad.on{display:block}#rad.mit{pointer-events:none}#rad.mit .bg{pointer-events:auto}#rad.mit button{pointer-events:auto}
+#rad .ring{position:absolute;width:0;height:0}#rad .bg{position:absolute;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none}
+#rad .mitte{position:absolute;transform:translate(-50%,-50%);box-sizing:border-box;width:124px;padding:9px 8px;border-radius:14px;background:#fff;text-align:center;color:#17202d;font:700 15px/1.25 Inter,system-ui;pointer-events:none;box-shadow:0 0 0 1px rgba(23,32,45,.3),0 3px 12px rgba(0,0,0,.35)}#rad .mitte small{display:block;margin-top:4px;font:500 12px/1.35 Inter,system-ui;color:#4a5a6d}
+#rad button{position:absolute;transform:translate(-50%,-50%);width:116px;height:68px;border-radius:14px;border:1px solid #fff;background:#fff;color:#17202d;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:3px 6px;font:650 13px/1.15 Inter,system-ui;cursor:pointer;box-shadow:0 0 0 1px rgba(23,32,45,.3),0 3px 12px rgba(0,0,0,.35)}#rad button.gr{border:2px solid #8ea2b8}
+#rad button i{font-style:normal;font-size:22px;line-height:1}#rad button.hl{background:#1f66bd;border-color:#1f66bd;color:#fff;transform:translate(-50%,-50%) scale(1.1)}` }));
   const el = document.createElement('div'); el.id = 'rad'; el.setAttribute('role', 'menu'); el.setAttribute('aria-label', 'Menü-Rad'); document.body.appendChild(el);
   const T = FREI.tun, MISSION = () => document.body.classList.contains('gm-an'), NEU = () => document.body.classList.contains('ein-ruhig');
   const ein = k => ({ k, w: T[k].kw || T[k].w, b: FREI.bildVon(k), f: () => T[k].f() }), hilfe = (k, w) => ({ k, w, b: FREI.bild(k), f: () => k === 'tipp' && MISSION() ? $('gmTipp').click() : FREI.antwort(k) });
   const gruppe = g => ({ k: g.k, w: g.w, b: FREI.bild(g.k), g, L: () => FREI.inhalt(g).slice(0, 8).map(ein) });
   const oben = () => FREI.gruppen.filter(g => g.k === 'spiel' || !NEU()).map(gruppe).concat($('bGrafik') && !NEU() && innerWidth > 385 ? [{ ...ein('grafik') }] : [], MISSION() || !document.body.classList.contains('gm-zu') ? [hilfe('tipp', 'Tipp')].concat(MISSION() ? [] : [hilfe('lina', 'Lina')], [hilfe('hilfe', 'Hilfe')]) : []);
-  let auf = null, halten = false, warte = 0, X = innerWidth / 2, Y = innerHeight / 2; const steuern = new Set();
+  let auf = null, halten = false, warte = 0, alt = true, freiSeit = 0, X = innerWidth / 2, Y = innerHeight / 2; const steuern = new Set(); /* TAB-RAD 1 */
+  const fest = () => !!document.pointerLockElement, leisteAuf = () => !!(FREI.ruhe && FREI.ruhe.offen);
+  /* Neben Leiste und Auftragskarte rücken, wenn dort Platz ist */
+  function platz(x, y, rx, ry) { const R = ['mAuf', 'gruppen', 'bGrafik', 'ecke', 'gmHud', 'ekMeld'].map(i => $(i)).filter(e => e && e.getClientRects().length).map(e => e.getBoundingClientRect()).filter(r => r.width && r.left < innerWidth * 0.7); if (!R.length) return [x, y];
+    const re = Math.max(...R.map(r => r.right)) + 8, un = Math.max(...R.map(r => r.bottom)) + 8; if (x - rx >= re || y - ry >= un) return [x, y]; const W = []; if (re + 2 * rx <= innerWidth) W.push([re + rx, y]); if (un + 2 * ry <= innerHeight) W.push([x, un + ry]);
+    return W.sort((a, b) => Math.hypot(a[0] - x, a[1] - y) - Math.hypot(b[0] - x, b[1] - y))[0] || [x, y] }
   function zeichnen() { const n = auf.L.length, q = auf.L[auf.hl];
     el.innerHTML = `<div class="ring" style="left:${auf.x}px;top:${auf.y}px"><div class="bg" style="width:${auf.r * 2 + 150}px;height:${auf.r * 2 + 150}px"></div><div class="mitte">${q ? q.w : auf.name || 'Menü'}<small>${auf.taste ? 'zeigen und loslassen' : 'klicken oder Pfeile und Enter'}</small></div>${auf.L.map((q, i) => { const a = -Math.PI / 2 + i * 2 * Math.PI / n; return `<button type="button" role="menuitem" data-i="${i}" data-k="${q.k}" class="${q.g ? 'gr ' : ''}${i === auf.hl ? 'hl' : ''}" style="left:${(Math.cos(a) * auf.r).toFixed(1)}px;top:${(Math.sin(a) * auf.r).toFixed(1)}px">${q.b}<span>${q.w}</span></button>` }).join('')}</div>` }
-  function oeffnen(t, L, name, taste) { const r = Math.min(L.length > 7 ? 172 : L.length > 5 ? 154 : 128, Math.max(112, innerHeight / 2 - 44)), rx = r + 66, ry = r + 42, mitte = (v, r, g) => g < 2 * r ? g / 2 : Math.max(r, Math.min(g - r, v));
-    auf = { L, r, name, vor: name ? auf : null, hl: -1, x: Math.round(mitte(X, rx, innerWidth)), y: Math.round(mitte(Y, ry, innerHeight)), x0: X, y0: Y, taste, bewegt: false, t }; el.classList.add('on'); zeichnen() }
-  function zu() { auf = null; halten = false; el.classList.remove('on'); el.innerHTML = '' }
-  function waehlen(i) { const q = auf && auf.L[i]; if (!q) return; if (q.g) { const L = q.L(); if (L.length) oeffnen(auf.t, L, q.w, halten); return } zu(); q.f() }
+  function oeffnen(t, L, name, taste) { const r = Math.min(L.length > 7 ? 172 : L.length > 5 ? 154 : 128, Math.max(112, innerHeight / 2 - 44)), rx = r + 66, ry = r + 42, mitte = (v, r, g) => g < 2 * r ? g / 2 : Math.max(r, Math.min(g - r, v)), mit = !taste && leisteAuf(); if (fest()) alt = true;
+    let x = mitte(X, rx, innerWidth), y = mitte(Y, ry, innerHeight); if (mit) [x, y] = platz(x, y, rx, ry);
+    auf = { L, r, name, vor: name ? auf : null, hl: -1, x: Math.round(x), y: Math.round(y), x0: X, y0: Y, gx: X, gy: Y, taste, bewegt: false, t, mit }; el.classList.add('on'); el.classList.toggle('mit', mit); zeichnen() }
+  function zu() { auf = null; halten = false; el.classList.remove('on', 'mit'); el.innerHTML = '' }
+  /* alles zu: Rad, Leiste und eine offene Antwort */
+  function allesZu() { const m = auf && auf.mit; zu(); if (m && leisteAuf()) FREI.ruhe.um() }
+  function waehlen(i) { const q = auf && auf.L[i]; if (!q) return; if (q.g) { const L = q.L(); if (L.length) oeffnen(auf.t, L, q.w, halten); return } const m = auf.mit; zu(); if (m && !['tipp', 'lina', 'hilfe'].includes(q.k)) FREI.ruhe.leiste(false); q.f() }
   /* Zeigen heißt: die Maus bewegen. Der Ring kann am Bildrand neben dem Zeiger stehen, deshalb zählt vorher nichts */
-  addEventListener('pointermove', e => { X = e.clientX; Y = e.clientY; if (!auf) return; if (!auf.bewegt && Math.hypot(X - auf.x0, Y - auf.y0) < 12) return; auf.bewegt = true;
+  addEventListener('pointermove', e => { if (fest()) return; const neu = alt && (e.timeStamp < freiSeit + 150 || !(e.movementX || e.movementY)); alt = false; X = e.clientX; Y = e.clientY; if (!auf) return;
+    if (neu && !auf.bewegt) { auf.x0 = X; auf.y0 = Y; if (Math.hypot(X - auf.gx, Y - auf.gy) > 24 && !auf.vor) { const { L, taste, t } = auf; oeffnen(t, L, '', taste) } return }
+    if (!auf.bewegt && e.timeStamp < freiSeit + 150) { auf.x0 = X; auf.y0 = Y; return }
+    if (!auf.bewegt && Math.hypot(X - auf.x0, Y - auf.y0) < (auf.taste ? 40 : 12)) return; auf.bewegt = true;
     const dx = X - auf.x, dy = Y - auf.y, d = Math.hypot(dx, dy), n = auf.L.length; let i = -1; if (d >= 46) i = Math.round(((Math.atan2(dy, dx) + Math.PI / 2 + 2 * Math.PI) % (2 * Math.PI)) / (2 * Math.PI / n)) % n;
     if (halten && i >= 0 && auf.L[i].g && d > auf.r + 42) return waehlen(i); if (i !== auf.hl) { auf.hl = i; zeichnen() } }, true);
   el.addEventListener('pointerdown', e => e.stopPropagation()); el.addEventListener('contextmenu', e => e.preventDefault()); el.addEventListener('wheel', e => e.stopPropagation(), { passive: true });
-  el.addEventListener('click', e => { if (!auf) return; const b = e.target.closest('button'); if (b) waehlen(+b.dataset.i); else zu() });
+  el.addEventListener('click', e => { if (!auf) return; const b = e.target.closest('button'); if (b) waehlen(+b.dataset.i); else allesZu() });
+  /* Klick neben das Rad: Das Rad geht zu, der Klick selbst gilt weiter der Leiste oder dem Bild */
+  addEventListener('pointerdown', e => { if (auf && auf.mit && !el.contains(e.target)) zu() }, true);
+  document.addEventListener('pointerlockchange', e => { alt = true; if (!fest()) freiSeit = e.timeStamp });
+  setInterval(() => { if (fest()) alt = true; if (auf && auf.mit && !leisteAuf()) zu() }, 150);
   const feld = t => !!(t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable));
   const belegt = () => !!document.querySelector('.ov:not(.hide),.fr-dlg:not(.hide),#menu') || !$('gf').classList.contains('hide') || !!FLUG || !!FREI.ueb || FREI.modus === 'plan' || $('top').style.display === 'none' || !!(SCHULE.REISE && SCHULE.REISE.offen()) || ['gm-dlg', 'gm-film', 'ankunft'].some(c => document.body.classList.contains(c));
   addEventListener('keydown', e => { const k = e.key;
-    if (auf) { if (['w', 'a', 's', 'd', 'W', 'A', 'S', 'D', 'Shift'].includes(k)) return; e.stopImmediatePropagation(); if (k !== 'Tab' && (e.ctrlKey || e.altKey || e.metaKey)) return; e.preventDefault(); const n = auf.L.length;
-      if (k === 'Escape') { if (auf.vor) { auf = auf.vor; auf.hl = -1; auf.taste = false; auf.bewegt = false; auf.x0 = X; auf.y0 = Y; zeichnen() } else zu() } else if (k === 'Tab') { if (!e.repeat && !halten) zu() } else if (k === 'Enter' || k === ' ') { if (auf.hl >= 0) { waehlen(auf.hl); if (auf) { auf.hl = 0; zeichnen() } } }
+    if (auf) { if (['w', 'a', 's', 'd', 'W', 'A', 'S', 'D', 'Shift'].includes(k)) { if (auf.mit && k !== 'Shift') zu(); return } e.stopImmediatePropagation(); if (k !== 'Tab' && (e.ctrlKey || e.altKey || e.metaKey)) return; e.preventDefault(); const n = auf.L.length;
+      if (k === 'Escape') { if (auf.vor) { auf = auf.vor; auf.hl = -1; auf.taste = false; auf.bewegt = false; auf.x0 = X; auf.y0 = Y; zeichnen() } else allesZu() } else if (k === 'Tab') { if (!e.repeat && !halten) allesZu() } else if (k === 'Enter' || k === ' ') { if (auf.hl >= 0) { waehlen(auf.hl); if (auf) { auf.hl = 0; zeichnen() } } }
       else if (/^Arrow/.test(k)) { const s = k === 'ArrowRight' || k === 'ArrowDown' ? 1 : -1; auf.hl = auf.hl < 0 ? (s > 0 ? 0 : n - 1) : (auf.hl + s + n) % n; auf.taste = false; zeichnen() } return }
     if (k === 'Tab' && !e.shiftKey && FREI.ruhe && FREI.ruhe.offen && $('menu')) { e.preventDefault(); e.stopImmediatePropagation(); return FREI.ruhe.leiste(false) } if (k === 'Tab' && e.repeat && (warte || halten)) return e.preventDefault();
     /* Umschalt+Tab bleibt der Weg zu den Knöpfen der Leiste, außer beim Rennen (Umschalt gehalten und in Bewegung) */
     if (k !== 'Tab' || e.repeat || e.ctrlKey || e.altKey || e.metaKey || (e.shiftKey && !steuern.size) || feld(e.target) || belegt()) return; const L = oben(); if (!L.length) return;
     e.preventDefault(); e.stopImmediatePropagation();
-    /* Beim Laufen: kurz getippt klappt die Leiste auf und zu, gehalten kommt das Rad. Von oben steht die Leiste schon da, dort öffnet Tab sofort das Rad */
+    /* Beim Laufen: kurz getippt kommen Rad, Leiste und Auftragskarte zusammen und gehen zusammen, gehalten kommt nur das Rad. Von oben steht die Leiste schon da, dort öffnet Tab sofort das Rad */
     if (FREI.ruhe && FREI.modus === 'lauf' && !FREI.handy()) { const t = e.timeStamp; clearTimeout(warte); warte = setTimeout(() => { warte = 0; if (belegt()) return; FREI.ruhe.leiste(false); halten = true; oeffnen(t, L, '', true) }, 260); return }
     halten = true; oeffnen(e.timeStamp, L, '', true) }, true);
   addEventListener('keydown', e => { if (/^([wasd]|arrow.*)$/i.test(e.key)) steuern.add(e.key.toLowerCase()) }, true);
-  addEventListener('keyup', e => { steuern.delete(e.key.toLowerCase()); if (e.key === 'Tab' && warte) { clearTimeout(warte); warte = 0; e.preventDefault(); return FREI.ruhe.um() } if (e.key !== 'Tab' || !halten) return; halten = false; if (!auf) return; e.preventDefault();
-    if (auf.bewegt && auf.hl >= 0) waehlen(auf.hl); else if (e.timeStamp - auf.t > 350 && !auf.vor) zu(); else { auf.taste = false; zeichnen() } }, true);
+  addEventListener('keyup', e => { steuern.delete(e.key.toLowerCase()); if (e.key === 'Tab' && warte) { clearTimeout(warte); warte = 0; e.preventDefault(); FREI.ruhe.um(); if (leisteAuf() && !belegt()) { const L = oben(); if (L.length) oeffnen(e.timeStamp, L, '', false) } return } if (e.key !== 'Tab' || !halten) return; halten = false; if (!auf) return; e.preventDefault();
+    const lang = e.timeStamp - auf.t > 400; if (lang && auf.bewegt && auf.hl >= 0) waehlen(auf.hl); else if (lang && !auf.vor) zu();
+    else if (!auf.vor && FREI.ruhe && FREI.modus === 'lauf' && !FREI.handy()) { const { L } = auf; zu(); FREI.ruhe.um(); if (leisteAuf()) oeffnen(e.timeStamp, L, '', false) }
+    else { auf.taste = false; auf.hl = -1; auf.bewegt = false; auf.x0 = X; auf.y0 = Y; zeichnen() } }, true);
   addEventListener('blur', () => { steuern.clear(); clearTimeout(warte); warte = 0; if (auf) zu() }); addEventListener('resize', () => { if (auf) zu() });
   FREI.rad = { auf: () => !!auf, wahl: () => auf && auf.L[auf.hl] && auf.L[auf.hl].k, felder: () => auf && auf.L.map(q => q.k) };
   if (matchMedia('(pointer: fine)').matches) $('gruppen').title = 'Taste Tab: Menü-Rad am Mauszeiger';
@@ -19302,6 +19322,7 @@ window.SEK1_SPEICHER = (() => {
     ['formel', 'Formel m', ['formel-m-v1', 'formel-m-telemetrie-v1']],
     ['block', 'Blockwelt', ['blockwelt6-index', /^blockwelt6-p-[a-z0-9]+$/]],
     ['mondsprung', 'Mondsprung', ['mondsprung-proto-v1', 'mondsprung-belohnungen']],
+    ['skifahrt', 'Skifahren', ['sek1-skifahrt-v1']],
     ['nachtschicht', 'Nachtschicht', ['sek1-nachtschicht']],
     ['querpass', 'Querpass', ['sek1-querpass']],
     ['mond', 'Gestrandet auf dem Mond', ['sek1-mond-mission-v1', 'sek1-mondstation']],
