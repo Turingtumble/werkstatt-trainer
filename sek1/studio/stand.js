@@ -4,6 +4,7 @@ window.STAND = {
  "studio/block.html": "b54a0ff3ce",
  "mondsprung.html": "f9ab3d583a",
  "querpass.html": "59a35807ff",
+ "skifahrt.html": "fbdd7c6896",
  "nachtschicht.html": "978985ebc8",
  "studio/wuerfel.html": "1d272880dc",
  "studio/schach.html": "26394cfa09",
