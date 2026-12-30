@@ -11,6 +11,7 @@ window.SEK1_SPEICHER = (() => {
     ['formel', 'Formel m', ['formel-m-v1', 'formel-m-telemetrie-v1']],
     ['block', 'Blockwelt', ['blockwelt6-index', /^blockwelt6-p-[a-z0-9]+$/]],
     ['mondsprung', 'Mondsprung', ['mondsprung-proto-v1', 'mondsprung-belohnungen']],
+    ['skifahrt', 'Skifahren', ['sek1-skifahrt-v1']],
     ['nachtschicht', 'Nachtschicht', ['sek1-nachtschicht']],
     ['querpass', 'Querpass', ['sek1-querpass']],
     ['mond', 'Gestrandet auf dem Mond', ['sek1-mond-mission-v1', 'sek1-mondstation']],
@@ -45,7 +46,7 @@ window.SEK1_SPEICHER = (() => {
     ['alt', 'Ältere Ausflüge', [/^sek1-stadt-(?!grafik)[a-z0-9-]+$/, 'sek1-iserlohn-v1', 'sek1-london-v1', 'mathe-backrooms-v1']],
   ];
   // Bleibt absichtlich auf dem Gerät (nur für die Warnung in bauen.mjs)
-  const BLEIBT = [/^(sek1|factorysim)-tutor/, 'sek1-schule-lk', 'sek1-frei', 'sek1-navi', 'sek1-look', 'sek1-rand', 'sek1-licht-aus', 'sek1-maus', 'sek1-grafik', 'formel-m-anlass', 'sek1-leistung', 'sek1-stimmung', 'sek1-musik-ton', 'sek1-test', 'sek1-fps', 'sek1-studio', 'sek1-hemer-vor', 'sek1-startbild', 'sek1-ortssuche', 'sek1-backrooms-pool', /^sek1-stadt-grafik/, 'sek1-querpass-v01', 'formel-m-pad', 'formel-m-gyro', 'blockwelt6-optionen', 'blockwelt2-index', /^studio-/];
+  const BLEIBT = [/^(sek1|factorysim)-tutor/, 'sek1-schule-lk', 'sek1-frei', 'sek1-navi', 'sek1-look', 'sek1-rand', 'sek1-licht-aus', 'sek1-maus', 'sek1-grafik', 'sek1-stil2-sorpesee', 'formel-m-anlass', 'sek1-leistung', 'sek1-stimmung', 'sek1-musik-ton', 'sek1-test', 'sek1-fps', 'sek1-studio', 'sek1-hemer-vor', 'sek1-startbild', 'sek1-ortssuche', 'sek1-backrooms-pool', /^sek1-stadt-grafik/, 'sek1-querpass-v01', 'formel-m-pad', 'formel-m-gyro', 'blockwelt6-optionen', 'blockwelt2-index', /^studio-/];
   // Im Schulgelände stellt die Lehrkraft diese Felder ein. Sie gelten für das Gerät: nicht in die Datei, beim Laden bleiben sie stehen.
   const LEHR = ['klasse', 'klassen', 'frei', 'kapFrei', 'alles', 'mondFrei', 'lkGesehen', 'lkWdh', 'querZu'], GANG = ['bg', 'nurBasis', 'fb'];
   const MARKE = 'studio-sicherung', TAG = 864e5, MAX = 20e6;

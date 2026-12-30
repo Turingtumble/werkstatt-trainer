@@ -1,5 +1,5 @@
 Lizenzen freier Projekte, von denen einzelne Zeilen in den Spielen dieses Ordners stecken.
-Weitere Hinweise: foto/LIZENZEN.txt und studio/Microsoft-Rocketbox-MIT.txt.
+Weitere Hinweise: foto/LIZENZEN.txt und studio/Microsoft-Rocketbox-MIT.txt. Skifahrt: skifahrt-LIZENZEN.txt. Sorpesee: sorpesee-foto/LIZENZEN.txt.
 
 === Hash without Sine ===
 Kurze Zufallszahl-Funktionen in den Shadern (zum Teil abgewandelt): Schulgelände, Missionen, Schach,
