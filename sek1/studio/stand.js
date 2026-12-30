@@ -1,6 +1,6 @@
 // Erzeugt von bauen.mjs, nicht von Hand ändern
 window.STAND = {
- "studio/formel.html": "2048362abd",
+ "studio/formel.html": "62e19785b2",
  "studio/block.html": "b54a0ff3ce",
  "mondsprung.html": "f9ab3d583a",
  "querpass.html": "59a35807ff",
@@ -34,8 +34,8 @@ window.STAND = {
  "studio/offroad.html": "064dca8215",
  "studio/berlin.html": "eed0e2c7eb",
  "studio/nrw.html": "caa03b43c1",
- "studio/sorpesee.html": "46d17380bc",
- "schulgelaende.html": "bc621d98fe",
+ "studio/sorpesee.html": "8ba8bfe8fc",
+ "schulgelaende.html": "9310290088",
  "studio/grafikinnenhof.html": "d231325606",
  "studio/grafikfilm.html": "f15a692482"
 };
