@@ -2664,45 +2664,45 @@ const FEUER=(()=>{const R=[];for(let i=0;i<5;i++)R.push({W:punkteWolke(170,1.5,T
 const BUCH={
  titel:{
   h1:'Die Band muss übers Wasser',
-  erst:'In einer Woche ist Schulfest, und die gebuchte Band hat abgesagt. Am Sorpesee spielt heute Abend eine andere. Hör sie dir an. Laut Plakat kommt sie übers Wasser. Núria, eine Freundin deiner Schwester Ella, hat das Plakat 200-mal aufgehängt. Ein Boot hat sie noch nicht.',
+  erst:'In einer Woche ist Schulfest, und die gebuchte Band hat abgesagt. Am Sorpesee spielt heute Abend eine andere. Hör sie dir an. Laut Plakat kommt sie übers Wasser. Núria, eine Freundin deiner Schwester Ella, organisiert den Abend. Ein Boot hat sie noch nicht.',
   weiter:'Núria, Jupp und ein Floß, das noch nicht schwimmt. Mach weiter, wo du aufgehört hast.',
-  alles:'Die Band ist trocken hin- und wieder zurückgekommen, der Einlass ist verteilt, alle Flaschenposten sind gelesen. Am Sorpesee ist alles getan. Spazieren gehen darfst du trotzdem.'},
+  alles:'Die Band ist trocken hin- und wieder zurückgekommen, der Einlass ist verteilt, alle Flaschenposten sind gelesen. Am Sorpesee ist alles erledigt. Umsehen kannst du dich weiterhin.'},
 
  intro:[
   ['Jule am Telefon','„Unsere Band fürs Schulfest hat abgesagt. Hör dir an, wer heute auf dem Seefest am Sorpesee spielt. Wer gut ist, wird gefragt.“'],
   ['','Kurz nach vier. Auf 200 Plakaten steht, wie die Band heute Abend zur Seebühne kommt.'],
-  ['Núria','„Komm runter zur Promenade. Es ist fast alles fertig.“']],
+  ['Núria','„Komm runter zur Promenade. Ich brauche jemanden, der rechnen kann.“']],
 
  nachrichten:[
   {id:'nuria',t:'Ich stehe unten an der Treppe, direkt bei der Band. Geh einfach dem Bass nach.'},
-  {id:'faesser',t:'Fässer: Jupp am Bootsverleih hat welche. Er redet nicht viel. Frag trotzdem.'},
+  {id:'faesser',t:'Fässer: Jupp am Bootsverleih hat welche. Er redet nicht viel, kennt sich aber aus.'},
   {id:'boden',t:'Deck: der Tanzboden auf der Wiese. Wie groß er ist, weiß keiner. Ein Schritt von dir ist 0,75 m.'},
-  {id:'kapelle',t:'Ladung: Frag die fünf von der Band, was sie mit Instrument wiegen. Bitte höflich.'},
-  {id:'plan',t:'Alles da! Jupp wartet am Steg mit dem Bauplan. Ich habe ihm gesagt, es wird ganz einfach.'}],
+  {id:'kapelle',t:'Ladung: Frag die fünf von der Band, was sie mit Instrument wiegen.'},
+  {id:'plan',t:'Alles da! Jupp wartet am Steg mit dem Bauplan.'}],
 
  // ---------- Núria ----------
  nuria:{
-  a:{t:'Da bist du ja! Ella hat geschrieben, du rettest mich. Ich bin Núria.',o:[['Wovor denn?','b'],['Ich wollte nur die Band hören','b2']]},
-  b:{t:'Vor diesem Plakat. Ich habe es selbst gemacht. 200 Stück.',o:[['Weiter','c']]},
-  b2:{t:'Dann haben wir dasselbe Problem. Noch kommt sie nämlich nicht hin. Schau mal auf das Plakat, ich habe 200 davon aufgehängt.',o:[['Weiter','c']]},
+  a:{t:'Da bist du ja. Ella hat geschrieben, dass du helfen kannst. Ich bin Núria.',o:[['Wobei denn?','b'],['Ich wollte nur die Band hören','b2']]},
+  b:{t:'Bei diesem Plakat. Es hängt 200-mal im Ort.',o:[['Weiter','c']]},
+  b2:{t:'Dann haben wir dasselbe Problem. Noch kommt sie nämlich nicht hin. Schau mal auf das Plakat, es hängt 200-mal im Ort.',o:[['Weiter','c']]},
   c:{t:'Da steht: „20 Uhr: Die Band kommt ÜBERS WASSER!“ Die Seebühne ist drüben am Damm. Das Schiff ist ausgebucht, und ein Boot habe ich noch nicht.',o:[['Es sind 200 Meter. Lauft doch.','d'],['Und jetzt?','e']]},
-  d:{t:'Mit Schlagzeug und Boxen? Außerdem steht da nicht „Die Band kommt zu Fuß“. Das ganze Dorf hat es gelesen. Sogar Jupp, und der liest sonst nur sein Wellenheft.',o:[['Verstehe','e']]},
-  e:{t:'Wir bauen ein Floß. Dafür fehlen nur drei Kleinigkeiten: Fässer, ein Deck und das Gewicht der Band.',o:[['Nur?','f'],['Wer zieht das Floß?','f2']]},
-  f:{t:'Alles in Sichtweite, und die Reihenfolge ist egal. Ich schicke dir die Liste aufs Handy. Ich halte hier die Band bei Laune.',o:[['Na dann los','#los']]},
-  f2:{t:'Jupp, mit dem Schwan vom Tretbootverleih. Er weiß es noch nicht so genau. Die Liste schicke ich dir aufs Handy.',o:[['Ich frage ihn lieber selbst','#los']]}},
+  d:{t:'Mit Schlagzeug und Boxen? Das schleppt keiner den ganzen Weg. Außerdem haben wir es angekündigt, und das ganze Dorf hat es gelesen.',o:[['Verstehe','e']]},
+  e:{t:'Wir bauen ein Floß. Dafür fehlen drei Dinge: Fässer, ein Deck und das Gewicht der Band.',o:[['Woher?','f'],['Wer zieht das Floß?','f2']]},
+  f:{t:'Alles in Sichtweite, und die Reihenfolge ist egal. Ich schicke dir die Liste aufs Handy und kläre hier den Ablauf mit der Band.',o:[['Na dann los','#los']]},
+  f2:{t:'Jupp, mit einem Tretboot vom Verleih. Zugesagt hat er noch nicht. Die Liste schicke ich dir aufs Handy.',o:[['Ich frage ihn lieber selbst','#los']]}},
 
  nuriaZwischen:{
   p1:{
-   a:{t:'Läuft alles super. Das sage ich jedem, der fragt. Was fehlt uns denn noch?',o:[['Wo finde ich was?','b'],['Warum kein richtiges Boot?','c'],['Bis gleich',null]]},
-   b:{t:'Die Fässer hat Jupp an der Hütte. Der Tanzboden liegt auf der Wiese dahinter. Und die Band steht hier und wartet auf deine Frage.',o:[['Danke',null]]},
-   c:{t:'Ich habe drei Bootsverleihe angerufen. Zwei haben gelacht. Der dritte war Jupp, der hat aufgelegt, aber freundlich.',o:[['Das ist ein Anfang',null]]}},
+   a:{t:'Die Zeit reicht, wenn nichts dazwischenkommt. Was fehlt uns noch?',o:[['Wo finde ich was?','b'],['Warum kein richtiges Boot?','c'],['Bis gleich',null]]},
+   b:{t:'Die Fässer hat Jupp an der Hütte. Der Tanzboden liegt auf der Wiese dahinter. Die Band steht hier, frag sie nach ihrem Gewicht.',o:[['Danke',null]]},
+   c:{t:'Ich habe drei Bootsverleihe angerufen. Zwei sind ausgebucht. Der dritte war Jupp, der hat aufgelegt.',o:[['Das ist ein Anfang',null]]}},
   p2:{
-   a:{t:'Du hast alles? {Perfecte|Perfekt}, dann ab zu Jupp an den Steg. Der Band habe ich gesagt, das Floß ist praktisch fertig.',o:[['Es gibt noch kein Floß','b'],['Bin unterwegs',null]]},
-   b:{t:'Praktisch fertig heißt: Es fehlt nur noch das Praktische. Geh vor, ich komme nach.',o:[['Bis gleich',null]]}},
+   a:{t:'Du hast alles? {Perfecte|Perfekt}, dann geh zu Jupp an den Steg. Die Band packt schon zusammen.',o:[['Es gibt noch kein Floß','b'],['Bin unterwegs',null]]},
+   b:{t:'Dann wird es Zeit. Geh vor, ich komme nach.',o:[['Bis gleich',null]]}},
   p3:{
-   a:{t:'Hast du das gehört? Sie haben geklatscht, bevor wir angelegt haben. Nächstes Jahr machen wir das mit zwei Bands.',o:[['Was gibt es noch zu tun?','b'],['Frag vorher Jupp','c'],['Bis später',null]]},
-   b:{t:'Jupp bringt die Band nachher zurück, dafür braucht das Floß einen neuen Plan. Und für morgen muss ich den Einlass sortieren. Dabei brauche ich dich auch.',o:[['Mache ich',null]]},
-   c:{t:'Habe ich. Er hat „Muss ja“ gesagt. Das ist bei ihm ein Ja mit Vorfreude.',o:[['Wenn du meinst',null]]}}},
+   a:{t:'Sie haben schon geklatscht, bevor wir angelegt haben. Ohne deine Rechnung wäre das anders ausgegangen.',o:[['Was gibt es noch zu tun?','b'],['Frag vorher Jupp','c'],['Bis später',null]]},
+   b:{t:'Jupp bringt die Band nachher zurück, dafür braucht das Floß einen neuen Plan. Und für morgen muss ich den Einlass planen. Dabei kannst du mir auch helfen.',o:[['Mache ich',null]]},
+   c:{t:'Habe ich. Er hat „Muss ja“ gesagt. Das ist bei ihm ein Ja.',o:[['Wenn du meinst',null]]}}},
 
  // ---------- Jupp ----------
  jupp:{
@@ -2714,7 +2714,7 @@ const BUCH={
   e:{t:'Der wohnt da drin. Horch dran, dann weißt du es.',o:[['Ich horche','#frosch']]}},
 
  juppFrosch:{
-  a:{t:'{Jau|Ja}. Das ist er. Das Fass bleibt hier, der Frosch war zuerst da.',o:[['Und die anderen acht?','b']]},
+  a:{t:'{Jau|Ja}. Das ist es. Das Fass bleibt hier.',o:[['Und die anderen acht?','b']]},
   b:{t:'{Kannste|Kannst du} haben. In jedes passen 200 Liter. Ein Liter Wasser wiegt ein Kilo, also trägt ein Fass 200 Kilo, dann ist es ganz unter Wasser.',o:[['Zählt das Fass selbst mit?','c']]},
   c:{t:'{Jau|Ja}. Ein Fass wiegt 10 Kilo. Die gehören zur Ladung, wie alles andere.',o:[['Stehend oder liegend?','d'],['Notiert','#faesser']]},
   d:{t:'Stehend, 90 Zentimeter hoch. Dann sinkt es gleichmäßig. Kann man vorher ausrechnen, {woll|nicht wahr}.',o:[['Notiert','#faesser']]}},
@@ -2722,29 +2722,29 @@ const BUCH={
  juppZwischen:{
   a:{t:'Acht Fässer stehen bereit. Fehlt noch was.',o:[['Was denn?','b'],['Warum machen Sie überhaupt mit?','c'],['Bis gleich',null]]},
   b:{t:'Ein Deck. Und was die Musik wiegt. Ohne Zahlen bau ich nichts.',o:[['Kommt',null]]},
-  c:{t:'Die hat 200 Plakate aufgehängt. Eins an meiner Hütte. Muss ja.',o:[['Verstehe',null]]}},
+  c:{t:'Die hat 200 Plakate aufgehängt. Eins an meiner Hütte. Jetzt muss es klappen.',o:[['Verstehe',null]]}},
 
  juppPlan:{
   a:{t:'Fässer, Boden, Gewichte. Gut. Jetzt der Plan.',o:[['Was muss ich entscheiden?','b'],['Zeigen Sie mal','#plan']]},
   b:{t:'Wie viele Fässer. Wer wo sitzt. Und wo wir langfahren.',o:[['Und wer zieht das Floß?','c'],['Zum Bauplan','#plan']]},
-  c:{t:'Ich. Mit dem Schwan. Jedes Fass zu viel trete ich mit.',o:[['Weiter','d']]},
-  d:{w:'Núria',t:'Ich trete auch! Ich bin sehr sportlich. Ich habe nur noch nie getreten.',o:[['Zum Bauplan','#plan']]}},
+  c:{t:'Ich. Mit dem Tretboot. Jedes Fass zu viel ziehe ich mit.',o:[['Weiter','d']]},
+  d:{w:'Núria',t:'Ich trete mit. Zu zweit geht es schneller.',o:[['Zum Bauplan','#plan']]}},
 
  // ---------- Horchen an den neun Fässern (0 bis 7 trocken, 8 = Frosch) ----------
  fass:[
-  'Klopf, klopf. Hohl und trocken.',
+  'Hohl und trocken.',
   'Hier rauscht nur der See.',
-  'Es riecht nach Apfelsaft. Sonst ist nichts los.',
-  'Still. Sehr still. Ein gutes Fass.',
-  'Auf dem Deckel steht mit Kreide „1994“. Kein Mucks.',
-  'Eine Spinne guckt zurück. Die zählt nicht als Leck.',
-  'Du horchst. Das Fass horcht zurück. Trocken.',
-  'Es gluckert. Ach nein, das war der See hinter dir.',
-  'Quak. Unten tropft es, oben guckt dich jemand an. Das ist es.'],
+  'Es riecht nach Apfelsaft. Sonst nichts.',
+  'Still. Dieses Fass ist dicht.',
+  'Auf dem Deckel steht mit Kreide „1994“. Zu hören ist nichts.',
+  'Eine Spinne sitzt am Rand. Kein Leck.',
+  'Nichts zu hören. Trocken.',
+  'Es gluckert, aber das ist der See hinter dir.',
+  'Quak. Unten tropft es. Das ist das Fass mit dem Leck.'],
 
  boden:{
   vor:'Der Tanzboden vom Seefest, aus Holzplatten. Auf dem Schild am Rand steht: 10 kg pro Quadratmeter. Wie groß er ist, steht nirgends. Lauf die lange und die kurze Seite mit dem Schrittzähler ab. Ein Schritt ist 0,75 m.',
-  nach:'Länge und Breite hast du jetzt in Schritten. Rechne beides in Meter um, dann die Fläche, dann das Gewicht. Zum Steg trägt ihn später die Band. Pia zählt ein.',
+  nach:'Länge und Breite hast du jetzt in Schritten. Rechne beides in Meter um, dann die Fläche, dann das Gewicht. Zum Steg trägt ihn später die Band.',
   falsch:'Das passt noch nicht zu dem, was da auf der Wiese liegt. Lauf jede Seite von Ecke zu Ecke ab, einmal die lange, einmal die kurze.',
   quadrat:'Der Tanzboden ist kein Quadrat. Eine Seite ist deutlich länger als die andere. Miss beide einzeln.',
   zuGross:'So groß ist er nicht. Schalte den Schrittzähler genau an einer Ecke ein und an der nächsten Ecke wieder aus.',
@@ -2754,39 +2754,39 @@ const BUCH={
 
  // ---------- Die Band ----------
  berthold:{
-  a:{t:'Hi, Ben, Bass. Unser Name ist gerade in Arbeit, frag lieber nicht. Du willst wissen, was wir wiegen, oder? Sie hat vorhin schon so geguckt.',o:[['Ja, bitte. Mit Instrument.','b'],['Nur fürs Floß, ehrlich','b']]},
+  a:{t:'Hi, ich bin Ben, Bass. Einen Bandnamen haben wir gerade nicht. Núria sagt, du brauchst unser Gewicht?',o:[['Ja, bitte. Mit Instrument.','b'],['Nur fürs Floß, ehrlich','b']]},
   b:{t:'Der Bass, die Box und ich: zusammen 120 Kilo. Das meiste davon ist die Box.',o:[['Notiert','#gewogen'],['Wo kommt da drüben der Strom her?','c']]},
-  c:{t:'Akku. Strom und See im selben Satz, das wollte keiner von uns.',o:[['Vernünftig. Notiert.','#gewogen']]},
-  nochmal:'120 Kilo: Bass, Box und ich. Ohne Box hört mich ja keiner.'},
+  c:{t:'Aus einem Akku. Ein Kabel durch den See wollte keiner von uns.',o:[['Vernünftig. Notiert.','#gewogen']]},
+  nochmal:'120 Kilo: Bass, Box und ich.'},
  pia:{
-  a:{t:'Pia. Das Schlagzeug und ich wiegen zusammen genau 100 Kilo. Und die große Trommel ist rund. Das solltest du dir merken.',o:[['Wieso merken?','b'],['Notiert','#gewogen']]},
-  b:{t:'Runde Sachen bleiben nur stehen, wenn der Boden gerade ist. Frag Ben. Der hat sie schon zweimal eingefangen.',o:[['Notiert','#gewogen']]},
-  nochmal:'100 Kilo, das Schlagzeug und ich. Und die Trommel ist immer noch rund.'},
+  a:{t:'Pia. Das Schlagzeug und ich wiegen zusammen genau 100 Kilo. Und die große Trommel rollt, sobald der Boden schief steht. Das solltest du dir merken.',o:[['Wieso merken?','b'],['Notiert','#gewogen']]},
+  b:{t:'Sie ist rund und schwer. Ben hat sie schon zweimal eingefangen.',o:[['Notiert','#gewogen']]},
+  nochmal:'100 Kilo, das Schlagzeug und ich. Und denk an die Trommel: Der Boden muss gerade bleiben.'},
  klute:{
-  a:{t:'Karim, Keyboard. Du brauchst eine Zahl? Ich habe eine Zahl.',o:[['Dann her damit','b']]},
-  b:{t:'Mit Keyboard, Ständer und Ersatzkabel exakt 80 Kilo. Ich habe heute Morgen nachgewogen. Wenn Núria „fast fertig“ schreibt, bereite ich mich vor.',o:[['Notiert','#gewogen']]},
-  nochmal:'Unverändert 80 Kilo. Sonst hätte ich dir geschrieben.'},
+  a:{t:'Karim, Keyboard. Du brauchst mein Gewicht, oder? Ich habe nachgemessen.',o:[['Dann her damit','b']]},
+  b:{t:'Mit Keyboard, Ständer und Ersatzkabel genau 80 Kilo. Ich habe heute Morgen alles gewogen.',o:[['Notiert','#gewogen']]},
+  nochmal:'Immer noch 80 Kilo.'},
  mia:{
   a:{t:'Mia. Fragt man das? Na gut, fürs Floß. Mit Gitarre und Verstärker 70 Kilo.',o:[['Danke','#gewogen'],['Und ohne Gitarre?','b']]},
-  b:{t:'Ohne Gitarre fahre ich nicht mit. Also 70.',o:[['Notiert','#gewogen']]},
-  nochmal:'Immer noch 70, mit Gitarre. Schreib es dir diesmal auf.'},
+  b:{t:'Spielt keine Rolle, sie fährt mit. Also 70.',o:[['Notiert','#gewogen']]},
+  nochmal:'70 Kilo, mit Gitarre und Verstärker.'},
  samira:{
   a:{t:'Selin, ich singe. Mit Mikro und der Mappe mit allen Texten: 60 Kilo. Die Mappe trage immer ich. Das Mikro ist ja so leicht, sagen sie.',o:[['Notiert','#gewogen'],['Ist das gerecht?','b']]},
   b:{t:'Nein. Aber dafür baue ich nie das Schlagzeug ab.',o:[['Notiert','#gewogen']]},
-  nochmal:'60 Kilo. Die Mappe ist seitdem nicht leichter geworden.'},
+  nochmal:'60 Kilo, mit Mikro und Mappe.'},
 
  // ---------- Der Bandname: kommt, sobald alle fünf Gewichte notiert sind ----------
  bandname:{
-  a:{w:'Ben',t:'Eine Sache noch. Früher hießen wir „Zu viert“. Dann hat jemand durchgezählt. Seit drei Wochen streiten wir über einen neuen Namen, und um acht brauchen wir einen.',o:[['Was steht zur Wahl?','b'],['Macht das unter euch aus','#losen']]},
-  b:{w:'Pia',t:'„Stromausfall“. Bei unserem ersten Auftritt ist die Sicherung rausgeflogen. Alle haben aufgehört. Ich nicht.',o:[['Nächster Vorschlag','c']]},
+  a:{w:'Ben',t:'Eine Sache noch. Früher hießen wir „Zu viert“. Jetzt sind wir fünf. Seit drei Wochen streiten wir über einen neuen Namen, und um acht brauchen wir einen.',o:[['Was steht zur Wahl?','b'],['Macht das unter euch aus','#losen']]},
+  b:{w:'Pia',t:'„Stromausfall“. Bei unserem ersten Auftritt ist die Sicherung rausgeflogen. Ich habe allein weitergespielt.',o:[['Nächster Vorschlag','c']]},
   c:{w:'Mia',t:'„Lauter als gestern“. Steht wörtlich so in der Beschwerde der Nachbarn.',o:[['Und du, Selin?','d']]},
-  d:{w:'Selin',t:'„Kellerlicht“. Das in unserem Probenraum flackert. Meistens sogar im Takt.',o:[['Und wer hat gewonnen?','e']]},
-  e:{w:'Karim',t:'Eins zu eins zu eins, bei zwei Enthaltungen. Ich habe es protokolliert. Entscheide du.',o:[['Stromausfall','#name1'],['Lauter als gestern','#name2'],['Kellerlicht','#name3'],['Ich habe einen anderen','#eigen']]}},
+  d:{w:'Selin',t:'„Kellerlicht“. So heißt unser erster Song. Der ist im Probenraum im Keller entstanden.',o:[['Und wer hat gewonnen?','e']]},
+  e:{w:'Karim',t:'Eins zu eins zu eins, bei zwei Enthaltungen. Entscheide du.',o:[['Stromausfall','#name1'],['Lauter als gestern','#name2'],['Kellerlicht','#name3'],['Ich habe einen anderen','#eigen']]}},
  bandnamen:['Stromausfall','Lauter als gestern','Kellerlicht'],
- bandeigen:{titel:'Euer neuer Name',frage:'Wie soll die Band heißen?',hinweis:'Höchstens 20 Zeichen. Bleibt nur auf diesem Gerät. Bitte keine Namen von echten Personen.',leer:'Ben: Gar kein Name? Hatten wir gestern Abend schon. Hat sich schlecht angesagt.',grob:'Ben: Den schreibt Pia nicht auf die Trommel. Noch ein Versuch.'},
+ bandeigen:{titel:'Euer neuer Name',frage:'Wie soll die Band heißen?',hinweis:'Höchstens 20 Zeichen. Bleibt nur auf diesem Gerät. Bitte keine Namen von echten Personen.',leer:'Ben: Da steht noch nichts. Irgendwie müssen wir ja heißen.',grob:'Ben: Den schreibt Pia nicht auf die Trommel. Noch ein Versuch.'},
  bandfertig:{
-  a:{w:'Ben',t:'„{name}“. Keiner meckert. Das hatten wir noch nie.',o:[['Dann steht er','b']]},
-  b:{w:'Pia',t:'Kommt sofort auf die Trommel. Der Stift ist wasserfest. Nur so ein Gefühl.',o:[['Kluges Gefühl',null]]}},
+  a:{w:'Ben',t:'„{name}“. Damit kann ich leben. Die anderen auch.',o:[['Dann steht er','b']]},
+  b:{w:'Pia',t:'Kommt sofort auf die Trommel. Der Stift ist wasserfest, sicher ist sicher.',o:[['Bei einem Floß immer',null]]}},
  bandlos:{
   a:{w:'Ben',t:'Dann losen wir. Moment. „{name}“. Pia hat gezogen. Pia hat auch die Zettel geschrieben.',o:[['Ich sage nichts',null]]}},
  bandnoch:[['Reden wir noch mal über euren Namen','#bandname'],['Passt schon',null]],
@@ -2809,37 +2809,37 @@ const BUCH={
    text:'Ein Boxplot zeigt eine ganze Liste auf einen Blick. Sortiere die Werte. Der Strich in der Kiste ist der Wert genau in der Mitte, der Median. Die Kiste reicht vom mittleren Wert der unteren Hälfte bis zum mittleren Wert der oberen Hälfte. Die Fühler gehen bis zum kleinsten und zum größten Wert.',
    beispiel:'2, 3, 5, 6, 7, 9, 20: Der Median ist 6. Untere Hälfte 2, 3, 5, also beginnt die Kiste bei 3. Obere Hälfte 7, 9, 20, also endet sie bei 9. Die Fühler reichen von 2 bis 20. Der lange Fühler rechts sagt: Meist ist es ruhig, aber nicht immer.'},
   wellenheft:'Jupp schreibt seit 1987 auf, wie hoch die höchste Welle am Abend war. Hier stehen elf Abende für jede Route, in Zentimetern. Am Ufer schwappt es von der Mauer zurück, in der Mitte ist es meist glatt. Sein Boxplot für „Mittendurch“ ist fertig, auf dem für „Am Ufer lang“ ist Kaffee. Welcher Abend heute wird, weiß vorher keiner.',
-  wellenheftDialog:[['Núria','Mittendurch ist es viel ruhiger. Im Schnitt!'],['Jupp','Im Schnitt.']]},
+  wellenheftDialog:[['Núria','Mittendurch ist es viel ruhiger, zumindest im Schnitt.'],['Jupp','Im Schnitt.']]},
 
  // ---------- Folgen der Überfahrt ----------
  folgen:{
   sinkt:{
-   untertitel:[['Jupp','Leinen los.'],['Núria','Es schwimmt! Also fast. Es schwimmt unter Wasser.'],['Jupp','Der Verstärker läuft noch. Respekt.']],
+   untertitel:[['Jupp','Leinen los.'],['Núria','Das sind zu wenige Fässer. Wir sinken.'],['Jupp','Alle zurück an den Steg.']],
    titel:'Knietief',
-   text:'Das Floß ist gleich am Steg auf Grund gegangen. Die Band steht bis zu den Knien im See und spielt den Song zu Ende.',
+   text:'Das Floß ist gleich am Steg auf Grund gegangen. Die Band steht bis zu den Knien im See, die Technik ist rechtzeitig wieder an Land.',
    hinweis:'Die Fässer können zusammen weniger tragen, als Band, Tanzboden und Fässer wiegen. Wie viel trägt ein Fass, und wie viel muss getragen werden?'},
   kippt:{
-   untertitel:[['Jupp','Sitzt alles?'],['Núria','Die Trommel rollt! Sie rollt sehr elegant!'],['Jupp','Schwimmt. Gute Trommel.']],
+   untertitel:[['Jupp','Sitzt alles?'],['Núria','Die Trommel rollt! Haltet sie fest!'],['Jupp','Zu spät. Aber sie schwimmt.']],
    titel:'Trommel über Bord',
-   text:'Das Floß hing schief, und Pias große Trommel hat sich auf den Weg gemacht. Sie schwimmt. Ben hat keinen Ton ausgelassen.',
+   text:'Das Floß hing schief, und Pias große Trommel ist ins Wasser gerollt. Jupp hat sie wieder herausgeholt.',
    hinweis:'Eine Seite hat stärker gezogen als die andere. Rechne für jeden Platz Kilo mal Abstand zur Mitte und vergleiche links mit rechts. Die Fässer ändern am Kippen nichts.'},
   nass:{
-   untertitel:[['Núria','Schau, wie ruhig der See ist! Ich habe es gesagt.'],['Jupp','Welle.'],['Núria','Die Texte! Selin, deine Mappe schwimmt Richtung Damm!']],
-   titel:'Texte voraus',
-   text:'Eine Welle ist übers Deck gelaufen, so hoch wie am sechsten Abend in Jupps Heft. Die Songtexte treiben jetzt vor dem Floß her. Die Band spielt auswendig weiter, jeder einen anderen Song.',
-   hinweis:'Die Fässer schauten weniger weit heraus, als die Welle hoch war. Jupp plant nie für den Abend, den er gern hätte. Welche Zahl im Wellenheft musst du schaffen?'},
+   untertitel:[['Núria','Der See ist ruhig. Das könnte reichen.'],['Jupp','Welle.'],['Núria','Die Texte! Selin, deine Mappe liegt im Wasser!']],
+   titel:'Texte über Bord',
+   text:'Eine Welle ist übers Deck gelaufen, so hoch wie am sechsten Abend in Jupps Heft. Die Songtexte sind über Bord gegangen, und ihr kehrt um.',
+   hinweis:'Die Fässer schauten weniger weit heraus, als die Welle hoch war. Jupp plant immer für den schlimmsten Abend. Welche Zahl im Wellenheft musst du schaffen?'},
   nassMitte:{
-   untertitel:[['Núria','Mittendurch ist es spiegelglatt. Im Schnitt!'],['Jupp','Da kommt der Schnitt.'],['Núria','Das Schiff winkt uns! Wie nett. Oh.'],['Jupp','Im Schnitt.']],
-   titel:'Das Schiff grüßt',
-   text:'Auf halber Strecke hat das Fahrgastschiff abgelegt. Seine Welle lief einmal quer übers Deck. Die Fahrgäste haben geklatscht, sie hielten es für Programm.',
+   untertitel:[['Núria','Mittendurch ist es spiegelglatt.'],['Jupp','Im Schnitt. Da kommt das Schiff.'],['Núria','Die Welle ist höher als das Deck!'],['Jupp','Im Schnitt.']],
+   titel:'Welle vom Schiff',
+   text:'Auf halber Strecke hat das Fahrgastschiff abgelegt. Seine Welle lief einmal quer übers Deck.',
    hinweis:'Schau im Wellenheft auf die zwei großen Zahlen bei „Mittendurch“. Das waren die Abende, an denen das Schiff fuhr, und heute fährt es. Wie weit können die Fässer höchstens herausschauen, selbst wenn du alle nimmst?'},
   geschafft:{
-   untertitel:[['Jupp','Leinen los.'],['Núria','Wir fahren! Jupp, wir fahren! Ich trete gleich mit.'],['Jupp','Anlegen. Trocken. Muss ja.']],
+   untertitel:[['Jupp','Leinen los.'],['Núria','Wir fahren, und das Deck bleibt trocken.'],['Jupp','Anlegen. Trocken. Muss ja.']],
    titel:'Trocken angekommen',
-   text:'Die Band legt an der Seebühne an, ohne ein nasses Kabel. Das halbe Dorf steht am Ufer und hat alles gesehen. Núria tut so, als wäre sie nie nervös gewesen.',
+   text:'Die Band legt an der Seebühne an, ohne ein nasses Kabel. Das halbe Dorf steht am Ufer und klatscht.',
    hinweis:'Um acht beginnt das Konzert.',
-   zuViel:'Jupp hat mehr Fässer gezogen als nötig. Er sagt nichts dazu. Er atmet nur lauter.',
-   knapp:'Kein Fass zu viel. Jupp nickt einmal. Mehr Lob hat hier seit 1987 keiner bekommen.'}},
+   zuViel:'Jupp hat mehr Fässer gezogen als nötig. Es geht auch mit weniger.',
+   knapp:'Kein Fass zu viel. Jupp nickt. Das macht er selten.'}},
 
  // ---------- Konzert und Ende ----------
  konzert:{
@@ -2848,12 +2848,12 @@ const BUCH={
    ['Núria','Sie sind übers Wasser gekommen. Wie auf dem Plakat. Ich hatte nie Zweifel.'],
    ['Jupp','Doch.']],
   knoten:{
-   a:{t:'Hörst du das? Die klatschen für die Band. Aber ein bisschen auch für uns.',o:[['Jupp, wie war es?','b'],['Gut gemacht, Núria','c']]},
+   a:{t:'Der Applaus gilt der Band. Ein Teil davon gehört dir.',o:[['Jupp, wie war es?','b'],['Gut gemacht, Núria','c']]},
    b:{w:'Jupp',t:'War in Ordnung.',o:[['Das heißt?','b2']]},
    b2:{t:'Das ist Sauerländisch für „unvergesslich“. Ich lerne das gerade.',o:[['Weiter','c']]},
    c:{t:'Ich habe Ella ein Foto geschickt. Sie schreibt aus Chester: „Hab ich doch gesagt.“',o:[['Typisch','d']]},
-   d:{t:'Und nächstes Jahr kommt die Band mit dem Heißluftballon! Die Plakate sind schon in Arbeit.',o:[['Jupp?','e']]},
-   e:{w:'Jupp',t:'Ich hab keinen Ballon.',o:[['Noch nicht. Ben, habt ihr in einer Woche Zeit?','f']]},
+   d:{t:'Nächstes Jahr überlegen wir uns etwas Neues. Vielleicht einen Heißluftballon.',o:[['Jupp?','e']]},
+   e:{w:'Jupp',t:'Ich hab keinen Ballon.',o:[['Dann bleiben wir beim Floß. Ben, habt ihr in einer Woche Zeit?','f']]},
    f:{w:'Ben',t:'Kommt drauf an. Wofür?',o:[['Für unser Schulfest. Die gebuchte Band hat abgesagt.','f2']]},
    f2:{w:'Ben',t:'Also als Ersatz.',o:[['Ich habe euch gerade gehört. Sonst hätte ich nicht gefragt.','f3']]},
    f3:{w:'Ben',t:'Damit kann ich leben. Gibt es bei euch Wasser?',o:[['Nur aus dem Hahn','g']]},
@@ -2866,66 +2866,66 @@ const BUCH={
   auftritt:['Ben','„{name}“, vollzählig. Diesmal mit dem Bus.'],
   jule:'Eine ganze Band. Ich hatte eher mit einer Box gerechnet.',
   panne:{sinkt:'Nicht ganz. Erst standen alle im See',kippt:'Nicht ganz. Erst war die Trommel im See',nass:'Nicht ganz. Erst waren die Songtexte im See',nassMitte:'Nicht ganz. Erst waren die Songtexte im See'},
-  nachsatz:['Karim','Eine Bühne, die nicht schwankt. Und eine Steckdose. Luxus.']},
+  nachsatz:['Karim','Eine Bühne, die nicht schwankt, und eine Steckdose. Das reicht uns.']},
 
  ende:{
   titel:'Die Band kam übers Wasser',
-  text:'Ein Stempel für den Sorpesee, und Jule hat wieder eine Band fürs Schulfest. Das Floß liegt an der Seebühne, und der Frosch hat sein Fass behalten. Der See bleibt offen: Sechs Flaschenposten liegen am Ufer, die Band muss nachts zurück, und Núria braucht Hilfe beim Einlass für morgen.'},
+  text:'Ein Stempel für den Sorpesee, und Jule hat wieder eine Band fürs Schulfest. Das Floß liegt an der Seebühne. Der See bleibt offen: Sechs Flaschenposten liegen am Ufer, die Band muss nachts zurück, und Núria braucht Hilfe beim Einlass für morgen.'},
 
  // ---------- Rückfahrt (Jupp an der Seebühne) ----------
  rueck:{
   knoten:{
    a:{t:'Die Musik muss zurück. Gleiches Floß, andere Zahlen.',o:[['Was ist anders?','b'],['Zum Bauplan','#plan2']]},
    b:{t:'Pia bleibt beim Schlagzeug, das fährt morgen mit dem Anhänger. Dafür will die Bürgermeisterin mit. Mit Amtskette 75 Kilo, hat sie selbst gesagt.',o:[['Und der Rest?','c']]},
-   c:{t:'Ben hat bei der Tombola gewonnen. Einen Eimer Gurken, 5 Kilo. Den gibt er nicht aus der Hand.',o:[['Und die Wellen?','d']]},
-   d:{t:'Das Schiff hat Feierabend. Nachts ist der See fast glatt, steht im Heft. Nimm kein Fass zu viel, ich trete das alles.',o:[['Weiter','e']]},
-   e:{w:'Núria',t:'Diesmal trete ich wirklich mit! {Cap problema|Kein Problem}.',o:[['Zum Bauplan','#plan2']]}},
+   c:{t:'Ben hat bei der Tombola gewonnen. Einen Eimer Gurken, 5 Kilo. Der muss auch mit.',o:[['Und die Wellen?','d']]},
+   d:{t:'Das Schiff hat Feierabend. Nachts ist der See fast glatt, steht im Heft. Nimm kein Fass zu viel, ich muss das alles ziehen.',o:[['Weiter','e']]},
+   e:{w:'Núria',t:'Auf der Rückfahrt trete ich auch mit. {Cap problema|Kein Problem}.',o:[['Zum Bauplan','#plan2']]}},
   regel:'Rückfahrt bei Nacht. An Bord: Ben mit Bass, Box und Gurkeneimer 125 kg, Karim 80 kg, die Bürgermeisterin 75 kg, Mia 70 kg, Selin 60 kg. Der Tanzboden und die Fasswerte bleiben gleich. Wie viele Fässer du nimmst, entscheidest du neu. Es gilt das Wellenheft „Nacht“. Einen Stern gibt es, wenn kein Fass zu viel dabei ist.',
   folgen:{
-   sinkt:{untertitel:[['Jupp','Leinen los.'],['Núria','Es schwimmt! Also fast. Es schwimmt wieder unter Wasser.'],['Jupp','Gurken trocken. Immerhin.']],
+   sinkt:{untertitel:[['Jupp','Leinen los.'],['Núria','Wieder zu wenige Fässer. Wir sinken.'],['Jupp','Zurück an den Steg.']],
     titel:'Knietief bei Nacht',
-    text:'Das Floß ist gleich nach dem Ablegen auf Grund gegangen. Die Bürgermeisterin steht bis zu den Knien im See und hält die Amtskette hoch. Ben hält den Gurkeneimer noch höher.',
+    text:'Das Floß ist gleich nach dem Ablegen auf Grund gegangen. Alle stehen bis zu den Knien im See, auch die Bürgermeisterin. Zum Glück ist es am Steg flach.',
     hinweis:'Die Fässer können zusammen weniger tragen, als Fahrgäste, Tanzboden und Fässer wiegen. Wie viel trägt ein Fass, und wie viel muss getragen werden?'},
-   kippt:{untertitel:[['Jupp','Sitzt alles?'],['Núria','Die Gurken! Ben, dein Eimer rollt!'],['Jupp','Schwimmt. Gute Gurken.']],
+   kippt:{untertitel:[['Jupp','Sitzt alles?'],['Núria','Ben, dein Eimer rutscht!'],['Jupp','Zu spät. Das Floß hängt schief.']],
     titel:'Gurken über Bord',
-    text:'Das Floß hing schief, und Bens Gurkeneimer hat sich auf den Weg gemacht. Er schwimmt. Die Bürgermeisterin hat geklatscht, sie hielt es für Programm.',
+    text:'Das Floß hing schief, und Bens Gurkeneimer ist über Bord gegangen. Jupp hat ihn herausgefischt und umgedreht.',
     hinweis:'Eine Seite hat stärker gezogen als die andere. Rechne für jeden Platz Kilo mal Abstand zur Mitte und vergleiche links mit rechts. Die Fässer ändern am Kippen nichts.'}},
-  danach:'Nachtfahrt geschafft. Die Band ist zu Hause, die Gurken auch. Jupp schreibt eine neue Zeile ins Wellenheft.',
-  zuViel:'Trocken angekommen, aber mit mehr Fässern als nötig. Jupp reibt sich die Waden und schaut dich lange an.'},
+  danach:'Nachtfahrt geschafft. Alle sind trocken angekommen. Jupp schreibt eine neue Zeile ins Wellenheft.',
+  zuViel:'Trocken angekommen, aber mit mehr Fässern als nötig. Jupp hat das in den Beinen gemerkt.'},
 
  // ---------- Einlass (Núria an der Seebühne) ----------
  einlass:{
   knoten:{
-   a:{t:'Gut, dass du da bist. Morgen ist der zweite Festabend. Ich habe gesagt, es kommen doppelt so viele Leute.',o:[['Wem hast du das gesagt?','b'],['Was brauchst du?','c']]},
-   b:{t:'Der Zeitung. Die hat es schon gedruckt.',o:[['Natürlich','c']]},
-   c:{t:'Ich habe 20 Helfer und vier Zugänge. Heute stand am Bus eine Schlange bis zur Straße. Am Uferweg haben sich drei Helfer gelangweilt.',o:[['Hast du gezählt, wie viele wo kommen?','d']]},
-   d:{t:'Natürlich! Am Bus 24 Leute in 2 Minuten, am Damm 27 in 3 Minuten, am Parkplatz 36 in 6 Minuten und am Uferweg 15 in 5 Minuten.',o:[['Du hast unterschiedlich lange gezählt','e']]},
-   e:{t:'Zwischendurch hat jemand nach dem Heißluftballon gefragt. Kannst du die 20 Helfer trotzdem gerecht verteilen?',o:[['Ich versuche es','#einlass']]}},
+   a:{t:'Gut, dass du da bist. Morgen ist der zweite Festabend, und wir rechnen mit doppelt so vielen Leuten.',o:[['Woher weißt du das?','b'],['Was brauchst du?','c']]},
+   b:{t:'Vom Vorverkauf. Die Karten sind fast weg.',o:[['Was brauchst du?','c']]},
+   c:{t:'Ich habe 20 Helfer und vier Zugänge. Heute stand am Bus eine Schlange bis zur Straße. Am Uferweg hatten drei Helfer nichts zu tun.',o:[['Hast du gezählt, wie viele wo kommen?','d']]},
+   d:{t:'Ja. Am Bus 24 Leute in 2 Minuten, am Damm 27 in 3 Minuten, am Parkplatz 36 in 6 Minuten und am Uferweg 15 in 5 Minuten.',o:[['Du hast unterschiedlich lange gezählt','e']]},
+   e:{t:'Stimmt, ich war allein und bin herumgelaufen. Kannst du die 20 Helfer trotzdem gerecht verteilen?',o:[['Ich versuche es','#einlass']]}},
   regel:'Verteile alle 20 Helfer auf die vier Zugänge. Wo pro Minute mehr Leute kommen, braucht es mehr Helfer. Gezählt hat Núria: Bus 24 Leute in 2 min, Damm 27 in 3 min, Parkplatz 36 in 6 min, Uferweg 15 in 5 min. Das Kreisdiagramm zeichnet mit.',
-  summeFalsch:'Das sind zusammen nicht 20 Helfer. Núria hat genau 20 T-Shirts bestellt. Keiner darf fehlen, keiner darf übrig bleiben.',
-  stau:'Am Zugang {weg} staut es sich bis zur Straße. Woanders stehen Helfer und winken ins Leere. Vergleiche, wie viele Leute an jedem Zugang pro Minute kommen.',
+  summeFalsch:'Das sind zusammen nicht 20 Helfer. Es müssen genau 20 sein, keiner mehr und keiner weniger.',
+  stau:'Am Zugang {weg} staut es sich bis zur Straße. Woanders haben Helfer nichts zu tun. Vergleiche, wie viele Leute an jedem Zugang pro Minute kommen.',
   absolut:'Du hast nach den gezählten Leuten verteilt. Núria hat aber unterschiedlich lange gezählt: am Parkplatz 6 Minuten, am Bus nur 2. Rechne erst aus, wie viele in einer Minute kommen.',
-  geschafft:'Keine Schlange, nirgends. Jeder Zugang hat seinen Anteil an den Helfern bekommen. Núria verspricht allen ein Eis. Es sind 20 Helfer, sie hat nachgezählt.'},
+  geschafft:'Keine Schlange, nirgends. Jeder Zugang hat seinen Anteil an den Helfern bekommen. Núria übernimmt den Plan für morgen.'},
 
  // ---------- Flaschenposten (Fakten: Ruhrverband) ----------
  flaschen:[
-  'Der Sorpesee wurde von 1926 bis 1935 gebaut. Neun Jahre für einen See. Jupp findet das zügig.',
+  'Der Sorpesee wurde von 1926 bis 1935 gebaut. Neun Jahre Bauzeit für einen See.',
   'Die Wasserfläche ist 338 Hektar groß. Ein Hektar ist ein Quadrat mit 100 m Seitenlänge. Viel Platz für Wellen.',
-  'Der See ist 6,5 km lang und bis zu 600 m breit. Lang und schmal, wie Jupps Sätze nicht sind.',
-  'Bei vollem See ist er bis zu 57 m tief. Tauchen ist erlaubt, Eistauchen nicht. Der Frosch hält sich an beides.',
-  'Der See braucht mehr als ein Jahr, um sich zu füllen. Darum heißt er Überjahresspeicher. Geduld hat er also.',
-  'Der Damm ist 700 m lang und 69 m hoch. In zehn Minuten bist du zu Fuß drüben, sagt Jupp. Er braucht dafür zwei Wörter.'],
+  'Der See ist 6,5 km lang und bis zu 600 m breit. Lang und schmal, wie das Tal vorher.',
+  'Bei vollem See ist er bis zu 57 m tief. Tauchen ist erlaubt, Eistauchen nicht.',
+  'Der See braucht mehr als ein Jahr, um sich zu füllen. Darum heißt er Überjahresspeicher.',
+  'Der Damm ist 700 m lang und 69 m hoch. In zehn Minuten bist du zu Fuß drüben.'],
 
  // ---------- Tipps: 1 was zu tun ist, 2 Denkrichtung, 3 ähnliches Beispiel mit anderen Zahlen. Nie die Lösung. ----------
  tipps:{
   nuria:{n:'Núria finden',spur:'nuria',t:[
    'Geh die Treppe hinunter zur Promenade. Núria steht unten bei der Band.',
    'Hörst du den Bass? Wo die Musik herkommt, steht auch Núria.',
-   'Wie auf dem Schulhof: Wenn du jemanden suchst, geh dahin, wo es am lautesten ist.']},
+   'Die Musik wird lauter, je näher du kommst. Dort steht die Band und daneben Núria.']},
   faesser:{n:'Fässer',spur:'faesser',t:[
    'Geh zu Jupp an die Hütte vom Bootsverleih. Bei ihm stehen neun Fässer, eins davon leckt.',
    'Jupp sagt nur: „Das mit dem Frosch.“ Einen Frosch sieht man schlecht, aber man hört ihn. Geh nah an die Fässer heran und horch an jedem.',
-   'Wie beim Topfschlagen: Wird das Quaken lauter, bist du näher dran. Wird es leiser, war es die falsche Richtung.']},
+   'Achte auf die Lautstärke: Wird das Quaken lauter, bist du näher dran. Wird es leiser, war es die falsche Richtung.']},
   boden:{n:'Tanzboden',spur:'boden',t:[
    'Finde heraus, wie viel der Tanzboden wiegt. Er liegt auf der Wiese neben dem Bootsverleih. '+(TOUCH?'Den Schrittzähler findest du links am Bild.':'Den Schrittzähler startest du mit der Taste Z (oder im Menü: Schritte zählen).'),
    'Lauf einmal die lange und einmal die kurze Seite ab. Schritte mal 0,75 ergibt Meter. Länge mal Breite ergibt die Fläche, und jeder Quadratmeter wiegt 10 kg.',
@@ -3308,8 +3308,8 @@ const FESTHOF = (() => {
     frage: 'Da steht seit Montag nur ein Wort. Aus Kreide.',
     dreh: ['Jetzt nicht mehr', 'Dreh dich mal um'],
     klappt: 'Hat das gleich geklappt?',
-    gleich: 'Beim ersten Mal. Hier klappt nicht mal der Klapptisch beim ersten Mal.',
-    mehr: 'Probiert, hingeschaut, nachgebessert. So baue ich das ganze Fest. Das Hinschauen ist neu.'
+    gleich: 'Beim ersten Mal. Das schaffen hier wenige.',
+    mehr: 'Probiert, hingeschaut, nachgebessert. So plane ich das ganze Fest auch.'
   };
   const k01 = v => v < 0 ? 0 : v > 1 ? 1 : v, weich = v => { v = k01(v); return v * v * (3 - 2 * v) }, mix = (a, b, t) => a + (b - a) * t;
   let o = null, SZ = null, CAM = null, FIG = null, NEU = [], dinge = null, laeufer = [], lichter = null, T = 0, i = -1, t = 0, warte = null, dom = null, tasteAus = null, kreideNetz = null, da = 0, bilder = 0;
@@ -3523,7 +3523,7 @@ const FLASCHEN=FLASCHE_P.map((p,i)=>{const g=new THREE.Group(),m=new THREE.MeshP
 const flaschenN=()=>Object.keys(S.flaschen).length;
 // ---------- Handy: Nachrichten und Notizen ----------
 const NZ={nuria:{wenn:()=>true,fertig:()=>S.phase>0},faesser:{wenn:()=>S.phase>0,fertig:()=>S.faesser===2,n:'Fässer'},boden:{wenn:()=>S.phase>0,fertig:()=>!!S.boden,n:'Deck'},kapelle:{wenn:()=>S.phase>0,fertig:()=>gewogenN()===5,n:'Gewichte'},plan:{wenn:()=>S.phase>1,fertig:()=>S.phase>2}};
-const NACHR=BUCH.nachrichten.map(n=>Object.assign({ziel:n.id},NZ[n.id],n)).concat([{id:'rueck',ziel:'rueck',t:'Jupp plant die Rückfahrt bei Nacht. Er steht rechts neben der Bühne und schaut auf die Uhr.',wenn:()=>S.phase>2,fertig:()=>!!S.fahrten.rueck},{id:'einlass',ziel:'einlass',t:'Und ich brauche dich beim Einlass für morgen. Es sind nur vier Zugänge und eine Rechnung.',wenn:()=>S.phase>2,fertig:()=>!!S.einlass}]);
+const NACHR=BUCH.nachrichten.map(n=>Object.assign({ziel:n.id},NZ[n.id],n)).concat([{id:'rueck',ziel:'rueck',t:'Jupp plant die Rückfahrt bei Nacht. Er steht rechts neben der Bühne.',wenn:()=>S.phase>2,fertig:()=>!!S.fahrten.rueck},{id:'einlass',ziel:'einlass',t:'Und ich brauche dich beim Einlass für morgen. Es sind nur vier Zugänge und eine Rechnung.',wenn:()=>S.phase>2,fertig:()=>!!S.einlass}]);
 const npcP=(k,h)=>{const p=NPC[k].position;return[p.x,p.y+(h||0),p.z]};
 const kapZiel=()=>KAPELLE.find(k=>!S.gewogen[k])||'pia';
 const ZIELK={nuria:()=>npcP('nuria'),faesser:()=>S.faesser===1&&!S.frosch?[-91.6,0,34.9]:npcP('jupp'),boden:()=>[TANZ.x+TANZ.b/2+.9,0,TANZ.z+1.3],kapelle:()=>npcP(kapZiel()),plan:()=>S.phase===2&&(umziehen||NPC.jupp.lauf)?[J_STEG[0],0,J_STEG[1]]:npcP('jupp'),rueck:()=>npcP('jupp'),einlass:()=>npcP('nuria')};
@@ -3579,21 +3579,21 @@ function wandere(k,p){NPC[k].lauf={x:p[0],z:p[1],q:{ph:0}};STEHT.huette.aus=STEH
 let umziehen=false;   // Núria und Jupp gehen zum Steg, sobald man nicht hinschaut
 const G={
  nuria(){if(S.phase===0)return gespraech('nuria',BUCH.nuria);if(S.phase<3)return gespraech('nuria',S.phase===1?BUCH.nuriaZwischen.p1:BUCH.nuriaZwischen.p2);
-  if(!S.einlass)return gespraech('nuria',BUCH.einlass.knoten);gespraech('nuria',{a:{t:'Zwanzig Helfer, vier Zugänge, keine Schlange. Ich drucke das auf ein Plakat.',o:[['Bitte nicht','b'],['Einlass noch mal verteilen','#einlass']]},b:{t:'Ein kleines. {Prometo|Versprochen}.',o:[['Bis später',null]]}})},
+  if(!S.einlass)return gespraech('nuria',BUCH.einlass.knoten);gespraech('nuria',{a:{t:'Zwanzig Helfer, vier Zugänge, keine Schlange. Ich drucke das auf ein Plakat.',o:[['Bitte nicht','b'],['Einlass noch mal verteilen','#einlass']]},b:{t:'Danke, {de verdad|ehrlich}.',o:[['Bis später',null]]}})},
  jupp(){if(S.phase===0)return gespraech('jupp',{a:{t:'Tach. Wenn du die mit den Plakaten suchst: an der Treppe.',o:[['Danke',null]]}});
   if(S.phase===1){if(S.faesser===0)return gespraech('jupp',BUCH.jupp);if(S.faesser===1)return S.frosch?gespraech('jupp',BUCH.juppFrosch):gespraech('jupp',{a:{t:'Das mit dem Frosch. Horch dran.',o:[['Ich horche',null]]}});return gespraech('jupp',BUCH.juppZwischen)}
   if(S.phase===2)return S.versuche.hin?plan('hin'):gespraech('jupp',BUCH.juppPlan);
   if(!S.fahrten.rueck)return S.versuche.rueck?plan('rueck'):gespraech('jupp',BUCH.rueck.knoten);
   gespraech('jupp',{a:{t:'Noch eine Runde? Das Floß liegt ja noch.',o:[['Hinfahrt neu planen','#plan'],['Rückfahrt neu planen','#plan2'],['Heute nicht',null]]}})},
- kapelle(k){if(S.phase===0)return rede(WER[k],{berthold:'Núria steht da vorn und winkt. Sie winkt schon länger.',pia:'Erst zu Núria. Sie hat einen Plan. Glaubt sie.',klute:'Núria wartet auf dich. Seit elf Minuten.',mia:'Wir warten auf ein Boot. Núria sagt, es kommt gleich.',samira:'Frag Núria. Ich halte nur die Texte.'}[k]);
-  if(S.gewogen[k]||S.phase>1){const satz=S.phase>2?{berthold:'Nächstes Jahr Ballon? Die Box braucht dann einen eigenen Korb.',pia:'Sie ist nicht weggerollt. Ich bin fast ein bisschen enttäuscht.',klute:'Pünktlich um acht. Ich habe es notiert.',mia:'Hast du gehört, wie sie gejubelt haben?',samira:'Alle Texte trocken. Alle.'}[k]:BUCH[k].nochmal;if(k==='berthold'&&BAND.name())return gespraech(k,{a:{t:satz,o:BUCH.bandnoch}});return rede(WER[k],satz,5)}gespraech(k,BUCH[k])},
- fass(i){if(S.faesser!==1||S.frosch){rede('',i===S.fn&&S.frosch?'„Quak.“ Er hat sich eingerichtet.':S.faesser===0?'Neun Fässer. Jupp weiß bestimmt, ob man sie haben kann.':'Ein gutes Fass. Es ist reserviert.');return}
+ kapelle(k){if(S.phase===0)return rede(WER[k],{berthold:'Núria steht da vorn und winkt. Sie wartet auf dich.',pia:'Sprich zuerst mit Núria. Sie hat den Plan.',klute:'Núria wartet auf dich, gleich da vorn.',mia:'Wir warten noch auf ein Boot. Núria weiß mehr.',samira:'Frag Núria, sie organisiert das hier.'}[k]);
+  if(S.gewogen[k]||S.phase>1){const satz=S.phase>2?{berthold:'Danke. Trocken angekommen, und die Box läuft.',pia:'Die Trommel hat sich nicht bewegt. Gut gerechnet.',klute:'Pünktlich um acht. Das schaffen wir sonst nie.',mia:'Hast du gehört, wie sie gejubelt haben?',samira:'Alle Texte sind trocken geblieben.'}[k]:BUCH[k].nochmal;if(k==='berthold'&&BAND.name())return gespraech(k,{a:{t:satz,o:BUCH.bandnoch}});return rede(WER[k],satz,5)}gespraech(k,BUCH[k])},
+ fass(i){if(S.faesser!==1||S.frosch){rede('',i===S.fn&&S.frosch?'„Quak.“ Der Frosch bleibt drin.':S.faesser===0?'Neun Fässer. Jupp weiß bestimmt, ob man sie haben kann.':'Ein gutes Fass. Es ist reserviert.');return}
   const j=i===S.fn?8:i>S.fn?i-1:i;S.horch[i]=1;save();if(i===S.fn){S.frosch=1;save();FROSCH.visible=true;sfx.quak(1);setTimeout(()=>sfx.ok(),500);RM.gut('Das Froschfass!');rede('',BUCH.fass[j],6);zeigUI()}else{sfx.noise(.08,.25,300);setTimeout(()=>sfx.noise(.08,.2,300),160);rede('',BUCH.fass[j],4)}}};
 // ---------- Tanzboden ausmessen ----------
 const SCHRITT=.75;let deckL=5,deckB=5,deckF=0;
 const messListe=()=>S.mess.length?'<p class="regel">Deine Messungen: '+S.mess.map(m=>m+' Schritte').join(' · ')+'<br><small>1 Schritt = 0,75 m</small></p>':'<p class="regel jetzt">Noch keine Messung. '+(TOUCH?'Schrittzähler: links am Bild antippen, Seite ablaufen, wieder antippen.':'Drück die Taste Z, lauf eine Seite ab und drück wieder Z.')+'</p>';
 const reglerH=(r,s,k)=>'<span class="regler kl">'+(s>1?'<button data-r="'+r+'" data-s="-'+s+'">−'+s+'</button>':'')+'<button data-r="'+r+'" data-s="-1"'+(k?' data-start':'')+'>−</button><output id="o_'+r+'"></output><button data-r="'+r+'" data-s="1">+</button>'+(s>1?'<button data-r="'+r+'" data-s="'+s+'">+'+s+'</button>':'')+'</span>';
-function boden(){if(S.phase<1)return rede('','Ein Tanzboden. „10 kg pro Quadratmeter“ steht am Schild. Noch tanzt keiner.');if(S.boden)return rede('','8 Schritte mal 6 Schritte. Steht in deinen Notizen auf dem Handy.');
+function boden(){if(S.phase<1)return rede('','Ein Tanzboden. „10 kg pro Quadratmeter“ steht am Schild.');if(S.boden)return rede('','8 Schritte mal 6 Schritte. Steht in deinen Notizen auf dem Handy.');
   fenster('boden','<header><h2>Der Tanzboden</h2>'+tippKnopf+RECHNER.knopf()+'<button class="btn zwei" data-zu>Zurück</button></header><main><p class="kfrage">Wie viele Schritte ist der Tanzboden lang und breit?</p><p>'+BUCH.boden.vor+'</p>'+messListe()+'<label class="zeile">Lange Seite'+reglerH('l',1,1)+'</label><label class="zeile">Kurze Seite'+reglerH('b',1)+'</label><p id="bA" class="klein"></p></main><footer><button class="btn" id="bK">Notieren</button></footer>',{k:'schmal'});
   const z=()=>{$('o_l').textContent=deckL+' Schritte';$('o_b').textContent=deckB+' Schritte';$('bK').disabled=!S.mess.length};$('ovc').querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{if(b.dataset.r==='l')deckL=clamp(deckL+ +b.dataset.s,1,20);else deckB=clamp(deckB+ +b.dataset.s,1,20);sfx.tick();z()});z();zuKnopf();$('ovc').querySelector('[data-tipp]').onclick=()=>tipp('boden',()=>boden());
   $('bK').onclick=()=>{const a=Math.max(deckL,deckB),c=Math.min(deckL,deckB);if(Math.abs(a-8)<=1&&Math.abs(c-6)<=1&&a>c){S.boden=1;save();sfx.win();closeOv();RM.gut();pruefeAlles(['Notiert: 8 mal 6 Schritte',(a===8&&c===6?'':'Der Schrittzähler zählt auf einen Schritt genau. Ben zählt laut nach: 8 und 6. ')+BUCH.boden.nach])}else{sfx.weg();RM.weh();$('bA').className='wichtig';deckF++;const B=BUCH.boden;$('bA').textContent=deckF<2?B.falsch:a===c?B.quadrat:a>10?B.zuGross:B.genauer;bert()}};
@@ -3834,7 +3834,7 @@ const _p=V(0,0,0);function marken(){let n=0;const zeig=(p,t,k)=>{_p.set(p[0],p[1
   for(;n<MK.length;n++)MK[n].classList.add('hide')}
 // ---------- Titel, Einstieg ----------
 function fertigT(){const a=[],n=flaschenN();if(n<6)a.push(n?'die übrigen Flaschenposten':'sechs Flaschenposten');if(!S.fahrten.rueck)a.push('die Rückfahrt bei Nacht');if(!S.einlass)a.push('der Einlass für morgen');if(!a.length)return BUCH.titel.alles;const s=a.length>1?a.slice(0,-1).join(', ')+' und '+a[a.length-1]:a[0];return'Die Band ist trocken angekommen. Der See bleibt offen: '+s[0].toUpperCase()+s.slice(1)+(a.length>1||n<6?' warten':' wartet')+' noch.'}
-Object.defineProperty(BUCH.tipps.frei,'t',{get(){const n=flaschenN(),r=S.fahrten.rueck,e=S.einlass,a=[],b=[];if(!r)a.push('Jupp plant an der Seebühne die Rückfahrt.');if(!e)a.push('Núria braucht dich beim Einlass.');if(n<6)a.push('Am Ufer liegen noch '+(6-n)+' Flaschenposten.');if(!a.length)return['Es ist alles getan. Der See gehört dir.'];if(!r)b.push('Für die Rückfahrt ändern sich die Ladung und das Wellenheft. Rechne neu, statt den alten Plan zu nehmen.');else if(!e)b.push('Beim Einlass zählt, wie viele Leute in einer Minute kommen, nicht wie viele Núria insgesamt gezählt hat.');if(n<6)b.push('Die Flaschen liegen am Wasser entlang der Promenade, eine auch an der Seebühne.');const L=['Die Band ist drüben. '+a.join(' '),b.join(' ')];if(!r)L.push(BUCH.tipps.frei.beispiel);return L}});
+Object.defineProperty(BUCH.tipps.frei,'t',{get(){const n=flaschenN(),r=S.fahrten.rueck,e=S.einlass,a=[],b=[];if(!r)a.push('Jupp plant an der Seebühne die Rückfahrt.');if(!e)a.push('Núria braucht dich beim Einlass.');if(n<6)a.push('Am Ufer liegen noch '+(6-n)+' Flaschenposten.');if(!a.length)return['Es ist alles erledigt. Umsehen kannst du dich weiterhin.'];if(!r)b.push('Für die Rückfahrt ändern sich die Ladung und das Wellenheft. Rechne neu, statt den alten Plan zu nehmen.');else if(!e)b.push('Beim Einlass zählt, wie viele Leute in einer Minute kommen, nicht wie viele Núria insgesamt gezählt hat.');if(n<6)b.push('Die Flaschen liegen am Wasser entlang der Promenade, eine auch an der Seebühne.');const L=['Die Band ist drüben. '+a.join(' '),b.join(' ')];if(!r)L.push(BUCH.tipps.frei.beispiel);return L}});
 function merke(){if(modus==='spiel'&&S.phase>0&&!CS&&!laeuft){S.ort=[car.x,car.y,car.z,car.th];save()}}
 addEventListener('pagehide',merke);document.addEventListener('visibilitychange',()=>{if(document.hidden)merke()});
 function titel(){modus='titel';zeigUI();$('title').classList.remove('hide');const w=S.phase>0||S.intro,B=BUCH.titel;$('tText').textContent=S.phase>=3?fertigT():S.phase>0?B.weiter:B.erst;$('tKnopf').innerHTML='<button class="btn" id="tS">'+(w?'Weiterspielen':'Losgehen')+'</button>';$('tS').onclick=()=>{sfx.init();los()};
