@@ -4,7 +4,7 @@ window.STAND = {
  "studio/block.html": "b54a0ff3ce",
  "mondsprung.html": "f9ab3d583a",
  "querpass.html": "59a35807ff",
- "skifahrt.html": "fbdd7c6896",
+ "skifahrt.html": "15b498c7ae",
  "nachtschicht.html": "978985ebc8",
  "studio/wuerfel.html": "1d272880dc",
  "studio/schach.html": "26394cfa09",
@@ -35,7 +35,7 @@ window.STAND = {
  "studio/berlin.html": "eed0e2c7eb",
  "studio/nrw.html": "caa03b43c1",
  "studio/sorpesee.html": "46d17380bc",
- "schulgelaende.html": "363e6e81d8",
+ "schulgelaende.html": "bc621d98fe",
  "studio/grafikinnenhof.html": "d231325606",
  "studio/grafikfilm.html": "f15a692482"
 };
