@@ -2,7 +2,7 @@
 // Aufruf nach jeder neuen Version des Hauptspiels:  node sek1/studio/bauen.mjs
 // Auch nach dem Austausch einer einzelnen Spieldatei (mondsprung.html, london-zug.html …) aufrufen, damit stand.js stimmt.
 // Geändert werden nur technische Stellen (siehe unten), nie Inhalte, Kennungen oder Spielstand-Schlüssel.
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -171,4 +171,7 @@ function stufenAus(html) {
 new Function('window', readFileSync(join(HIER, 'liste.js'), 'utf8'))(fenster);
 const stand = {};
 for (const { datei } of fenster.STUDIO.spiele) stand[datei] = createHash('sha256').update(readFileSync(join(HIER, '..', datei))).digest('hex').slice(0, 10);
-writeFileSync(join(HIER, 'stand.js'), '// Erzeugt von bauen.mjs, nicht von Hand ändern\nwindow.STAND = ' + JSON.stringify(stand, null, 1) + ';\n');
+// Ebenso für die Vorschaubilder der Kacheln: Ein neues Bild bekommt eine neue Adresse und erscheint sofort.
+const bilder = {};
+for (const { id } of fenster.STUDIO.spiele) { const b = join(HIER, 'bild', id + '.jpg'); if (existsSync(b)) bilder[id] = createHash('sha256').update(readFileSync(b)).digest('hex').slice(0, 8); }
+writeFileSync(join(HIER, 'stand.js'), '// Erzeugt von bauen.mjs, nicht von Hand ändern\nwindow.STAND = ' + JSON.stringify(stand, null, 1) + ';\nwindow.BILDSTAND = ' + JSON.stringify(bilder) + ';\n');
