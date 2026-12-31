@@ -68,10 +68,13 @@ h2{font-size:1.7rem;font-weight:600}
 .unter{max-width:22rem}
 #auswahl{display:flex;flex-wrap:wrap;gap:.55rem 1.1rem}
 #wahl,#weise{display:flex;gap:.4rem}
-#wetter{display:grid;grid-template-columns:repeat(4,1fr);gap:.4rem;width:100%}
+#wetter{display:grid;grid-template-columns:repeat(5,1fr);gap:.4rem;width:100%}
 #wetter button{padding:.35rem .3rem;line-height:1.2;background:rgba(255,255,255,.75)}
 #wetter small{display:block;font-size:.78rem;font-weight:400;color:#3d5164}
 #wetter button[aria-pressed=true]{background:#fff;border-color:#14324f;box-shadow:inset 0 0 0 2px #14324f;font-weight:600}
+/* Handy hoch: Zufall bekommt eine eigene Zeile, fünf nebeneinander sind zu breit */
+@media (max-width:560px) and (orientation:portrait){#start #wetter{grid-template-columns:repeat(4,1fr)}#wetter button[data-a=zufall]{grid-column:1/-1}#wetter button[data-a=zufall] small{display:inline;margin-left:.5rem}}
+#wetter .gezogen{border-color:#14324f;border-style:dashed}
 #sText{line-height:1.35;max-width:24rem;width:100%}
 /* Am Handy sind Steuerung und Anleitung leicht zu übersehen, deshalb der kräftige Rand */
 .hand .links :is(#neigen,.hilfe){background:#fff;border:2px solid #d8622b;font-weight:600;white-space:nowrap}
@@ -375,7 +378,7 @@ body:not(.faehrt) #flaeche,body:not(.faehrt) #knoepfe{display:none!important}
 @media (max-height:660px){body:not(.hand) #hilfe{padding:.8rem 1.4rem}body:not(.hand) .blatt{font-size:.84rem;line-height:1.32}}
 @media (max-height:620px){body:not(.hand) .links .tasten{display:none}}
 @media (max-height:360px) and (orientation:landscape){.hand #bListe small,.hand #bText{display:none}.hand #best:not(.voll) #bText{display:block}}
-@media (orientation:portrait) and (max-width:700px) and (max-height:760px){.hand .links .tasten{display:none}}
+@media (orientation:portrait) and (max-width:700px) and (max-height:760px){.hand .links .tasten{display:none}.hand .links{gap:.4rem}.hand #wahl button,.hand #weise button,.hand #wetter button{min-height:38px;padding-top:.15rem;padding-bottom:.15rem}}
 @media (prefers-reduced-motion:reduce){#laden,#hinweis{transition:none}}
 /* Raum und Rennergebnis: bei wenig Höhe zwei Spalten */
 @media (max-height:700px) and (min-width:540px){
@@ -488,7 +491,7 @@ window.LEHRERCODE = window.LEHRERCODE || (() => {
   <div id="auswahl">
   <div id="wahl" role="group" aria-label="Piste wählen"><button data-p="blau">Blau</button><button data-p="rot">Rot</button><button data-p="schwarz">Schwarz</button><button data-p="gebiet">Skigebiet</button></div>
   <div id="weise" role="group" aria-label="Fahrweise wählen"><button data-w="locker">Locker</button><button data-w="real">Realistisch</button></div>
-  <div id="wetter" role="group" aria-label="Wetter und Schnee wählen"><button data-a="sonne">Sonne<small>griffig</small></button><button data-a="abendrot">Abendrot<small>vereist</small></button><button data-a="schneefall">Schneefall<small>Neuschnee</small></button><button data-a="nebel">Nebel<small>Buckel</small></button></div>
+  <div id="wetter" role="group" aria-label="Wetter und Schnee wählen"><button data-a="zufall">Zufall<small id="wZufall">gemischt</small></button><button data-a="sonne">Sonne<small>griffig</small></button><button data-a="abendrot">Abendrot<small>vereist</small></button><button data-a="schneefall">Schneefall<small>Neuschnee</small></button><button data-a="nebel">Nebel<small>Buckel</small></button></div>
   <p id="sText" role="status"></p>
   </div>
   <div class="los"><button id="los" class="haupt">Losfahren</button><button id="fenster" hidden>Im Fenster</button><button id="zusammen">Zusammen fahren</button></div>
@@ -859,6 +862,7 @@ const G = { lage: WETTER.jetzt().lage };
       gef: [[14, .3], [40, .6], [110, .74], [190, .7], [250, .4], [305, .36], [345, .58], [430, .74], [500, .72], [550, .5], [600, .62], [680, .78], [750, .66], [800, .36], [920, .28], [1010, .34], [1060, .38], [1100, .6], [1200, .74], [1310, .7], [1400, .36], [1500, .3], [1560, .36], [1610, .6], [1700, .78], [1770, .66], [1840, .8], [1920, .66], [2000, .34], [2120, .2], [2250, .12]],
       kurs: [[0, -20], [90, -20], [250, -70], [370, -70], [505, 5], [620, 5], [790, -88], [860, -88], [1015, 50], [1130, 50], [1290, -50], [1340, -50], [1490, 10], [1630, 10], [1730, -55], [1840, -55], [1950, -5], [2020, -5], [2110, -62], [2150, -62], [2280, 0], [2400, 0]],
       bre: [[-400, 18], [0, 13], [250, 12], [480, 10.5], [560, 10], [660, 11.5], [740, 11], [900, 12], [1080, 11], [1190, 10], [1310, 9.5], [1430, 11.5], [1700, 12.5], [2000, 18], [2300, 30], [2420, 44], [3000, 44]],
+      glatt: [[335, 475], [1222, 1272]],
       haengt: [[660, 0], [730, -.14], [790, -.16], [850, 0], [1040, 0], [1100, .14], [1150, .14], [1210, 0]],
       buckel: [{ a: 1350, e: 1460, h: .25, l: 8.8, gasse: -1 }, { a: 1935, e: 2025, h: .26, l: 9.2, gasse: -1 }],
       rampen: [{ z: 310, d: 3, h: 1.8, b: 4 }, { z: 560, d: -4, h: 1.6, b: 4 }, { z: 1070, d: 3, h: 1.8, b: 4 }, { z: 1570, d: -3, h: 2.0, b: 5 }, { z: 1780, d: 4, h: 1.8, b: 5 }], wellen: null,
@@ -1021,26 +1025,60 @@ const G = { lage: WETTER.jetzt().lage };
   G.gebiet = false;
   G.waehle = (art, gebiet = G.gebiet) => {
     const P = G.PISTEN[art]; G.piste = art; G.gebiet = gebiet;
-    const felder = Q => (G.lage === 'buckel' && Q.buckelMehr) || Q.buckel || [], piste = (a, nr) => { const Q = G.PISTEN[a]; return { nr, off: nr * OFF, art: a, weg: null, B: BAHNEN[a], za: ZA, rampen: Q.rampen, buckel: felder(Q), wellen: Q.wellen, haengt: Q.haengt || null }; };
+    const felder = Q => (G.lage === 'buckel' && Q.buckelMehr) || Q.buckel || [], piste = (a, nr) => { const Q = G.PISTEN[a]; return { nr, off: nr * OFF, art: a, weg: null, B: BAHNEN[a], za: ZA, rampen: Q.rampen, buckel: felder(Q), wellen: Q.wellen, haengt: Q.haengt || null, nummer: Object.keys(G.PISTEN).indexOf(a), randrampen: null, frei: null }; };
     TR = [piste(art, 0)]; if (gebiet) { for (const a in G.PISTEN) if (a !== art) TR.push(piste(a, TR.length)); for (const W of G.WEGE) TR.push({ nr: TR.length, off: TR.length * OFF, art: null, weg: W, B: wegBauen(W), za: 0, rampen: [], buckel: [], wellen: null, haengt: null }); }
     PLATZ = [];
     /* Dieselben Listen über alle Bahnen, mit der Nummer der Bahn in der Weglänge */
     G.SCHANZEN = gebiet ? [].concat(...TR.map(T => T.rampen.map(S => ({ ...S, z: S.z + T.off })))) : P.rampen; G.SCHANZE = P.rampen[3]; G.WELLEN = P.wellen; G.BUCKEL = TR[0].buckel;
     const plaetze = () => { if (gebiet) for (const l of G.LIFTE.slice(1)) for (const s of [l.berg, l.tal]) PLATZ.push({ x: s.x + 4, z: s.z, h: G.boden(s.x, s.z) }); };
-    if (RA.art === art + gebiet) return plaetze(); RA.art = art + gebiet; rasterBauen();
+    const rand = () => { for (const T of TR) if (!T.weg) randPlanen(T); };
+    if (RA.art === art + gebiet) { plaetze(); return rand(); } RA.art = art + gebiet; rasterBauen();
     if (gebiet && !RD.ohne) { RD.ohne = RD.f; RD.mit = Float32Array.from(RD.f); RD.f = RD.mit; for (const T of TR) if (T.weg) randMalen(T.B, 0, 0, T.B.x.length - 1); } else if (RD.ohne) RD.f = gebiet ? RD.mit : RD.ohne;
     BO.nx = Math.ceil((RA.nx - 1) * RA.m / BO.m) + 4; BO.nz = Math.ceil((RA.nz - 1) * RA.m / BO.m) + 4; BO.f = new Float32Array(BO.nx * BO.nz); for (let j = 0; j < BO.nz; j++) for (let i = 0; i < BO.nx; i++) BO.f[j * BO.nx + i] = G.gross(RA.x0 + (i - 1) * BO.m, RA.z0 + (j - 1) * BO.m); plaetze();
     let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const T of TR) for (let i = T.weg ? 0 : -ZA; i < (T.weg ? T.B.x.length : 2500 - ZA); i += 5) { const B = T.B; x0 = Math.min(x0, B.x[i]); x1 = Math.max(x1, B.x[i]); z0 = Math.min(z0, B.z[i]); z1 = Math.max(z1, B.z[i]); } G.KASTEN = { x0: x0 - 80, x1: x1 + 80, z0: z0 - 80, z1: z1 + 60 };
+    rand();
   };
   G.boden = (x, z) => spline(BO.f, BO.nx, BO.nz, (x - RA.x0) / BO.m + 1, (z - RA.z0) / BO.m + 1);
 
   /* Wie stark die Piste um z herum hängt (0..1), dort stehen die Tore etwas weiter innen */
   G.haengt = z => { const HAENGT = bahn(z).haengt; z -= bahn(z).off; return HAENGT ? Math.max(...[-30, 0, 30].map(q => z + q > HAENGT[0][0] && z + q < HAENGT[HAENGT.length - 1][0] ? Math.abs(kurve(HAENGT, z + q)) : 0)) / .17 : 0; };
+  /* Buckel entstehen dort, wo viele an ähnlicher Stelle drehen: versetzt, aber jeder anders groß und verrückt, dazwischen ausgefahrene Rinnen. Form -1..1 */
+  const wuerfel = (i, j, k) => { const v = Math.sin(i * 127.1 + j * 311.7 + k * 74.7) * 9631.17; return v - Math.floor(v); };
+  const huegel = (d, s, l) => {
+    const a = l / 2, b = l * .86, i0 = Math.round(s / a); let y = 0;
+    for (let i = i0 - 1; i <= i0 + 1; i++) { const v = i & 1 ? .5 : 0, j0 = Math.round(d / b - v); for (let j = j0 - 1; j <= j0 + 1; j++) {
+      const z1 = wuerfel(i, j, 1), z2 = wuerfel(i, j, 2), z3 = wuerfel(i, j, 3), ds = (s - (i + (z1 - .5) * .62) * a) / a, dd = (d - (j + v + (z2 - .5) * .56) * b) / b, r = .72 + .62 * z3; y += (.50 + .75 * z3) * Math.exp(-(ds * ds * 4.6 + dd * dd * 13) / (r * r)); } }
+    return klemm(y * 2.3 - 1, -1, 1.2);
+  };
   /* Buckelfeld: versetzte Buckel, am Rand bleibt eine glatte Gasse. da: wie sehr Buckel (0..1), f: Form (-1..1), h: Höhe */
   const BU = { da: 0, f: 0, h: 0 };
   G.buckel = (d, s, w) => {
-    const T = bahn(s); s -= T.off; for (const B of T.buckel) if (s > B.a && s < B.e) { BU.da = stufe(B.a, B.a + 18, s) * stufe(B.e, B.e - 18, s) * stufe(w - 4, w - 8.5, d * B.gasse) * stufe(w + 1, w - 1.5, Math.abs(d)); BU.f = Math.cos(s * TAU / B.l) * Math.cos(d * TAU / (B.l * .86)) + .3 * rausch(d / 5, s / 5); BU.h = B.h * BU.da * BU.f; return BU; }
+    const T = bahn(s); s -= T.off; for (const B of T.buckel) if (s > B.a && s < B.e) { BU.da = stufe(B.a, B.a + 18, s) * stufe(B.e, B.e - 18, s) * stufe(w - 4, w - 8.5, d * B.gasse) * stufe(w + 1, w - 1.5, Math.abs(d)); BU.f = huegel(d, s, B.l) + .16 * rausch(d / 2.2, s / 2.2); BU.h = B.h * BU.da * BU.f; return BU; }
     return null;
+  };
+  /* Pistenrand: Dort schieben die Leute den Schnee zusammen. Streckenweise kleine Buckel, ab und zu eine kleine Rampe. Für alle gleich, weil fest gewürfelt.
+     Die Mitte und die Tore bleiben frei davon, ebenso Schanzen und Buckelfelder. da: wie sehr Buckel, f: Form, h: Höhe */
+  const RH = { da: 0, f: 0, h: 0 }, RAND = { innen: 4, rampe: 2.7 };
+  G.pistenrand = (d, s, w) => {
+    const T = bahn(s), v = d < 0 ? -1 : 1, q = w - Math.abs(d); if (!T.randrampen || q < .5 || q > RAND.innen + .2) return null; s -= T.off; if (s < 70 || s > 2210) return null;
+    RH.da = RH.f = RH.h = 0; for (const R of T.randrampen) if (R.v === v) { const t = s - R.s; if (t > -9 && t < 5) { const k = stufe(1.75, 1.0, Math.abs(q - RAND.rampe)); if (t > -6 && t < 2.2) RH.h = R.h * k * (t < 0 ? Math.pow((t + 6) / 6, 1.6) : 1 - stufe(0, 2.2, t)); RH.f = RH.h * 1.6; RH.da = 0; return RH; } }
+    if (T.frei(s) < 1) return null;
+    const p = stufe(-.18, .12, rausch(s / 34 + v * 17.3, T.nummer * 5.1 + 2.2)); if (p <= 0) return null;
+    RH.da = p * stufe(.5, 1.3, q) * stufe(RAND.innen, RAND.innen - 1.2, q); RH.f = klemm(rausch(s / 2.7 + v * 41, q / 1.9 + 9) * 1.5 + .5 * rausch(s / 1.6, q / 1.5 + v * 7), -1, 1.2); RH.h = .28 * RH.da * (.35 + RH.f); return RH;
+  };
+  /* Kleine Rampen nur dort, wo man geradeaus fliegend mitten auf der Piste landet, nie zum Netz oder in die Bäume */
+  const randPlanen = T => {
+    const P = G.PISTEN[T.art], voll = (P.buckel || []).concat(P.buckelMehr || []), za = zufall(900 + T.nummer), o = { s: 0, d: 0 };
+    T.frei = s => { for (const S of P.rampen) if (s > S.z - 55 && s < S.z + 45) return 0; for (const F of voll) if (s > F.a - 30 && s < F.e + 12) return 0; for (const F of P.glatt || []) if (s > F[0] && s < F[1]) return 0; return 1; };
+    T.randrampen = []; let v = za() < .5 ? -1 : 1;
+    for (let s = 105 + za() * 40; s < 2150; s += 16) {
+      if (T.frei(s) < 1 || T.frei(s + 12) < 1 || T.frei(s - 12) < 1) continue;
+      for (const e of [v, -v]) {
+        const p = G.punkt(T.off + s, e * (G.breite(T.off + s) - RAND.rampe)), r = G.richt(T.off + s), x = p.x, z = p.z; let gut = true;
+        for (let m = 4; m <= 72 && gut; m += 4) for (const a of [-.05, .05]) { G.auf(x + Math.sin(r + a) * m, z + Math.cos(r + a) * m, o); if (bahn(o.s) !== T || Math.abs(o.d) > G.breite(o.s) - 1.6) gut = false; }
+        if (!gut) continue; T.randrampen.push({ s, v: e, h: .34 + za() * .16 }); v = -e; s += 75 + za() * 90; break;
+      }
+    }
   };
   /* Oberfläche einer Bahn an einer Stelle. offen: wie weit der Rand zu einer anderen Bahn hin offen ist (0 geschlossen, 1 kein Wall) */
   const flaeche = (K, x, z, offen) => {
@@ -1048,6 +1086,7 @@ const G = { lage: WETTER.jetzt().lage };
     let y = profil(S0) - klemm(les('kr', S0) * 13, -.17, .17) * q;      // Kurven leicht überhöht
     if (T.haengt && s > T.haengt[0][0] && s < T.haengt[T.haengt.length - 1][0]) y += kurve(T.haengt, s) * q;
     if (T.buckel.length) { const u = G.buckel(d, S0, w); if (u) y += u.h; }
+    if (a > -RAND.innen - .3 && a < 0 && T.randrampen) { const u = G.pistenrand(d, S0, w); if (u) y += u.h * (1 - offen); }
     y += rausch(x / 27 + 5, z / 31) * 0.30 + rausch(x / 12, z / 14 + 3) * 0.055;
     if (a > -4) y += 0.42 * (1 - offen) * Math.exp(-(a - 1.8) * (a - 1.8) / 4.5) + m1 * rausch(x / 9.5, z / 9.5) * .45;
     const WELLEN = T.wellen; if (WELLEN && s > WELLEN.a && s < WELLEN.e) y += stufe(WELLEN.a, WELLEN.a + 27, s) * stufe(WELLEN.e, WELLEN.e - 33, s) * Math.cos((s - WELLEN.a - 27) * TAU / WELLEN.l) * WELLEN.h;     // Wellenbahn
@@ -1234,7 +1273,7 @@ void main(){
   float ton = (texture2D(tRausch, vec2(floor(bahn) * .37, vU.z * .0009)).r - .5);
 
   vec2 g = vec2(0.), quer = normalize(dFdx(vU.x) * dFdy(vP.xz).yx * vec2(1., -1.) - dFdy(vU.x) * dFdx(vP.xz).yx * vec2(1., -1.) + vec2(1e-7, 0.)); quer *= sign(dFdx(vP.x) * dFdy(vP.z) - dFdy(vP.x) * dFdx(vP.z));   // Richtung quer zur Piste
-  g += piste * (quer * rille * (.08 + .19 * r3.r) + quer * ((kr.g - .5) * .75 + (kr2.g - .5) * .55) * (.25 + .75 * zerf) * (1. - smoothstep(50., 260., d) * .7) + (r3.gb - .5) * (.20 + .9 * zerf) * nah + (r2.gb - .5) * (.14 + .75 * zerf));
+  g += piste * (quer * rille * (.08 + .19 * r3.r) + quer * ((kr.g - .5) * .75 + (kr2.g - .5) * .55) * (.25 + .75 * zerf) * (1. - .8 * vB.x) * (1. - smoothstep(50., 260., d) * .7) + (r3.gb - .5) * (.20 + .9 * zerf) * nah + (r2.gb - .5) * (.14 + .75 * zerf) + (r1.gb - .5) * .55 * vB.x);
   g += (1. - piste) * ((r1.gb - .5) * .95 + (r2.gb - .5) * .62 + (r3.gb - .5) * .30 * nah);
   g += quer * (piste * naht * sin((bf - .5) * 30.) * .35 * (1. - smoothstep(60., 220., d)));
   if (neu > 0.) g = mix(g, (r1.gb - .5) * .80 + (r2.gb - .5) * .42 + (r3.gb - .5) * .16 * nah, piste * neu);
@@ -1245,7 +1284,7 @@ void main(){
   float nl = dot(N, uSonne);
   float so = max(nl, 0.) * .93 + .07 * smoothstep(-.4, .4, nl);
   vec3 alb = mix(vec3(.93, .95, .985), vec3(.79, .855, .945), clamp(piste * (zerf * .75 + (kr.r - .5) * .9 * zerf), 0., 1.));
-  alb *= 1. + piste * ton * .075; alb *= mix(vec3(1.), mix(vec3(.66, .77, .93), vec3(1.06), smoothstep(-.7, .45, vB.y)), vB.x);
+  alb *= 1. + piste * ton * .075; alb *= mix(vec3(1.), mix(vec3(.60, .72, .90), vec3(1.07), smoothstep(-.95, .55, vB.y + (r2.r - .5) * .5)), vB.x);
   alb = mix(alb, vec3(.20, .42, .60) * (.60 + .80 * kr.r), eis * .88);
   vec3 c = alb * (SONNE * so * licht * .60 + BLAU * (.62 + .38 * N.y) * mix(.80, 1., licht) * .62 + vec3(.05, .055, .07));
   /* Schnee streut Licht nach vorn: heller Schimmer Richtung Sonne */
@@ -1290,7 +1329,7 @@ void main(){
   vec3 schnee = vec3(.92, .945, .985), stein = mix(vec3(.11, .105, .105), vec3(.44, .40, .37), smoothstep(.22, .78, w.r * .5 + w2.r * .5));
   stein = mix(stein, schnee, .5 * smoothstep(.50, .72, r3.r * .5 + w2.r * .5));
   float punkt = smoothstep(.34, .62, mix(r2.r * .5 + .22, r3.r * .6 + texture2D(tRausch, vP.xz * .13).r * .4, fein));
-  vec3 baum = mix(vec3(.028, .050, .050), vec3(.34, .40, .44), punkt * .26);
+  vec3 baum = mix(vec3(.028, .050, .050), vec3(.40, .46, .51), punkt * .44);
   vec3 alb = mix(schnee, stein, fels);
   alb = mix(alb, baum, wald * .97);
   float feld = smoothstep(-60., -110., vP.y) * (1. - wald);
@@ -1337,7 +1376,7 @@ LAND.kachel = (T, pos, nor, ap, bu, q) => {
     const rand = (leer[0] && !i) || (leer[1] && i === n) || (leer[2] && !j) || (leer[3] && j === n);
     pos[q * 3] = x; pos[q * 3 + 1] = y[k] - (rand ? 25 : 0); pos[q * 3 + 2] = z; nor[q * 3] = -hx * l; nor[q * 3 + 1] = l; nor[q * 3 + 2] = -hz * l;
     G.auf(x, z, o); const w = G.breite(o.s); ap[q * 3] = o.d; ap[q * 3 + 1] = w; ap[q * 3 + 2] = G.lokal(o.s); bu[q * 3 + 2] = Math.abs(o.d) - w;
-    const B = T.L === 0 && Math.abs(o.d) < w + 2 ? G.buckel(o.d, o.s, w) : null; if (B) { bu[q * 3] = B.da; bu[q * 3 + 1] = B.f; }
+    const B = T.L === 0 && Math.abs(o.d) < w + 2 ? G.buckel(o.d, o.s, w) : null; if (B) { bu[q * 3] = B.da; bu[q * 3 + 1] = B.f; } else if (T.L === 0 && Math.abs(o.d) < w) { const R = G.pistenrand(o.d, o.s, w); if (R) { bu[q * 3] = Math.max(R.da, Math.min(1, R.h * 2)); bu[q * 3 + 1] = R.f; } }
   }
 };
 LAND.dreiecke = (n, r, o, ix) => { for (let j = 0; j < n; j += r) for (let i = 0; i < n; i += r) { const a = o + j * (n + 1) + i, b = a + r, c = a + r * (n + 1), d = c + r; ix.push(a, c, b, b, c, d); } return ix; };
@@ -1571,10 +1610,10 @@ function zweigBild() {
       x.beginPath(); x.ellipse(misch(a[0], a[2], t) + (r() - .5) * 9 * q2, misch(a[1], a[3], t) + (r() - .5) * 9 * q2, w, w * .72, r() * 3, 0, TAU); x.fill();
     }
   }
-  const d = x.getImageData(0, 0, n, n).data, o = new Uint8Array(n * n * 4);
+  const d = x.getImageData(0, 0, n, n).data, o = new Uint8Array(n * n * 4), L = Array.from({ length: 256 }, (_, i) => Math.round(i * i / 255));   // als Lichtmenge gespeichert: Beim Verkleinern bleibt der Schnee so hell wie von Nahem
   for (let y = 0; y < n; y++) for (let i = 0; i < n; i++) {
     const q = (y * n + i) * 4, p = ((n - 1 - y) * n + i) * 4;
-    if (d[q + 3] < 40) { o[p] = 92; o[p + 1] = 108; o[p + 2] = 108; } else { o[p] = d[q]; o[p + 1] = d[q + 1]; o[p + 2] = d[q + 2]; }
+    if (d[q + 3] < 40) { o[p] = L[92]; o[p + 1] = L[108]; o[p + 2] = L[108]; } else { o[p] = L[d[q]]; o[p + 1] = L[d[q + 1]]; o[p + 2] = L[d[q + 2]]; }
     o[p + 3] = d[q + 3];
   }
   const t = new THREE.DataTexture(o, n, n, THREE.RGBAFormat);
@@ -1654,7 +1693,7 @@ void main(){
     vec3 s = uFigur - cameraPosition; float q = clamp(dot(vP - cameraPosition, s) / dot(s, s), 0., 1.), ab = length(vP - cameraPosition - s * q * .92);
     if (min(smoothstep(.9, 2.1, ab + q * .45), smoothstep(1.4, 3.2, d)) < h + .02) discard;
   }
-  vec3 N = normalize(vN), alb = t.rgb * t.rgb;
+  vec3 N = normalize(vN), alb = vU.x >= 0. ? t.rgb : t.rgb * t.rgb;
   if (!gl_FrontFacing && vU.x >= 0.) { alb = mix(alb, vec3(.03, .05, .04), .72); N.y *= .3; N = normalize(N); }
   vec3 c = baumFarbe(alb, N, V, vA, vT);
   if (uBacken > .5) gl_FragColor = vec4(sqrt(clamp(c / 3., 0., 1.)), 1.);
@@ -1786,6 +1825,12 @@ const figurNetz = (() => {
       for (let i = 0; i < p.count; i++) { pos.push(p.getX(i), p.getY(i), p.getZ(i)); nor.push(n.getX(i), n.getY(i), n.getZ(i)); aG.push(k, f); }
       for (let i = 0; i < q.index.count; i++) ix.push(o + q.index.getX(i));
     };
+    /* Rundes Glied von A nach B mit Radius r0 und r1, für Finger und Schlaufe. platt drückt es quer zusammen. */
+    const rolle = (k, f, A, B, r0, r1, o = {}) => {
+      const a = new THREE.Vector3(...A), b = new THREE.Vector3(...B), y = b.clone().sub(a), l = y.length(); y.divideScalar(l);
+      const x = new THREE.Vector3(...(o.quer || [0, 1, 0])); x.addScaledVector(y, -x.dot(y)).normalize(); const m = new THREE.Matrix4().makeBasis(x, y, new THREE.Vector3().crossVectors(x, y)).setPosition(a);
+      dreh(k, f, [[-r0, .001], [-r0 * .72, r0 * .70], [0, r0], [l, r1], [l + r1 * .72, r1 * .70], [l + r1, .001]], { seg: o.seg || 9, fein: 1, m, sz: o.platt || 1 });
+    };
     const M = (rx, x, y, z, ry, rz) => new THREE.Matrix4().compose(new THREE.Vector3(x || 0, y || 0, z || 0), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx || 0, ry || 0, rz || 0)), new THREE.Vector3(1, 1, 1));
 
     /* Becken und Rumpf */
@@ -1822,10 +1867,18 @@ const figurNetz = (() => {
       /* Arme */
       dreh(9 + s, F.JACKE, [[.062, .004], [.05, .050], [0, .079], [-.09, .068], [-.20, .058], [-.29, .055], [-.325, .035], [-.335, .004]]);
       dreh(11 + s, F.JACKE, [[.055, .004], [.04, .042], [0, .056], [-.10, .054], [-.20, .050], [-.235, .052], [-.24, .036]]);
-      dreh(11 + s, F.HANDSCHUH, [[-.205, .046], [-.20, .056], [-.235, .054], [-.255, .042], [-.30, .054], [-.345, .048], [-.372, .024], [-.378, .004]], { sx: .86, sz: 1.05 });
-      dreh(11 + s, F.HANDSCHUH, [[.0, .004], [-.008, .020], [-.045, .020], [-.066, .012], [-.07, .002]], { m: M(-.9, 0, -.275, .03) });
+      dreh(11 + s, F.HANDSCHUH, [[-.180, .046], [-.176, .057], [-.205, .055], [-.226, .043], [-.246, .036], [-.262, .022], [-.268, .004]], { sx: .92, sz: 1.04 });
+      /* Faust um den Griff: Handrücken außen, vier Finger vorn herum, der Daumen innen darüber. Sie hängt am Stock, der Arm führt von hinten heran. */
+      { const v = s ? -1 : 1, h = 13 + s;
+        rolle(h, F.HANDSCHUH, [v * .010, -.004, -.066], [v * .031, 0, .006], .034, .043, { platt: .52, seg: 14 });
+        rolle(h, F.HANDSCHUH, [v * -.004, -.010, -.050], [v * -.012, -.012, -.020], .028, .024, { platt: .70, seg: 12 });
+        [.036, .0125, -.011, -.0335].forEach((y, i) => { const g = [1, 1.04, 1, .88][i], P = [[v * .036, y, .014], [v * .020, y - .001, .042 * g], [v * -.017, y - .003, .036 * g], [v * -.028, y - .004, .006]];
+          rolle(h, F.HANDSCHUH, P[0], P[1], .0148, .0142); rolle(h, F.HANDSCHUH, P[1], P[2], .0140, .0132); rolle(h, F.HANDSCHUH, P[2], P[3], .0130, .0118); });
+        rolle(h, F.HANDSCHUH, [v * -.006, .006, -.046], [v * -.031, .034, -.016], .0185, .0160); rolle(h, F.HANDSCHUH, [v * -.031, .034, -.016], [v * -.027, .046, .020], .0155, .0130);
+        /* Schlaufe vom Griffkopf über den Handrücken zum Handgelenk */
+        rolle(h, F.STIEFEL, [v * .012, .066, -.006], [v * .032, .032, -.040], .009, .010, { platt: .30, quer: [0, .4, 1] }); rolle(h, F.STIEFEL, [v * .032, .032, -.040], [v * .034, -.012, -.062], .010, .010, { platt: .30, quer: [0, .4, 1] }); }
       /* Stock: Ursprung in der Hand */
-      dreh(13 + s, F.STIEFEL, [[.125, .004], [.12, .021], [.10, .021], [.085, .016], [-.05, .016], [-.075, .014], [-.08, .008]], { seg: 8, fein: 1 });
+      dreh(13 + s, F.STIEFEL, [[.106, .003], [.102, .015], [.090, .0215], [.074, .0205], [.060, .0155], [-.05, .0150], [-.078, .0145], [-.084, .009]], { seg: 12, fein: 1 });
       dreh(13 + s, F.METALL, [[-.07, .0085], [-1.10, .0058], [-1.16, .001]], { seg: 6, fein: 1 });
       dreh(13 + s, F.STIEFEL, [[-1.05, .006], [-1.065, .044], [-1.075, .044], [-1.078, .006]], { seg: 12, fein: 1 });
     }
@@ -1940,18 +1993,18 @@ class Figur {
     for (const s of [0, 1]) {
       const vz = s ? -1 : 1, sch = t[12].set(vz * .188, .415, .0).applyMatrix4(ru);
       const st = klemm(o.stock * vz, 0, 1), inn = klemm(la * vz, -1, 1), sb = o.schub * (.5 + .5 * Math.sin(o.phase || 0));
-      const hx = misch(vz * (.31 + .10 * o.luft + .05 * tief + .13 * land), vz * misch(.15, .22, eng), ha), hy = misch(-.355 - .05 * inn + .06 * st + .16 * land, misch(-.10, -.30, eng), ha), hz = misch(.36 + .12 * st + .05 * tief + .04 * land, .43, ha);
-      const hand = t[13].set(hx * (1 - .10 * ich), hy + .16 * ich, hz + .16 * ich); hand.z -= sb * .62; hand.y -= sb * .22; hand.y += Math.sin(o.zeit * 2.3 + s * 2) * .008;
+      const hx = misch(vz * (.31 + .10 * o.luft + .05 * tief + .13 * land), vz * misch(.15, .22, eng), ha), hy = misch(-.355 - .05 * inn + .06 * st + .16 * land, misch(-.19, -.30, eng), ha), hz = misch(.36 + .12 * st + .05 * tief + .04 * land, misch(.49, .43, eng), ha);
+      const hand = t[13].set(hx * (1 + .10 * ich), hy + .16 * ich, hz + .16 * ich); hand.z -= sb * .62; hand.y -= sb * .22; hand.y += Math.sin(o.zeit * 2.3 + s * 2) * .008;
       this.m2.makeRotationFromEuler(this.e.set(.10 * (1 - hk) + .5 * eng, ry, -rl * .8, 'YXZ'));
       hand.applyMatrix4(this.m2); hand.add(t[14].set(0, .415, 0).applyMatrix4(ru));
-      const hin = t[15].set(vz * misch(.34, .30, hk), -.9, -.42).normalize();
-      const eb = this.gelenk(sch, hand, .295, .30, hin, t[16]); const vorn = t[17].set(0, .4, 1).normalize();
-      this.glied(9 + s, sch, eb, vorn); this.glied(11 + s, eb, hand, vorn);
-      const sp = t[15].set(vz * (misch(.12, .27, hk) + .20 * stufe(.45, .9, Math.abs(la))) + sla * .1, misch(-.46 - .64 * st, -.10, hk), misch(-.92 + .95 * st, -1, hk) - sb * .5).normalize();
-      if (ich > 0) sp.lerp(t[16].set(vz * .74 + sla * .1, -.66, misch(.06, .30, st)), ich).normalize();   // aus den eigenen Augen hängen die Stöcke im Blick
+      const sp = t[15].set(vz * (misch(.12, .37, hk) + .20 * stufe(.45, .9, Math.abs(la))) + sla * .1, misch(-.46 - .64 * st, -.50, hk), misch(-.92 + .95 * st, -.82, hk) - sb * .5).normalize();
+      if (ich > 0) sp.lerp(t[16].set(vz * (.78 - .38 * st) + sla * .1, -.72, misch(-.02, .44, st)), ich).normalize();   // aus den eigenen Augen: Spitzen schräg nach hinten außen, beim Stockeinsatz schwingen sie vor
       /* Die Spitze bleibt über dem Schnee, nur beim Stockeinsatz tippt sie kurz auf */
       for (let i = 0; i < 6; i++) { const q = t[16].copy(hand).addScaledVector(sp, 1.16).applyMatrix4(this.R), u = G.sichtHoehe(q.x, q.z) + misch(.09, -.02, Math.min(1, st * 1.5 + sb)) - q.y; if (u <= .002) break; sp.y += u; sp.z -= (u * 1.2 + .02) * (1 - ich); sp.x += vz * (u * .6 + .01) * ich; sp.normalize(); }
-      const ende = t[16].copy(hand).add(sp); this.glied(13 + s, hand, ende, t[17].set(0, .6, 1));
+      /* Faust: Handrücken nach außen, der Griff liegt in den Fingern. Der Arm greift am Handgelenk an, so knickt die Hand wie echt dort ab. */
+      const y = t[17].copy(sp).negate(), x = t[14].set(1, 0, 0); x.addScaledVector(y, -x.dot(y)).normalize(); const z = t[23].crossVectors(x, y); this.gl[13 + s].makeBasis(x, y, z);
+      hand.addScaledVector(z, -.066); const hin = t[15].set(vz * misch(misch(.34, .18, ich), .30, hk), -.9, -.42).normalize(), eb = this.gelenk(sch, hand, .295, .245, hin, t[16]), vorn = t[17].set(0, .4, 1).normalize();
+      this.glied(9 + s, sch, eb, vorn); this.glied(11 + s, eb, hand, vorn); this.gl[13 + s].setPosition(hand.addScaledVector(z, .066));
     }
     if (o.dx || o.dy) {   /* Tricks: Drehung und Salto um die Körpermitte */
       this.m1.makeRotationFromEuler(this.e.set(o.dx, o.dy, 0, 'YXZ')); const m = t[5].set(0, misch(.80, .56, tief), 0), v = t[6].copy(m).applyMatrix4(this.m1);
@@ -2105,7 +2158,7 @@ class Fahrer {
       this.richtung += this.lenk * 1.5 * (Math.abs(this.dy) > .1 && !e.frei ? 0 : 1) * dt; this.lage = daempf(this.lage, this.lenk * .16, 4, dt);
       const f = Math.exp(-misch(.0034, .0017, this.hocke) * v.length() * dt); v.multiplyScalar(f);
       /* Kleine Wellen schlucken die Knie. In den Buckeln strecken sich die Beine ins Tal nach, der Ski bleibt am Schnee und lässt sich lenken. */
-      const bu = this.gesprungen || hoch > .8 ? null : G.buckel(this.d, this.s, G.breite(this.s)), da = bu ? bu.da : 0;
+      const bu = this.gesprungen || hoch > .8 ? null : G.buckel(this.d, this.s, G.breite(this.s)) || G.pistenrand(this.d, this.s, G.breite(this.s)), da = bu ? bu.da : 0;
       v.y -= ERD * dt * (!this.gesprungen && hoch < .28 ? 1.9 + 2.6 * da : 1 + 2.6 * da);
       if (da > .1) { const w = this.lenk * da * Math.min(.62, 7 / Math.max(this.tempo, 8)) * dt, c = Math.cos(w), s = Math.sin(w), x = v.x; v.x = x * c + v.z * s; v.z = v.z * c - x * s; }
       p.addScaledVector(v, dt); this.tempo = v.length(); this.laden = e.sprung ? Math.min(1, this.laden + 2 * dt) : 0;
@@ -2142,7 +2195,7 @@ class Fahrer {
     if (b) {
       const nx = p.x - b.x, nz = p.z - b.z, q = Math.hypot(nx, nz) || 1, rr = .30 + .72 * b.s; p.x = b.x + nx / q * rr; p.z = b.z + nz / q * rr;
       const an = (v.x * nx + v.z * nz) / q;
-      if (this.tempo > 4 && an < -2.5) { v.x -= an * 1.12 * nx / q; v.z -= an * 1.12 * nz / q; this.stuerzen('baum'); }   // ein Baum schluckt den Stoß, niemand prallt bergauf zurück
+      if (this.tempo > 4 && an < -2.5) { const k = 1 + an / this.tempo * .7; v.x = (v.x - an * nx / q) * k; v.z = (v.z - an * nz / q) * k; this.stuerzen('baum'); }   // ein Baum schluckt den Stoß, niemand prallt bergauf zurück
       else if (an < 0) { v.x -= an * nx / q; v.z -= an * nz / q; }
       if (!this.luft) p.y = G.hoehe(p.x, p.z);
     }
@@ -2349,6 +2402,25 @@ class Puppe {
       zieh(7 + s, s, R, vz, .10 + .04 * u, misch(-.76, -.68, zu), misch(.02, .02, zu) - .06 * u, (18 * reflex + 26 * zu) * ruhig, 0, 1);
     }
   }
+  /* Nach einem Aufprall auf Festes darf der Körper als Ganzes keinen Schwung gewinnen: höchstens so schnell wie vorher, dazu kommt nur, was er an Höhe verliert.
+     Schwung den Hang hinauf schluckt der Stamm, und kein Arm, Stock oder Ski schießt davon. */
+  daempfen() {
+    const p = this.p, q = this.q, w = PUPPE.w; let m = 0, x = 0, y = 0, z = 0, h = 0;
+    for (let i = 0; i < 13; i++) { const j = i * 3, g = 1 / w[i]; m += g; x += (p[j] - q[j]) * g; y += (p[j + 1] - q[j + 1]) * g; z += (p[j + 2] - q[j + 2]) * g; h += p[j + 1] * g; }
+    x /= m; y /= m; z /= m; h /= m; let vv = (x * x + y * y + z * z) / (SCHRITT * SCHRITT);
+    if (this.prall && this.h0 !== undefined) {
+      const darf = Math.max(0, this.vv - 2 * 9.81 * (h - this.h0)) + .01;
+      if (vv > darf) { const k = 1 - Math.sqrt(darf / vv); for (let i = 0; i < PN * 3; i += 3) { q[i] += x * k; q[i + 1] += y * k; q[i + 2] += z * k; } vv = darf; }
+      x = y = z = 0; for (let i = 0; i < 13; i++) { const j = i * 3, g = 1 / w[i] / m; x += (p[j] - q[j]) * g; y += (p[j + 1] - q[j + 1]) * g; z += (p[j + 2] - q[j + 2]) * g; }
+      const n = this.n, e = Math.hypot(n.x, n.z) || 1, auf = -(x * n.x + z * n.z) / e - .1 * SCHRITT;
+      if (auf > 0) { const a = auf * .5 / e, dy = (n.x * n.x + n.z * n.z) / Math.max(n.y, .3) * a; for (let i = 0; i < PN * 3; i += 3) { q[i] -= n.x * a; q[i + 1] += dy; q[i + 2] -= n.z * a; } }
+      for (let i = 0; i < PN; i++) {
+        const j = i * 3, a = p[j] - q[j] - x, b = p[j + 1] - q[j + 1] - y, c = p[j + 2] - q[j + 2] - z, l = Math.hypot(a, b, c), max = 9 * SCHRITT; if (l > max) { const k = 1 - max / l; q[j] += a * k; q[j + 1] += b * k; q[j + 2] += c * k; }
+        if (i >= 15 && !this.dran[(i - 15) % 2]) q[j + 1] = Math.max(q[j + 1], p[j + 1] - 2 * SCHRITT);
+      }
+    }
+    this.h0 = h; this.vv = vv;
+  }
   schritt(dt) {   // immer mit SCHRITT aufrufen
     const p = this.p, q = this.q, { r, w, fest, grenz } = PUPPE, gd = 9.81 * dt * dt; this.t += dt; void w; this.spannung(dt);
     const still = this.v.length() < 1.2 && this.t > .8 ? .93 : .9992;
@@ -2383,7 +2455,7 @@ class Puppe {
     const bx = this.bx === undefined ? q[0] : this.bx, bz = this.bx === undefined ? q[2] : this.bz;
     for (let i = 0; i < 13; i++) {
       const j = i * 3, h = p[j + 1] - this.yb[i], T = ZAUN.halten(i ? p[0] : bx, i ? p[2] : bz, p[j], p[j + 2], h, .35); if (!T) continue;
-      const { nx, nz, d, tief } = T, u = T.S.fest ? Math.max(0, .12 - d) : Math.max(0, .04 - d), vn = (p[j] - q[j]) * nx + (p[j + 2] - q[j + 2]) * nz, weg = vn < 0 ? -vn * (T.S.fest ? (d < .12 ? 1.1 : 0) : u > 0 ? 1 : .16) : 0, f = T.S.fest ? 0 : tief * .0035;
+      const { nx, nz, d, tief } = T, u = T.S.fest ? Math.max(0, .12 - d) : Math.max(0, .04 - d), vn = (p[j] - q[j]) * nx + (p[j + 2] - q[j + 2]) * nz, weg = vn < 0 ? -vn * (T.S.fest ? (d < .12 ? 1.1 : 0) : u > 0 ? 1 : .16) : 0, f = T.S.fest ? 0 : tief * .0035; if (T.S.fest) this.prall = true;
       p[j] += nx * (u + f); p[j + 2] += nz * (u + f); q[j] += nx * (u - weg); q[j + 2] += nz * (u - weg); if (!T.S.fest) ZAUN.druecken(p[j] - nx * d, p[j + 2] - nz * d, nx, nz, tief + .1);
     }
     this.bx = p[0]; this.bz = p[2];
@@ -2395,10 +2467,11 @@ class Puppe {
       const f = Math.max(0, 1 - ((i >= 15 && !this.dran[(i - 15) % 2] ? .35 : 1) * mu + zaeh * l) / l), h = klemm(d, 0, .004) * .25;
       q[j] = p[j] - tx * f - nx * h; q[j + 1] = p[j + 1] - ty * f - ny * h; q[j + 2] = p[j + 2] - tz * f - nz * h;
     }
-    /* Bäume */
+    /* Bäume: Der Stamm schiebt den ganzen Körper am Hang entlang zurück, nicht waagerecht in den Schnee hinein. Sonst hebt ihn der Schnee heraus und wirft ihn hoch. Der Stamm federt nicht. */
     for (const i of [0, 4, 7]) { const j = i * 3, b = WALD.treffer(p[j], p[j + 2], .16); if (!b) continue;
-      const x = p[j] - b.x, z = p[j + 2] - b.z, l = Math.hypot(x, z) || 1, tief = .16 + .72 * b.s - l; if (tief <= 0) continue;
-      for (let k = 0; k < PN; k++) { const o = k * 3, vn = ((p[o] - q[o]) * x + (p[o + 2] - q[o + 2]) * z) / l; p[o] += x / l * tief; p[o + 2] += z / l * tief; q[o] += x / l * tief; q[o + 2] += z / l * tief; if (vn < 0) { q[o] += x / l * vn * 1.15; q[o + 2] += z / l * vn * 1.15; } } }
+      const x = p[j] - b.x, z = p[j + 2] - b.z, l = Math.hypot(x, z) || 1, tief = .16 + .72 * b.s - l; if (tief <= 0) continue; const hoch = -(nx * x + nz * z) / l / Math.max(ny, .3) * tief; this.prall = true;
+      for (let k = 0; k < PN; k++) { const o = k * 3, vn = ((p[o] - q[o]) * x + (p[o + 2] - q[o + 2]) * z) / l; p[o] += x / l * tief; p[o + 1] += hoch; p[o + 2] += z / l * tief; q[o] += x / l * tief; q[o + 1] += hoch; q[o + 2] += z / l * tief; if (vn < 0) { q[o] += x / l * vn; q[o + 2] += z / l * vn; } } }
+    this.daempfen();
     this.messen(); this.ruht = this.v.length() < .7 ? this.ruht + dt : 0;
   }
 }
@@ -2582,12 +2655,13 @@ ORT.bauen = szene => {
 
   /* Berg- und Talstation */
   for (const [s, tal, LR] of G.lifte().flatMap(l => { const r = Math.atan2(l.tal.x - l.berg.x, l.tal.z - l.berg.z); return [[l.berg, 0, r], [l.tal, 1, r]]; })) {
-    const y = G.hoehe(s.x, s.z); s.y = y; b.ort(s.x, y, s.z, LR);
-    b.k(0x6c7075, 0, .1, 0, 13, .6, 24);
-    for (const px of [-3.4, 3.4]) for (const pz of [-6, 6]) b.k(0x8b9096, px, 2.4, pz, .5, 4.6, .5);
+    const y = G.hoehe(s.x, s.z) + tal; s.y = y; b.ort(s.x, y, s.z, LR);   // die Talstation steht einen Meter höher, damit die Sessel frei über den Hang davor kommen
+    b.k(0x6c7075, 0, .1 - tal * .6, 0, 13, .6 + tal * 1.2, 24);
+    for (const pz of [-5, 5]) b.k(0x8b9096, 0, 2.4, pz, .9, 4.6, .9);   // Stützen in der Mitte, die Sessel fahren links und rechts vorbei
+    for (const px of [-3.1, 3.1]) { const z = tal ? -8.1 : 8.1; b.k(0x50565c, px, 4.56, z, .16, .16, 1.6); for (let k = -1; k <= 1; k++) b.z(0x2d3135, px, 4.46, z + k * .5, .2, .2, .12, 10, 0, 0, Math.PI / 2); }   // Rollen, an denen das Seil abknickt
     b.k(0x3b4550, 0, 5.4, 0, 8.6, 1.5, 17); b.k(0xc9ced3, 0, 5.4, 0, 8.7, .35, 17.1); b.k(SCHN, 0, 6.35, 0, 8.4, .45, 16.8);
     b.z(0x4b5157, 0, 4.35, tal ? 5 : -5, 2.6, 2.6, .3, 28);
-    b.ort(s.x + 16, y - .2, s.z + (tal ? 4 : -3), 0); b.k(HOLZ[0], 0, 1.6, 0, 6.5, 3.6, 7); b.k(DUNKEL, -3.27, 1.9, 0, .08, 1.3, 4.4); b.k(0x3a2a1f, 0, 3.55, 0, 7.7, .2, 8.2); b.k(SCHN, 0, 3.9, 0, 7.5, .5, 8);
+    b.ort(s.x + 16, y - tal - .2, s.z + (tal ? 4 : -3), 0); b.k(HOLZ[0], 0, 1.6, 0, 6.5, 3.6, 7); b.k(DUNKEL, -3.27, 1.9, 0, .08, 1.3, 4.4); b.k(0x3a2a1f, 0, 3.55, 0, 7.7, .2, 8.2); b.k(SCHN, 0, 3.9, 0, 7.5, .5, 8);
     ORT.schatten.push({ x: s.x, z: s.z, y, bx: 8.6, bz: 17, r: LR, h: 6 }, { x: s.x + 16, z: s.z + (tal ? 4 : -3), y, bx: 7.6, bz: 8, h: 4 });
   }
 
@@ -2673,10 +2747,11 @@ LIFT.bauen = szene => { LIFT.alle = G.lifte().map(l => LIFT.linie(szene, l)); Ob
 LIFT.linie = (szene, { berg: A, tal: E, art }) => {
   const Y = { art, vor: 0 }, lx = E.x - A.x, lz = E.z - A.z, L0 = Math.hypot(lx, lz), ux = lx / L0, uz = lz / L0, r = Math.atan2(ux, uz), L = L0 + 10, X = t => A.x + ux * (t * L - 5), Z = t => A.z + uz * (t * L - 5);
   const b = new Bau(), st0 = G.gebiet ? 34 / L : .03;   // im Skigebiet steht oben ein Mast dicht an der Station, damit der Sessel frei über die Kante kommt
-  let n = 14; const st = [[0, A.y + 4.35]], hang = (a, b, u) => misch(a[1], b[1], u) - 4 * u * (1 - u) * 3.2 * (b[0] - a[0]) * L / 170; Y.r = r; Y.L = L; Y.X = X; Y.Z = Z; Y.masten = [];
+  /* In den Stationen läuft das Seil waagerecht unter dem Dach. Erst an den Rollen der Dachkante knickt es ab, sonst ginge es durchs Dach. */
+  const rolle = 13.4 / L; let n = 14; const st = [[rolle, A.y + 4.35]], hang = (a, b, u) => misch(a[1], b[1], u) - 4 * u * (1 - u) * 3.2 * (b[0] - a[0]) * L / 170; Y.r = r; Y.L = L; Y.X = X; Y.Z = Z; Y.masten = [];
   for (let i = 1; i < n; i++) { let t = i / n; for (let k = 0; k < 24; k++) { const q = i / n + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 6 / L; if (G.rand(X(q), Z(q)) > 7) { t = q; break; } }
     st.push([t, G.hoehe(X(t), Z(t)) + 11.5]); }
-  st.push([1, E.y + 4.35]); if (G.gebiet) { st.splice(1, 0, [st0, A.y + 6.4]); n++; }
+  st.push([1 - rolle, E.y + 4.35]); if (G.gebiet) { st.splice(1, 0, [st0, A.y + 6.4]); n++; }
   /* Masten so weit erhöhen, dass das Seil überall 8 m und über Pisten 10 m Luft hat */
   for (let k = 0; k < 60; k++) for (let i = 0; i < n; i++) { const a = st[i], c = st[i + 1]; let f = 0; for (let u = .04; u < 1; u += .04) { const q = misch(a[0], c[0], u); if (q < st0 || q > .965) continue; const x = X(q), z = Z(q); f = Math.max(f, G.hoehe(x, z) + (G.rand(x, z) < 5 ? 10 : 8) - hang(a, c, u)); } if (f > .02) { if (i) a[1] += f * .6; if (i < n - 1) c[1] += f * .6; } }
   for (let i = 1; i < n; i++) { const t = st[i][0], x = X(t), z = Z(t), y = G.hoehe(x, z), h = st[i][1] - y; Y.masten.push([x, z, h]);
@@ -2685,7 +2760,7 @@ LIFT.linie = (szene, { berg: A, tal: E, art }) => {
     WALD.hindernis(x, z, .8); ORT.schatten.push({ x, z, y, bx: .7, bz: .7, h }, { x, z, y: y + .1, bx: 6.8, bz: .4, r, h: h * .999 }); }
   const g = b.geo(), m = new THREE.Mesh(g, werkstoff(BAU_VS, BAU_FS, {}, { side: THREE.DoubleSide })); m.frustumCulled = false; szene.add(m);
   const T = 1400; Y.h = new Float32Array(T + 1);
-  for (let i = 0, k = 0; i <= T; i++) { const w = i / T; while (k < st.length - 2 && w > st[k + 1][0]) k++; Y.h[i] = hang(st[k], st[k + 1], (w - st[k][0]) / (st[k + 1][0] - st[k][0])); }
+  for (let i = 0, k = 0; i <= T; i++) { const w = klemm(i / T, rolle, 1 - rolle); while (k < st.length - 2 && w > st[k + 1][0]) k++; Y.h[i] = hang(st[k], st[k + 1], (w - st[k][0]) / (st[k + 1][0] - st[k][0])); }
   Y.hoch = Math.max(...Y.masten.map(m => m[2]));
   Y.hoehe = t => { t = klemm(t, 0, .9999) * T; const i = t | 0; return misch(Y.h[i], Y.h[i + 1], t - i); };
   const p = []; for (const s of [-1, 1]) for (let i = 0; i < T; i += 4) for (const k of [i, i + 4]) p.push(X(k / T) + s * LIFT.ab * uz, Y.h[k], Z(k / T) - s * LIFT.ab * ux);
@@ -3821,7 +3896,7 @@ class Mitspieler {
 }
 
 const ZUSAMMEN = (() => {
-  const Z = { raum: null, offen: false, rennt: false, los: false, probe: null, gegner: [], FASSUNG: 19 }, $ = id => document.getElementById(id);
+  const Z = { raum: null, offen: false, rennt: false, los: false, probe: null, gegner: [], FASSUNG: 23 }, $ = id => document.getElementById(id);
   /* Was jeder von sich meldet: Weglänge und Abstand zur Mitte statt x und z, so bleibt das Vorausrechnen auch in Kurven auf der Piste */
   const FELDER = { s: [-300, 2800], d: [-600, 600], h: [-20, 120], w: [-9, 9, 'winkel'], lage: [-4, 4], tief: [-2, 3], hocke: [-1, 2], quer: [-7, 7], pflug: [-1, 2], schub: [-1, 2], luft: [-1, 2], dx: [-60, 60, 'winkel'], dy: [-60, 60, 'winkel'], eng: [-1, 2], stock: [-2, 2], sturz: [0, 1, 'stufe'] };
   const WEIT = { s: 1, d: 1, h: 1 }, voraus = (l, j, dt) => { const o = {}; for (const n in FELDER) o[n] = l[n] + j[n] * (WEIT[n] ? dt : Math.min(dt, .08)); if (l.luft > .5) o.h -= ERD * .4 * dt * dt; o.h = Math.max(0, o.h); o.d = klemm(o.d, l.d - 6, l.d + 6); return o; };
@@ -4053,16 +4128,19 @@ const GEBIET = { art: '', gesagt: {} };
 <script>
 'use strict';
 /* Ablauf: Laden, Startbild, Fahrt, Pause, Ziel */
-const SKI = { zustand: 'laden', fassung: '2.0' };
+const SKI = { zustand: 'laden', fassung: '2.3' };
 window.SKI = SKI;
 (() => {
   const $ = id => document.getElementById(id), frage = new URLSearchParams(location.search), AUTO = frage.has('auto');
   const zahl = (x, n = 0) => x.toFixed(n).replace('.', ','), zeitText = t => { t = Math.round(t * 10) / 10; const m = Math.floor(t / 60), s = t - m * 60; return m + ':' + (s < 10 ? '0' : '') + zahl(s, 1); };
   /* Bestwerte und Ton liegen in einem eigenen Speicherplatz. Fremde oder kaputte Einträge stören nicht. */
-  const PLATZ = 'sek1-skifahrt-v1', merk = { v: 1, best: {}, ton: 1, kennt: 0, geist: 1, weise: 'locker', wetter: 'sonne', neigen: 0, gefragt: 0 };
+  const PLATZ = 'sek1-skifahrt-v1', merk = { v: 1, best: {}, ton: 1, kennt: 0, geist: 1, weise: 'locker', wetter: 'sonne', neigen: 0, gefragt: 0, zufall: 1 };
   try { const q = JSON.parse(localStorage.getItem(PLATZ)), z = (x, a, b) => typeof x === 'number' && x >= a && x <= b ? x : 0;
-    if (q && typeof q === 'object') { if (q.ton === 0) merk.ton = TON.an = 0; if (q.kennt === 1) merk.kennt = 1; if (q.geist === 0) merk.geist = 0; if (q.neigen === 1 && HAND) merk.neigen = 1; if (q.gefragt === 1) merk.gefragt = 1; if (q.weise === 'real') merk.weise = 'real'; if (typeof q.wetter === 'string' && WETTER.ARTEN.hasOwnProperty(q.wetter)) merk.wetter = q.wetter; ZEITEN.lesen(q); KANTEN.lesen(q.kanten, q.bahn === ZEITEN.BAHN); for (const p in G.PISTEN) { const w = q.best && q.best[p]; if (w && z(w.zeit, 20, 3600)) merk.best[p] = { zeit: w.zeit, tore: Math.round(z(w.tore, 0, 60)), sprung: z(w.sprung, 0, 200) }; } } } catch (x) { /* kein Speicher: ohne Bestwerte */ }
-  if (WEISEN[frage.get('weise')]) merk.weise = frage.get('weise'); FAHR = WEISEN[merk.weise]; if (WETTER.ARTEN[frage.get('wetter')]) merk.wetter = frage.get('wetter'); WETTER.art = merk.wetter; G.lage = WETTER.jetzt().lage; G.waehle(G.piste);
+    if (q && typeof q === 'object') { if (q.ton === 0) merk.ton = TON.an = 0; if (q.kennt === 1) merk.kennt = 1; if (q.geist === 0) merk.geist = 0; if (q.neigen === 1 && HAND) merk.neigen = 1; if (q.gefragt === 1) merk.gefragt = 1; if (q.weise === 'real') merk.weise = 'real'; if (typeof q.wetter === 'string' && WETTER.ARTEN.hasOwnProperty(q.wetter)) merk.wetter = q.wetter; if (q.zufall === 0) merk.zufall = 0; ZEITEN.lesen(q); KANTEN.lesen(q.kanten, q.bahn === ZEITEN.BAHN); for (const p in G.PISTEN) { const w = q.best && q.best[p]; if (w && z(w.zeit, 20, 3600)) merk.best[p] = { zeit: w.zeit, tore: Math.round(z(w.tore, 0, 60)), sprung: z(w.sprung, 0, 200) }; } } } catch (x) { /* kein Speicher: ohne Bestwerte */ }
+  if (WEISEN[frage.get('weise')]) merk.weise = frage.get('weise'); FAHR = WEISEN[merk.weise]; /* Wetter: ohne eigene Wahl wird gezogen, und zwar nie zweimal hintereinander dasselbe. Ein Wetter in der Adresse gilt für diesen Besuch. */
+  let zufall = merk.zufall === 1; if (WETTER.ARTEN[frage.get('wetter')]) { merk.wetter = frage.get('wetter'); zufall = false; }
+  const ziehen = nicht => { const l = Object.keys(WETTER.ARTEN).filter(a => a !== nicht); return l[Math.floor(Math.random() * l.length)]; };
+  WETTER.art = zufall ? ziehen() : merk.wetter; G.lage = WETTER.jetzt().lage; G.waehle(G.piste);
   const merke = () => { ZEITEN.schreiben(merk); merk.kanten = KANTEN.alle; try { localStorage.setItem(PLATZ, JSON.stringify(merk)); } catch (x) { /* kein Speicher */ } };
   /* Rückweg zur Schule: nur wenn die Rahmenseite ihn anbietet */
   let heim = null; try { heim = parent !== self && parent.SEK1_HEIM; } catch (x) { /* fremder Rahmen */ }
@@ -4141,7 +4219,7 @@ window.SKI = SKI;
   function liste(id, jetzt) { $(id).innerHTML = (ZEITEN.top[ZEITEN.fach()] || []).map((e, i) => `<li${i === jetzt ? ' class="jetzt"' : ''}><b>${zeitText(e.zeit)}</b><small>${e.tore} ${e.tore === 1 ? 'Tor' : 'Tore'}</small></li>`).join(''); }
   const geistText = () => { $('geist').hidden = !ZEITEN.lauf[ZEITEN.fach()]; $('geist').textContent = 'Bester Lauf fährt mit: ' + (merk.geist ? 'an' : 'aus'); $('geist').setAttribute('aria-pressed', !!merk.geist); };
   function wahlZeigen() {
-    for (const b of $('weise').children) b.setAttribute('aria-pressed', b.dataset.w === merk.weise); for (const b of $('wetter').children) b.setAttribute('aria-pressed', b.dataset.a === WETTER.art); $('sText').textContent = WETTER.jetzt().satz; $('wHocke').textContent = 'Hocke, schneller' + (FAHR.ausdauer ? ', kostet Kraft' : '');
+    for (const b of $('weise').children) b.setAttribute('aria-pressed', b.dataset.w === merk.weise); for (const b of $('wetter').children) { b.setAttribute('aria-pressed', b.dataset.a === (zufall ? 'zufall' : WETTER.art)); b.classList.toggle('gezogen', zufall && b.dataset.a === WETTER.art); } $('wZufall').textContent = zufall ? WETTER.jetzt().name : 'gemischt'; $('sText').textContent = WETTER.jetzt().satz; $('wHocke').textContent = 'Hocke, schneller' + (FAHR.ausdauer ? ', kostet Kraft' : '');
     const P = G.PISTEN[G.piste]; for (const b of $('wahl').children) b.setAttribute('aria-pressed', b.dataset.p === (G.gebiet ? 'gebiet' : G.piste));
     if (G.gebiet) { $('unter').textContent = 'Skigebiet: drei Pisten, vier Waldwege, drei Sessellifte. Freie Fahrt ohne Zeit und Tore.'; $('best').hidden = true; $('best').classList.remove('voll'); kantenKnopf(); return; }
     $('unter').textContent = P.name + ', ' + P.art + ': ' + zahl(Math.round(G.profil(G.START) / 10) * 10) + ' Höhenmeter';
@@ -4153,7 +4231,7 @@ window.SKI = SKI;
     if (art === 'gebiet') { art = 'rot'; gebiet = true; }
     if (SKI.zustand !== 'start' || (art === G.piste && wetter === WETTER.art && gebiet === G.gebiet)) return;
     SKI.zustand = 'laden'; const t0 = performance.now(); $('start').hidden = true; document.body.classList.remove('fertig'); await fort(.02, 'Gelände wird vermessen');
-    if (wetter !== WETTER.art) { merk.wetter = WETTER.art = wetter; merke(); G.lage = WETTER.jetzt().lage; } G.waehle(art, gebiet); tipp = 0; oben = 0; await pisteBauen(); await bereit(t0);
+    if (wetter !== WETTER.art) { WETTER.art = wetter; G.lage = WETTER.jetzt().lage; } G.waehle(art, gebiet); tipp = 0; oben = 0; await pisteBauen(); await bereit(t0);
   }
   /* Andere Fahrweise: nur die Tore werden breiter oder enger, dazu ihre Schatten */
   async function weiseWechseln(w) {
@@ -4165,8 +4243,9 @@ window.SKI = SKI;
   SKI.wechseln = pisteWechseln;
   const pisteFehler = er => { console.error(er); $('ladetext').textContent = 'Das Laden ist fehlgeschlagen. Bitte die Seite neu öffnen.'; };
   for (const b of $('weise').children) b.onclick = () => weiseWechseln(b.dataset.w).catch(pisteFehler);
-  for (const b of $('wetter').children) b.onclick = () => pisteWechseln(G.piste, b.dataset.a, G.gebiet).catch(pisteFehler);
-  for (const b of $('wahl').children) b.onclick = () => pisteWechseln(b.dataset.p).catch(pisteFehler);
+  for (const b of $('wetter').children) b.onclick = () => {
+    if (SKI.zustand !== 'start') return; const a = b.dataset.a; zufall = a === 'zufall'; merk.zufall = zufall ? 1 : 0; if (!zufall) merk.wetter = a; merke(); wahlZeigen(); pisteWechseln(G.piste, zufall ? ziehen(WETTER.art) : a, G.gebiet).catch(pisteFehler); };
+  for (const b of $('wahl').children) b.onclick = () => { if (b.getAttribute('aria-pressed') !== 'true') pisteWechseln(b.dataset.p, zufall ? ziehen(WETTER.art) : WETTER.art).catch(pisteFehler); };
 
   /* ---------- Eingabe ---------- */
   const T = { ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r', ArrowUp: 'h', KeyW: 'h', ArrowDown: 'b', KeyS: 'b', Space: 's', KeyE: 'f' };
@@ -4290,10 +4369,10 @@ window.SKI = SKI;
   $('los').onclick = () => { wunsch = true; erstWahl(() => voll(losfahren)); }; $('fenster').onclick = () => { wunsch = false; erstWahl(losfahren); };
   $('weiter').onclick = () => mitNeigung(() => voll(weiter)); $('nochmal').onclick = $('neu').onclick = () => mitNeigung(() => voll(losfahren)); $('ton').onclick = ev => { tonKnopf(); ev.currentTarget.blur(); };
   $('pauseknopf').onclick = ev => { ev.currentTarget.blur(); if (SKI.zustand === 'fahrt') pause(); };
-  for (const id of ['ende1', 'ende2']) $(id).onclick = () => zumStart();
+  for (const id of ['ende1', 'ende2']) $(id).onclick = neueFahrt;
   $('blick').onclick = () => { sicht = 1 - sicht; weiter(); };
   $('geist').onclick = () => { merk.geist = 1 - merk.geist; geistText(); merke(); };
-  $('zumstart').onclick = () => zumStart();
+  $('zumstart').onclick = neueFahrt;
   /* Anleitung: liegt über Startbild oder Pause und führt genau dorthin zurück */
   let hilfeVon = null;
   const hilfeZu = () => { $('hilfe').hidden = true; if (hilfeVon) { hilfeVon.closest('.tafel').hidden = false; if (!HAND) hilfeVon.focus(); } hilfeVon = null; };
@@ -4317,7 +4396,9 @@ window.SKI = SKI;
   function zumLift() { loslassen(); GEBIET.plan($('lPlan'), f.p); zeigen('tal'); TON.lauf(0, 0, 0, true); fokus('lErster'); }
   function einsteigen(art) { TON.start(); GEBIET.einsteigen(art, U.uZeit.value); fig.achse = null; blende = 1; kp.y = -1e5; if (f.sturz) f.sturz = null; zeigen('lift'); if (document.activeElement) document.activeElement.blur(); }
   function oben_an() { const T = G.bahnen().find(T => T.art === GEBIET.art); GEBIET.aussteigen(); oben = T.off; fig.achse = null; f.neu(oben + G.START, 5); mit.forEach((m, i) => m.setze(oben + 150 + i * 105)); spur.forEach(s => s.leer()); warten = 0; blende = 1; loslassen(); kamNeu(); GEBIET.neu(); zeigen('fahrt'); hinweis(G.PISTEN[T.art].name, 2.5); }
-  $('zumlift').onclick = zumLift; $('ueber').onclick = oben_an; $('lEnde').onclick = () => zumStart(); for (const b of $('lWahl').children) b.onclick = () => einsteigen(b.dataset.l);
+  $('zumlift').onclick = zumLift; $('ueber').onclick = oben_an; $('lEnde').onclick = neueFahrt; for (const b of $('lWahl').children) b.onclick = () => einsteigen(b.dataset.l);
+  /* Zurück zum Startbild heißt neue Fahrt: Beim Zufall kommt neues Wetter. „Noch einmal“ und R behalten es, ebenso ein Raum, in dem alle dasselbe fahren. */
+  function neueFahrt() { zumStart(); if (zufall && !ZUSAMMEN.raum) pisteWechseln(G.piste, ziehen(WETTER.art), G.gebiet).catch(pisteFehler); }
   function zumStart() { oben = 0; ZUSAMMEN.rennt = false; ZUSAMMEN.gegner.forEach(g => g.weg()); neuStart(); zeigen('start'); TON.lauf(0, 0, 0, true); fokus('los'); }
   function hinweis(t, d = 1.8, gross = false) { $('hinweis').textContent = t; $('hinweis').classList.toggle('zaehlt', gross); $('hinweis').classList.toggle('da', !!t); $('aFokus').classList.toggle('neu', /Fokus|Zeitlupe/.test(t)); hinweisT = d; }
   function ziel() {
@@ -4342,7 +4423,7 @@ window.SKI = SKI;
       /* Verkantet kippt man zur Innenseite und rutscht auf der Hüfte, nach Sprung oder Zusammenstoß überschlägt es einen eher nach vorn oder hinten */
       const inn = Math.sign(f.lage || f.lenk) || (Math.random() < .5 ? 1 : -1), z = Math.random(), G0 = S.grund, seitlich = G0 === 'kante' || G0 === 'netz' || (G0 === 'landung' && z < .45), fuss = G0 === 'baum' ? .8 : seitlich ? .93 + .10 * z : G0 === 'person' ? .45 + .2 * z : .55 + .45 * z;
       if (seitlich) w.addScaledVector(fv, -inn * (2.6 + 1.4 * Math.random())).addScaledVector(f.n, inn * (Math.random() * 2.4 - .6));
-      S.puppe = new Puppe(fig.gelenke(undefined, f.p.x - o.pos.x, f.p.y - o.pos.y, f.p.z - o.pos.z), f.v, { fuss, w, los: true }); }
+      S.puppe = new Puppe(fig.gelenke(undefined, f.p.x - o.pos.x, f.p.y - o.pos.y, f.p.z - o.pos.z), f.v, { fuss, w, los: true }); S.puppe.prall = G0 === 'baum'; }
       if (f.sturz && f.sturz.grund === 'trick') hinweis('Nicht ganz herumgekommen', 2); TON.stoss(.8); wolke(f.p, 90, 3.2); spur.forEach(s => s.alt = null); }
     else if (art === 'auf') { blende = 1; f.aufstehen(); spur.forEach(s => s.alt = null); kamNeu(); }
     else if (art === 'zurueck' && !blende) { blende = 1; f.aufstehen(); spur.forEach(s => s.alt = null); kamNeu(); hinweis('Zurück auf die Piste'); }
