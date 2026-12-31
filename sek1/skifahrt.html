@@ -73,9 +73,13 @@ h2{font-size:1.7rem;font-weight:600}
 #wetter small{display:block;font-size:.78rem;font-weight:400;color:#3d5164}
 #wetter button[aria-pressed=true]{background:#fff;border-color:#14324f;box-shadow:inset 0 0 0 2px #14324f;font-weight:600}
 #sText{line-height:1.35;max-width:24rem;width:100%}
-#neigen{padding:.2rem .7rem;line-height:1.15;background:rgba(255,255,255,.75)}
-#neigen small{display:block;font-size:.75rem;color:#3d5164}
-#neigen[aria-pressed=true]{background:#fff;border-color:#14324f;box-shadow:inset 0 0 0 2px #14324f;font-weight:600}
+/* Am Handy sind Steuerung und Anleitung leicht zu übersehen, deshalb der kräftige Rand */
+.hand .links :is(#neigen,.hilfe){background:#fff;border:2px solid #d8622b;font-weight:600;white-space:nowrap}
+#lenkwahl button b,#lenkwahl button small{display:block}
+#lenkwahl button b{font-size:1.15rem;font-weight:600}
+#lenkwahl button small{font-size:.86rem;color:#3d5164}
+#lenkwahl :is(#wNeigen,#wDaumen){background:#fff;border:2px solid #14324f;min-height:64px;line-height:1.3}
+#lenkwahl button:disabled{opacity:.5}
 #weise button{padding:.4rem .8rem;background:rgba(255,255,255,.75)}
 #weise button[aria-pressed=true]{background:#fff;border-color:#14324f;box-shadow:inset 0 0 0 2px #14324f;font-weight:600}
 #wahl button{display:flex;align-items:center;gap:.5rem;padding:.4rem .8rem;background:rgba(255,255,255,.75)}
@@ -242,7 +246,6 @@ body:not(.hand) .nurhand,.hand .nurpc{display:none!important}
 #knoepfe{position:fixed;z-index:4;left:50%;transform:translateX(-50%);bottom:max(.9rem,env(safe-area-inset-bottom));display:flex;gap:.5rem;touch-action:none}
 #knoepfe button{min-width:6.4rem;min-height:56px;padding:.4rem .5rem;background:rgba(16,32,47,.5);border-color:rgba(255,255,255,.5);color:#fff;touch-action:none}
 #knoepfe button.an{background:#d8622b}
-#knoepfe button.ruf:not(.an){border:3px solid #ff8a3d}
 body:not(.faehrt) #flaeche,body:not(.faehrt) #knoepfe{display:none!important}
 .hand.faehrt #ton{display:none}
 .hand #oben{right:max(.8rem,env(safe-area-inset-right));top:max(.7rem,env(safe-area-inset-top))}
@@ -333,7 +336,7 @@ body:not(.faehrt) #flaeche,body:not(.faehrt) #knoepfe{display:none!important}
   .hand #ziel{width:min(38rem,94vw);grid-template-columns:repeat(12,minmax(0,1fr));gap:.4rem .6rem}
   .hand #zListe{grid-column:1/-1}
   .hand #best.voll~.tasten{display:none}
-  .hand .links .hilfe,.hand .links .kanten{min-height:36px;padding:.3rem .9rem}
+  .hand .links .neben button{min-height:36px;padding:.3rem .9rem}
   .hand #kanten{width:96vw;max-height:97vh;padding:.6rem .9rem;display:flex;align-items:stretch;gap:.35rem;font-size:.84rem}
   .hand #kanten h2,.hand #pUnter{display:none}
   .hand #pTasten{grid-template-columns:repeat(9,1fr);gap:.2rem}
@@ -357,7 +360,8 @@ body:not(.faehrt) #flaeche,body:not(.faehrt) #knoepfe{display:none!important}
   .hand .gross{font-size:2.1rem;text-align:right}
   .hand .erg{display:flex;gap:1.2rem;justify-content:space-between}
   .hand .erg div{border:0;display:block;padding:0}
-  .hand #neigen{min-height:38px;padding:.05rem .55rem}
+  .hand #lenkwahl :is(h2,p){grid-column:1/-1}
+  .hand #lenkwahl .klein{grid-column:1}
   .neigt #knoepfe{left:max(1rem,env(safe-area-inset-left));right:max(1rem,env(safe-area-inset-right));transform:none}
   .neigt #knoepfe button:last-child{margin-left:auto}
   .hand #flaeche{padding-bottom:3.2rem}
@@ -366,8 +370,8 @@ body:not(.faehrt) #flaeche,body:not(.faehrt) #knoepfe{display:none!important}
   .hand #hinweis{top:25%}
 }
 @media (max-height:640px){body:not(.hand) #ziel{display:grid;grid-template-columns:1fr 1fr;width:min(34rem,92vw);padding:1.3rem 1.6rem;gap:.6rem .8rem;align-items:center}body:not(.hand) #ziel .gross{font-size:2.6rem;text-align:right}body:not(.hand) #ziel :is(#zBest,#zListe,.erg,#zKante,#nochmal){grid-column:1/-1}body:not(.hand) #ziel .erg div{padding:.25rem 0}}
-@media (max-height:310px) and (orientation:landscape){.hand #kanten[data-a=plan] #pFeld,.hand .stell input{display:none}.hand #kanten .rat{font-size:.78rem;line-height:1.2}.hand #kanten[data-a=rechner] :is(.stell,.rat){display:none}.hand #ziel #zKante{font-size:.78rem}.hand #ziel{gap:.2rem .5rem;padding:.5rem .9rem}.hand #ziel button{min-height:36px}.hand #zListe small,.hand #ziel:not(.falsch) #zBest,.hand #ziel.falsch #zListe,.hand #best:not(.voll){display:none}.hand #ziel .gross{font-size:1.6rem}.hand #ziel .erg{font-size:.86rem;line-height:1.25}.hand #hinweis{top:36%;font-size:1.15rem}.hand h1,.hand #pause h2,.hand #start .tasten~.klein:not(.quelle):not(#meldung){display:none}.hand .links{gap:.35rem}.hand #auswahl{gap:.3rem .6rem}.hand #pause{gap:.4rem .8rem;padding:.6rem 1rem}.hand #pause button{min-height:36px;padding:.25rem .8rem;font-size:1rem}.hand .links{padding-right:1rem}.hand #auswahl button{font-size:.8rem;padding:.15rem .3rem;gap:.3rem}.hand #neigen{min-height:32px;margin-left:-.2rem}.hand #wetter{max-width:23.5rem}.hand #sText{font-size:.8rem;line-height:1.25}.hand .links{padding-top:.4rem;padding-bottom:.4rem}.hand .links .hilfe,.hand #wetter button{min-height:32px}.hand .links .haupt,.hand #fenster{min-height:38px;padding-top:.3rem;padding-bottom:.3rem}.hand:not(.faehrt) #heim:not([hidden])~#ton{display:none}}
-@media (max-height:240px) and (orientation:landscape){.hand .links .tasten{display:none}.hand .links{font-size:.8rem;padding-top:.4rem;padding-bottom:.4rem}.hand .links .tasten{font-size:.78rem;gap:0}.hand .links{gap:.25rem}.hand #wahl button,.hand #weise button,.hand #wetter button{min-height:32px;font-size:.78rem;padding:.1rem .38rem}.hand .links .haupt{min-height:34px;padding:.15rem .8rem;font-size:.95rem}.hand #best{display:none}.hand .links .hilfe{min-height:30px;padding:.15rem .8rem}.hand .links .quelle{font-size:.66rem}}
+@media (max-height:310px) and (orientation:landscape){.hand #kanten[data-a=plan] #pFeld,.hand .stell input{display:none}.hand #kanten .rat{font-size:.78rem;line-height:1.2}.hand #kanten[data-a=rechner] :is(.stell,.rat){display:none}.hand #ziel #zKante{font-size:.78rem}.hand #ziel{gap:.2rem .5rem;padding:.5rem .9rem}.hand #ziel button{min-height:36px}.hand #zListe small,.hand #ziel:not(.falsch) #zBest,.hand #ziel.falsch #zListe,.hand #best:not(.voll){display:none}.hand #ziel .gross{font-size:1.6rem}.hand #ziel .erg{font-size:.86rem;line-height:1.25}.hand #hinweis{top:36%;font-size:1.15rem}.hand h1,.hand #pause h2,.hand #start .tasten~.klein:not(.quelle):not(#meldung){display:none}.hand .links{gap:.35rem}.hand #auswahl{gap:.3rem .6rem}.hand #pause{gap:.4rem .8rem;padding:.6rem 1rem}.hand #pause button{min-height:36px;padding:.25rem .8rem;font-size:1rem}.hand .links{padding-right:1rem}.hand #auswahl button{font-size:.8rem;padding:.15rem .3rem;gap:.3rem}.hand #lenkwahl{gap:.35rem .8rem;padding:.6rem 1rem}.hand #lenkwahl :is(#wNeigen,#wDaumen){min-height:54px;padding:.2rem .6rem}.hand #lenkwahl p{font-size:.86rem;line-height:1.3}.hand #lenkwahl .hilfe{min-height:36px;padding:.2rem .8rem}.hand #wetter{max-width:23.5rem}.hand #sText{font-size:.8rem;line-height:1.25}.hand .links{padding-top:.4rem;padding-bottom:.4rem}.hand .links .neben button,.hand #wetter button{min-height:32px;padding-left:.6rem;padding-right:.6rem}.hand .links .haupt,.hand #fenster{min-height:38px;padding-top:.3rem;padding-bottom:.3rem}.hand:not(.faehrt) #heim:not([hidden])~#ton{display:none}}
+@media (max-height:240px) and (orientation:landscape){.hand .links .tasten{display:none}.hand .links{font-size:.8rem;padding-top:.4rem;padding-bottom:.4rem}.hand .links .tasten{font-size:.78rem;gap:0}.hand .links{gap:.25rem}.hand #wahl button,.hand #weise button,.hand #wetter button{min-height:32px;font-size:.78rem;padding:.1rem .38rem}.hand .links .haupt{min-height:34px;padding:.15rem .8rem;font-size:.95rem}.hand #best{display:none}.hand .links .neben button{min-height:30px;padding:.1rem .6rem}.hand .links .quelle{font-size:.66rem}}
 @media (max-height:660px){body:not(.hand) #hilfe{padding:.8rem 1.4rem}body:not(.hand) .blatt{font-size:.84rem;line-height:1.32}}
 @media (max-height:620px){body:not(.hand) .links .tasten{display:none}}
 @media (max-height:360px) and (orientation:landscape){.hand #bListe small,.hand #bText{display:none}.hand #best:not(.voll) #bText{display:block}}
@@ -484,7 +488,6 @@ window.LEHRERCODE = window.LEHRERCODE || (() => {
   <div id="auswahl">
   <div id="wahl" role="group" aria-label="Piste wählen"><button data-p="blau">Blau</button><button data-p="rot">Rot</button><button data-p="schwarz">Schwarz</button><button data-p="gebiet">Skigebiet</button></div>
   <div id="weise" role="group" aria-label="Fahrweise wählen"><button data-w="locker">Locker</button><button data-w="real">Realistisch</button></div>
-  <button id="neigen" class="nurhand" aria-pressed="false">Neigen<small>aus</small></button>
   <div id="wetter" role="group" aria-label="Wetter und Schnee wählen"><button data-a="sonne">Sonne<small>griffig</small></button><button data-a="abendrot">Abendrot<small>vereist</small></button><button data-a="schneefall">Schneefall<small>Neuschnee</small></button><button data-a="nebel">Nebel<small>Buckel</small></button></div>
   <p id="sText" role="status"></p>
   </div>
@@ -502,7 +505,7 @@ window.LEHRERCODE = window.LEHRERCODE || (() => {
     <div><dt><kbd>S</kbd></dt><dd>Bremsen</dd></div>
     <div><dt><kbd>C</kbd><kbd>R</kbd><kbd>Esc</kbd></dt><dd>Blick, Neustart, Pause</dd></div>
   </dl>
-  <div class="neben"><button class="kanten" hidden>Kanten einstellen</button><button class="hilfe">Anleitung: Tricks und Zeitlupe</button></div>
+  <div class="neben"><button id="neigen" class="nurhand" aria-pressed="false">Lenken: Daumen</button><button class="hilfe">Anleitung<span class="nurpc">: Tricks und Zeitlupe</span></button><button class="kanten" hidden>Kanten einstellen</button></div>
   <p class="klein quelle">Höhendaten: EU-DEM, verändert, © Europäische Union, Copernicus Land Monitoring Service</p>
   <p class="klein" id="meldung" role="alert" hidden></p>
 </section>
@@ -520,6 +523,15 @@ window.LEHRERCODE = window.LEHRERCODE || (() => {
 <div id="knoepfe" class="nurhand"><button data-t="h">Hocke</button><button data-t="b">Bremsen</button><button data-t="s">Springen</button></div>
 
 <div id="oben"><button id="heim" class="heim" hidden>Zur Schule</button><button id="ton" aria-pressed="true">Ton an</button><button id="pauseknopf">Pause</button></div>
+
+<section id="lenkwahl" class="tafel mitte" aria-labelledby="wTitel" hidden>
+  <h2 id="wTitel">Wie willst du lenken?</h2>
+  <button id="wNeigen"><b>Handy neigen</b><small>wie ein Lenkrad</small></button>
+  <button id="wDaumen"><b>Mit den Daumen</b><small>links oder rechts halten</small></button>
+  <p id="wText" role="status">Saubere Tore füllen den Fokus. Damit läuft der Sprung an der nächsten Schanze von allein in Zeitlupe, für Salto und 360.</p>
+  <p class="klein">Umstellen kannst du auf dem Startbild und in der Pause.</p>
+  <button class="hilfe">Anleitung</button>
+</section>
 
 <section id="pause" class="tafel mitte" hidden>
   <h2 id="pTitelP">Pause</h2>
@@ -554,7 +566,7 @@ window.LEHRERCODE = window.LEHRERCODE || (() => {
       <ol>
         <li>Fahr zwischen den beiden Torflaggen durch. Jedes saubere Tor füllt den Balken „Fokus“ um ein Fünftel. Ein verpasstes Tor kostet 2 Sekunden.<span class="muster" aria-hidden="true"><i></i><i></i><i></i><i class="leer"></i><i class="leer"></i></span></li>
         <li class="nurpc">Halte im Sprung die <kbd>rechte Maustaste</kbd> oder <kbd>E</kbd>. Solange Fokus da ist, läuft alles in Zeitlupe.</li>
-        <li class="nurhand">Halte im Sprung den Knopf <b>Fokus</b>. Das ist der Knopf „Springen“, er wechselt in der Luft. Solange Fokus da ist, läuft alles in Zeitlupe.</li>
+        <li class="nurhand">An der Schanze startet die <b>Zeitlupe von allein</b>, sobald Fokus da ist. Sie endet mit der Landung oder wenn der Balken leer ist.</li>
         <li>So hast du mehr Zeit für Salto und 360 und siehst, wann du loslassen musst. Ein voller Balken reicht für gut vier Sekunden.</li>
       </ol>
       </div>
@@ -562,7 +574,7 @@ window.LEHRERCODE = window.LEHRERCODE || (() => {
       <p>„Locker“ verzeiht mehr, „Realistisch“ fordert mehr. Auf Eis früher bremsen, durch Buckel führt am Rand eine glatte Gasse. Jede Auswahl hat eigene Bestzeiten.</p>
       <p class="nurpc">Die Maus lenkt: Mitte heißt talwärts, außen heißt quer zum Hang. Bögen kosten Tempo. Vor engen Toren bremsen, sonst rutschen die Ski weg. <kbd>W</kbd> Hocke, schneller. Bei „Realistisch“ ermüden dabei die Beine. <kbd>S</kbd> oder rechte Maustaste bremst.</p>
       <p class="nurhand">Links oder rechts halten lenkt, weiter außen enger. Vor engen Toren bremsen, sonst rutschen die Ski weg. Beide Daumen zugleich bremsen. „Hocke“ macht schneller. Bei „Realistisch“ ermüden dabei die Beine.</p>
-      <p class="nurhand">Mit „Neigen“ auf dem Startbild lenkst du, indem du das Handy zur Seite neigst. Die Haltung beim Losfahren ist die Mitte. In der Luft drehen die Daumen.</p>
+      <p class="nurhand">Mit „Lenken: Neigen“ lenkst du, indem du das Handy zur Seite neigst. Die Haltung beim Losfahren ist die Mitte. In der Luft drehen die Daumen.</p>
     </div>
     <div>
       <h3>Springen und Tricks</h3>
@@ -580,7 +592,7 @@ window.LEHRERCODE = window.LEHRERCODE || (() => {
         <div><dt>Salto vorwärts</dt><dd>„Hocke“</dd></div>
         <div><dt>Salto rückwärts (Backflip)</dt><dd>„Bremsen“</dd></div>
         <div><dt>Salto mit 360</dt><dd>beides zusammen</dd></div>
-        <div><dt>Zeitlupe</dt><dd>„Fokus“</dd></div>
+        <div><dt>Zeitlupe</dt><dd>startet von allein</dd></div>
       </dl>
       <p>Tricks erst in der Luft drücken und halten, vor der Landung loslassen. Die angefangene Runde dreht sich zu Ende. Ein Salto braucht eine Schanze.</p>
       <p class="nurpc klein"><kbd>C</kbd> Blick, <kbd>R</kbd> Neustart, <kbd>M</kbd> Ton. Pfeiltasten und Leertaste gehen auch.</p>
@@ -4047,9 +4059,9 @@ window.SKI = SKI;
   const $ = id => document.getElementById(id), frage = new URLSearchParams(location.search), AUTO = frage.has('auto');
   const zahl = (x, n = 0) => x.toFixed(n).replace('.', ','), zeitText = t => { t = Math.round(t * 10) / 10; const m = Math.floor(t / 60), s = t - m * 60; return m + ':' + (s < 10 ? '0' : '') + zahl(s, 1); };
   /* Bestwerte und Ton liegen in einem eigenen Speicherplatz. Fremde oder kaputte Einträge stören nicht. */
-  const PLATZ = 'sek1-skifahrt-v1', merk = { v: 1, best: {}, ton: 1, kennt: 0, geist: 1, weise: 'locker', wetter: 'sonne', neigen: 0 };
+  const PLATZ = 'sek1-skifahrt-v1', merk = { v: 1, best: {}, ton: 1, kennt: 0, geist: 1, weise: 'locker', wetter: 'sonne', neigen: 0, gefragt: 0 };
   try { const q = JSON.parse(localStorage.getItem(PLATZ)), z = (x, a, b) => typeof x === 'number' && x >= a && x <= b ? x : 0;
-    if (q && typeof q === 'object') { if (q.ton === 0) merk.ton = TON.an = 0; if (q.kennt === 1) merk.kennt = 1; if (q.geist === 0) merk.geist = 0; if (q.neigen === 1 && HAND) merk.neigen = 1; if (q.weise === 'real') merk.weise = 'real'; if (typeof q.wetter === 'string' && WETTER.ARTEN.hasOwnProperty(q.wetter)) merk.wetter = q.wetter; ZEITEN.lesen(q); KANTEN.lesen(q.kanten, q.bahn === ZEITEN.BAHN); for (const p in G.PISTEN) { const w = q.best && q.best[p]; if (w && z(w.zeit, 20, 3600)) merk.best[p] = { zeit: w.zeit, tore: Math.round(z(w.tore, 0, 60)), sprung: z(w.sprung, 0, 200) }; } } } catch (x) { /* kein Speicher: ohne Bestwerte */ }
+    if (q && typeof q === 'object') { if (q.ton === 0) merk.ton = TON.an = 0; if (q.kennt === 1) merk.kennt = 1; if (q.geist === 0) merk.geist = 0; if (q.neigen === 1 && HAND) merk.neigen = 1; if (q.gefragt === 1) merk.gefragt = 1; if (q.weise === 'real') merk.weise = 'real'; if (typeof q.wetter === 'string' && WETTER.ARTEN.hasOwnProperty(q.wetter)) merk.wetter = q.wetter; ZEITEN.lesen(q); KANTEN.lesen(q.kanten, q.bahn === ZEITEN.BAHN); for (const p in G.PISTEN) { const w = q.best && q.best[p]; if (w && z(w.zeit, 20, 3600)) merk.best[p] = { zeit: w.zeit, tore: Math.round(z(w.tore, 0, 60)), sprung: z(w.sprung, 0, 200) }; } } } catch (x) { /* kein Speicher: ohne Bestwerte */ }
   if (WEISEN[frage.get('weise')]) merk.weise = frage.get('weise'); FAHR = WEISEN[merk.weise]; if (WETTER.ARTEN[frage.get('wetter')]) merk.wetter = frage.get('wetter'); WETTER.art = merk.wetter; G.lage = WETTER.jetzt().lage; G.waehle(G.piste);
   const merke = () => { ZEITEN.schreiben(merk); merk.kanten = KANTEN.alle; try { localStorage.setItem(PLATZ, JSON.stringify(merk)); } catch (x) { /* kein Speicher */ } };
   /* Rückweg zur Schule: nur wenn die Rahmenseite ihn anbietet */
@@ -4210,7 +4222,7 @@ window.SKI = SKI;
   $('flaeche').addEventListener('pointermove', ev => { if (finger.has(ev.pointerId)) finger.set(ev.pointerId, ev.clientX); });
   for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) $('flaeche').addEventListener(n, ev => finger.delete(ev.pointerId));
   for (const b of $('knoepfe').children) {
-    const an = ja => { const t = b.dataset.t; if (t === 's') { taste.f = ja && f.luft; taste.s = ja && !f.luft; } else taste[t] = ja; b.classList.toggle('an', ja); };   // Springen wird im Sprung zur Zeitlupe
+    const an = ja => { taste[b.dataset.t] = ja; b.classList.toggle('an', ja); };
     b.addEventListener('pointerdown', ev => { ev.preventDefault(); try { b.setPointerCapture(ev.pointerId); } catch (x) { /* Zeiger schon weg */ } an(SKI.zustand === 'fahrt'); }, zu);
     for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(n, () => an(false));
   }
@@ -4234,12 +4246,13 @@ window.SKI = SKI;
   }
   /* Schalter auf dem Startbild und in der Pause. Klappt es nicht, bleibt es beim Lenken mit den Daumen, und der Grund steht da. */
   let neigWartet = false;
-  const neigZeigen = () => { const an = merk.neigen === 1; $('neigen').setAttribute('aria-pressed', an); $('neigen').lastChild.textContent = an ? 'an' : 'aus'; $('neigen2').textContent = an ? 'Lenken: Neigen' : 'Lenken: Daumen'; $('tLenk').textContent = an ? 'Handy neigen' : 'Links, rechts halten'; };
+  const neigZeigen = () => { const an = merk.neigen === 1; $('neigen').setAttribute('aria-pressed', an); $('neigen').textContent = $('neigen2').textContent = an ? 'Lenken: Neigen' : 'Lenken: Daumen'; $('tLenk').textContent = an ? 'Handy neigen' : 'Links, rechts halten'; };
   async function neigen(an) {
     if (neigWartet) return; neigWartet = true; let r = ''; try { r = an ? await NEIGUNG.ein() : NEIGUNG.aus(); } finally { neigWartet = false; }
-    merk.neigen = r === 'da' ? 1 : 0; merke(); neigZeigen(); if (!an) { if (SKI.zustand === 'start') wahlZeigen(); return; }
+    merk.neigen = r === 'da' ? 1 : 0; merke(); neigZeigen(); if (!an) { if (SKI.zustand === 'start') wahlZeigen(); return r; }
     const t = r === 'da' ? 'Neigen lenkt. Halte das Handy beim Losfahren bequem, diese Haltung ist die Mitte.' : r === 'nein' ? 'Der Bewegungssensor ist nicht erlaubt, du lenkst mit den Daumen. Zum Ändern den Browser ganz schließen und neu öffnen.' : 'Vom Bewegungssensor kommt hier nichts an, du lenkst mit den Daumen.';
     if (SKI.zustand === 'start') $('sText').textContent = t; else if (SKI.zustand === 'pause' && r !== 'da') $('neigen2').textContent = r === 'nein' ? 'Neigen nicht erlaubt' : 'Kein Sensor, Daumen';
+    return r;
   }
   $('neigen').onclick = $('neigen2').onclick = () => neigen(merk.neigen !== 1); if (merk.neigen) NEIGUNG.still(); neigZeigen();
   /* Das iPhone will nach jedem Öffnen der Seite erneut gefragt werden, das geht nur mit einem Tipp. Sonst ohne Umweg weiter. */
@@ -4265,7 +4278,16 @@ window.SKI = SKI;
   VD.addEventListener('fullscreenchange', vollWechsel); addEventListener('pagehide', () => VD.removeEventListener('fullscreenchange', vollWechsel));
   if (window.VOLLBILD) VOLLBILD.knopf.addEventListener('click', () => { wunsch = !VD.fullscreenElement; });
   vollStand();
-  $('los').onclick = () => { wunsch = true; mitNeigung(() => voll(losfahren)); }; $('fenster').onclick = () => { wunsch = false; mitNeigung(losfahren); };
+  /* Vor der allerersten Fahrt am Handy: einmal wählen, wie gelenkt wird. Der Schalter auf dem Startbild allein wird leicht übersehen.
+     Klappt das Neigen nicht, bleibt die Tafel mit dem Grund stehen, und die Daumen sind noch da. */
+  const erstWahl = dann => {
+    if (!HAND || merk.gefragt) return mitNeigung(dann);
+    const los = () => { merk.gefragt = 1; merke(); $('lenkwahl').hidden = true; dann(); };
+    $('start').hidden = true; $('lenkwahl').hidden = false;
+    $('wDaumen').onclick = async () => { if (neigWartet) return; if (merk.neigen) await neigen(false); los(); };
+    $('wNeigen').onclick = async () => { if (neigWartet) return; const r = await neigen(true); if (r === 'da') los(); else { $('wNeigen').disabled = true; $('wText').textContent = $('sText').textContent; } };
+  };
+  $('los').onclick = () => { wunsch = true; erstWahl(() => voll(losfahren)); }; $('fenster').onclick = () => { wunsch = false; erstWahl(losfahren); };
   $('weiter').onclick = () => mitNeigung(() => voll(weiter)); $('nochmal').onclick = $('neu').onclick = () => mitNeigung(() => voll(losfahren)); $('ton').onclick = ev => { tonKnopf(); ev.currentTarget.blur(); };
   $('pauseknopf').onclick = ev => { ev.currentTarget.blur(); if (SKI.zustand === 'fahrt') pause(); };
   for (const id of ['ende1', 'ende2']) $(id).onclick = () => zumStart();
@@ -4284,9 +4306,9 @@ window.SKI = SKI;
   $('pFertig').onclick = planZu;
 
   /* ---------- Zustände ---------- */
-  let zeit = 0, spitze = 0, weitester = 0, tricks = 0, tipp = 0, vor = 0, sicht = 0, blende = 0, warten = 0, hinweisT = 0, takt = [], kraft = 0, zf = 1, kenntT = 0, tippT = 0, tippS = -1;
+  let zeit = 0, spitze = 0, weitester = 0, tricks = 0, tipp = 0, vor = 0, sicht = 0, blende = 0, warten = 0, hinweisT = 0, takt = [], kraft = 0, zf = 1, selbst = false, kenntT = 0, tippT = 0, tippS = -1;
   let oben = 0;   // Skigebiet: Bahn, an deren Start es wieder losgeht
-  const zeigen = z => { SKI.zustand = z; $('lifte').hidden = z !== 'tal'; $('ueber').hidden = z !== 'lift'; $('zumlift').hidden = !G.gebiet; if (HAND) { if (z === 'fahrt') NEIGUNG.neu(); NEIGUNG.fahrt(z === 'fahrt' && merk.neigen === 1); } $('hilfe').hidden = $('kanten').hidden = true; hilfeVon = planVon = null; $('start').hidden = z !== 'start' || ZUSAMMEN.offen; $('pause').hidden = z !== 'pause'; $('ziel').hidden = z !== 'ziel' || ZUSAMMEN.rennt; ZUSAMMEN.zeigen(z); $('anzeige').hidden = !(z === 'fahrt' || z === 'pause'); document.body.classList.toggle('faehrt', z === 'fahrt'); document.body.dataset.fertig = ['fahrt', 'pause', 'lift', 'tal'].includes(z) ? '' : '1'; if (z === 'start') wahlZeigen(); };
+  const zeigen = z => { SKI.zustand = z; $('lifte').hidden = z !== 'tal'; $('ueber').hidden = z !== 'lift'; $('zumlift').hidden = !G.gebiet; if (HAND) { if (z === 'fahrt') NEIGUNG.neu(); NEIGUNG.fahrt(z === 'fahrt' && merk.neigen === 1); } $('hilfe').hidden = $('kanten').hidden = $('lenkwahl').hidden = true; hilfeVon = planVon = null; $('start').hidden = z !== 'start' || ZUSAMMEN.offen; $('pause').hidden = z !== 'pause'; $('ziel').hidden = z !== 'ziel' || ZUSAMMEN.rennt; ZUSAMMEN.zeigen(z); $('anzeige').hidden = !(z === 'fahrt' || z === 'pause'); document.body.classList.toggle('faehrt', z === 'fahrt'); document.body.dataset.fertig = ['fahrt', 'pause', 'lift', 'tal'].includes(z) ? '' : '1'; if (z === 'start') wahlZeigen(); };
   function neuStart() { ZEITEN.neu(); KANTEN.los(); $('aKante').hidden = true; WETTER.neu(); diffT = 0; $('aDiff').className = ''; f.neu(); TORE.neu(); ZAUN.neu(); kraft = tippT = 0; tippS = -1; zf = 1; zeit = spitze = weitester = tricks = 0; warten = 0; vor = 0; blende = 0; spur.forEach(s => s.leer()); mit.forEach((m, i) => m.setze(oben + 150 + i * 105)); kamNeu(); loslassen(); }
   function losfahren() { neuStart(); f.neu(oben + G.START, 5); if (G.gebiet) { kamNeu(); GEBIET.neu(); } TON.start(); zeigen('fahrt'); hinweis(HAND ? merk.neigen ? 'Handy nach links und rechts neigen' : 'Links oder rechts halten und Bögen fahren' : 'Maus zur Mitte, dann nach links und rechts lenken', 5); if (document.activeElement) document.activeElement.blur(); }
   function pause() { if (ZUSAMMEN.rennt) { ZUSAMMEN.menu(); return; } geistText(); neigZeigen(); $('pTitelP').textContent = 'Pause'; zeigen('pause'); loslassen(); TON.lauf(0, 0, 0, true); fokus('weiter'); }
@@ -4448,7 +4470,7 @@ window.SKI = SKI;
     if (st < G.ZIEL && (f.weg > 1 || zeit > 0)) { zeit = ZUSAMMEN.rennt ? Math.max(zeit, ZUSAMMEN.zeit() / 1000 - rest) : zeit + dt; spitze = Math.max(spitze, f.tempo); const q = G.gebiet ? null : ZEITEN.merken(f, zeit, TORE.strafe()); if (q !== null) { const r = Math.round(q * 10) / 10; $('aDiff').textContent = (r > 0 ? '+' : r < 0 ? '−' : '±') + zahl(Math.abs(r), 1); $('aDiff').className = 'da ' + (r > 0 ? 'hinten' : 'vorn'); diffT = 3.5; } }
     if (tipp < 1 && !AUTO && f.s > G.SCHANZEN[0].z - 125 && f.s < G.SCHANZEN[0].z - 95) { tipp++; hinweis(HAND ? merk.neigen ? 'Schanze: Springen, in der Luft links oder rechts halten zum Drehen' : 'Schanze: Springen, dann neu antippen zum Drehen' : 'Schanze: Linksklick, dann A oder D zum Drehen', 3); }
     /* Solange die Zeitlupe noch nie benutzt wurde, steht vor jeder weiteren Schanze, wozu der Fokus gut ist */
-    if (!merk.kennt && !AUTO && kraft > .15) { const i = G.SCHANZEN.findIndex(S => f.s > S.z - 130 && f.s < S.z - 70); if (i > 0 && i !== tippS) { tippS = i; hinweis(HAND ? '„Fokus“ im Sprung halten: Zeitlupe für Tricks' : (kraft > .99 ? 'Fokus voll. ' : '') + 'Im Sprung Rechtsklick halten: Zeitlupe für Salto und 360', 3.5); } }
+    if (!merk.kennt && !AUTO && kraft > .15) { const i = G.SCHANZEN.findIndex(S => f.s > S.z - 130 && f.s < S.z - 70); if (i > 0 && i !== tippS) { tippS = i; hinweis(HAND ? 'Fokus geladen: Im Sprung kommt die Zeitlupe von allein' : (kraft > .99 ? 'Fokus voll. ' : '') + 'Im Sprung Rechtsklick halten: Zeitlupe für Salto und 360', 3.5); } }
     if (G.gebiet && hinweisT <= .2) { const t = GEBIET.ansage(f.s); if (t) hinweis(t, 3.4); }
     if (st >= G.ZIEL) { if (!warten && ZUSAMMEN.rennt) ZUSAMMEN.fertig((zeit + TORE.strafe()) * 1000); warten += dt; if (f.p.z > 2474) { f.p.z = 2474; f.v.multiplyScalar(0); f.tempo = 0; } if (warten > 1.2 && (f.tempo < 2 || warten > 6)) { if (G.gebiet) zumLift(); else ziel(); } }
     if (!f.sturz) for (const m of mit) if (m.f.netz.visible && Math.abs(m.p.y - f.p.y) < 1.6) {
@@ -4466,15 +4488,17 @@ window.SKI = SKI;
       break;
     }
   }
-  /* Fokus: im Sprung halten, solange welcher da ist. Dann läuft alles gut dreimal so langsam. Ein voller Balken reicht für einen großen Sprung. */
+  /* Fokus: Im Sprung läuft alles gut dreimal so langsam, solange welcher da ist. Ein voller Balken reicht für einen großen Sprung.
+     Am PC hält man dafür eine Taste. Am Handy sind die Daumen mit den Tricks beschäftigt, dort startet die Zeitlupe von allein. Das gilt an Schanzen und bei sehr weiten Sprüngen, ein Hüpfer auf der Piste verbraucht keinen Fokus. */
+  const grosserSprung = () => { const ab = f.s - f.tempo * f.luftZeit; return f.rest + f.luftZeit > 1 || G.SCHANZEN.some(S => ab > S.z - 12 && ab < S.z + 5); };
   function lauf(dt) {
     if (ZUSAMMEN.rennt && ZUSAMMEN.warten()) { rest = 0; f.pa.copy(f.p); return dt; }
-    const an = !ZUSAMMEN.rennt && (taste.f || maus.f) && f.luft && f.luftZeit > .05 && !f.sturz && kraft > 0;
-    if (an) { kraft = Math.max(0, kraft - dt / 4.5); if (!merk.kennt && (kenntT += dt) > .6) { merk.kennt = 1; merke(); } }
+    if (!f.luft || f.sturz) selbst = false; else if (HAND && !AUTO && !selbst && kraft >= .15 && f.luftZeit > .1 && f.luftZeit < .4 && f.rest > .35 && grosserSprung()) selbst = true;
+    const an = !ZUSAMMEN.rennt && (taste.f || maus.f || selbst) && f.luft && f.luftZeit > .05 && !f.sturz && kraft > 0;
+    if (an) { kraft = Math.max(0, kraft - dt / 4.5); if (!kraft) selbst = false; if (!merk.kennt && (kenntT += dt) > .6) { merk.kennt = 1; merke(); } }
     if (G.gebiet && !an && !f.sturz) kraft = Math.min(1, kraft + dt / 35);   // ohne Tore füllt sich der Fokus mit der Zeit
     zf = daempf(zf, an ? .3 : 1, an ? 11 : 7, dt); if (!an && zf > .995) zf = 1;
-    const ruf = !merk.kennt && !an && f.luft && !f.sturz && kraft > .15 && f.luftZeit > .12 && f.rest > .35 && !AUTO; if (ruf) hinweis(HAND ? '„Fokus“ halten: Zeitlupe' : 'Rechtsklick halten: Zeitlupe', 1.2);
-    if (HAND) $('knoepfe').children[2].classList.toggle('ruf', ruf);
+    const ruf = !HAND && !merk.kennt && !an && f.luft && !f.sturz && kraft > .15 && f.luftZeit > .12 && f.rest > .35 && !AUTO; if (ruf) hinweis('Rechtsklick halten: Zeitlupe', 1.2); else if (HAND && an && !merk.kennt) hinweis('Zeitlupe: Zeit für Salto oder 360', 1.6);
     const ds = dt * zf; rest += ds; while (rest >= SCHRITT) { rest -= SCHRITT; rechnen(SCHRITT); if (SKI.zustand !== 'fahrt') { rest = 0; break; } }
     return ds;
   }
@@ -4520,7 +4544,7 @@ window.SKI = SKI;
     if (diffT > 0) { diffT -= dt; if (diffT <= 0) $('aDiff').classList.remove('da'); }
     if (hinweisT > 0) { hinweisT -= dt; if (hinweisT <= 0) { $('hinweis').classList.remove('da'); $('aFokus').classList.remove('neu'); } }
     anzT += dt; if (anzT > .08 && SKI.zustand === 'fahrt') { anzT = 0;
-      $('aKraft').style.transform = `scaleX(${kraft})`; $('aBeine').classList.toggle('da', f.hocke > .5 && f.tempo > 5 && f.beine < .97 || f.muede); $('aBeine').classList.toggle('leer', f.muede || f.beine < .25); $('aBein').style.transform = `scaleX(${f.beine})`; $('aFokus').classList.toggle('an', zf < .9); if (HAND) $('knoepfe').children[2].textContent = f.luft && kraft > 0 ? 'Fokus' : 'Springen';
+      $('aKraft').style.transform = `scaleX(${kraft})`; $('aBeine').classList.toggle('da', f.hocke > .5 && f.tempo > 5 && f.beine < .97 || f.muede); $('aBeine').classList.toggle('leer', f.muede || f.beine < .25); $('aBein').style.transform = `scaleX(${f.beine})`; $('aFokus').classList.toggle('an', zf < .9);
       $('aTempo').textContent = zahl(tacho(f.tempo)); if (G.gebiet) { $('aZeit').textContent = GEBIET.wo(f); $('aZeit').nextElementSibling.textContent = ''; } else { $('aZeit').textContent = zeitText(zeit + TORE.strafe()); $('aZeit').nextElementSibling.textContent = 'Zeit'; } $('aHoehe').textContent = zahl(G.MEER + f.p.y); const g = Math.abs(G.profil(f.s - 3) - G.profil(f.s + 3)) / 6; $('aGef').textContent = zahl(g * 100); { const w = KANTEN.wert(f.s), k = $('aKante'); k.hidden = !w; k.parentNode.classList.toggle('mitkante', !!w); if (w) { k.firstChild.textContent = w; k.classList.toggle('rutscht', KANTEN.artAn(f.s) === 3 && f.rutsch > .22); } } $('aWeg').style.transform = `scaleY(${G.gebiet ? klemm(1 - f.p.y / G.profil(oben + G.START), 0, 1) : klemm((f.s - G.START) / (G.ZIEL - G.START), 0, 1)})`; }
   }
   void vor; void takt;
