@@ -4,7 +4,7 @@ window.STAND = {
  "studio/block.html": "7eb38060b2",
  "mondsprung.html": "f9ab3d583a",
  "querpass.html": "59a35807ff",
- "skifahrt.html": "ac978cd343",
+ "skifahrt.html": "fd42d2b5e5",
  "nachtschicht.html": "978985ebc8",
  "studio/wuerfel.html": "c2b54ccfaf",
  "studio/schach.html": "1db10233aa",
@@ -39,4 +39,4 @@ window.STAND = {
  "studio/grafikinnenhof.html": "d231325606",
  "studio/grafikfilm.html": "eb862a20e1"
 };
-window.BILDSTAND = {"formel":"f69138d0","block":"076b8fd3","mondsprung":"d72e41d2","querpass":"bc9489b7","skifahrt":"4fa4d04d","nachtschicht":"64f6dced","wuerfel":"0df533ff","schach":"01d345f4","go":"c861237b","viererlei":"624f3c0b","fremdwort":"71e79e33","g2048":"53f0d34a","nonogramm":"92eabfa0","tagesraetsel":"0fb3c85f","gang":"1f04ea44","escape":"2c30b083","parabel":"4db4d4ce","mond":"caf5583d","londonzug":"32a741aa","chester":"4972fc78","sorpekapelle":"c73a25d2","doetinchem":"37ac7975","nimes":"6ae67427","reichstag":"de942a34","montevideo":"d8cf2fc8","freiwurf":"27d5ee2d","festessen":"71112373","drehmaschine":"7adc52c3","rampe":"e42bf4c2","wurfmaschine":"991cffb8","galton":"72164a27","offroad":"86821318","berlin":"a133ee86","nrw":"3f17ecb1","sorpesee":"b3595943","schule":"3934ea25","grafikinnenhof":"f5898b68","grafikfilm":"40af8a37"};
+window.BILDSTAND = {"formel":"f69138d0","block":"076b8fd3","mondsprung":"d72e41d2","querpass":"bc9489b7","skifahrt":"13c4d2d5","nachtschicht":"64f6dced","wuerfel":"0df533ff","schach":"01d345f4","go":"c861237b","viererlei":"624f3c0b","fremdwort":"71e79e33","g2048":"53f0d34a","nonogramm":"92eabfa0","tagesraetsel":"0fb3c85f","gang":"1f04ea44","escape":"2c30b083","parabel":"4db4d4ce","mond":"caf5583d","londonzug":"32a741aa","chester":"4972fc78","sorpekapelle":"c73a25d2","doetinchem":"37ac7975","nimes":"6ae67427","reichstag":"de942a34","montevideo":"d8cf2fc8","freiwurf":"27d5ee2d","festessen":"71112373","drehmaschine":"7adc52c3","rampe":"e42bf4c2","wurfmaschine":"991cffb8","galton":"72164a27","offroad":"86821318","berlin":"a133ee86","nrw":"3f17ecb1","sorpesee":"b3595943","schule":"3934ea25","grafikinnenhof":"f5898b68","grafikfilm":"40af8a37"};
