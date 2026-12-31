@@ -12,6 +12,7 @@
 // Gruppe spielecke: Spiele ohne Matheaufgaben (Schach, Zauberwürfel, Go), Datei studio/<Kennung>.html, Spielstand sek1-<Kennung>. zeichen: Bild vor dem Namen in der Sprungleiste.
 // kann: Mathe-Themen für den Filter auf der Startseite: Kennung der Stufe (STUFE_ID im Schulgelände) → was genau man hier damit macht ('' = darum geht es im Spiel).
 //      Die Aufträge der Blockwelt kommen von selbst aus dem Schulgelände. Weitere Inhalte: inhalte.js.
+// bis: letzter Tag (JJJJ-MM-TT, Ortszeit), an dem die Kachel zu sehen ist. Danach gilt der Eintrag von selbst als versteckt, der Link geht weiter.
 // draussen: Reiseziele auf einer anderen Webseite, ohne Kachel in der Übersicht und ohne Datei hier. adresse wird genau so geöffnet, ohne Zusatz. test: ersetzt adresse, solange der Tab mit &betrieb=test begonnen hat.
 //      Zurück führt von dort spiel.html?s=schule#rueck=<id>.
 window.STUDIO = {
@@ -32,6 +33,7 @@ window.STUDIO = {
     { id: 'skifahrt', gruppe: 'sofort', name: 'Skifreizeit in Österreich', kopf: 'Skifahren', thema: 'Ausflug, Gefälle in Prozent', kann: { prozent: 'Gefälle der Piste in Prozent' }, satz: 'Drei Pisten, fünf Schanzen auf jeder und ein paar Leute im Weg. Die erste Fahrt ist frei, danach berechnest du das Gefälle und stellst deine Kanten ein.', datei: 'skifahrt.html', von: ['schule'], reise: { bild: '🚌', text: 'Mit dem Bus in die Alpen …' }, pause: { knopf: '#pauseknopf', weiter: '#weiter' }, tipp: 'Fang mit der blauen Piste an.', vorschau: true },
     { id: 'nachtschicht', gruppe: 'sofort', name: 'Nachtschicht', thema: 'Zu zweit: beschreiben, zuhören, Plan lesen', kann: { denken: '', lgs: 'Ventile: drei Größen gleichzeitig einstellen' }, satz: 'Für zwei. Einer steht mit der Taschenlampe in einer dunklen Halle, der andere hat den Plan. Und Herr Wischnewski kehrt.', datei: 'nachtschicht.html', pause: { knopf: '#bMenu', weiter: '[data-zu]', ausser: '#ov:not(.hide)' }, tipp: 'Der Plan öffnet sich per QR-Code auf dem Handy oder am zweiten Rechner.', vorschau: true },
 
+    { id: 'silvesterchaos', gruppe: 'spielecke', name: 'Silvesterchaos', thema: 'Feuerwerk in 3D, ganz ohne Aufgaben', satz: 'Ein verschneiter Dorfplatz, dein Spielgeld und sehr viele Lunten. Stapeln, verbinden, zünden, und das Klohäuschen hat keine Chance.', datei: 'silvesterchaos.html', tipp: 'Helle Blitze und laute Knalle, stell den Ton vorher leiser. Alles nur im Spiel: In echt nichts davon nachmachen.', vorschau: true, bis: '2027-01-03' },
     { id: 'wuerfel', gruppe: 'spielecke', name: 'Zauberwürfel', thema: 'Drehen, bis er wieder stimmt', kann: { denken: '' }, satz: 'Verdrehen kann ihn jeder. Hier kriegst du ihn wieder hin, am Bildschirm oder mit deinem eigenen Würfel per Foto.', datei: 'studio/wuerfel.html', tipp: 'Fang mit „Nur letzte Ecken drehen“ an. Fotos bleiben auf deinem Gerät.', vorschau: true },
     { id: 'schach', gruppe: 'spielecke', name: 'Schach', thema: 'Partie zu zweit, gegen den Computer oder ein schnelles Matt', kann: { denken: '' }, satz: 'Jeden Tag eine neue Stellung, für alle dieselbe. Dazu ganze Partien zu zweit oder gegen den Computer, auf Holz und in 3D.', datei: 'studio/schach.html', tipp: 'Geht zu zweit an einem Gerät. Regeln vergessen? Stehen unter „Lernen“.', vorschau: true },
     { id: 'go', gruppe: 'spielecke', name: 'Go', thema: 'Brettspiel für zwischendurch', kann: { denken: '' }, satz: 'In fünf Minuten gelernt. Verlieren geht noch schneller. Vier Gegner warten, vom Pausenbrot bis zur Klausurphase.', datei: 'studio/go.html', tipp: 'Geht auch zu zweit an einem Gerät.', vorschau: true },
@@ -73,3 +75,4 @@ window.STUDIO = {
     { id: 'betrieb', name: 'Hönne-Werk', thema: 'Betriebstag in Factory Sim', adresse: 'https://turingtumble.github.io/werkstatt-trainer/factory-sim/?von=schule', test: 'https://turingtumble.github.io/werkstatt-trainer/factory-sim-test/?von=schule', von: ['schule'] },
   ],
 };
+{ const t = new Date(), heute = [t.getFullYear(), t.getMonth() + 1, t.getDate()].map(z => String(z).padStart(2, '0')).join('-'); for (const s of window.STUDIO.spiele) if (s.bis && heute > s.bis) s.versteckt = true; }
