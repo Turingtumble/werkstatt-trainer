@@ -180,6 +180,57 @@ body.hudTief #hud{top:max(56px,calc(env(safe-area-inset-top) + 50px))}
 @media (orientation:landscape) and (min-width:1000px) and (min-height:600px){#vkPult{gap:20px}}
 /*SEILKAMERA-STIL-ENDE*/
 </style>
+<script>
+/* >>> LEHRERCODE 1.0 (31.12.2026): ein Code für alle Spiele. Öffnet Runden, die sonst Rechenaufgaben verlangen, zum Testen und Vorführen.
+   LEHRERCODE.an() fragt ab, LEHRERCODE.knopf(neu) liefert den Knopf dazu; neu() läuft nach dem Ein- und Ausschalten.
+   Es gilt der Testcode oder die Lehrkraft-PIN, beide stehen nur als Prüfsumme hier. Ohne Server ist das ein Riegel, kein Schutz.
+   Gemerkt wird auf diesem Gerät nur das Ablaufdatum, der Spielstand bleibt unberührt. */
+window.LEHRERCODE = window.LEHRERCODE || (() => {
+  'use strict';
+  const PLATZ = 'sek1-lehrercode', TAGE = 14, TEST = '416074e1204a50ebc03ea0b2c1c8e124bd064c890680c980dab626f88d178f9d', PIN = '2423e9732d1c7037bd0dd20dd1ce289ee19f14dea3425d8855bda25aeb19725e';
+  let bis = 0, gelesen = -1e9;
+  const lies = () => { let t = 0; try { t = +localStorage.getItem(PLATZ) || 0 } catch (e) { return bis } return t > Date.now() + (TAGE + 1) * 864e5 ? 0 : t };
+  const an = () => { const t = performance.now(); if (t - gelesen > 1000) { gelesen = t; bis = lies() } return bis > Date.now() };
+  const setze = t => { bis = t; gelesen = performance.now(); try { t ? localStorage.setItem(PLATZ, String(t)) : localStorage.removeItem(PLATZ) } catch (e) { } };
+  const sha = t => {
+    const b = new TextEncoder().encode(t), l = b.length * 8, K = [], H = [], m = [], w = [], rr = (x, n) => (x >>> n) | (x << (32 - n));
+    for (let p = 2; K.length < 64; p++) { let prim = true; for (let j = 2; j * j <= p; j++) if (p % j === 0) prim = false; if (!prim) continue; if (H.length < 8) H.push((Math.sqrt(p) * 4294967296) | 0); K.push((Math.pow(p, 1 / 3) * 4294967296) | 0) }
+    b.forEach((x, i) => { m[i >> 2] |= x << (24 - i % 4 * 8) }); m[l >> 5] |= 0x80 << (24 - l % 32); m[(((l + 64) >> 9) << 4) + 15] = l;
+    for (let i = 0; i < m.length; i += 16) {
+      let a = H.slice();
+      for (let j = 0; j < 64; j++) {
+        if (j < 16) w[j] = m[i + j] | 0; else { const x = w[j - 15], y = w[j - 2]; w[j] = (w[j - 16] + (rr(x, 7) ^ rr(x, 18) ^ (x >>> 3)) + w[j - 7] + (rr(y, 17) ^ rr(y, 19) ^ (y >>> 10))) | 0 }
+        const t1 = (a[7] + (rr(a[4], 6) ^ rr(a[4], 11) ^ rr(a[4], 25)) + ((a[4] & a[5]) ^ (~a[4] & a[6])) + K[j] + w[j]) | 0, t2 = ((rr(a[0], 2) ^ rr(a[0], 13) ^ rr(a[0], 22)) + ((a[0] & a[1]) ^ (a[0] & a[2]) ^ (a[1] & a[2]))) | 0;
+        a = [(t1 + t2) | 0, a[0], a[1], a[2], (a[3] + t1) | 0, a[4], a[5], a[6]];
+      }
+      for (let j = 0; j < 8; j++) H[j] = (H[j] + a[j]) | 0;
+    }
+    return H.map(x => (x >>> 0).toString(16).padStart(8, '0')).join('');
+  };
+  const pinSoll = () => { try { const s = JSON.parse(localStorage.getItem('sek1-stand')); if (s && s.pinHash) return s.pinHash } catch (e) { } return window.SEK1_PIN_HASH || PIN };
+  const passt = c => { c = String(c || '').trim().toUpperCase(); return !!c && (sha('sek1-testcode/' + c.replace(/[^A-Z0-9]/g, '')) === TEST || sha('sek1-lehrkraft/' + c) === pinSoll()) };
+  const tag = () => new Date(bis).toLocaleDateString('de-DE', { day: 'numeric', month: 'long' });
+  function fenster(neu) {
+    if (document.getElementById('lcode')) return;
+    const d = document.createElement('dialog'), aktiv = an(); d.id = 'lcode'; d.setAttribute('aria-labelledby', 'lcT');
+    d.innerHTML = `<style>#lcode{box-sizing:border-box;width:min(400px,calc(100vw - 24px));max-height:calc(100vh - 16px);overflow:auto;padding:18px 20px;border:1px solid #35495a;border-radius:14px;background:#12202b;color:#eef3f6;font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:left}#lcode::backdrop{background:#0b141bcc}#lcode h2{margin:0 0 6px;font:700 20px/1.2 inherit;font-size:20px;color:inherit}#lcode p{margin:0 0 12px;color:#c3d0da;font-size:15px}#lcode input{box-sizing:border-box;width:100%;min-height:44px;padding:0 12px;border:1px solid #6d8597;border-radius:10px;background:#fff;color:#12202b;font:600 18px system-ui,sans-serif;text-transform:uppercase}#lcode #lcF{min-height:22px;margin:6px 0 8px;color:#ffb84d}#lcode div{display:flex;flex-wrap:wrap;gap:10px}#lcode button{min-height:44px;margin:0;padding:0 16px;border:1px solid #35495a;border-radius:10px;background:#1b2e3c;color:#eef3f6;font:650 16px system-ui,sans-serif;cursor:pointer}#lcode button.lcH{background:#ffb84d;border-color:#ffb84d;color:#1d1503}#lcode :focus-visible{outline:2px solid #ffb84d;outline-offset:2px}</style><h2 id="lcT">Lehrercode</h2>` + (aktiv
+      ? `<p>Aktiv auf diesem Gerät bis ${tag()}, in allen Spielen, die den Code kennen. Danach gelten wieder die normalen Regeln.</p><div><button type="button" class="lcH" data-a="zu">Aktiv lassen</button><button type="button" data-a="aus">Ausschalten</button></div>`
+      : `<p>Öffnet die Runden ohne Rechenaufgaben, zum Testen und Vorführen. Gilt ${TAGE} Tage auf diesem Gerät.</p><form><input id="lcE" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" aria-label="Lehrercode" aria-describedby="lcF"><p id="lcF" role="alert"></p><div><button class="lcH">Freischalten</button><button type="button" data-a="zu">Abbrechen</button></div></form>`);
+    // Das Spiel darunter darf die Tasten nicht mitlesen
+    for (const n of ['keydown', 'keyup', 'keypress', 'pointerdown', 'mousedown', 'touchstart', 'click']) d.addEventListener(n, e => e.stopPropagation());
+    const zu = geaendert => { d.close(); d.remove(); if (geaendert && neu) neu() };
+    d.addEventListener('cancel', e => { e.preventDefault(); zu() });
+    d.querySelectorAll('[data-a]').forEach(b => { b.onclick = () => { if (b.dataset.a === 'aus') setze(0); zu(b.dataset.a === 'aus') } });
+    const f = d.querySelector('form');
+    if (f) f.onsubmit = e => { e.preventDefault(); const i = d.querySelector('#lcE'); if (passt(i.value)) { setze(Date.now() + TAGE * 864e5); zu(true) } else { d.querySelector('#lcF').textContent = 'Der Code passt nicht.'; i.select() } };
+    document.body.appendChild(d); d.showModal(); const i = d.querySelector('#lcE'); if (i) i.focus();
+  }
+  const text = () => (an() ? '✓ ' : '') + 'Lehrercode';
+  const knopf = (neu, klasse) => { const b = document.createElement('button'); b.type = 'button'; b.className = klasse || ''; b.textContent = text(); b.onclick = () => fenster(neu); return b };
+  return { an, fenster, knopf, text, passt };
+})();
+/* <<< LEHRERCODE */
+</script>
 </head>
 <body>
 <canvas id="c"></canvas>
@@ -499,7 +550,8 @@ const ST = (() => { let roh = null; try { roh = localStorage.getItem(SPEICHER); 
 })();
 const sichern = () => { try { localStorage.setItem(SPEICHER, JSON.stringify(ST)) } catch (e) { } };
 const melden = d => { try { if (window.parent !== window) window.parent.postMessage(Object.assign({ querpass: 1 }, d), '*') } catch (e) { } };
-const modulZahl = () => ['visier', 'getriebe', 'akku', 'kicker'].filter(m => ST.module[m]).length;
+const hatModul = m => ST.module[m] || LEHRERCODE.an(); // Mit dem Lehrercode sind alle Module eingebaut, der Spielstand merkt es sich nicht
+const modulZahl = () => ['visier', 'getriebe', 'akku', 'kicker'].filter(hatModul).length;
 
 // ---------------- Feld ----------------
 // Maßstab: Die OmniCarts sind handgroß. 1 Feldeinheit (ein Kästchen auf dem Boden) = 20 cm in echt; gerechnet wird in Feldeinheiten.
@@ -1369,7 +1421,7 @@ const BEFEHL = { vor: { t: 'Vor', e: 'm' }, zurueck: { t: 'Zurück', e: 'm' }, l
 // ---------------- Start eines Spiels ----------------
 function spielerRoboter(i, team) {
   const g = ST.garage, f = i === 0 ? FARBEN[g.farbe] : FARBEN[(g.farbe + 3) % FARBEN.length];
-  return neuerRoboter({ team, spieler: i, farbe: f, nummer: i === 0 ? g.nummer : (g.nummer % 99) + 1, getriebe: ST.module.getriebe ? g.getriebe : 'normal', kicker: ST.module.kicker, akkuModul: ST.module.akku });
+  return neuerRoboter({ team, spieler: i, farbe: f, nummer: i === 0 ? g.nummer : (g.nummer % 99) + 1, getriebe: hatModul('getriebe') ? g.getriebe : 'normal', kicker: hatModul('kicker'), akkuModul: hatModul('akku') });
 }
 function botRoboter(team, rolle, skill, nr, o) {
   return neuerRoboter(Object.assign({ team, rolle, skill, farbe: team === 0 ? FARBEN[ST.garage.farbe] : { hex: 0x4a90d9, css: '#4a90d9' }, nummer: nr }, o));
@@ -2062,7 +2114,7 @@ function zeichnen(dt) {
     ballMesh.position.copy(W3(b.p[0], b.p[1], BALL_R + (b.h || 0)));
     const sp = Math.hypot(b.v[0], b.v[1]);
     if (sp > 0.01) { const ax = new THREE.Vector3(-b.v[1], 0, -b.v[0]).normalize(); ballMesh.rotateOnWorldAxis(ax, sp * dt / BALL_R) }
-    visierAktualisieren(SP.du, b, ST.module.visier && ST.an.visier && !SP.ohneBall && ['spiel', 'planen'].includes(SP.phase));
+    visierAktualisieren(SP.du, b, hatModul('visier') && ST.an.visier && !SP.ohneBall && ['spiel', 'planen'].includes(SP.phase));
   } else { ballMesh.visible = true; ballMesh.position.set(0, BALL_R, 0); visierLinie.visible = false }
   jubelSchritt(dt);
   kameraSetzen(dt, false, SP && SP.phase !== 'ende' ? (SP.prog && innerWidth > 700 ? 'prog' : kamModus()) : 'menu', SP && SP.du, SP && SP.ball);
@@ -2143,14 +2195,14 @@ function ligaMenue() {
     if (gesperrt) info += `<div class="sanne"><b>Sanne:</b> ${esc(G.name)} spielt mit Kicker. Ohne mindestens ein Modul aus der Werkstatt lasse ich euch da nicht ran. Such dir eins aus, alle vier helfen.</div>`;
     const erst = L.saison === 1 && ((!ST.aufgewaermt && L.tag === 0) || ST.serie >= 1);
     if (erst) info += `<div class="sanne"><b>Sanne:</b> ${L.tag === 0 && !ST.aufgewaermt ? 'Erstes Spiel? Dann wärm dich vorher eine Minute auf' : 'Letztes Spiel verloren? Eine Minute Aufwärmen hilft'}: drei Schüsse aufs leere Tor, ohne Gegner und ohne Uhr.</div>`;
-    fuss = (gesperrt ? knopf('lWerk', '🔧 Zur Werkstatt') : erst ? knopf('lAuf', 'Aufwärmen (1 Min.)') + knopf('lStart', 'Direkt anpfeifen', 'grau') : knopf('lStart', 'Anpfiff')) + knopf('lZu', 'Zurück', 'grau');
+    fuss = (gesperrt ? knopf('lWerk', '🔧 Zur Werkstatt') + knopf('lCode', 'Lehrercode', 'grau') : erst ? knopf('lAuf', 'Aufwärmen (1 Min.)') + knopf('lStart', 'Direkt anpfeifen', 'grau') : knopf('lStart', 'Anpfiff')) + knopf('lZu', 'Zurück', 'grau');
   }
   const niv = `<div class="reihe"><span>Gegner</span><div class="seg">${Object.keys(NIVEAU).map(k => `<button data-niv="${k}" class="${niveauVon() === NIVEAU[k] ? 'an' : ''}">${NIVEAU[k].name}</button>`).join('')}</div></div>`;
   const skr = `<div class="reihe"><span>Skills</span><div class="seg"><button id="lSkills">${skillsVon().map(k => SKILLS[k].name).join(' + ')} ändern</button></div></div>`;
   karte(`<h2>🏆 AG-Liga · Saison ${L.saison}${ST.titel ? ` · ${ST.titel}× Pokal` : ''}</h2>${info}${niv}${skr}<p class="hinweis">Leicht: Gegner 25 % langsamer. Schwer: Gegner schneller und klüger. Jederzeit änderbar.</p>${tabelleHTML()}
     <p class="hinweis">3 Punkte für einen Sieg, 1 für ein Unentschieden. Bei Punktgleichheit zählt die Tordifferenz: geschossene minus kassierte Tore. Die zwei Besten spielen das Pokalfinale. Ein Spiel, das du abbrichst, zählt nicht.</p>`, fuss, true);
   $('karteInhalt').querySelectorAll('[data-niv]').forEach(b => b.onclick = () => { ST.niveau = b.dataset.niv; sichern(); ligaMenue() });
-  auf('lSkills', () => skillsKarte(ligaMenue)); auf('lZu', menue); auf('lWerk', () => werkstatt()); auf('lAuf', () => spielStart({ modus: 'training', id: 'aufwaermen' }));
+  auf('lSkills', () => skillsKarte(ligaMenue)); auf('lZu', menue); auf('lWerk', () => werkstatt()); auf('lCode', () => LEHRERCODE.fenster(ligaMenue)); auf('lAuf', () => spielStart({ modus: 'training', id: 'aufwaermen' }));
   auf('lNeu', () => { ligaNeu(L.saison + 1); ligaMenue() });
   auf('lStart', () => { const G = LIGA[L.tag]; spielStart({ modus: 'liga', tag: L.tag, gegner: G.id, bots: G.staerke.map(s => niveauVon().f(Math.min(0.95, s + saisonPlus()))), botKicker: !!G.kicker, zeit: 150, golden: false, ball: G.ball, pads: L.tag >= 1, lane: L.tag >= 2 ? 'bogen' : null }) });
   auf('lPokal', () => { const s = staerke(L.pokal.gegner) + 0.02; spielStart({ modus: 'liga', pokal: true, tag: 5, gegner: L.pokal.gegner, bots: [s, s - 0.08].map(v => niveauVon().f(clamp(v, 0.4, 0.95))), lane: 'bogen', botKicker: true, zeit: 150, golden: true, ball: 'fuss', pads: true }) });
@@ -2271,8 +2323,8 @@ function garage() {
     <div class="reihe"><span>Farbe</span><div class="farben">${FARBEN.map((f, i) => `<button data-c="${i}" class="farbe ${G.farbe === i ? 'an' : ''}" style="background:${f.css}" aria-label="${f.name}"></button>`).join('')}</div></div>
     <div class="reihe"><span>Nummer</span><input id="gNr" class="zahl" type="number" min="1" max="99" value="${G.nummer}"></div>
     <div class="reihe"><span>Teamname</span><input id="gName" class="text" maxlength="16" value="${esc(G.name)}"></div>
-    <div class="reihe"><span>Getriebe</span><div class="seg">${Object.entries(GETRIEBE).map(([k, g]) => `<button data-g="${k}" class="${(ST.module.getriebe ? G.getriebe : 'normal') === k ? 'an' : ''}" ${!ST.module.getriebe && k !== 'normal' ? 'disabled' : ''}>${g.name}</button>`).join('')}</div></div>
-    <p class="hinweis">${ST.module.getriebe ? 'Tempo: schneller, aber träger beim Anfahren. Kraft: langsamer, schiebt andere Roboter weg und schießt härter mit der Front.' : 'Tempo- und Kraftgetriebe gibt es in der Werkstatt (Modul Getriebe).'}</p>
+    <div class="reihe"><span>Getriebe</span><div class="seg">${Object.entries(GETRIEBE).map(([k, g]) => `<button data-g="${k}" class="${(hatModul('getriebe') ? G.getriebe : 'normal') === k ? 'an' : ''}" ${!hatModul('getriebe') && k !== 'normal' ? 'disabled' : ''}>${g.name}</button>`).join('')}</div></div>
+    <p class="hinweis">${hatModul('getriebe') ? 'Tempo: schneller, aber träger beim Anfahren. Kraft: langsamer, schiebt andere Roboter weg und schießt härter mit der Front.' : 'Tempo- und Kraftgetriebe gibt es in der Werkstatt (Modul Getriebe).'}</p>
     <table class="tab"><tr><td>Höchstgeschwindigkeit (gemessen)</td><td>${ST.werte.topSpeed ? zahl(ST.werte.topSpeed * EINHEIT_M, 2) + ' m/s' : '–'}</td></tr><tr><td>Härtester Schuss (gemessen)</td><td>${ST.werte.schussMax ? zahl(ST.werte.schussMax * EINHEIT_M, 2) + ' m/s' : '–'}</td></tr></table>`,
     knopf('gOk', 'Fertig'));
   $('karteInhalt').querySelectorAll('[data-c]').forEach(b => b.onclick = () => { $('gNr').onchange(); $('gName').onchange(); G.farbe = +b.dataset.c; sichern(); garage() });
@@ -2447,9 +2499,10 @@ let AUF = null;
 function werkstatt(modul) {
   if (SP) menue();
   if (!modul) {
-    karte(`<h2>🔧 Werkstatt der AG</h2><div class="sanne"><b>Sanne:</b> Jedes Modul baut nur ein, wer erklären kann, warum es funktioniert. Drei Aufgaben auf Anhieb richtig, mit Begründung, dann ist es drin. Fang mit dem an, was dir im Spiel am meisten fehlt.</div>
+    karte(`<h2>🔧 Werkstatt der AG</h2><div class="sanne"><b>Sanne:</b> Jedes Modul baut nur ein, wer erklären kann, warum es funktioniert. Drei Aufgaben auf Anhieb richtig, mit Begründung, dann ist es drin. Fang mit dem an, was dir im Spiel am meisten fehlt.</div>${LEHRERCODE.an() ? '<p class="hinweis">Lehrercode aktiv: Im Spiel sind alle vier Module eingebaut, auch ohne Aufgaben.</p>' : ''}
       <div class="liste">${MODUL_REIHE.map(k => { const M = MODULE[k], drin = ST.module[k], n = ST.werk[k].richtig; return `<div class="zeile2"><div><b>${M.ic} ${M.name}</b> <span class="fach">${M.fach}</span><br><span>${M.nutzen}</span>${drin ? '' : `<br><span class="punkte">${'●'.repeat(Math.min(n, BRAUCHT))}${'○'.repeat(Math.max(0, BRAUCHT - n))}</span>`}</div><button data-m="${k}" class="${drin ? 'grau' : ''}">${drin ? '✓ Eingebaut' : n ? 'Weiter' : 'Bauen'}</button></div>` }).join('')}</div>`,
-      knopf('wZu', 'Zurück', 'grau'), true);
+      knopf('wZu', 'Zurück', 'grau') + knopf('wCode', LEHRERCODE.text(), 'grau'), true);
+    auf('wCode', () => LEHRERCODE.fenster(() => werkstatt()));
     $('karteInhalt').querySelectorAll('[data-m]').forEach(b => b.onclick = () => werkstatt(b.dataset.m));
     return auf('wZu', menue);
   }
@@ -2538,7 +2591,7 @@ function zeigeSpiel(an) {
   const touch = an && istTouch && !(SP && (SP.prog || SP.modus === 'duo'));
   ['joyL', 'joyR', 'tTurbo', 'tSkill2'].forEach(i => $(i).classList.toggle('hide', !touch)); if (!touch) $('tBoost').classList.add('hide');
   const sk = skillsVon(); $('tTurbo').textContent = SKILLS[sk[0]].name; $('tSkill2').textContent = sk[1] ? SKILLS[sk[1]].name : ''; if (!sk[1]) $('tSkill2').classList.add('hide');
-  $('tKick').classList.toggle('hide', !(touch && ST.module.kicker));
+  $('tKick').classList.toggle('hide', !(touch && hatModul('kicker')));
   $('rad2').classList.toggle('hide', !(an && SP && SP.modus === 'duo'));
   $('score').classList.toggle('hide', !!(SP && SP.modus === 'training'));
   $('bKam').classList.toggle('hide', !(an && SP && SP.modus !== 'duo' && !SP.prog));
@@ -2583,7 +2636,7 @@ function pausieren(an, still) {
   pausiert = an; abbruchFrage = null; $('bNeu').textContent = 'Neu anfangen'; $('bMenu').textContent = 'Zum Menü';
   if (!still) $('ovPause').classList.toggle('hide', !an);
   if (an && !still) {
-    $('pauseExtra').innerHTML = (ST.module.visier ? `<button class="grau klein" id="bPV">Visier: ${ST.an.visier ? 'an' : 'aus'}</button>` : '') + (SP && SP.modus !== 'duo' && !SP.prog ? `<button class="grau klein" id="bPK">Kamera: ${ST.kamera === 'halle' ? 'Halle' : 'Roboter'}</button>` : '') + `<button class="grau klein" id="bPS">Steuerung</button>`;
+    $('pauseExtra').innerHTML = (hatModul('visier') ? `<button class="grau klein" id="bPV">Visier: ${ST.an.visier ? 'an' : 'aus'}</button>` : '') + (SP && SP.modus !== 'duo' && !SP.prog ? `<button class="grau klein" id="bPK">Kamera: ${ST.kamera === 'halle' ? 'Halle' : 'Roboter'}</button>` : '') + `<button class="grau klein" id="bPS">Steuerung</button>`;
     $('pauseHinweis').textContent = SP && SP.modus === 'liga' ? 'Zum Menü: Das Ligaspiel zählt dann nicht, du spielst den Spieltag später neu.' : '';
     if (SP && SP.modus !== 'duo' && SP.robots.some(r => r.team === 0 && r.spieler == null)) { $('pauseExtra').insertAdjacentHTML('beforeend', `<button class="grau klein" id="bPT">Teambot: ${ST.taktik === 'angriff' ? 'Angriff' : 'Abwehr'}</button>`); auf('bPT', () => { taktikWechsel(); pausieren(true) }) }
     if (SP && SP.training && SP.training.id === 'skills') { $('pauseExtra').insertAdjacentHTML('afterbegin', `<button class="klein" id="bPSk">Skills wählen</button>`); auf('bPSk', () => { $('ovPause').classList.add('hide'); skillsKarte(() => { karteZu(); pausieren(false); spielStart({ modus: 'training', id: 'skills' }) }) }) }
