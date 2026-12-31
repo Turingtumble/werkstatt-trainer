@@ -194,3 +194,14 @@ INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
 DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
+
+
+========================================================================
+Radstation in der Fahrt zum Wildpark (index.html, Baustein GALTONRAD)
+========================================================================
+Modell aus Factory Sim, eigener Code des Projekts: AGPL-3.0-or-later,
+(c) 2026 H. Schobert, Hönne-Berufskolleg Menden. Lizenztext:
+https://www.gnu.org/licenses/agpl-3.0.html
+Für dieses Spiel vereinfacht (Koordinaten gerundet, ohne Fahrrad).
+Schild der Radstation: CC BY-NC-SA 4.0, (c) 2026 H. Schobert.
+https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de
