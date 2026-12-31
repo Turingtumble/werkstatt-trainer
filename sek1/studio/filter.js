@@ -16,7 +16,7 @@
     if (s.versteckt && !alle) continue;
     const kann = { ...s.kann };
     if (s.id === 'block') for (const x of STUFEN.stufen) if (x.block) kann[x.id] = (x.block.length > 1 ? 'Aufträge ' : 'Auftrag ') + x.block.map(a => a.replace(/ und /, ', ').split(':')[0]).join(', ');
-    if (Object.keys(kann).length) dazu({ art: 'spiel', name: s.name, satz: s.satz, kurz: (/^.*?[.!?](?= |$)/.exec(s.satz) || [s.satz])[0], thema: s.thema, bild: s.id, link: 'spiel.html?s=' + s.id, kann, marke: s.tasten ? s.geraet || 'nur mit Tastatur' : '' });
+    if (Object.keys(kann).length) dazu({ art: 'spiel', name: s.name, satz: s.satz, kurz: (/^.*?[.!?](?= |$)/.exec(s.satz) || [s.satz])[0], thema: s.thema, suchworte: s.mit ? 'koop mehrspieler zusammen zweit gemeinsam' : '', bild: s.id, link: 'spiel.html?s=' + s.id, kann, marke: s.tasten ? s.geraet || 'nur mit Tastatur' : '' });
   }
   for (const e of INHALTE.liste) if (STUFEN.live.includes(e.id)) dazu({ ...e, art: e.art === 'mission' ? 'spiel' : e.art, suchworte: e.worte });
   if (STUFEN.direkt) for (const s of STUFEN.stufen) if (s.raum) dazu({ art: 'raum', name: s.name, satz: (s.raum[1] === s.name ? '' : s.raum[1] + '. ') + 'Schritt für Schritt erklärt, etwa 10 bis 15 Minuten.', link: 'spiel.html?s=schule&raum=' + s.id, kann: { [s.id]: '' }, wo: s.wo, stufe: s });
