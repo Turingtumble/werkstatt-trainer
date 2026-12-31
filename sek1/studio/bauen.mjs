@@ -2,7 +2,7 @@
 // Aufruf nach jeder neuen Version des Hauptspiels:  node sek1/studio/bauen.mjs
 // Auch nach dem Austausch einer einzelnen Spieldatei (mondsprung.html, london-zug.html …) aufrufen, damit stand.js stimmt.
 // Geändert werden nur technische Stellen (siehe unten), nie Inhalte, Kennungen oder Spielstand-Schlüssel.
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -116,6 +116,18 @@ for (const id of ['mondsprung', 'querpass']) {
   }
 }
 
+// Alle übrigen Kacheln: Wer die Spieldatei selbst öffnet, hatte weder Rückweg noch Vollbild-Knopf. Nur die nackte Adresse im Netz wechselt, örtliche Prüfungen und Adressen mit # oder ? bleiben.
+// Seiten mit eigenem Vollbild-Knopf (vbKnopf) brauchen es nicht.
+const LISTE = {}; new Function('window', readFileSync(join(HIER, 'liste.js'), 'utf8'))(LISTE);
+for (const { id, datei, versteckt } of LISTE.STUDIO.spiele) {
+  if (!datei || versteckt || ['mondsprung', 'querpass', 'schule'].includes(id)) continue;
+  const pfad = join(HIER, '..', datei), html = readFileSync(pfad, 'utf8'), marke = '/* Leiste */';
+  if (html.includes(marke) || html.includes('vbKnopf')) continue;
+  const kopf = /^\s*<!DOCTYPE html>\s*<html[^>]*>\s*<head>/i.exec(html); if (!kopf) throw new Error(id + ': <head> nicht gefunden');
+  const zeile = `<script>${marke}if (top === self && !location.hash && !location.search && /^https/.test(location.protocol)) location.replace('${datei.includes('/') ? '../' : ''}spiel.html?s=${id}')</script>`;
+  writeFileSync(pfad, kopf[0] + '\n' + zeile + html.slice(kopf[0].length));
+}
+
 // Für den Filter auf der Startseite (filter.js): Stufen, Fachräume und Blockwelt-Aufträge, so wie sie im Hauptspiel stehen, dazu, welche Einträge aus inhalte.js schon online sind.
 new Function('window', readFileSync(join(HIER, 'inhalte.js'), 'utf8'))(fenster);
 writeFileSync(join(HIER, 'stufen.js'), '// Erzeugt von bauen.mjs, nicht von Hand ändern\nwindow.STUFEN = ' + JSON.stringify(stufenAus(haupt), null, 1) + ';\n');
@@ -159,4 +171,7 @@ function stufenAus(html) {
 new Function('window', readFileSync(join(HIER, 'liste.js'), 'utf8'))(fenster);
 const stand = {};
 for (const { datei } of fenster.STUDIO.spiele) stand[datei] = createHash('sha256').update(readFileSync(join(HIER, '..', datei))).digest('hex').slice(0, 10);
-writeFileSync(join(HIER, 'stand.js'), '// Erzeugt von bauen.mjs, nicht von Hand ändern\nwindow.STAND = ' + JSON.stringify(stand, null, 1) + ';\n');
+// Ebenso für die Vorschaubilder der Kacheln: Ein neues Bild bekommt eine neue Adresse und erscheint sofort.
+const bilder = {};
+for (const { id } of fenster.STUDIO.spiele) { const b = join(HIER, 'bild', id + '.jpg'); if (existsSync(b)) bilder[id] = createHash('sha256').update(readFileSync(b)).digest('hex').slice(0, 8); }
+writeFileSync(join(HIER, 'stand.js'), '// Erzeugt von bauen.mjs, nicht von Hand ändern\nwindow.STAND = ' + JSON.stringify(stand, null, 1) + ';\nwindow.BILDSTAND = ' + JSON.stringify(bilder) + ';\n');
