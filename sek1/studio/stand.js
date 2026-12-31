@@ -6,7 +6,7 @@ window.STAND = {
  "querpass.html": "4113ac4639",
  "skifahrt.html": "dbcd1bad29",
  "nachtschicht.html": "978985ebc8",
- "silvesterchaos.html": "e52f7043b4",
+ "silvesterchaos.html": "a1dfc8411a",
  "studio/wuerfel.html": "c2b54ccfaf",
  "studio/schach.html": "1db10233aa",
  "studio/go.html": "9523360c6e",
