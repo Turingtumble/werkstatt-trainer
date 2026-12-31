@@ -98,7 +98,35 @@ kbd{display:inline-block;font:inherit;font-size:.86rem;min-width:1.8rem;text-ali
 .erg div{display:flex;justify-content:space-between;padding:.4rem 0;border-top:1px solid rgba(16,32,47,.16)}
 .erg dd{font-variant-numeric:tabular-nums}
 
-.links .hilfe{align-self:flex-start;background:rgba(255,255,255,.75)}
+.neben{display:flex;flex-wrap:wrap;gap:.5rem}
+.links .hilfe,.links .kanten{background:rgba(255,255,255,.75)}
+#kanten{width:min(54rem,94vw);overflow:hidden;gap:.7rem}
+#pFeld{flex:0 1 17rem;min-height:4.4rem;height:17rem;position:relative}
+#pBild{width:100%;height:100%;display:block;background:linear-gradient(#cfdff0,#eef4fa);border-radius:4px}
+.mass{font-size:12px;fill:#10202f}
+.berg{fill:#f7fafd;stroke:#14324f;stroke-width:2}
+.kathete{fill:none;stroke:#3d5164;stroke-width:1.5;stroke-dasharray:5 4}
+.hang{fill:none;stroke:#d8622b;stroke-width:2}
+.dreieck circle{fill:#d8622b}
+.dreieck .nr{fill:#14324f}
+.nrt{fill:#fff;font-size:13px;font-weight:600}
+#pZeilen{display:grid;grid-template-columns:repeat(3,1fr);gap:.4rem 1.6rem;align-items:start}
+.zeile{display:grid;grid-template-columns:auto 1fr;gap:.4rem .6rem;align-items:start;line-height:1.35}
+.zeile .nr{width:1.6rem;height:1.6rem;border-radius:50%;background:#14324f;color:#fff;text-align:center;line-height:1.6rem;font-weight:600}
+.stell{grid-column:1/-1;display:grid;grid-template-columns:3rem 1fr 3rem;align-items:center;gap:.2rem .5rem}
+.stell button{padding:0;font-size:1.3rem;touch-action:manipulation}
+.stell output{grid-column:2;grid-row:1;text-align:center;font-size:1.5rem;font-weight:600;font-variant-numeric:tabular-nums}
+.stell button:last-of-type{grid-column:3;grid-row:1}
+.stell input{grid-column:1/-1;width:100%;height:28px;accent-color:#14324f;margin:0;touch-action:pan-y}
+.rat{grid-column:1/-1;font-size:.92rem;border-left:4px solid #d8622b;padding-left:.6rem}
+#pTipp{height:100%;overflow:auto;display:flex;flex-direction:column;gap:.5rem;justify-content:center;border-left:4px solid #d8622b;padding-left:1rem}
+#pRechner{height:100%;max-width:24rem;display:flex;flex-direction:column;gap:.4rem}
+#pEin{display:block;background:#fff;border:1px solid rgba(16,32,47,.28);border-radius:4px;padding:.3rem .7rem;text-align:right;font-size:1.3rem;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden}
+#pTasten{flex:1;min-height:0;display:grid;grid-template-columns:repeat(6,1fr);gap:.3rem}
+#pTasten button{min-height:0;padding:0;font-size:1.15rem}
+#kanten button[aria-pressed=true]{background:#fff;border-color:#14324f;box-shadow:inset 0 0 0 2px #14324f}
+#zKante{color:#3d5164}
+#aKante.rutscht{color:#ffb27d}
 #hilfe{width:min(54rem,94vw)}
 h3{font-size:1.05rem;font-weight:600;margin-bottom:.25rem}
 .blatt{display:grid;grid-template-columns:1fr 1fr;gap:1rem 2rem;font-size:.95rem}
@@ -173,6 +201,8 @@ body:not(.faehrt) #flaeche,body:not(.faehrt) #knoepfe{display:none!important}
 .hand #oben button{padding:.5rem 1.1rem}
 .hand .werte{left:max(1rem,env(safe-area-inset-left));top:max(.8rem,env(safe-area-inset-top));gap:1.1rem}
 .hand .werte b{font-size:1.25rem}
+.hand .werte.mitkante span:nth-child(2){display:none}
+.zeile p{overflow-wrap:break-word}
 .hand #anzeige small{font-size:.75rem}
 .hand .weg{left:max(1rem,env(safe-area-inset-left));top:24%;height:30%}
 .hand .fokus{left:max(1rem,env(safe-area-inset-left));top:calc(max(.8rem,env(safe-area-inset-top)) + 3.1rem);bottom:auto;transform:none;gap:.5rem}
@@ -191,11 +221,30 @@ body:not(.faehrt) #flaeche,body:not(.faehrt) #knoepfe{display:none!important}
   .unter{max-width:none}
   #sText{max-width:none}
   .blatt{grid-template-columns:1fr}
-  .hand #ziel{padding:1.1rem 1.3rem;gap:.55rem}
+  .hand #ziel{padding:1rem 1.2rem;gap:.45rem .6rem;display:grid;grid-template-columns:1fr 1fr;align-items:center}
+  .hand #ziel :is(#zBest,#zListe,.erg,#zKante,#nochmal){grid-column:1/-1}
+  .hand #ziel .gross{text-align:right}
+  .hand #ziel button:not(#nochmal){padding:.4rem .5rem;font-size:.95rem}
+  .hand #ziel .heim{grid-column:1/-1}
+  .hand #ziel :is(#zBest,#zKante){font-size:.92rem;line-height:1.3}
   .hand #ziel .gross{font-size:2.8rem}
   .hand .erg div{padding:.28rem 0}
   #hilfe{padding:1.2rem;top:4.4rem;transform:translateX(-50%);max-height:calc(100% - 5rem)}
   #hZu{align-self:stretch}
+  #kanten{padding:.8rem 1rem 1rem;gap:.45rem;top:4.4rem;transform:translateX(-50%);max-height:calc(100% - 5rem);overflow:auto}
+  #pFeld{flex:none;height:6.4rem}
+  #pUnter{font-size:.9rem;line-height:1.3}
+  #kanten[data-a=rechner] #pFeld{height:9.4rem}
+  #kanten[data-a=tipp] #pFeld{height:auto}
+  #pTipp{height:auto}
+  #kanten .neben{position:sticky;bottom:-1rem;margin:0 -1rem -1rem;padding:.6rem 1rem 1rem;background:#eef4fa;z-index:1}
+  #pZeilen{grid-template-columns:1fr;gap:.4rem}
+  .zeile{line-height:1.25;font-size:.95rem}
+  #kanten h2{font-size:1.35rem}
+  .stell{grid-template-columns:3rem 1fr 4.4rem 3rem}
+  .stell input{grid-column:2;grid-row:1}
+  .stell output{grid-column:3;font-size:1.25rem}
+  .stell button:last-of-type{grid-column:4}
   .hand #oben{z-index:6}
   .hand.faehrt #oben{flex-direction:column-reverse;align-items:flex-end}
 }
@@ -223,12 +272,30 @@ body:not(.faehrt) #flaeche,body:not(.faehrt) #knoepfe{display:none!important}
   .hand .blatt ol{gap:.25rem}
   .hand #hZu{padding:.4rem 1.2rem;font-size:1rem}
   .hand #pause h2,.hand #zBest,.hand .erg{grid-column:1/-1}
-  .hand #ziel{grid-template-columns:repeat(6,minmax(0,1fr));gap:.4rem .6rem}
+  .hand #ziel{width:min(38rem,94vw);grid-template-columns:repeat(12,minmax(0,1fr));gap:.4rem .6rem}
   .hand #zListe{grid-column:1/-1}
   .hand #best.voll~.tasten{display:none}
-  .hand .links .hilfe{min-height:36px;padding:.3rem .9rem}
-  .hand #ziel h2,.hand #ziel .gross{grid-column:span 3}
-  .hand #ziel button{grid-column:span 2;padding:.4rem .5rem;font-size:.95rem}
+  .hand .links .hilfe,.hand .links .kanten{min-height:36px;padding:.3rem .9rem}
+  .hand #kanten{width:96vw;max-height:97vh;padding:.6rem .9rem;display:flex;align-items:stretch;gap:.35rem;font-size:.84rem}
+  .hand #kanten h2,.hand #pUnter{display:none}
+  .hand #pTasten{grid-template-columns:repeat(9,1fr);gap:.2rem}
+  .hand #pRechner{max-width:none;gap:.2rem}
+  .hand #pEin{font-size:1rem;padding:.05rem .6rem}
+  .hand #pTipp{justify-content:flex-start;gap:.15rem}
+  .hand .stell button{min-height:36px}
+  .hand .stell output{font-size:1.2rem}
+  .hand #pZeilen{gap:.3rem 1rem}
+  .hand .zeile{gap:.15rem .5rem}
+  .hand #kanten .neben button{min-height:36px;padding:.25rem 1.1rem;font-size:1rem}
+  .hand #zKante{grid-column:1/-1}
+  .hand .links .neben{flex-wrap:nowrap}
+  .hand .links .neben button{white-space:nowrap}
+  .hand #kanten[data-a=tipp] #pZeilen{display:none}
+  .hand #kanten[data-a=tipp] #pFeld{height:auto}
+  .hand .zeile span{display:none}
+  .hand #ziel h2,.hand #ziel .gross{grid-column:span 6}
+  .hand #ziel button{grid-column:span 3;padding:.3rem .4rem;font-size:.9rem;line-height:1.2}
+  .hand #ziel :is(#zBest,#zKante){font-size:.86rem;line-height:1.25}
   .hand .gross{font-size:2.1rem;text-align:right}
   .hand .erg{display:flex;gap:1.2rem;justify-content:space-between}
   .hand .erg div{border:0;display:block;padding:0}
@@ -237,7 +304,8 @@ body:not(.faehrt) #flaeche,body:not(.faehrt) #knoepfe{display:none!important}
   .hand .tempo b{font-size:2.6rem}
   .hand #hinweis{top:25%}
 }
-@media (max-height:310px) and (orientation:landscape){.hand #ziel{gap:.2rem .5rem;padding:.5rem .9rem}.hand #ziel button{min-height:36px}.hand #zListe small,.hand #zBest,.hand #best:not(.voll){display:none}.hand #ziel .gross{font-size:1.6rem}.hand #ziel .erg{font-size:.86rem;line-height:1.25}.hand #hinweis{top:36%;font-size:1.15rem}.hand h1,.hand #pause h2,.hand #start .tasten~.klein:not(.quelle):not(#meldung){display:none}.hand .links{gap:.35rem}.hand #auswahl{gap:.3rem .6rem}.hand #auswahl button{font-size:.8rem;padding:.15rem .4rem;gap:.3rem}.hand #sText{font-size:.8rem;line-height:1.25}.hand .links{padding-top:.4rem;padding-bottom:.4rem}.hand .links .hilfe,.hand #wetter button{min-height:32px}.hand .links .haupt,.hand #fenster{min-height:38px;padding-top:.3rem;padding-bottom:.3rem}.hand:not(.faehrt) #heim:not([hidden])~#ton{display:none}}
+@media (max-height:640px){body:not(.hand) #ziel{display:grid;grid-template-columns:1fr 1fr;width:min(34rem,92vw);padding:1.3rem 1.6rem;gap:.6rem .8rem;align-items:center}body:not(.hand) #ziel .gross{font-size:2.6rem;text-align:right}body:not(.hand) #ziel :is(#zBest,#zListe,.erg,#zKante,#nochmal){grid-column:1/-1}body:not(.hand) #ziel .erg div{padding:.25rem 0}}
+@media (max-height:310px) and (orientation:landscape){.hand #kanten[data-a=plan] #pFeld,.hand .stell input{display:none}.hand #kanten .rat{font-size:.78rem;line-height:1.2}.hand #kanten[data-a=rechner] :is(.stell,.rat){display:none}.hand #ziel #zKante{font-size:.78rem}.hand #ziel{gap:.2rem .5rem;padding:.5rem .9rem}.hand #ziel button{min-height:36px}.hand #zListe small,.hand #ziel:not(.falsch) #zBest,.hand #ziel.falsch #zListe,.hand #best:not(.voll){display:none}.hand #ziel .gross{font-size:1.6rem}.hand #ziel .erg{font-size:.86rem;line-height:1.25}.hand #hinweis{top:36%;font-size:1.15rem}.hand h1,.hand #pause h2,.hand #start .tasten~.klein:not(.quelle):not(#meldung){display:none}.hand .links{gap:.35rem}.hand #auswahl{gap:.3rem .6rem}.hand #auswahl button{font-size:.8rem;padding:.15rem .4rem;gap:.3rem}.hand #sText{font-size:.8rem;line-height:1.25}.hand .links{padding-top:.4rem;padding-bottom:.4rem}.hand .links .hilfe,.hand #wetter button{min-height:32px}.hand .links .haupt,.hand #fenster{min-height:38px;padding-top:.3rem;padding-bottom:.3rem}.hand:not(.faehrt) #heim:not([hidden])~#ton{display:none}}
 @media (max-height:240px) and (orientation:landscape){.hand .links .tasten{display:none}.hand .links{font-size:.8rem;padding-top:.4rem;padding-bottom:.4rem}.hand .links .tasten{font-size:.78rem;gap:0}.hand .links{gap:.25rem}.hand #wahl button,.hand #weise button,.hand #wetter button{min-height:32px;font-size:.78rem;padding:.1rem .38rem}.hand .links .haupt{min-height:34px;padding:.15rem .8rem;font-size:.95rem}.hand #best{display:none}.hand .links .hilfe{min-height:30px;padding:.15rem .8rem}.hand .links .quelle{font-size:.66rem}}
 @media (max-height:660px){body:not(.hand) #hilfe{padding:.8rem 1.4rem}body:not(.hand) .blatt{font-size:.84rem;line-height:1.32}}
 @media (max-height:620px){body:not(.hand) .links .tasten{display:none}}
@@ -274,13 +342,13 @@ body:not(.faehrt) #flaeche,body:not(.faehrt) #knoepfe{display:none!important}
     <div><dt><kbd>S</kbd></dt><dd>Bremsen</dd></div>
     <div><dt><kbd>C</kbd><kbd>R</kbd><kbd>Esc</kbd></dt><dd>Blick, Neustart, Pause</dd></div>
   </dl>
-  <button class="hilfe">Anleitung: Tricks und Zeitlupe</button>
+  <div class="neben"><button class="kanten" hidden>Kanten einstellen</button><button class="hilfe">Anleitung: Tricks und Zeitlupe</button></div>
   <p class="klein quelle">Höhendaten: EU-DEM, verändert, © Europäische Union, Copernicus Land Monitoring Service</p>
   <p class="klein" id="meldung" role="alert" hidden></p>
 </section>
 
 <div id="anzeige" hidden>
-  <div class="werte"><span><b id="aZeit">0:00,0</b><small>Zeit</small><em id="aDiff"></em></span><span><b id="aHoehe">1610</b><small>Meter Höhe</small></span><span><b id="aGef">0</b><small>% Gefälle</small></span></div>
+  <div class="werte"><span><b id="aZeit">0:00,0</b><small>Zeit</small><em id="aDiff"></em></span><span><b id="aHoehe">1610</b><small>Meter Höhe</small></span><span><b id="aGef">0</b><small>% Gefälle</small></span><span id="aKante" hidden><b></b><small>% Kanten</small></span></div>
   <div class="weg" aria-hidden="true"><i id="aWeg"></i></div>
   <div class="tempo"><b id="aTempo">0</b><small>km/h</small></div>
   <div class="fokus beine" id="aBeine"><small>Beine</small><span><i id="aBein"></i></span></div>
@@ -347,13 +415,23 @@ body:not(.faehrt) #flaeche,body:not(.faehrt) #knoepfe{display:none!important}
   <button id="hZu" class="haupt">Alles klar</button>
 </section>
 
+<section id="kanten" class="tafel mitte" aria-labelledby="pTitel" hidden>
+  <h2 id="pTitel">Kanten einstellen</h2>
+  <p id="pUnter"></p>
+  <div id="pFeld"><svg id="pBild" role="img" aria-label="Schnitt durch die Piste mit drei Abschnitten"></svg><div id="pTipp" hidden></div><div id="pRechner" hidden><output id="pEin">0</output><div id="pTasten"></div></div></div>
+  <div id="pZeilen"></div>
+  <div class="neben"><button id="pFertig" class="haupt">Fertig</button><button id="pbTipp" aria-pressed="false">Tipp</button><button id="pbRechner" aria-pressed="false">Rechner</button></div>
+</section>
+
 <section id="ziel" class="tafel mitte" hidden>
   <h2>Im Ziel</h2>
   <p class="gross" id="zZeit">0:00,0</p>
   <p id="zBest"></p>
   <ol class="liste" id="zListe"></ol>
   <dl class="erg"><div><dt>Höchsttempo</dt><dd id="zSpitze"></dd></div><div><dt>Weitester Sprung</dt><dd id="zSprung"></dd></div><div><dt>Tricks</dt><dd id="zTricks">0</dd></div><div><dt>Tore</dt><dd id="zTore"></dd></div></dl>
+  <p id="zKante"></p>
   <button id="nochmal" class="haupt">Noch einmal fahren</button>
+  <button class="kanten">Kanten einstellen</button>
   <button id="ende2">Andere Piste wählen</button>
   <button class="heim" hidden></button>
 </section>
@@ -1645,7 +1723,7 @@ class Fahrer {
       /* Drehen: durch den Seitenzug begrenzt */
       /* Zurück zur Falllinie hilft der Hang mit: Gegensteuern geht deshalb deutlich schneller als weiter hinausdrehen */
       const heim = 1 + .8 * stufe(0, .22, -Math.sign(this.lenk) * winkel(this.richtung - Math.atan2(n.x, n.z)));
-      const om = this.lenk * heim * Math.min(2.1, FAHR.zug * Math.min(15.5, 3.2 + .72 * t) / Math.max(t, 1)) * (1 + .55 * this.brems) * (1 - .28 * this.hocke) * (1 - .22 * this.neben);
+      const om = this.lenk * heim * Math.min(2.1, FAHR.zug * KANTEN.zug * Math.min(15.5, 3.2 + .72 * t) / Math.max(t, 1)) * (1 + .55 * this.brems) * (1 - .28 * this.hocke) * (1 - .22 * this.neben);
       this.richtung += om * dt;
       const fall = Math.atan2(n.x, n.z), st = Math.hypot(n.x, n.z);
       if (Math.abs(this.lenk) < .12 && this.brems < .2) this.richtung += Math.sin(fall - this.richtung) * .55 * st * Math.min(1, t / 6) * dt;
@@ -1657,12 +1735,12 @@ class Fahrer {
       if (t < 1.8 && this.brems < .2 && vf >= 0) this.richtung += Math.sin(fall - this.richtung) * 1.2 * stufe(1.8, .4, t) * dt;
       if (t < 2.2 && vf < 0) { this.richtung += Math.sin(fall - this.richtung) * 2.4 * dt + (Math.cos(fall - this.richtung) < -.9 ? this.seite * .8 * dt : 0); t *= Math.exp(-2 * dt); }
       /* Der Ski dreht sofort, der Körper folgt nur so schnell, wie die Kante hält: gut ein g. Bei hohem Tempo wird der Bogen deshalb weit, und wer schärfer lenkt, rutscht quer und verliert Tempo. */
-      const kante = Math.abs(this.lenk), griff = SCHNEE.halt * FAHR.griff * (1 + (heim - 1) * .85) * Math.min(this.last, 14) * (.80 + .36 * kante) * (1 - .30 * this.neben) * (1 - .35 * this.brems) * (1 - .25 * stufe(.15, .6, Math.abs(be)));
+      const kante = Math.abs(this.lenk), griff = SCHNEE.halt * FAHR.griff * KANTEN.halt * (1 + (heim - 1) * .85) * Math.min(this.last, 14) * (.80 + .36 * kante) * (1 - .30 * this.neben) * (1 - .35 * this.brems) * (1 - .25 * stufe(.15, .6, Math.abs(be)));
       const dreh = Math.min(Math.abs(be), griff * dt / Math.max(t, .8));
       be -= Math.sign(be) * dreh; this.rutsch = Math.abs(Math.sin(be));
       /* Widerstände */
       const luftw = misch(.0034, .0017, this.hocke), zugG = dreh / dt * t / ERD;   // Querbeschleunigung in g
-      let a = SCHNEE.gleit * (this.muede ? 1.35 : 1) * this.last + luftw * t * t + .22 * Math.max(0, t - 42) + SCHNEE.halt * FAHR.quer * .62 * this.last * this.rutsch * (1 - .9 * stufe(1.8, .4, t) * (1 - this.brems)) + ERD * SCHNEE.bogen * FAHR.bogen * zugG * zugG + SCHNEE.brems * .82 * this.last * this.brems;
+      let a = SCHNEE.gleit * (this.muede ? 1.35 : 1) * this.last + luftw * t * t + .22 * Math.max(0, t - 42) + SCHNEE.halt * FAHR.quer * .62 * this.last * this.rutsch * (1 - .9 * stufe(1.8, .4, t) * (1 - this.brems)) + ERD * SCHNEE.bogen * FAHR.bogen * KANTEN.bogen * zugG * zugG + SCHNEE.brems * KANTEN.brems * .82 * this.last * this.brems;
       /* Zu scharf bei hohem Tempo: erst rudert man, dann verkantet der Ski */
       const zuQuer = FAHR.kante && t > 19 && this.brems < .3 && Math.abs(be) > .50; this.scharf = klemm(this.scharf + (zuQuer ? dt * (Math.abs(be) - .3) * 3 : -dt * 1.5), 0, 1); if (this.scharf > .25 && !this.wank) { this.wank = .7; this.wankS = Math.sign(be) || 1; }
       if (this.scharf >= 1) { this.scharf = 0; this.stuerzen('kante'); return; }
@@ -2680,6 +2758,115 @@ class Geist {
 
 </script>
 <script>
+'use strict';
+/* Kanten einstellen: Der Pistenplan nennt für drei Abschnitte Höhe und waagerechte Strecke. Daraus ergibt sich das mittlere Gefälle in Prozent.
+   Auf diesen Wert gestellte Kanten halten besser, falsch gestellte rutschen, und zwar umso mehr, je weiter der Wert im Verhältnis zum Gefälle daneben liegt. 0 heißt nicht eingestellt: Fahrverhalten wie ohne Plan. */
+const KANTEN = { halt: 1, zug: 1, bogen: 1, brems: 1, alle: {}, NAMEN: ['oben', 'in der Mitte', 'unten'], FAHRTEN: 3 };
+(() => {
+  const K = KANTEN;
+  /* Grenzen der Abschnitte in Metern talwärts, je Piste vier Pläne. Blau hat glatte Ergebnisse, Rot muss gerundet werden, Schwarz nennt Höhen über dem Meer. */
+  const PLAN = {
+    blau: [[14, 214, 1714, 2314], [21, 521, 2121, 2321], [63, 263, 1463, 2363], [43, 443, 2143, 2343]],
+    rot: [[50, 700, 1100, 2100], [110, 760, 1760, 2360], [50, 850, 1300, 2300], [20, 570, 1520, 2120]],
+    schwarz: [[30, 760, 1160, 2160], [60, 820, 1820, 2370], [30, 730, 1370, 2370], [50, 930, 1720, 2360]]
+  };
+  const leer = () => ({ v: 0, s: [0, 0, 0], f: [0, 0, 0], n: K.FAHRTEN }), ganz = (x, a, b) => Number.isInteger(x) && x >= a && x <= b, drei = (l, b) => Array.isArray(l) && l.length === 3 && l.every(x => ganz(x, 0, b));
+  K.stand = () => K.alle[G.piste] || (K.alle[G.piste] = leer());
+  K.lesen = q => { if (q && typeof q === 'object') for (const p in PLAN) { const k = q[p]; if (k && ganz(k.v, 0, 3) && drei(k.s, 100) && drei(k.f, 9) && ganz(k.n, 1, K.FAHRTEN)) K.alle[p] = { v: k.v, s: k.s.slice(), f: k.f.slice(), n: k.n }; } };
+  /* Die drei Aufgaben der gewählten Piste. d: Strecke, h: Höhenunterschied, p: Gefälle in Prozent, oben und unten: Höhe über dem Meer */
+  K.plan = () => {
+    const g = PLAN[G.piste][K.stand().v];
+    return [0, 1, 2].map(i => { const a = g[i], e = g[i + 1], d = e - a, oben = Math.round(G.MEER + G.profil(a)), unten = Math.round(G.MEER + G.profil(e)), h = G.piste === 'blau' ? Math.round((G.profil(a) - G.profil(e)) / d * 100) * d / 100 : oben - unten; return { a, e, d, h, oben, unten, p: Math.round(h / d * 100) }; });
+  };
+  /* 0 nicht eingestellt, 1 passt, 2 knapp daneben (ohne Vorteil und ohne Nachteil), 3 falsch */
+  K.art = (s, p) => !s ? 0 : Math.abs(s - p) <= 1 ? 1 : Math.abs(s - p) <= 4 ? 2 : 3;
+  let P = [], S = [], A = [], jetzt = 0;
+  K.los = () => { P = K.plan(); S = K.stand().s.slice(); A = S.map((s, i) => K.art(s, P[i].p)); jetzt = 0; K.schritt(0, 9); };
+  K.wo = z => z < P[1].a ? 0 : z < P[2].a ? 1 : 2;
+  K.eingestellt = () => A.some(a => a); K.falsch = () => A.includes(3); K.arten = () => A; K.wert = z => S[K.wo(z)]; K.artAn = z => A[K.wo(z)];
+  /* Je Rechenschritt: Werte weich nachführen. Liefert den Abschnitt, der gerade zu Ende ging, sonst -1 */
+  K.schritt = (z, dt) => {
+    const i = K.wo(z), a = A[i], k = a === 3 ? stufe(.05, .6, Math.abs(S[i] - P[i].p) / P[i].p) : 0, m = 1 - Math.exp(-3 * dt);
+    K.halt += ((a === 1 ? 1.2 : 1 - .26 * Math.sign(k) - .30 * k) - K.halt) * m; K.zug += ((a === 1 ? 1.06 : 1 - .10 * Math.sign(k) - .22 * k) - K.zug) * m; K.bogen += ((a === 1 ? .65 : 1 + 1.2 * k) - K.bogen) * m; K.brems += ((a === 1 ? 1.1 : 1 - .10 * Math.sign(k) - .2 * k) - K.brems) * m;
+    const fertig = i > jetzt ? jetzt : -1; jetzt = Math.max(jetzt, i); return fertig;
+  };
+  /* Ein Abschnitt ist gefahren: Fehlversuche zählen, damit der Plan danach passend hilft */
+  K.gefahren = i => { const k = K.stand(); if (A[i] === 3) k.f[i] = Math.min(9, k.f[i] + 1); };
+  /* Im Ziel. Sind alle drei richtig, halten die Kanten noch einige Fahrten, danach kommt ein Plan mit neuen Zahlen. Wer den Rechenweg gesehen hat, bekommt sie gleich nach der nächsten Fahrt. */
+  K.ziel = () => {
+    const k = K.stand(); if (!A.every(a => a === 1)) return '';
+    k.n = k.f.some(f => f > 1) ? 0 : k.n - 1; if (k.n > 0) return 'Die Kanten sind noch für ' + (k.n === 1 ? 'eine Fahrt' : k.n + ' Fahrten') + ' scharf.';
+    K.alle[G.piste] = { v: (k.v + 1) % 4, s: [0, 0, 0], f: [0, 0, 0], n: K.FAHRTEN }; return 'Die Kanten sind jetzt stumpf. Ein neuer Pistenplan liegt bereit.';
+  };
+  /* Hilfe nach einer Fahrt mit falschem Wert: erst ein Hinweis auf den Denkfehler, ab dem zweiten Mal der Rechenweg */
+  const zahl = x => String(Math.round(x * 1000) / 1000).replace('.', ',');
+  K.weg = q => { const glatt = Math.abs(q.h / q.d * 100 - q.p) < 1e-6; return (G.piste === 'schwarz' ? q.oben + ' − ' + q.unten + ' = ' + q.h + ', dann ' : '') + q.h + ' : ' + q.d + (glatt ? ' = ' : ' ≈ ') + zahl(q.h / q.d) + ', also ' + (glatt ? '' : 'rund ') + q.p + ' %'; };
+  K.rat = (q, s, f) => {
+    if (!f || !s || K.art(s, q.p) !== 3) return '';
+    if (f > 1) return K.weg(q);
+    if (Math.abs(s - Math.atan(q.h / q.d) * 180 / Math.PI) <= 1) return s + ' ist der Winkel in Grad. Gesucht ist das Gefälle in Prozent.';
+    if (Math.abs(s - q.d / q.h) <= 1) return 'Hier ist Strecke durch Höhe geteilt. Es geht andersherum.';
+    return 'Bei ' + s + ' % gerutscht. Der Hang ist ' + (s < q.p ? 'steiler' : 'flacher') + '.';
+  };
+})();
+
+/* Die Tafel mit Plan, drei Reglern, Tipp und Rechner */
+const PLANTAFEL = (() => {
+  const $ = id => document.getElementById(id), T = { zu: null }, NS = 'http://www.w3.org/2000/svg'; let P = [], S = [0, 0, 0], ansicht = 'plan';
+  const el = (n, a, t) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); if (t !== undefined) e.textContent = t; return e; };
+  /* Schnitt durch die Piste, Höhe und Länge im selben Maßstab: So steil ist sie wirklich */
+  function zeichnen() {
+    const s = $('pBild'), b = s.clientWidth, ho = s.clientHeight; s.textContent = ''; if (b < 40 || ho < 40) return;
+    const oben = G.profil(G.START), L = G.ZIEL - G.START, rand = 14, m = Math.min((b - 2 * rand) / L, (ho - 34) / oben), x0 = (b - L * m) / 2, y0 = (ho - 20 - oben * m) / 2 + 8, X = z => x0 + (z - G.START) * m, Y = h => y0 + (oben - h) * m, fuss = ho;
+    s.setAttribute('viewBox', `0 0 ${b} ${ho}`); let w = `M0 ${fuss}L0 ${Y(oben)}`; for (let z = G.START; z <= G.ZIEL; z += 12) w += `L${X(z).toFixed(1)} ${Y(G.profil(z)).toFixed(1)}`; s.append(el('path', { d: w + `L${b} ${Y(0)}L${b} ${fuss}Z`, class: 'berg' }));
+    P.forEach((q, i) => { const x = X(q.a), x2 = X(q.e), y = Y(G.profil(q.a)), y2 = Y(G.profil(q.e)), g = el('g', { class: 'dreieck' });
+      g.append(el('path', { d: `M${x} ${y}V${y2}H${x2}`, class: 'kathete' }), el('path', { d: `M${x} ${y}L${x2} ${y2}`, class: 'hang' }), el('circle', { cx: x, cy: y, r: 3 }), el('circle', { cx: x2, cy: y2, r: 3 }));
+      if (y2 - y > 24 && G.piste !== 'schwarz') g.append(el('text', { x: x - 6, y: (y + y2) / 2 + 4, 'text-anchor': 'end', class: 'mass' }, q.h + ' m')); if (x2 - x > 52) g.append(el('text', { x: (x + x2) / 2, y: y2 + 14, 'text-anchor': 'middle', class: 'mass' }, q.d + ' m'));
+      const mx = (x + x2) / 2, my = Y(G.profil((q.a + q.e) / 2)); g.append(el('circle', { cx: mx, cy: my - 15, r: 10, class: 'nr' }), el('text', { x: mx, y: my - 10.5, 'text-anchor': 'middle', class: 'nrt' }, i + 1));
+      s.append(g); });
+  }
+  const zeigen = a => { ansicht = $('kanten').dataset.a = a; $('pBild').toggleAttribute('hidden', a !== 'plan'); $('pTipp').hidden = a !== 'tipp'; $('pRechner').hidden = a !== 'rechner'; $('pbTipp').setAttribute('aria-pressed', a === 'tipp'); $('pbRechner').setAttribute('aria-pressed', a === 'rechner'); if (a === 'plan') zeichnen(); };
+  const wert = i => { $('pw' + i).textContent = S[i] ? S[i] + ' %' : 'aus'; $('ps' + i).value = S[i]; $('ps' + i).setAttribute('aria-valuetext', S[i] ? S[i] + ' Prozent' : 'nicht eingestellt'); };
+  const setze = (i, x) => { S[i] = klemm(Math.round(x), 0, 100); wert(i); };
+  T.auf = () => {
+    P = KANTEN.plan(); const k = KANTEN.stand(), schwarz = G.piste === 'schwarz'; S = k.s.slice(); $('pUnter').textContent = G.PISTEN[G.piste].name + ': Wie steil ist jeder Abschnitt im Schnitt? Berechne das Gefälle in Prozent und stelle die Kanten darauf ein.';
+    $('pZeilen').innerHTML = P.map((q, i) => { const r = KANTEN.rat(q, k.s[i], k.f[i]); return `<div class="zeile"><b class="nr">${i + 1}</b><p>${schwarz ? `Höhe oben ${q.oben} m, unten ${q.unten} m` : `Höhenunterschied ${q.h} m`}<br><span>waagerechte </span>Strecke ${q.d} m</p><div class="stell"><button data-i="${i}" data-w="-1" aria-label="Abschnitt ${i + 1}: weniger">−</button><input type="range" id="ps${i}" min="0" max="100" step="1" aria-label="Kanten für Abschnitt ${i + 1}"><button data-i="${i}" data-w="1" aria-label="Abschnitt ${i + 1}: mehr">+</button><output id="pw${i}"></output></div>${r ? `<p class="rat">${r}</p>` : ''}</div>`; }).join('');
+    $('pTipp').innerHTML = '<p><b>Gefälle in Prozent</b> sagt, wie viele Meter es auf 100 m waagerechter Strecke hinuntergeht.</p>' + (schwarz ? '<p>Erst die beiden Höhen voneinander abziehen, dann:</p>' : '') + '<p><b>Höhenunterschied : waagerechte Strecke · 100</b></p><p>Beispiel: 30 m Höhenunterschied auf 200 m Strecke. 30 : 200 = 0,15. Das sind 15 %.</p>' + (schwarz ? '<p>100 % ist nicht senkrecht, sondern ein Winkel von 45 Grad.</p>' : '<p>Auf ganze Prozent runden.</p>');
+    for (let i = 0; i < 3; i++) { wert(i); $('ps' + i).oninput = ev => setze(i, +ev.target.value); }
+    $('kanten').hidden = false; loeschen(); zeigen('plan');
+  };
+  T.offen = () => !$('kanten').hidden;
+  /* Halten zählt weiter */
+  let halt = 0; const stopp = () => { clearTimeout(halt); clearInterval(halt); halt = 0; };
+  $('pZeilen').addEventListener('pointerdown', ev => { const b = ev.target.closest('button'); if (!b) return; const i = +b.dataset.i, w = +b.dataset.w; stopp(); halt = setTimeout(() => { halt = setInterval(() => setze(i, S[i] + w), 60); }, 420); });
+  for (const n of ['pointerup', 'pointercancel', 'blur']) addEventListener(n, stopp);
+  $('pZeilen').addEventListener('click', ev => { const b = ev.target.closest('button'); if (b) setze(+b.dataset.i, S[+b.dataset.i] + +b.dataset.w); });
+  $('pbTipp').onclick = () => zeigen(ansicht === 'tipp' ? 'plan' : 'tipp'); $('pbRechner').onclick = () => zeigen(ansicht === 'rechner' ? 'plan' : 'rechner');
+  T.fertig = () => { const k = KANTEN.stand(); S.forEach((x, i) => { if (x !== k.s[i]) k.s[i] = x; }); $('kanten').hidden = true; stopp(); };
+  addEventListener('resize', () => { if (T.offen() && ansicht === 'plan') zeichnen(); });
+
+  /* Kleiner Rechner für die vier Grundrechenarten, Punkt vor Strich */
+  let ein = '';
+  const TASTEN = ['7', '8', '9', ':', 'C', '⌫', '4', '5', '6', '·', '−', '+', '1', '2', '3', '0', ',', '='];
+  const rechne = t => { const z = t.match(/\d+(?:,\d+)?|[+−·:]/g); if (!z || z.join('') !== t || z.length % 2 === 0) return null; const n = x => parseFloat(x.replace(',', '.')), s = [n(z[0])]; for (let i = 1; i < z.length; i += 2) { const v = n(z[i + 1]); if (Number.isNaN(v)) return null; if (z[i] === '·') s.push(s.pop() * v); else if (z[i] === ':') s.push(s.pop() / v); else s.push(z[i] === '+' ? v : -v); } const r = s.reduce((a, b) => a + b, 0); return Number.isFinite(r) ? r : null; };
+  const malen = t => { $('pEin').textContent = t || '0'; }, loeschen = () => { ein = ''; malen(''); };
+  function taste(t) {
+    if (t === 'C') return loeschen(); if (t === '⌫') ein = ein.slice(0, -1);
+    else if (t === '=') { const r = rechne(ein); if (r === null) return; const q = String(Math.round(r * 1e4) / 1e4).replace('.', ',').replace('-', '−'); malen(ein + ' = ' + q); ein = /^\d/.test(q) ? q : ''; return; }
+    else if (/[+−·:]/.test(t)) { if (!ein) return; ein = ein.replace(/[+−·:,]$/, '') + t; }
+    else if (t === ',') { if (/(^|[+−·:])$/.test(ein)) ein += '0,'; else if (!/,\d*$/.test(ein)) ein += ','; }
+    else if (ein.length < 22) ein += t;
+    malen(ein);
+  }
+  $('pTasten').innerHTML = TASTEN.map(t => `<button data-t="${t}"${t === '⌫' ? ' aria-label="Letztes Zeichen löschen"' : t === 'C' ? ' aria-label="Alles löschen"' : ''}>${t}</button>`).join('');
+  $('pTasten').onclick = ev => { const b = ev.target.closest('button'); if (b) taste(b.dataset.t); };
+  addEventListener('keydown', ev => { if (!T.offen() || ansicht !== 'rechner' || ev.ctrlKey || ev.metaKey || ev.altKey) return; const t = { '/': ':', '*': '·', '-': '−', '.': ',', Enter: '=', Backspace: '⌫', Delete: 'C' }[ev.key] || ev.key; if (/^([\d+−·:,=C⌫])$/.test(t)) { if (ev.key === 'Enter' && ev.target.closest && ev.target.closest('button')) return; ev.preventDefault(); taste(t); } });
+  T.rechne = rechne;
+  return T;
+})();
+
+</script>
+<script>
 // ================= VOLLBILD 1.0 · ein Knopf, immer oben rechts, immer anklickbar =================
 // Liegt über allem, auch über Dialogen und Rätselfenstern.
 // Im Studio zeigt schon die Leiste von spiel.html den Knopf. Dann erscheint hier keiner, und nichts rückt zur Seite.
@@ -2707,7 +2894,7 @@ class Geist {
 <script>
 'use strict';
 /* Ablauf: Laden, Startbild, Fahrt, Pause, Ziel */
-const SKI = { zustand: 'laden', fassung: '1.5' };
+const SKI = { zustand: 'laden', fassung: '1.6' };
 window.SKI = SKI;
 (() => {
   const $ = id => document.getElementById(id), frage = new URLSearchParams(location.search), AUTO = frage.has('auto');
@@ -2715,9 +2902,9 @@ window.SKI = SKI;
   /* Bestwerte und Ton liegen in einem eigenen Speicherplatz. Fremde oder kaputte Einträge stören nicht. */
   const PLATZ = 'sek1-skifahrt-v1', merk = { v: 1, best: {}, ton: 1, kennt: 0, geist: 1, weise: 'locker', wetter: 'sonne' };
   try { const q = JSON.parse(localStorage.getItem(PLATZ)), z = (x, a, b) => typeof x === 'number' && x >= a && x <= b ? x : 0;
-    if (q && typeof q === 'object') { if (q.ton === 0) merk.ton = TON.an = 0; if (q.kennt === 1) merk.kennt = 1; if (q.geist === 0) merk.geist = 0; if (q.weise === 'real') merk.weise = 'real'; if (typeof q.wetter === 'string' && WETTER.ARTEN.hasOwnProperty(q.wetter)) merk.wetter = q.wetter; ZEITEN.lesen(q); for (const p in G.PISTEN) { const w = q.best && q.best[p]; if (w && z(w.zeit, 20, 3600)) merk.best[p] = { zeit: w.zeit, tore: Math.round(z(w.tore, 0, 60)), sprung: z(w.sprung, 0, 200) }; } } } catch (x) { /* kein Speicher: ohne Bestwerte */ }
+    if (q && typeof q === 'object') { if (q.ton === 0) merk.ton = TON.an = 0; if (q.kennt === 1) merk.kennt = 1; if (q.geist === 0) merk.geist = 0; if (q.weise === 'real') merk.weise = 'real'; if (typeof q.wetter === 'string' && WETTER.ARTEN.hasOwnProperty(q.wetter)) merk.wetter = q.wetter; ZEITEN.lesen(q); KANTEN.lesen(q.kanten); for (const p in G.PISTEN) { const w = q.best && q.best[p]; if (w && z(w.zeit, 20, 3600)) merk.best[p] = { zeit: w.zeit, tore: Math.round(z(w.tore, 0, 60)), sprung: z(w.sprung, 0, 200) }; } } } catch (x) { /* kein Speicher: ohne Bestwerte */ }
   if (WEISEN[frage.get('weise')]) merk.weise = frage.get('weise'); FAHR = WEISEN[merk.weise]; if (WETTER.ARTEN[frage.get('wetter')]) merk.wetter = frage.get('wetter'); WETTER.art = merk.wetter; G.lage = WETTER.jetzt().lage; G.waehle(G.piste);
-  const merke = () => { ZEITEN.schreiben(merk); try { localStorage.setItem(PLATZ, JSON.stringify(merk)); } catch (x) { /* kein Speicher */ } };
+  const merke = () => { ZEITEN.schreiben(merk); merk.kanten = KANTEN.alle; try { localStorage.setItem(PLATZ, JSON.stringify(merk)); } catch (x) { /* kein Speicher */ } };
   /* Rückweg zur Schule: nur wenn die Rahmenseite ihn anbietet */
   let heim = null; try { heim = parent !== self && parent.SEK1_HEIM; } catch (x) { /* fremder Rahmen */ }
   if (typeof heim === 'function') document.querySelectorAll('.heim').forEach(b => { const t = heim.text || 'Zurück zur Schule'; if (b.id !== 'heim') b.textContent = t; b.title = t; b.hidden = false; b.onclick = () => { try { parent.SEK1_HEIM(); } catch (x) { b.hidden = true; } }; });
@@ -2798,8 +2985,10 @@ window.SKI = SKI;
     for (const b of $('weise').children) b.setAttribute('aria-pressed', b.dataset.w === merk.weise); for (const b of $('wetter').children) b.setAttribute('aria-pressed', b.dataset.a === WETTER.art); $('sText').textContent = WETTER.jetzt().satz; $('wHocke').textContent = 'Hocke, schneller' + (FAHR.ausdauer ? ', kostet Kraft' : '');
     const P = G.PISTEN[G.piste]; for (const b of $('wahl').children) b.setAttribute('aria-pressed', b.dataset.p === G.piste);
     $('unter').textContent = P.name + ', ' + P.art + ': ' + zahl(Math.round(G.profil(G.START) / 10) * 10) + ' Höhenmeter';
-    const l = ZEITEN.top[ZEITEN.fach()] || [], echt = FAHR.fach ? (ZEITEN.top[ZEITEN.fach().replace(FAHR.fach, '')] || []).length > 0 : !G.lage && !!merk.best[G.piste]; $('best').hidden = !l.length && !echt; $('best').classList.toggle('voll', l.length > 0); $('bText').textContent = l.length ? 'Deine besten Zeiten' : FAHR.fach ? 'Deine bisherigen Zeiten stehen unter „Realistisch“.' : 'Neue Kurven und Tore, die Bestenliste beginnt neu.'; liste('bListe', -1);
+    const l = ZEITEN.top[ZEITEN.fach()] || [], echt = FAHR.fach ? (ZEITEN.top[ZEITEN.fach().replace(FAHR.fach, '')] || []).length > 0 : !G.lage && !!merk.best[G.piste]; $('best').hidden = !l.length && !echt; $('best').classList.toggle('voll', l.length > 0); $('bText').textContent = l.length ? 'Deine besten Zeiten' : FAHR.fach ? 'Deine bisherigen Zeiten stehen unter „Realistisch“.' : 'Neue Kurven und Tore, die Bestenliste beginnt neu.'; liste('bListe', -1); kantenKnopf();
   }
+  /* Die erste Fahrt ist frei, danach gibt es den Pistenplan */
+  function kantenKnopf() { const s = KANTEN.stand().s, da = Object.keys(ZEITEN.top).length > 0 || Object.keys(merk.best).length > 0 || s.some(x => x); for (const b of document.querySelectorAll('button.kanten')) { b.hidden = !da; b.textContent = s.some(x => x) ? 'Kanten: ' + s.map(x => x || 'aus').join(', ') + ' %' : 'Kanten einstellen'; } }
   async function pisteWechseln(art, wetter = WETTER.art) {
     if (SKI.zustand !== 'start' || (art === G.piste && wetter === WETTER.art)) return;
     SKI.zustand = 'laden'; const t0 = performance.now(); $('start').hidden = true; document.body.classList.remove('fertig'); await fort(.02, 'Gelände wird vermessen');
@@ -2823,6 +3012,7 @@ window.SKI = SKI;
   addEventListener('keydown', ev => {
     if (T[ev.code]) { if (SKI.zustand === 'fahrt') { const t = T[ev.code]; taste[t] = true; if ((t === 'l' || t === 'r') && !f.luft) { maus.an = false; maus.weg = 0; } ev.preventDefault(); } return; }
     if (ev.repeat) return;
+    if (PLANTAFEL.offen()) { if (ev.code === 'Escape') planZu(); return; }
     if (ev.code === 'KeyR' && ['fahrt', 'ziel', 'pause'].includes(SKI.zustand)) losfahren();
     else if (ev.code === 'KeyC') sicht = 1 - sicht;
     else if (ev.code === 'KeyM') tonKnopf();
@@ -2914,11 +3104,16 @@ window.SKI = SKI;
   const hilfeZu = () => { $('hilfe').hidden = true; if (hilfeVon) { hilfeVon.closest('.tafel').hidden = false; if (!HAND) hilfeVon.focus(); } hilfeVon = null; };
   document.querySelectorAll('button.hilfe').forEach(b => { b.onclick = () => { hilfeVon = b; b.closest('.tafel').hidden = true; $('hilfe').hidden = false; $('hilfe').scrollTop = 0; fokus('hZu'); }; });
   $('hZu').onclick = hilfeZu;
+  /* Pistenplan: liegt über Startbild oder Ziel und führt dorthin zurück. Was eingestellt ist, gilt ab der nächsten Fahrt. */
+  let planVon = null;
+  const planZu = () => { PLANTAFEL.fertig(); merke(); kantenKnopf(); if (planVon) { planVon.closest('.tafel').hidden = false; fokus(SKI.zustand === 'ziel' ? 'nochmal' : 'los'); } planVon = null; };
+  document.querySelectorAll('button.kanten').forEach(b => { b.onclick = () => { if (!['start', 'ziel'].includes(SKI.zustand)) return; planVon = b; b.closest('.tafel').hidden = true; PLANTAFEL.auf(); fokus('pFertig'); }; });
+  $('pFertig').onclick = planZu;
 
   /* ---------- Zustände ---------- */
   let zeit = 0, spitze = 0, weitester = 0, tricks = 0, tipp = 0, vor = 0, sicht = 0, blende = 0, warten = 0, hinweisT = 0, takt = [], kraft = 0, zf = 1, kenntT = 0, tippT = 0, tippS = -1;
-  const zeigen = z => { SKI.zustand = z; $('hilfe').hidden = true; hilfeVon = null; $('start').hidden = z !== 'start'; $('pause').hidden = z !== 'pause'; $('ziel').hidden = z !== 'ziel'; $('anzeige').hidden = !(z === 'fahrt' || z === 'pause'); document.body.classList.toggle('faehrt', z === 'fahrt'); document.body.dataset.fertig = z === 'fahrt' || z === 'pause' ? '' : '1'; if (z === 'start') wahlZeigen(); };
-  function neuStart() { ZEITEN.neu(); WETTER.neu(); diffT = 0; $('aDiff').className = ''; f.neu(); TORE.neu(); ZAUN.neu(); kraft = tippT = 0; tippS = -1; zf = 1; zeit = spitze = weitester = tricks = 0; warten = 0; vor = 0; blende = 0; spur.forEach(s => s.leer()); mit.forEach((m, i) => m.setze(150 + i * 105)); kamNeu(); loslassen(); }
+  const zeigen = z => { SKI.zustand = z; $('hilfe').hidden = $('kanten').hidden = true; hilfeVon = planVon = null; $('start').hidden = z !== 'start'; $('pause').hidden = z !== 'pause'; $('ziel').hidden = z !== 'ziel'; $('anzeige').hidden = !(z === 'fahrt' || z === 'pause'); document.body.classList.toggle('faehrt', z === 'fahrt'); document.body.dataset.fertig = z === 'fahrt' || z === 'pause' ? '' : '1'; if (z === 'start') wahlZeigen(); };
+  function neuStart() { ZEITEN.neu(); KANTEN.los(); $('aKante').hidden = true; WETTER.neu(); diffT = 0; $('aDiff').className = ''; f.neu(); TORE.neu(); ZAUN.neu(); kraft = tippT = 0; tippS = -1; zf = 1; zeit = spitze = weitester = tricks = 0; warten = 0; vor = 0; blende = 0; spur.forEach(s => s.leer()); mit.forEach((m, i) => m.setze(150 + i * 105)); kamNeu(); loslassen(); }
   function losfahren() { neuStart(); f.neu(G.START, 5); TON.start(); zeigen('fahrt'); hinweis(HAND ? 'Links oder rechts halten und Bögen fahren' : 'Maus zur Mitte, dann nach links und rechts lenken', 5); if (document.activeElement) document.activeElement.blur(); }
   function pause() { geistText(); zeigen('pause'); loslassen(); TON.lauf(0, 0, 0, true); fokus('weiter'); }
   function weiter() { TON.start(); zeigen('fahrt'); }
@@ -2928,7 +3123,9 @@ window.SKI = SKI;
     loslassen();
     zeigen('ziel'); TON.lauf(0, 0, 0, true);
     const strafe = TORE.strafe(), zeit = SKI.stand().zeit + strafe; $('zZeit').textContent = zeitText(zeit); $('zSpitze').textContent = zahl(tacho(spitze)) + ' km/h'; $('zSprung').textContent = weitester > 2 ? zahl(weitester, 1) + ' m' : 'keiner'; $('zTricks').textContent = tricks; $('zTore').textContent = TORE.sauber + ' von ' + TORE.liste.length + (strafe ? ', +' + zahl(strafe) + ' s' : '');
-    const { platz, alt } = ZEITEN.eintragen(zeit, TORE.sauber); $('zBest').textContent = !alt ? 'Deine erste Zeit auf dieser Piste' + (G.lage ? ' bei ' + WETTER.jetzt().name : '') : !platz ? 'Neue Bestzeit, ' + zahl(alt - zeit, 1) + ' s schneller' : platz < 5 ? 'Platz ' + (platz + 1) + ', ' + zahl(zeit - alt, 1) + ' s hinter deiner Bestzeit' : zahl(zeit - alt, 1) + ' s hinter deiner Bestzeit'; liste('zListe', platz);
+    KANTEN.gefahren(2); const falsch = KANTEN.falsch(), { platz, alt } = falsch ? { platz: -1, alt: 0 } : ZEITEN.eintragen(zeit, TORE.sauber), wie = ['nicht eingestellt', 'gehalten', 'knapp daneben', 'gerutscht'];
+    $('zKante').textContent = KANTEN.eingestellt() ? 'Kanten: ' + KANTEN.arten().map((a, i) => KANTEN.NAMEN[i] + ' ' + wie[a]).join(', ') + '. ' + KANTEN.ziel() : 'Mit Kanten, die zum Gefälle passen, hält der Ski besser.'; kantenKnopf(); $('ziel').classList.toggle('falsch', falsch);
+    $('zBest').textContent = falsch ? 'Diese Zeit zählt nicht für die Bestenliste, weil die Kanten gerutscht sind.' : !alt ? 'Deine erste Zeit auf dieser Piste' + (G.lage ? ' bei ' + WETTER.jetzt().name : '') : !platz ? 'Neue Bestzeit, ' + zahl(alt - zeit, 1) + ' s schneller' : platz < 5 ? 'Platz ' + (platz + 1) + ', ' + zahl(zeit - alt, 1) + ' s hinter deiner Bestzeit' : zahl(zeit - alt, 1) + ' s hinter deiner Bestzeit'; liste('zListe', platz);
     merke(); fokus('nochmal');
   }
   const trickName = (y, x) => [x ? (Math.abs(x) > 1 ? 'Doppelter ' : '') + (x > 0 ? 'Salto vorwärts' : 'Salto rückwärts') : '', y ? Math.abs(y) * 360 + ' Grad' : ''].filter(Boolean).join(' mit ');
@@ -3060,6 +3257,7 @@ window.SKI = SKI;
     const ein = AUTO || SKI.lotse_an ? lotse.eingabe(f, dt, SKI.mut || 1) : null;
     if (ein) Object.assign(e, ein); else if (HAND) daumen(dt); else tastatur(dt);
     if (f.p.z > G.ZIEL) { e.hocke = false; e.sprung = false; if (f.p.z > G.ZIEL + 5) { e.brems = true; const g = Math.sqrt(17 * Math.max(0, 2468 - f.p.z)); if (f.tempo > g && !f.luft) f.v.multiplyScalar(g / f.tempo); } }
+    { const ab = KANTEN.schritt(f.p.z, dt); if (ab >= 0 && zeit > 0) { KANTEN.gefahren(ab); if (KANTEN.arten()[ab] === 3) hinweis('Kanten gerutscht, der Hang ' + KANTEN.NAMEN[ab] + ' hat ein anderes Gefälle', 3); } }
     f.schritt(e, dt); { const s0 = TORE.strafe(), tor = TORE.pruefen(f); if (tor > 0) f.melde('tor'); else if (TORE.strafe() > s0 && zeit > 0) { $('aDiff').textContent = '+' + zahl(TORE.STRAFE, 1) + ' Tor verpasst'; $('aDiff').className = 'da hinten'; diffT = 1.8; } }
     if (f.p.z < G.ZIEL && (f.weg > 1 || zeit > 0)) { zeit += dt; spitze = Math.max(spitze, f.tempo); const q = ZEITEN.merken(f, zeit, TORE.strafe()); if (q !== null) { const r = Math.round(q * 10) / 10; $('aDiff').textContent = (r > 0 ? '+' : r < 0 ? '−' : '±') + zahl(Math.abs(r), 1); $('aDiff').className = 'da ' + (r > 0 ? 'hinten' : 'vorn'); diffT = 3.5; } }
     if (tipp < 1 && !AUTO && f.p.z > G.SCHANZEN[0].z - 125 && f.p.z < G.SCHANZEN[0].z - 95) { tipp++; hinweis(HAND ? 'Schanze: Springen, dann neu antippen zum Drehen' : 'Schanze: Linksklick, dann A oder D zum Drehen', 3); }
@@ -3091,7 +3289,7 @@ window.SKI = SKI;
     const ds = dt * zf; rest += ds; while (rest >= SCHRITT) { rest -= SCHRITT; rechnen(SCHRITT); if (SKI.zustand !== 'fahrt') { rest = 0; break; } }
     return ds;
   }
-  SKI.lauf = lauf; SKI.fokus = w => { if (w !== undefined) kraft = w; return { kraft, zf }; }; SKI.TORE = TORE; SKI.geist = () => geist;
+  SKI.KANTEN = KANTEN; SKI.lauf = lauf; SKI.fokus = w => { if (w !== undefined) kraft = w; return { kraft, zf }; }; SKI.TORE = TORE; SKI.geist = () => geist;
   SKI.rechnen = rechnen; SKI.zeichnen = zeichnen; SKI.losfahren = losfahren; SKI.stand = () => ({ strafe: TORE.strafe(), zeit, spitze, weitester, warten });
   SKI.sicht = s => { sicht = s; };
 
@@ -3117,7 +3315,7 @@ window.SKI = SKI;
     if (hinweisT > 0) { hinweisT -= dt; if (hinweisT <= 0) { $('hinweis').classList.remove('da'); $('aFokus').classList.remove('neu'); } }
     anzT += dt; if (anzT > .08 && SKI.zustand === 'fahrt') { anzT = 0;
       $('aKraft').style.transform = `scaleX(${kraft})`; $('aBeine').classList.toggle('da', f.hocke > .5 && f.tempo > 5 && f.beine < .97 || f.muede); $('aBeine').classList.toggle('leer', f.muede || f.beine < .25); $('aBein').style.transform = `scaleX(${f.beine})`; $('aFokus').classList.toggle('an', zf < .9); if (HAND) $('knoepfe').children[2].textContent = f.luft && kraft > 0 ? 'Fokus' : 'Springen';
-      $('aTempo').textContent = zahl(tacho(f.tempo)); $('aZeit').textContent = zeitText(zeit + TORE.strafe()); $('aHoehe').textContent = zahl(G.MEER + f.p.y); const g = Math.abs(G.profil(f.p.z - 3) - G.profil(f.p.z + 3)) / 6; $('aGef').textContent = zahl(g * 100); $('aWeg').style.transform = `scaleY(${klemm((f.p.z - G.START) / (G.ZIEL - G.START), 0, 1)})`; }
+      $('aTempo').textContent = zahl(tacho(f.tempo)); $('aZeit').textContent = zeitText(zeit + TORE.strafe()); $('aHoehe').textContent = zahl(G.MEER + f.p.y); const g = Math.abs(G.profil(f.p.z - 3) - G.profil(f.p.z + 3)) / 6; $('aGef').textContent = zahl(g * 100); { const w = KANTEN.wert(f.p.z), k = $('aKante'); k.hidden = !w; k.parentNode.classList.toggle('mitkante', !!w); if (w) { k.firstChild.textContent = w; k.classList.toggle('rutscht', KANTEN.artAn(f.p.z) === 3 && f.rutsch > .22); } } $('aWeg').style.transform = `scaleY(${klemm((f.p.z - G.START) / (G.ZIEL - G.START), 0, 1)})`; }
   }
   void vor; void takt;
   requestAnimationFrame(runde);
