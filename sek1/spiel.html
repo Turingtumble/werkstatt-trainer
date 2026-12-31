@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>HönneLab: School Sim</title>
+<link rel="manifest" href="app.webmanifest">
+<link rel="icon" type="image/png" href="studio/app/symbol-32.png">
+<link rel="apple-touch-icon" href="studio/app/symbol-180.png">
+<meta name="apple-mobile-web-app-title" content="HönneLab">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#12202b">
 <style>
 :root{--bar:#12202b;--text:#eef3f6;--muted:#a9bac6;--accent:#ffb84d}
 *{box-sizing:border-box}
@@ -94,6 +102,7 @@ document.write('<script src="studio/liste.js?' + Date.now() + '"><\/script>');
 document.write('<script src="studio/stand.js?' + Date.now() + '"><\/script>');
 document.write('<script src="studio/speicher.js?' + Date.now() + '"><\/script>');
 document.write('<script src="studio/vollbild.js?' + Date.now() + '"><\/script>');
+document.write('<script src="studio/app.js?' + Date.now() + '"><\/script>');
 </script>
 <script>
 const angabe = new URLSearchParams(location.search), id = angabe.get('s');
@@ -311,13 +320,15 @@ if (spiel) {
   const zeigeVoll = (zeichen, wort) => { voll.hidden = false; voll.firstChild.data = zeichen; voll.querySelector('.lang').textContent = voll.title = wort; voll.setAttribute('aria-label', wort) };
   if (VOLLBILD.geht) {
     // Aus: Der Knopf nennt sich ausführlich und ist hervorgehoben, damit man ihn auch nach dem Verlassen des Vollbilds ohne Suchen findet (Vorgabe 27.12.)
-    const stand = () => { const an = VOLLBILD.an(); an ? zeigeVoll('✕', 'Vollbild aus') : zeigeVoll('⛶', 'Vollbild'); voll.classList.toggle('ruft', !an) };
+    const stand = () => { const an = VOLLBILD.an(); an ? zeigeVoll('✕', 'Vollbild aus') : zeigeVoll('⛶', 'Vollbild'); voll.classList.toggle('ruft', !an); if (APP.drin && APP.finger && !an) voll.hidden = true };
     voll.onmousedown = e => e.preventDefault(); // Die Tastatur bleibt beim Spiel, sonst schaltet die Leertaste das Vollbild wieder aus
     voll.onclick = VOLLBILD.schalten;
     document.addEventListener('fullscreenchange', stand); stand();
     VOLLBILD.lausche(window); VOLLBILD.angebot($('titel'), () => { if (rahmen) rahmen.contentWindow.focus() });
   } else if (window !== window.top) { // Als kleines Bild in einer anderen Seite, die kein Vollbild erlaubt (Lernplattform): eigener Tab
     zeigeVoll('↗', 'Groß öffnen'); voll.onclick = () => window.open(location.href, '_blank', 'noopener');
+  } else if (!APP.drin) { // iPhone: Vollbild gibt es dort nur als App vom Home-Bildschirm
+    zeigeVoll('⛶', 'Vollbild'); voll.onclick = APP.zeige;
   }
   if (abgestuerzt()) { merke(false); melde('Das Spiel ist eben abgebrochen.', 'Wahrscheinlich hatte das Gerät nicht genug Speicher. Schließe andere Tabs und versuch es noch einmal. Sag deiner Lehrkraft Bescheid, bei welchem Spiel das passiert ist.', 'Noch einmal versuchen') } else lade();
 } else {

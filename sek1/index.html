@@ -5,6 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>HönneLab: School Sim · Beta-Test-Studio</title>
 <meta name="description" content="HönneLab: School Sim, Mathe-Spiele zum Antesten: kurze Spiele, Denkspiele wie Go, Aufbauspiele, Rätsel, Missionen und das Schulgelände in 3D. Läuft im Browser, ohne Anmeldung.">
+<link rel="manifest" href="app.webmanifest">
+<link rel="icon" type="image/png" href="studio/app/symbol-32.png">
+<link rel="apple-touch-icon" href="studio/app/symbol-180.png">
+<meta name="apple-mobile-web-app-title" content="HönneLab">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#0f1a22">
 <style>
 :root{--bg:#0f1a22;--card:#182731;--rand:#2b3f4d;--text:#eef3f6;--leise:#a9bac6;--akzent:#ffb84d}
 *{box-sizing:border-box}
@@ -18,11 +26,12 @@ h1{font-size:clamp(1.8rem,5vw,2.6rem);line-height:1.15;margin:0 0 8px;letter-spa
 .kopf .unter{color:var(--akzent);font-size:clamp(1.05rem,3vw,1.3rem);font-weight:600;margin:0 0 12px}
 #zurschule{display:inline-flex;align-items:center;min-height:46px;margin:0 0 18px;padding:0 18px;border-radius:10px;background:var(--akzent);color:#1d1503;font-weight:700;text-decoration:none}
 #zurschule:hover{filter:brightness(1.08)}
-#sichern{min-height:46px;margin:0 0 18px 10px;padding:0 18px;border:1px solid var(--rand);border-radius:10px;background:var(--card);color:var(--text);font:inherit;font-weight:700;cursor:pointer}
-#sichern:hover{border-color:var(--akzent)}
-#sichern:focus-visible{outline:3px solid var(--akzent);outline-offset:2px}
+#sichern,#alsapp{min-height:46px;margin:0 0 18px 10px;padding:0 18px;border:1px solid var(--rand);border-radius:10px;background:var(--card);color:var(--text);font:inherit;font-weight:700;cursor:pointer}
+#sichern:hover,#alsapp:hover{border-color:var(--akzent)}
+#sichern:focus-visible,#alsapp:focus-visible{outline:3px solid var(--akzent);outline-offset:2px}
 #sichern.jetzt{border-color:var(--akzent);color:var(--akzent)}
-@media (max-width:420px){#sichern{margin-left:0}}
+#alsapp[hidden]{display:none}
+@media (max-width:420px){#sichern,#alsapp{margin-left:0}}
 nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rand)}
 nav .innen{display:flex;flex-wrap:wrap;gap:6px;padding-top:8px;padding-bottom:8px}
 nav a{padding:8px 11px;border-radius:8px;background:var(--card);border:1px solid var(--rand);color:var(--text);text-decoration:none;font-weight:600;font-size:.95rem}
@@ -74,6 +83,7 @@ footer a{color:inherit}
 <p>Hier liegt alles, was sich schon anspielen lässt. Manches ist weit, manches noch ein Versuch. Such dir etwas aus, spiel es an und sag deiner Lehrkraft, was hakt.</p>
 <a id="zurschule" href="spiel.html?s=schule">Zum Schulgelände</a>
 <button type="button" id="sichern">💾 Spielstand speichern oder laden</button>
+<button type="button" id="alsapp" hidden>⛶ Vollbild als App</button>
 </header>
 <div class="innen" id="tagesraetsel"></div>
 <section class="innen" id="filter" aria-label="Inhalte suchen"></section>
@@ -98,10 +108,11 @@ footer a{color:inherit}
 </main>
 <script>
 // Immer frisch laden: Mit einer alten Liste aus dem Zwischenspeicher fehlen neue Spiele
-for (const f of ['liste', 'stand', 'inhalte', 'stufen', 'suche', 'speicher', 'tagesraetsel-start']) document.write('<script src="studio/' + f + '.js?' + Date.now() + '"><\/script>');
+for (const f of ['liste', 'stand', 'inhalte', 'stufen', 'suche', 'speicher', 'app', 'tagesraetsel-start']) document.write('<script src="studio/' + f + '.js?' + Date.now() + '"><\/script>');
 </script>
 <script>
 document.getElementById('sichern').onclick = () => SEK1_SPEICHER.oeffne();
+if (APP.finger && !APP.drin) { document.getElementById('alsapp').hidden = false; document.getElementById('alsapp').onclick = APP.zeige }
 if (SEK1_SPEICHER.faellig()) { document.getElementById('sichern').className = 'jetzt'; document.getElementById('sichern').textContent = '💾 Viel geschafft. Spielstand sichern?' }
 // ../sek1/?alle zeigt auch, was für Lernende noch versteckt ist
 const alle = new URLSearchParams(location.search).has('alle');
