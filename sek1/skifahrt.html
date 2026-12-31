@@ -290,7 +290,8 @@ body:not(.faehrt) #flaeche,body:not(.faehrt) #knoepfe{display:none!important}
   #kanten[data-a=rechner] #pFeld{height:9.4rem}
   #kanten[data-a=tipp] #pFeld{height:auto}
   #pTipp{height:auto}
-  #kanten .neben{position:sticky;bottom:-1rem;margin:0 -1rem -1rem;padding:.6rem 1rem 1rem;background:#eef4fa;z-index:1}
+  #kanten .neben{position:sticky;bottom:-1rem;margin:0 -1rem -1rem;padding:.6rem 1rem 1rem;background:#eef4fa;z-index:1;flex-wrap:nowrap;gap:.35rem}
+  #kanten .neben button{flex:1 1 auto;padding:.5rem .3rem;font-size:.9rem;white-space:nowrap}
   #pZeilen{grid-template-columns:1fr;gap:.4rem}
   .zeile{line-height:1.25;font-size:.95rem}
   #kanten h2{font-size:1.35rem}
@@ -420,6 +421,57 @@ body:not(.faehrt) #flaeche,body:not(.faehrt) #knoepfe{display:none!important}
 @media (max-height:460px) and (orientation:landscape){.hand #sText{order:1;flex:1 1 9rem;width:auto;min-width:0;align-self:center;font-size:.8rem;line-height:1.2}.hand #wetter{order:2}}
 @media (max-height:335px) and (orientation:landscape){.hand h1{display:none}}
 </style>
+<script>
+/* >>> LEHRERCODE 1.0 (31.12.2026): ein Code für alle Spiele. Öffnet Runden, die sonst Rechenaufgaben verlangen, zum Testen und Vorführen.
+   LEHRERCODE.an() fragt ab, LEHRERCODE.knopf(neu) liefert den Knopf dazu; neu() läuft nach dem Ein- und Ausschalten.
+   Es gilt der Testcode oder die Lehrkraft-PIN, beide stehen nur als Prüfsumme hier. Ohne Server ist das ein Riegel, kein Schutz.
+   Gemerkt wird auf diesem Gerät nur das Ablaufdatum, der Spielstand bleibt unberührt. */
+window.LEHRERCODE = window.LEHRERCODE || (() => {
+  'use strict';
+  const PLATZ = 'sek1-lehrercode', TAGE = 14, TEST = '416074e1204a50ebc03ea0b2c1c8e124bd064c890680c980dab626f88d178f9d', PIN = '2423e9732d1c7037bd0dd20dd1ce289ee19f14dea3425d8855bda25aeb19725e';
+  let bis = 0, gelesen = -1e9;
+  const lies = () => { let t = 0; try { t = +localStorage.getItem(PLATZ) || 0 } catch (e) { return bis } return t > Date.now() + (TAGE + 1) * 864e5 ? 0 : t };
+  const an = () => { const t = performance.now(); if (t - gelesen > 1000) { gelesen = t; bis = lies() } return bis > Date.now() };
+  const setze = t => { bis = t; gelesen = performance.now(); try { t ? localStorage.setItem(PLATZ, String(t)) : localStorage.removeItem(PLATZ) } catch (e) { } };
+  const sha = t => {
+    const b = new TextEncoder().encode(t), l = b.length * 8, K = [], H = [], m = [], w = [], rr = (x, n) => (x >>> n) | (x << (32 - n));
+    for (let p = 2; K.length < 64; p++) { let prim = true; for (let j = 2; j * j <= p; j++) if (p % j === 0) prim = false; if (!prim) continue; if (H.length < 8) H.push((Math.sqrt(p) * 4294967296) | 0); K.push((Math.pow(p, 1 / 3) * 4294967296) | 0) }
+    b.forEach((x, i) => { m[i >> 2] |= x << (24 - i % 4 * 8) }); m[l >> 5] |= 0x80 << (24 - l % 32); m[(((l + 64) >> 9) << 4) + 15] = l;
+    for (let i = 0; i < m.length; i += 16) {
+      let a = H.slice();
+      for (let j = 0; j < 64; j++) {
+        if (j < 16) w[j] = m[i + j] | 0; else { const x = w[j - 15], y = w[j - 2]; w[j] = (w[j - 16] + (rr(x, 7) ^ rr(x, 18) ^ (x >>> 3)) + w[j - 7] + (rr(y, 17) ^ rr(y, 19) ^ (y >>> 10))) | 0 }
+        const t1 = (a[7] + (rr(a[4], 6) ^ rr(a[4], 11) ^ rr(a[4], 25)) + ((a[4] & a[5]) ^ (~a[4] & a[6])) + K[j] + w[j]) | 0, t2 = ((rr(a[0], 2) ^ rr(a[0], 13) ^ rr(a[0], 22)) + ((a[0] & a[1]) ^ (a[0] & a[2]) ^ (a[1] & a[2]))) | 0;
+        a = [(t1 + t2) | 0, a[0], a[1], a[2], (a[3] + t1) | 0, a[4], a[5], a[6]];
+      }
+      for (let j = 0; j < 8; j++) H[j] = (H[j] + a[j]) | 0;
+    }
+    return H.map(x => (x >>> 0).toString(16).padStart(8, '0')).join('');
+  };
+  const pinSoll = () => { try { const s = JSON.parse(localStorage.getItem('sek1-stand')); if (s && s.pinHash) return s.pinHash } catch (e) { } return window.SEK1_PIN_HASH || PIN };
+  const passt = c => { c = String(c || '').trim().toUpperCase(); return !!c && (sha('sek1-testcode/' + c.replace(/[^A-Z0-9]/g, '')) === TEST || sha('sek1-lehrkraft/' + c) === pinSoll()) };
+  const tag = () => new Date(bis).toLocaleDateString('de-DE', { day: 'numeric', month: 'long' });
+  function fenster(neu) {
+    if (document.getElementById('lcode')) return;
+    const d = document.createElement('dialog'), aktiv = an(); d.id = 'lcode'; d.setAttribute('aria-labelledby', 'lcT');
+    d.innerHTML = `<style>#lcode{box-sizing:border-box;width:min(400px,calc(100vw - 24px));max-height:calc(100vh - 16px);overflow:auto;padding:18px 20px;border:1px solid #35495a;border-radius:14px;background:#12202b;color:#eef3f6;font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:left}#lcode::backdrop{background:#0b141bcc}#lcode h2{margin:0 0 6px;font:700 20px/1.2 inherit;font-size:20px;color:inherit}#lcode p{margin:0 0 12px;color:#c3d0da;font-size:15px}#lcode input{box-sizing:border-box;width:100%;min-height:44px;padding:0 12px;border:1px solid #6d8597;border-radius:10px;background:#fff;color:#12202b;font:600 18px system-ui,sans-serif;text-transform:uppercase}#lcode #lcF{min-height:22px;margin:6px 0 8px;color:#ffb84d}#lcode div{display:flex;flex-wrap:wrap;gap:10px}#lcode button{min-height:44px;margin:0;padding:0 16px;border:1px solid #35495a;border-radius:10px;background:#1b2e3c;color:#eef3f6;font:650 16px system-ui,sans-serif;cursor:pointer}#lcode button.lcH{background:#ffb84d;border-color:#ffb84d;color:#1d1503}#lcode :focus-visible{outline:2px solid #ffb84d;outline-offset:2px}</style><h2 id="lcT">Lehrercode</h2>` + (aktiv
+      ? `<p>Aktiv auf diesem Gerät bis ${tag()}, in allen Spielen, die den Code kennen. Danach gelten wieder die normalen Regeln.</p><div><button type="button" class="lcH" data-a="zu">Aktiv lassen</button><button type="button" data-a="aus">Ausschalten</button></div>`
+      : `<p>Öffnet die Runden ohne Rechenaufgaben, zum Testen und Vorführen. Gilt ${TAGE} Tage auf diesem Gerät.</p><form><input id="lcE" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" aria-label="Lehrercode" aria-describedby="lcF"><p id="lcF" role="alert"></p><div><button class="lcH">Freischalten</button><button type="button" data-a="zu">Abbrechen</button></div></form>`);
+    // Das Spiel darunter darf die Tasten nicht mitlesen
+    for (const n of ['keydown', 'keyup', 'keypress', 'pointerdown', 'mousedown', 'touchstart', 'click']) d.addEventListener(n, e => e.stopPropagation());
+    const zu = geaendert => { d.close(); d.remove(); if (geaendert && neu) neu() };
+    d.addEventListener('cancel', e => { e.preventDefault(); zu() });
+    d.querySelectorAll('[data-a]').forEach(b => { b.onclick = () => { if (b.dataset.a === 'aus') setze(0); zu(b.dataset.a === 'aus') } });
+    const f = d.querySelector('form');
+    if (f) f.onsubmit = e => { e.preventDefault(); const i = d.querySelector('#lcE'); if (passt(i.value)) { setze(Date.now() + TAGE * 864e5); zu(true) } else { d.querySelector('#lcF').textContent = 'Der Code passt nicht.'; i.select() } };
+    document.body.appendChild(d); d.showModal(); const i = d.querySelector('#lcE'); if (i) i.focus();
+  }
+  const text = () => (an() ? '✓ ' : '') + 'Lehrercode';
+  const knopf = (neu, klasse) => { const b = document.createElement('button'); b.type = 'button'; b.className = klasse || ''; b.textContent = text(); b.onclick = () => fenster(neu); return b };
+  return { an, fenster, knopf, text, passt };
+})();
+/* <<< LEHRERCODE */
+</script>
 </head>
 <body>
 <canvas id="bild" aria-label="Skipiste in den Alpen"></canvas>
@@ -542,7 +594,7 @@ body:not(.faehrt) #flaeche,body:not(.faehrt) #knoepfe{display:none!important}
   <p id="pUnter"></p>
   <div id="pFeld"><svg id="pBild" role="img" aria-label="Schnitt durch die Piste mit drei Abschnitten"></svg><div id="pTipp" hidden></div><div id="pRechner" hidden><output id="pEin">0</output><div id="pTasten"></div></div></div>
   <div id="pZeilen"></div>
-  <div class="neben"><button id="pFertig" class="haupt">Fertig</button><button id="pbTipp" aria-pressed="false">Tipp</button><button id="pbRechner" aria-pressed="false">Rechner</button></div>
+  <div class="neben"><button id="pFertig" class="haupt">Fertig</button><button id="pbTipp" aria-pressed="false">Tipp</button><button id="pbRechner" aria-pressed="false">Rechner</button><button id="pbCode">Lehrercode</button></div>
 </section>
 
 <section id="ziel" class="tafel mitte" hidden>
@@ -3083,7 +3135,7 @@ const KANTEN = { halt: 1, zug: 1, bogen: 1, brems: 1, alle: {}, NAMEN: ['oben', 
   /* 0 nicht eingestellt, 1 passt, 2 knapp daneben (ohne Vorteil und ohne Nachteil), 3 falsch */
   K.art = (s, p) => !s ? 0 : Math.abs(s - p) <= 1 ? 1 : Math.abs(s - p) <= 4 ? 2 : 3;
   let P = [], S = [], A = [], jetzt = 0;
-  K.los = () => { P = K.plan(); S = G.gebiet ? [0, 0, 0] : K.stand().s.slice(); A = S.map((s, i) => K.art(s, P[i].p)); jetzt = 0; K.schritt(0, 9); };
+  K.los = () => { P = K.plan(); S = G.gebiet ? [0, 0, 0] : K.stand().s.map((s, i) => s || (LEHRERCODE.an() ? P[i].p : 0)); A = S.map((s, i) => K.art(s, P[i].p)); jetzt = 0; K.schritt(0, 9); };
   K.wo = z => z < P[1].a ? 0 : z < P[2].a ? 1 : 2;
   K.eingestellt = () => A.some(a => a); K.falsch = () => A.includes(3); K.arten = () => A; K.wert = z => S[K.wo(z)]; K.artAn = z => A[K.wo(z)];
   /* Je Rechenschritt: Werte weich nachführen. Liefert den Abschnitt, der gerade zu Ende ging, sonst -1 */
@@ -3096,7 +3148,7 @@ const KANTEN = { halt: 1, zug: 1, bogen: 1, brems: 1, alle: {}, NAMEN: ['oben', 
   K.gefahren = i => { const k = K.stand(); if (A[i] === 3) k.f[i] = Math.min(9, k.f[i] + 1); };
   /* Im Ziel. Sind alle drei richtig, halten die Kanten noch einige Fahrten, danach kommt ein Plan mit neuen Zahlen. Wer den Rechenweg gesehen hat, bekommt sie gleich nach der nächsten Fahrt. */
   K.ziel = () => {
-    const k = K.stand(); if (!A.every(a => a === 1)) return '';
+    const k = K.stand(); if (!A.every(a => a === 1)) return ''; if (k.s.includes(0)) return 'Eingestellt durch den Lehrercode.';
     k.n = k.f.some(f => f > 1) ? 0 : k.n - 1; if (k.n > 0) return 'Die Kanten sind noch für ' + (k.n === 1 ? 'eine Fahrt' : k.n + ' Fahrten') + ' scharf.';
     K.alle[G.piste] = { v: (k.v + 1) % 4, s: [0, 0, 0], f: [0, 0, 0], n: K.FAHRTEN }; return 'Die Kanten sind jetzt stumpf. Ein neuer Pistenplan liegt bereit.';
   };
@@ -3128,14 +3180,14 @@ const PLANTAFEL = (() => {
       s.append(g); });
   }
   const zeigen = a => { ansicht = $('kanten').dataset.a = a; $('pBild').toggleAttribute('hidden', a !== 'plan'); $('pTipp').hidden = a !== 'tipp'; $('pRechner').hidden = a !== 'rechner'; $('pbTipp').setAttribute('aria-pressed', a === 'tipp'); $('pbRechner').setAttribute('aria-pressed', a === 'rechner'); if (a === 'plan') zeichnen(); };
-  const wert = i => { $('pw' + i).textContent = S[i] ? S[i] + ' %' : 'aus'; $('ps' + i).value = S[i]; $('ps' + i).setAttribute('aria-valuetext', S[i] ? S[i] + ' Prozent' : 'nicht eingestellt'); };
+  const wert = i => { $('pw' + i).textContent = S[i] ? S[i] + ' %' : LEHRERCODE.an() ? 'passt' : 'aus'; $('ps' + i).value = S[i]; $('ps' + i).setAttribute('aria-valuetext', S[i] ? S[i] + ' Prozent' : LEHRERCODE.an() ? 'passt durch den Lehrercode' : 'nicht eingestellt'); };
   const setze = (i, x) => { S[i] = klemm(Math.round(x), 0, 100); wert(i); };
   T.auf = () => {
     P = KANTEN.plan(); const k = KANTEN.stand(), schwarz = G.piste === 'schwarz'; S = k.s.slice(); $('pUnter').textContent = G.PISTEN[G.piste].name + ': Wie steil ist jeder Abschnitt im Schnitt? Berechne das Gefälle in Prozent und stelle die Kanten darauf ein.';
     $('pZeilen').innerHTML = P.map((q, i) => { const r = KANTEN.rat(q, k.s[i], k.f[i]); return `<div class="zeile"><b class="nr">${i + 1}</b><p>${schwarz ? `Höhen ${q.oben}\u00a0m und ${q.unten}\u00a0m` : `Höhenunterschied ${q.h}\u00a0m`}<br><span>waagerechte </span>Strecke ${q.d}\u00a0m</p><div class="stell"><button data-i="${i}" data-w="-1" aria-label="Abschnitt ${i + 1}: weniger">−</button><input type="range" id="ps${i}" min="0" max="100" step="1" aria-label="Kanten für Abschnitt ${i + 1}"><button data-i="${i}" data-w="1" aria-label="Abschnitt ${i + 1}: mehr">+</button><output id="pw${i}"></output></div>${r ? `<p class="rat">${r}</p>` : ''}</div>`; }).join('');
     $('pTipp').innerHTML = '<p><b>Gefälle in Prozent</b> sagt, wie viele Meter es auf 100 m waagerechter Strecke hinuntergeht.</p>' + (schwarz ? '<p>Erst die beiden Höhen voneinander abziehen, dann:</p>' : '') + '<p><b>Höhenunterschied : waagerechte Strecke · 100</b></p><p>Beispiel: 30 m Höhenunterschied auf 200 m Strecke. 30 : 200 = 0,15. Das sind 15 %.</p>' + (schwarz ? '<p>100 % ist nicht senkrecht, sondern ein Winkel von 45 Grad.</p>' : '<p>Auf ganze Prozent runden.</p>');
     for (let i = 0; i < 3; i++) { wert(i); $('ps' + i).oninput = ev => setze(i, +ev.target.value); }
-    $('kanten').hidden = false; loeschen(); zeigen('plan');
+    $('pbCode').textContent = LEHRERCODE.text(); $('kanten').hidden = false; loeschen(); zeigen('plan');
   };
   T.offen = () => !$('kanten').hidden;
   /* Halten zählt weiter */
@@ -3143,7 +3195,7 @@ const PLANTAFEL = (() => {
   $('pZeilen').addEventListener('pointerdown', ev => { const b = ev.target.closest('button'); if (!b) return; const i = +b.dataset.i, w = +b.dataset.w; stopp(); halt = setTimeout(() => { halt = setInterval(() => setze(i, S[i] + w), 60); }, 420); });
   for (const n of ['pointerup', 'pointercancel', 'blur']) addEventListener(n, stopp);
   $('pZeilen').addEventListener('click', ev => { const b = ev.target.closest('button'); if (b) setze(+b.dataset.i, S[+b.dataset.i] + +b.dataset.w); });
-  $('pbTipp').onclick = () => zeigen(ansicht === 'tipp' ? 'plan' : 'tipp'); $('pbRechner').onclick = () => zeigen(ansicht === 'rechner' ? 'plan' : 'rechner');
+  $('pbCode').onclick = () => LEHRERCODE.fenster(() => { $('pbCode').textContent = LEHRERCODE.text(); for (let i = 0; i < 3; i++) wert(i); }); $('pbTipp').onclick = () => zeigen(ansicht === 'tipp' ? 'plan' : 'tipp'); $('pbRechner').onclick = () => zeigen(ansicht === 'rechner' ? 'plan' : 'rechner');
   T.fertig = () => { const k = KANTEN.stand(); S.forEach((x, i) => { if (x !== k.s[i]) k.s[i] = x; }); $('kanten').hidden = true; stopp(); };
   addEventListener('resize', () => { if (T.offen() && ansicht === 'plan') zeichnen(); });
 
@@ -4084,7 +4136,7 @@ window.SKI = SKI;
     const l = ZEITEN.top[ZEITEN.fach()] || [], alt = ZEITEN.alt[ZEITEN.fach()] || [], echt = l.length ? '' : ZEITEN.wo_sonst(); $('best').hidden = !l.length && !echt && !alt.length && (G.lage || FAHR.fach || !merk.best[G.piste]); $('best').classList.toggle('voll', l.length > 0); $('bText').textContent = l.length ? 'Deine besten Zeiten' : echt ? 'Deine bisherigen Zeiten stehen unter ' + echt + '.' : 'Neue Strecke mit Kurven, die Bestenliste beginnt neu.' + (alt.length ? ' Auf der alten Strecke: ' + zeitText(alt[0].zeit) : ''); liste('bListe', -1); kantenKnopf();
   }
   /* Die erste Fahrt ist frei, danach gibt es den Pistenplan */
-  function kantenKnopf() { const s = KANTEN.stand().s, da = Object.keys(ZEITEN.top).length > 0 || Object.keys(ZEITEN.alt).length > 0 || Object.keys(merk.best).length > 0 || s.some(x => x); for (const b of document.querySelectorAll('button.kanten')) { b.hidden = !da || G.gebiet; b.textContent = s.some(x => x) ? 'Kanten: ' + s.map(x => x || 'aus').join(', ') + ' %' : 'Kanten einstellen'; } }
+  function kantenKnopf() { const s = KANTEN.stand().s, da = Object.keys(ZEITEN.top).length > 0 || Object.keys(ZEITEN.alt).length > 0 || Object.keys(merk.best).length > 0 || s.some(x => x); for (const b of document.querySelectorAll('button.kanten')) { b.hidden = !da || G.gebiet; b.textContent = s.some(x => x) ? 'Kanten: ' + s.map(x => x || (LEHRERCODE.an() ? 'passt' : 'aus')).join(', ') + ' %' : LEHRERCODE.an() ? 'Kanten passen (Lehrercode)' : 'Kanten einstellen'; } }
   async function pisteWechseln(art, wetter = WETTER.art, gebiet = false) {
     if (art === 'gebiet') { art = 'rot'; gebiet = true; }
     if (SKI.zustand !== 'start' || (art === G.piste && wetter === WETTER.art && gebiet === G.gebiet)) return;
