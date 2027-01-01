@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Querpass zu zweit · Versuch</title>
+<title>Querpass zu mehreren</title>
 <style>
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;overflow:hidden;background:#11161c;color:#eef2f6;font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
@@ -45,6 +45,8 @@ html.vb #knoepfe{right:54px}
 .frage{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0}.frage>span{width:96px}
 @media(max-width:820px){.tx{display:none}#netz{top:52px}}
 @media(max-height:460px){.inhalt{padding:12px 16px 6px}.fuss{padding:8px 16px 10px}h1{font-size:24px}}
+.team{display:flex;gap:8px;align-items:center;margin:6px 0}.team>span{flex:1;font-weight:700}.platz{flex:none;width:150px;text-align:left;white-space:nowrap}.platz.an,.platz:disabled{opacity:1}
+@media(max-width:620px){.team{flex-wrap:wrap}.team>span{flex:1 0 100%}}
 </style>
 </head>
 <body>
@@ -795,6 +797,7 @@ function steuern(r, wx, wy, blick, eile) {
 // ================= Welt: ein Takt Querpass für 2 bis 6 Spieler, ohne Bildschirm und ohne Netz =================
 // Physik, Fahrwerte und Ball stammen unverändert aus kern.js (Querpass 1.6). Gastgeber und Gast rechnen mit genau diesem Code.
 // Ein Takt = 1/60 s = zwei Rechenschritte von 1/120 s. Eingaben gelten je Takt, so kann der Gast sie nachspielen.
+const BOT_KOENNEN = 0.78; // bei allen gleich, sonst rechnen die Gäste mit anderem Tempo
 const TAKT = 1 / 60, DT = TAKT / 2, SPIELZEIT = 180;
 const PHASEN = ['warten', 'anstoss', 'spiel', 'tor', 'ende'];
 const TEAMS = [{ name: 'Orange', hex: 0xff8a1f, css: '#ff8a1f' }, { name: 'Blau', hex: 0x4a90d9, css: '#4a90d9' }];
@@ -810,13 +813,13 @@ function weltNeu(anzahl) {
   const W = { t: 0, phase: 'warten', phaseT: 0, zeit: SPIELZEIT, tore: [0, 0], ruhe: 0, pause: false, runde: 0, ball: neuerBall(), robots: [] };
   for (let i = 0; i < anzahl; i++) {
     const team = i % 2;
-    W.robots.push(neuerRoboter({ team, spieler: i, farbe: TEAMS[team], nummer: i + 1, kicker: true, befehl: BEFEHL_LEER, kickNr: 0, da: i === 0 }));
+    W.robots.push(neuerRoboter({ team, spieler: i, farbe: TEAMS[team], nummer: i + 1, kicker: true, skill: BOT_KOENNEN, bot: false, befehl: BEFEHL_LEER, kickNr: 0, da: i === 0 }));
   }
   aufstellen(W); return W;
 }
 function aufstellen(W) {
   const z = [0, 0];
-  for (const r of W.robots) {
+  for (const r of [...W.robots].sort((a, b) => b.da - a.da)) { // wer mitspielt, steht vorn
     const k = AUFSTELLUNG[r.team][z[r.team]++];
     r.p = [k[0], k[1]]; r.th = r.team === 0 ? 0 : Math.PI; r.v = [0, 0]; r.w = 0; r.akku = 1; r.turbo = false; r.kickCd = 0; r.sicher = [k[0], k[1]];
   }
@@ -825,6 +828,16 @@ function aufstellen(W) {
 function anstoss(W) { aufstellen(W); W.phase = 'anstoss'; W.phaseT = 2 }
 function rundeStarten(W) { W.tore = [0, 0]; W.zeit = SPIELZEIT; W.runde = (W.runde + 1) & 255; anstoss(W) }
 
+// Bot: das Denken aus kern.js, in dieselben Befehle übersetzt, die auch ein Mensch schickt. So können die Gäste ihn vorausrechnen.
+function botSetzen(W, r, an) { r.bot = an; r.spieler = an ? null : W.robots.indexOf(r) }
+function botBefehl(W, r) {
+  if (W.phase !== 'spiel' || W.pause) return { ...BEFEHL_LEER, kick: r.kickNr };
+  const R = W.robots.filter(x => x.da), mit = R.find(x => x !== r && x.team === r.team), cd = r.kickCd;
+  r.rolle = mit && (!mit.bot || W.robots.indexOf(mit) < W.robots.indexOf(r)) ? 'def' : 'att';
+  botDenken(r, W.ball, TAKT, R);
+  if (r.kickCd > cd) r.kickNr = (r.kickNr + 1) & 255; // hat schon geschossen, die Nummer zeigt es den Gästen
+  return befehl({ fx: -r.rad.vy / QUER, fy: r.rad.vx, rot: r.rad.w, turbo: r.turbo, robotersicht: true, kick: r.kickNr });
+}
 function fahren(W, r) {
   const B = r.befehl, spiel = W.phase === 'spiel';
   if (!spiel) { r.rad = mecanum(0, 0, 0); r.turbo = false; r.kickNr = B.kick; return }
@@ -872,7 +885,7 @@ function weltPacken(W, d, o) {
   for (const r of W.robots) {
     [r.p[0], r.p[1], r.th, r.v[0], r.v[1], r.w, r.akku, r.kickCd, r.boostT].forEach(f);
     const B = r.befehl; d.setInt8(o++, B.fx * 127); d.setInt8(o++, B.fy * 127); d.setInt8(o++, B.rot * 127); d.setUint8(o++, B.halten); d.setUint8(o++, B.kick);
-    d.setUint8(o++, r.kickNr); d.setUint8(o++, (r.turbo ? 1 : 0) | (r.da ? 2 : 0)); d.setUint8(o++, 0);
+    d.setUint8(o++, r.kickNr); d.setUint8(o++, (r.turbo ? 1 : 0) | (r.da ? 2 : 0) | (r.bot ? 4 : 0)); d.setUint8(o++, 0);
   }
   return o;
 }
@@ -889,7 +902,7 @@ function weltLesen(W, d, o) {
   for (const r of W.robots) {
     r.p = [f(), f()]; r.th = f(); r.v = [f(), f()]; r.w = f(); r.akku = f(); r.kickCd = f(); r.boostT = f(); r.sicher = [r.p[0], r.p[1]];
     r.befehl = { fx: d.getInt8(o++) / 127, fy: d.getInt8(o++) / 127, rot: d.getInt8(o++) / 127, halten: d.getUint8(o++), kick: d.getUint8(o++) };
-    r.kickNr = d.getUint8(o++); const x = d.getUint8(o++); r.turbo = !!(x & 1); r.da = !!(x & 2); o++;
+    r.kickNr = d.getUint8(o++); const x = d.getUint8(o++); r.turbo = !!(x & 1); r.da = !!(x & 2); botSetzen(W, r, !!(x & 4)); o++;
   }
   return true;
 }
@@ -933,13 +946,13 @@ function messung() {
 }
 
 function gastgeberNeu(W) {
-  const gaeste = new Map(); // Platz → { leitung, M, fach, neueste }
+  const gaeste = new Map(); // Kennung → { platz, leitung, M, fach, neueste }
   const G = {
     W, gaeste, ich: 0, ausgefallen: 0, fuerGast: 0,
-    dazu(platz, leitung) { gaeste.set(platz, { leitung, M: messung(), fach: new Map(), neueste: 0 }); W.robots[platz].da = true },
-    weg(platz) { gaeste.delete(platz); W.robots[platz].da = false },
-    empfang(platz, puffer, jetzt) {
-      const g = gaeste.get(platz), d = new DataView(puffer); if (!g || d.byteLength < NK + 5 || d.getUint8(0) !== EINGABE) return;
+    dazu(id, leitung, platz = id) { gaeste.set(id, { platz, leitung, M: messung(), fach: new Map(), neueste: 0 }); W.robots[platz].da = true },
+    weg(id) { gaeste.delete(id) }, // was aus dem Platz wird, entscheidet die Spielseite
+    empfang(id, puffer, jetzt) {
+      const g = gaeste.get(id), d = new DataView(puffer); if (!g || d.byteLength < NK + 5 || d.getUint8(0) !== EINGABE) return;
       const neu = d.getUint32(NK), n = d.getUint8(NK + 4); if (n > WIEDERHOLT || d.byteLength < NK + 5 + 5 * n) return;
       g.M.lies(d, jetzt); if (neu > W.t + 600) return;
       g.neueste = Math.max(g.neueste, neu);
@@ -949,18 +962,19 @@ function gastgeberNeu(W) {
       }
     },
     takt(eigener) {
-      const t = W.t + 1; W.robots[0].befehl = eigener;
-      for (const [platz, g] of gaeste) {
+      const t = W.t + 1; W.robots[G.ich].befehl = eigener;
+      for (const g of gaeste.values()) {
         const b = g.fach.get(t); G.fuerGast++;
-        if (b) W.robots[platz].befehl = b; else G.ausgefallen++; // zu spät oder verloren: letzte Eingabe gilt weiter
+        if (b) W.robots[g.platz].befehl = b; else G.ausgefallen++; // zu spät oder verloren: letzte Eingabe gilt weiter
         for (const k of g.fach.keys()) if (k <= t) g.fach.delete(k);
       }
+      for (const r of W.robots) if (r.bot && r.da) r.befehl = botBefehl(W, r);
       takt(W, true);
     },
     senden(jetzt) {
-      for (const [platz, g] of gaeste) {
+      for (const g of gaeste.values()) {
         const p = new ArrayBuffer(NK + 5 + weltGroesse(W)), d = new DataView(p);
-        g.M.kopf(d, ZUSTAND, jetzt); d.setUint32(NK, g.neueste); d.setUint8(NK + 4, platz); weltPacken(W, d, NK + 5); g.leitung.schnell(p);
+        g.M.kopf(d, ZUSTAND, jetzt); d.setUint32(NK, g.neueste); d.setUint8(NK + 4, g.platz); weltPacken(W, d, NK + 5); g.leitung.schnell(p);
       }
     }
   };
@@ -972,15 +986,16 @@ function gastNeu(anzahl, platz, leitung) {
   const befehle = new Map(), uhrBei = new Map(); // je Takt: eigene Eingabe, Stand der Uhr beim Absenden
   let post = null, bestaetigt = 0, versatz = 0, proben = [], rest = 0, bereit = false, tempoT = 0;
   const G = {
-    W, M, platz, tempo: 1, vorsprung: 0, haengt: false, spruenge: 0,
+    W, M, get platz() { return platz }, aufPlatz: null, tempo: 1, vorsprung: 0, haengt: false, spruenge: 0,
     abw: W.robots.map(() => ({ x: 0, y: 0, th: 0 })), abwBall: { x: 0, y: 0 }, // sichtbarer Rest der Korrektur, klingt ab
     vor: null, korrektur: { ich: [], ball: [], andere: [] },
     empfang(puffer, jetzt) {
-      const d = new DataView(puffer); if (d.byteLength < NK + 5 + KOPF_B || d.getUint8(0) !== ZUSTAND || d.getUint8(NK + 4) !== platz) return;
+      const d = new DataView(puffer); if (d.byteLength < NK + 5 + KOPF_B || d.getUint8(0) !== ZUSTAND || d.getUint8(NK + 4) >= anzahl) return;
       M.lies(d, jetzt);
       const t = d.getUint32(NK + 5), neueste = d.getUint32(NK); if (t <= bestaetigt) return; // überholt
       if (uhrBei.has(neueste)) { proben.push(neueste - t + versatz - uhrBei.get(neueste)); if (proben.length > 120) proben.shift() }
-      if (!post || t > post.t) post = { t, d };
+      if (post && t <= post.t) return; post = { t, d };
+      const neu = d.getUint8(NK + 4); if (neu !== platz) { platz = neu; befehle.clear(); if (G.aufPlatz) G.aufPlatz(platz) } // Gastgeber hat umgesetzt
     },
     // einmal je Bild, vor dem Rechnen
     abgleichen(jetzt) {
@@ -1642,8 +1657,9 @@ addEventListener('resize', groesse); groesse();
 grundszene();
 
 // ================= Spielseite: Anzeige, Tasten, Verbindungsaufbau, Rückmeldung =================
-const VERSION = 'online-0.1', PLAETZE = 2; // Welt und Netz können bis 6, die Kontaktaufnahme hier noch genau zwei
-const S = { rolle: null, W: null, G: null, L: null, ich: 0, vor: null, rest: 0, bereitIch: false, bereitDa: false, verbunden: false, menue: false, ichWeg: false, daMenue: false, daWeg: false, karte: '', zusatz: 0, antworten: {}, stufen: [], einladung: null, raum: null };
+const VERSION = 'online-0.2', PLAETZE = 4;
+// Rolle 'wirt' rechnet das Spiel und hat eine Leitung je Gast (S.leute), ein 'gast' genau eine zum Wirt (S.L)
+const S = { rolle: null, W: null, G: null, L: null, ich: 0, vor: null, rest: 0, verbunden: false, menue: false, ichWeg: false, wirtWeg: false, pauseText: '', karte: '', zusatz: 0, antworten: {}, stufen: [], raum: null, wort: '', leute: new Map(), vermittlung: new Map(), bots: true, lobby: null, ichBereit: false };
 const jetzt = () => performance.now();
 
 // ---------------- Ton (wie in Querpass) ----------------
@@ -1692,12 +1708,13 @@ let gesehen = { phase: 'warten', tore: '0:0', runde: 0 };
 // Töne und Schrift hängen am sichtbaren Zustand, bei Gastgeber und Gast gleich
 function beobachten(W) {
   const tore = W.tore.join(':');
-  if (W.runde !== gesehen.runde) { gesehen = { phase: 'warten', tore: '0:0', runde: W.runde }; if (W.phase !== 'ende') { karteZu(); hinweis(`Du bist <b class="t${S.ich % 2}">${TEAMS[S.ich % 2].name}</b> (Ring am Boden) und spielst nach <b>${S.ich % 2 ? 'links ←' : 'rechts →'}</b>. <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> fahren, <kbd>Q</kbd><kbd>E</kbd> drehen, <kbd>Leertaste</kbd> schießen, <kbd>Shift</kbd> Turbo.`, 11) } }
+  if (W.runde !== gesehen.runde) { gesehen = { phase: 'warten', tore, runde: W.runde }; S.ichBereit = false; if (W.phase !== 'ende') { karteZu(); hinweis(`Du bist <b class="t${S.ich % 2}">${TEAMS[S.ich % 2].name}</b> mit der Nummer ${S.ich + 1} (Ring am Boden) und spielst nach <b>${S.ich % 2 ? 'links ←' : 'rechts →'}</b>. <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> fahren, <kbd>Q</kbd><kbd>E</kbd> drehen, <kbd>Leertaste</kbd> schießen, <kbd>Shift</kbd> Turbo.`, 11) } }
   if (tore !== gesehen.tore) {
     const t = W.tore[0] + ':' + gesehen.tore.split(':')[1] !== gesehen.tore ? 0 : 1; gesehen.tore = tore;
     tonAusgabe('tor', 1); jubel(t === 0 ? FX : -FX, [TEAMS[t].hex, 0xffffff, 0xffd000]); meldung(`Tor für ${TEAMS[t].name}!`, W.tore.join(' : '), 2);
   }
   if (W.phase !== gesehen.phase) {
+    if (W.phase === 'warten') karteLobby();
     if (W.phase === 'anstoss') meldung('Bereit?', '', 1.9); if (W.phase === 'spiel' && gesehen.phase === 'anstoss') meldung('Los!', '', 0.8);
     if (W.phase === 'ende') { gesehen.phase = 'ende'; setTimeout(() => S.verbunden && !S.menue && karteEnde(), 900); meldung('Schluss', W.tore.join(' : '), 1.5) }
     gesehen.phase = W.phase;
@@ -1747,23 +1764,29 @@ function schleife() {
   sekT += roh; if (sekT >= 1) { fps = Math.round(bilder / sekT); bilder = 0; sekT = 0; if (S.verbunden) sekunde() }
   if (S.verbunden) anzeige();
 }
-const messung1 = () => S.rolle === 'wirt' ? S.G.gaeste.get(1).M : S.G.M;
+const messungen = () => S.rolle === 'wirt' ? [...S.G.gaeste.values()].map(g => g.M) : [S.G.M];
+// Beim Gastgeber zählt die schlechteste Leitung
+const messung1 = () => messungen().sort((a, b) => b.rtt() - a.rtt())[0];
 let still = false;
 function leitungPruefen(t, roh) {
-  const M = messung1(); if (roh > 1) M.letzte = Math.max(M.letzte, t - 500); // war selbst im Hintergrund
-  const ruhe = t - Math.max(M.letzte, S.seit);
-  if (S.daWeg) meldung('Pause', 'Drüben ist gerade ein anderes Fenster vorn.', 0.3);
-  else if (S.daMenue) meldung('Pause', 'Drüben ist das Menü offen.', 0.3);
+  if (roh > 1) for (const M of messungen()) M.letzte = Math.max(M.letzte, t - 500); // war selbst im Hintergrund
+  if (S.rolle === 'wirt') {
+    for (const p of [...S.leute.values()]) { const ruhe = t - Math.max(S.G.gaeste.get(p.id).M.letzte, p.seit); if (ruhe > (p.weg ? 180000 : 15000)) gastWeg(p); else if (ruhe > 1500 && !p.weg) meldung('Leitung hängt', `zu Nummer ${p.platz + 1}`, 0.3) }
+    if (S.pauseText) meldung('Pause', S.pauseText, 0.3); return;
+  }
+  const ruhe = t - Math.max(S.G.M.letzte, S.seit);
+  if (S.wirtWeg) meldung('Pause', 'Beim Gastgeber ist gerade ein anderes Fenster vorn.', 0.3);
+  else if (S.pauseText) meldung('Pause', S.pauseText, 0.3);
   else if (ruhe > 1000) { meldung('Leitung hängt', `seit ${Math.round(ruhe / 1000)} s nichts angekommen`, 0.3); still = true }
   else if (still) { still = false; hinweis('Leitung ist wieder da.', 3) }
-  if (ruhe > (S.daWeg ? 180000 : 15000)) verloren();
+  if (ruhe > (S.wirtWeg ? 180000 : 15000)) verloren();
 }
 
 // ---------------- Messwerte ----------------
 // Eine Stufe je künstlicher Zusatzverzögerung, damit die Rückmeldung sagen kann, ab wann es zäh wird
 function stufeNeu() { S.stufe = { zusatz: S.zusatz, sek: 0, rtt: [], schw: [], verlust: [], fps: [], ball: 0, ballMax: 0, ich: [], verpasst: 0, takte: 0, haengt: 0 }; S.stufen.push(S.stufe); if (S.stufen.length > 12) S.stufen.shift() }
 function sekunde() {
-  const M = messung1(), W = S.W, v0 = M.verlauf.length; M.sekunde(); const x = S.stufe, g = S.rolle === 'gast';
+  const M = messung1(), W = S.W; if (!M) return; const v0 = M.verlauf.length; messungen().forEach(m => m.sekunde()); const x = S.stufe, g = S.rolle === 'gast';
   const K = g && S.G.korrektur, laeuft = W.phase === 'spiel' && !W.pause && !S.warteStufe;
   if (S.warteStufe) S.warteStufe--;
   if (laeuft && M.verlauf.length > v0) {
@@ -1771,22 +1794,22 @@ function sekunde() {
     if (g) { x.ball += K.ball.filter(e => e * EINHEIT_M > 0.1).length; x.ballMax = Math.max(x.ballMax, ...K.ball); x.ich.push(...K.ich); if (x.ich.length > 20000) x.ich.splice(0, 5000); if (S.G.haengt) x.haengt++ }
     else { x.verpasst += S.G.ausgefallen; x.takte += S.G.fuerGast }
   }
-  if (M.verlauf.length > 60) M.verlauf.splice(0, 30);
+  messungen().forEach(m => { if (m.verlauf.length > 60) m.verlauf.splice(0, 30) });
   if (g) K.ich.length = K.ball.length = K.andere.length = 0; else S.G.ausgefallen = S.G.fuerGast = 0;
 }
 const schnitt = a => a.length ? a.reduce((s, v) => s + v, 0) / a.length : 0;
 function anzeige() {
-  const W = S.W, M = messung1(), r = Math.round(M.rtt()), v = M.verlust * 100, s = Math.round(M.schwankung());
+  const W = S.W, M = messung1(), r = M ? Math.round(M.rtt()) : 0, v = M ? M.verlust * 100 : 0, s = M ? Math.round(M.schwankung()) : 0;
   $('score').innerHTML = `<span class="t0">Orange ${W.tore[0]}</span> : <span class="t1">${W.tore[1]} Blau</span>`;
   const z = Math.ceil(W.zeit); $('zeit').textContent = Math.floor(z / 60) + ':' + String(z % 60).padStart(2, '0');
   $('akku').querySelector('b').style.width = Math.round(W.robots[S.ich].akku * 100) + '%';
   const farbe = r > 180 || v > 15 ? '#e5484d' : r > 90 || v > 5 || s > 40 ? '#f2c94c' : '#3fbf6f';
-  const text = `<i style="background:${farbe}"></i>${r} ms · Verlust ${zahl(v, 1)} %` + (S.zusatz ? ` · +${S.zusatz} künstlich` : '') + (netzOffen ? `\nSchwankung ${s} ms\n${S.rolle === 'gast' ? `rechnet ${Math.round(S.G.vorausMs)} ms voraus` : `rechnet das Spiel`}\n${fps} Bilder/s\n${esc(S.art || '')}` : '');
+  const text = !M ? 'noch niemand verbunden' : `<i style="background:${farbe}"></i>${r} ms · Verlust ${zahl(v, 1)} %` + (S.zusatz ? ` · +${S.zusatz} künstlich` : '') + (netzOffen ? `\nSchwankung ${s} ms\n${S.rolle === 'gast' ? `rechnet ${Math.round(S.G.vorausMs)} ms voraus` : `rechnet das Spiel`}\n${fps} Bilder/s\n${esc(S.art || '')}` : '');
   if ($('netz').innerHTML !== text) $('netz').innerHTML = text;
 }
-const FRAGEN = [['auto', 'Dein Auto', ['reagiert direkt', 'etwas träge', 'zäh']], ['ball', 'Der Ball', ['glaubwürdig', 'springt manchmal', 'springt oft']], ['gegner', 'Der andere', ['fährt flüssig', 'ruckelt manchmal', 'ruckelt oft']]];
+const FRAGEN = [['auto', 'Dein Auto', ['reagiert direkt', 'etwas träge', 'zäh']], ['ball', 'Der Ball', ['glaubwürdig', 'springt manchmal', 'springt oft']], ['gegner', 'Die anderen', ['fahren flüssig', 'ruckeln manchmal', 'ruckeln oft']]];
 function rueckmeldungText() {
-  const b = navigator.userAgent.match(/(Edg|OPR|Firefox|Chrome|Version)\/(\d+)/g) || [], z = [`Querpass ${VERSION} · ${S.rolle === 'wirt' ? 'Gastgeber (Orange)' : 'Gast (Blau)'} · Verbindung ${S.art || 'unbekannt'} · ${b[b.length - 1] || 'Browser unbekannt'}`];
+  const b = navigator.userAgent.match(/(Edg|OPR|Firefox|Chrome|Version)\/(\d+)/g) || [], z = [`Querpass ${VERSION} · ${S.rolle === 'wirt' ? 'Gastgeber' : 'Gast'} (${TEAMS[S.ich % 2].name}), ${S.lobby ? S.lobby.n : 1} Personen · Verbindung ${S.art || 'unbekannt'} · ${b[b.length - 1] || 'Browser unbekannt'}`];
   for (const x of S.stufen) if (x.sek >= 5) z.push(`${x.zusatz ? `Mit +${x.zusatz} ms künstlich` : 'Echte Leitung'}, ${x.sek} s Spiel: Verzögerung ${Math.round(quantil(x.rtt, 0.5))} ms (höchstens ${Math.round(Math.max(...x.rtt))}), Schwankung ${Math.round(schnitt(x.schw))} ms, Verlust ${zahl(schnitt(x.verlust) * 100, 1)} %, ${Math.round(quantil(x.fps, 0.1))} bis ${Math.round(quantil(x.fps, 0.5))} Bilder/s`
     + (S.rolle === 'gast' ? `, Ball sprang ${zahl(x.ball / x.sek * 60, 1)}-mal je Minute über 10 cm (höchstens ${Math.round(x.ballMax * 20)} cm), eigenes Auto höchstens ${zahl(Math.max(0, ...x.ich) * 20, 1)} cm korrigiert` : `, ${zahl(x.takte ? x.verpasst / x.takte * 100 : 0, 2)} % der Eingaben kamen zu spät`));
   if (z.length === 1) z.push('Noch kein Spiel gemessen.');
@@ -1804,34 +1827,131 @@ async function kopieren(text, knopf) {
   let ok = true; try { await navigator.clipboard.writeText(text) } catch (e) { const f = document.createElement('textarea'); f.value = text; document.body.append(f); f.select(); ok = document.execCommand('copy'); f.remove() }
   const alt = knopf.dataset.alt || (knopf.dataset.alt = knopf.textContent); knopf.textContent = ok ? 'Kopiert ✓' : 'Bitte von Hand markieren'; setTimeout(() => { knopf.textContent = alt }, 1800);
 }
-const DATEN = '<p class="klar">Für dieses Spiel verbinden sich eure beiden Rechner direkt. Dabei sieht der andere Rechner deine Internetadresse (IP). Damit sich beide finden, fragt jeder einen Server von Cloudflare, ersatzweise von Google. Auch die sehen die Adresse. Mit Raumwort liegt sie außerdem höchstens 12 Stunden auf unserem Schulserver. Namen werden nicht gesendet. <a href="spiel.html?s=querpass">Lieber gegen Bots spielen</a></p>';
+const DATEN = '<p class="klar">Alle Rechner verbinden sich direkt mit dem, der das Spiel eröffnet. Er sieht dabei eure Internetadressen (IP), ihr seht seine. Damit sich alle finden, fragt jeder einen Server von Cloudflare, ersatzweise von Google. Auch die sehen die Adresse. Mit Raumwort liegt sie außerdem höchstens 12 Stunden auf unserem Schulserver. Namen werden nicht gesendet. <a href="spiel.html?s=querpass">Lieber gegen Bots spielen</a></p>';
 const handy = matchMedia('(pointer:coarse)').matches && !matchMedia('(any-pointer:fine)').matches;
 function karteStart(meldungOben) {
-  const ein = codeLesen(location.hash.startsWith('#e=') ? location.hash : ''), kaputt = location.hash.startsWith('#e=') && (!ein || ein.d.art !== 'frage'), geraet = handy ? '<p class="warn">Der Versuch braucht eine Tastatur. Öffne diesen Link bitte am Rechner.</p>' : '';
-  if (ein && ein.d.art === 'frage' && !meldungOben) return karte('gast', `<h1>Querpass zu zweit</h1><p>Du bist eingeladen: eins gegen eins, jeder an seinem Rechner.</p>${geraet}${DATEN}`, [['Verbinden', () => gastStart(ein)]]);
-  karte('start', `<h1>Querpass zu zweit</h1><p>Eins gegen eins, jeder an seinem eigenen Rechner. Das ist ein Versuch: Fühlt sich das über das Internet gut an?</p>
-    ${meldungOben ? `<p class="warn">${meldungOben}</p>` : kaputt ? '<p class="warn">Der Einladungslink ist unvollständig. Lass ihn dir noch einmal schicken.</p>' : ''}${geraet}
-    <p>Einer eröffnet und schickt dem anderen einen Link. Der schickt einen Code zurück, dann geht es los. Nehmt beide Chrome oder Edge.</p>
-    <div id="mitWort" class="hide"><h3>Ihr habt schon ein Raumwort?</h3><div class="reihe"><input id="wort" placeholder="KRAN-38" maxlength="12" aria-label="Raumwort"><button class="grau" id="bWort">Beitreten</button></div><p class="warn hide" id="wortFehler"></p></div>${DATEN}`, [['Spiel eröffnen', wirtStart]]);
-  LIVE.erreichbar().then(ja => { if (!ja || S.karte !== 'start') return; $('mitWort').classList.remove('hide'); $('bWort').onclick = () => { audioStart(); wortBeitreten($('wort').value) }; $('wort').onkeydown = e => { if (e.key === 'Enter') $('bWort').click() } });
+  const hash = location.hash, wort = hash.startsWith('#r=') ? LIVE.lies(decodeURIComponent(hash.slice(3))) : null, ein = codeLesen(hash.startsWith('#e=') ? hash : ''), kaputt = /^#[er]=/.test(hash) && !wort && (!ein || ein.d.art !== 'frage');
+  const geraet = handy ? '<p class="warn">Du brauchst eine Tastatur. Öffne diesen Link bitte am Rechner.</p>' : '', warn = meldungOben ? `<p class="warn">${meldungOben}</p>` : '';
+  if (wort) return karte('gast', `<h1>Querpass zu mehreren</h1>${warn}<p>Du bist eingeladen, Raumwort <b>${wort}</b>.</p>${geraet}${DATEN}<p class="warn hide" id="wortFehler"></p>`, [['Verbinden', () => wortBeitreten(wort)], ['Anderes Spiel', () => { hashWeg(); karteStart() }, true]]);
+  if (ein && ein.d.art === 'frage' && !meldungOben) return karte('gast', `<h1>Querpass zu mehreren</h1><p>Du bist eingeladen, jeder an seinem Rechner.</p>${geraet}${DATEN}`, [['Verbinden', () => gastStart(ein)]]);
+  karte('start', `<h1>Querpass zu mehreren</h1><p>Zwei gegen zwei oder eins gegen eins, jeder an seinem eigenen Rechner. Freie Plätze übernehmen Bots.</p>
+    ${warn || (kaputt ? '<p class="warn">Der Einladungslink ist unvollständig. Lass ihn dir noch einmal schicken.</p>' : '')}${geraet}
+    <p>Einer eröffnet und schickt den anderen den Link. Nehmt alle Chrome oder Edge.</p>
+    <h3>Ihr habt schon ein Raumwort?</h3><div class="reihe"><input id="wort" placeholder="KRAN-38" maxlength="12" aria-label="Raumwort"><button class="grau" id="bWort">Beitreten</button></div><p class="warn hide" id="wortFehler"></p>${DATEN}`, [['Spiel eröffnen', wirtStart]]);
+  $('bWort').onclick = () => { audioStart(); wortBeitreten($('wort').value) }; $('wort').onkeydown = e => { if (e.key === 'Enter') $('bWort').click() };
 }
+const hashWeg = () => { if (location.hash) history.replaceState(null, '', location.pathname + location.search) };
 const OHNE_STUN = '<p class="warn">Deine Adresse im Internet ließ sich nicht ermitteln, vermutlich sperrt dein Netz die Abfrage. Im selben WLAN kann es trotzdem klappen, zwischen zwei Wohnungen eher nicht.</p>';
+const LIVE_REGELN = { spiel: 'querpass-online', fassung: 2, personen: 6, direkt: true, regeln: {} }; // zwei Plätze Luft für Neuladen
+const laeuft = () => S.W && !['warten', 'ende'].includes(S.W.phase);
+const sende = o => { if (S.rolle === 'wirt') for (const p of S.leute.values()) p.L.sicher(o); else if (S.L) S.L.sicher(o) };
 
-function neueLeitung(rolle) {
-  if (S.L) S.L.schliessen(); const L = S.L = leitungNeu(); S.rolle = rolle;
-  L.aufOffen = () => { if (S.L === L) offen() }; L.aufWeg = () => { if (S.L === L) verloren() }; return L;
+// ---------------- Gastgeber ----------------
+let personNr = 0, raumVersuche = 0;
+function wirtStart() {
+  abbauen(); hashWeg(); S.rolle = 'wirt'; S.ich = 0; S.W = weltNeu(PLAETZE); S.G = gastgeberNeu(S.W); raumVersuche = 0; spielBereiten(); plaetzeOrdnen(); karteLobby(); raumOeffnen();
 }
-const LIVE_REGELN = { spiel: 'querpass-online', fassung: 1, direkt: true, regeln: {} };
-async function wirtStart() {
+function spielBereiten() {
+  S.seit = jetzt(); S.zusatz = 0; S.stufen = []; S.antworten = {}; S.rest = 0; S.vor = null; S.pauseText = ''; S.wirtWeg = S.menue = S.ichBereit = false; S.art = ''; gesehen = { phase: 'warten', tore: '0:0', runde: 0 }; stufeNeu(); autosBauen(S.W); S.verbunden = true;
+  ['hud', 'netz', 'knoepfe', 'akku'].forEach(i => $(i).classList.remove('hide')); kameraSetzen(0, true, kamera, { p: [0, 0], th: 0 });
+}
+async function raumOeffnen() {
+  const G = S.G; S.wort = ''; S.raumFehler = '';
+  try {
+    const raum = await LIVE.oeffnen({ ...LIVE_REGELN,
+      aufStatus: s => { if (S.G !== G || S.raum !== raum) return; if (s.status === 'ende') { S.raum = null; S.wort = ''; S.vermittlung.clear(); if (++raumVersuche < 6) raumOeffnen(); return lobbyZeigen() } if (s.status === 'verbunden') anwesend(s.da || []) },
+      aufBrief: (d, von) => { const L = S.vermittlung.get(von); if (L && briefOk(d) && d.art === 'antwort') L.annehmen(d).catch(() => { }) } });
+    if (S.G !== G) return raum.verlasse(); S.raum = raum; S.wort = raum.kennung; anwesend(raum.da);
+  } catch (e) { if (S.G === G) S.raumFehler = e.message }
+  lobbyZeigen();
+}
+// Wer im Raum auftaucht, bekommt eine eigene Leitung. Ist sie offen, verlässt er den Raum wieder.
+function anwesend(da) {
+  for (const p of da) if (p !== 0 && !S.vermittlung.has(p)) rufAn(p);
+  for (const [p, L] of S.vermittlung) if (!da.includes(p)) { S.vermittlung.delete(p); setTimeout(() => { if (L.zustand === 'neu') L.schliessen() }, 20000) }
+}
+async function rufAn(p) {
+  const L = leitungNeu(), G = S.G, raum = S.raum; S.vermittlung.set(p, L); L.aufOffen = () => S.G === G ? gastDazu(L) : L.schliessen();
+  try { const b = await L.einladen(); if (S.raum === raum && S.vermittlung.get(p) === L) raum.brief(p, b); else L.schliessen() } catch (e) { S.vermittlung.delete(p) }
+}
+function gastDazu(L) {
+  const belegt = [S.ich, ...[...S.leute.values()].map(p => p.platz)], platz = [1, 2, 3, 0].find(i => !belegt.includes(i));
+  if (platz === undefined) { L.sicher({ voll: true }); setTimeout(() => L.schliessen(), 800); return }
+  const p = { id: ++personNr, L, platz, bereit: false, weg: false, menue: false, seit: jetzt(), art: '' }; S.leute.set(p.id, p); S.G.dazu(p.id, L, platz);
+  L.aufSchnell = b => S.G && S.G.empfang(p.id, b, jetzt()); L.aufSicher = o => vomGast(p, o); L.aufWeg = () => gastWeg(p); L.schlecht.ms = S.zusatz;
+  L.sicher({ hallo: VERSION }); if (S.zusatz) L.sicher({ zusatz: S.zusatz }); L.artDerVerbindung().then(a => { if (!p.art) p.art = a; artMerken() });
+  ton('ping', 1); if (laeuft()) hinweis(`Nummer ${platz + 1} ist dazugekommen.`, 4); pausePruefen();
+}
+const artMerken = () => { S.art = [...new Set([...S.leute.values()].map(p => p.art).filter(Boolean))].join(' / ') };
+function gastWeg(p) {
+  if (!S.leute.delete(p.id)) return; S.G.weg(p.id); p.L.schliessen();
+  if (!S.leute.size && S.W.phase !== 'warten') { S.W.phase = 'warten'; S.lobbyHinweis = 'Die anderen sind nicht mehr verbunden.' } else hinweis(`Nummer ${p.platz + 1} ist weg.`, 5);
+  pausePruefen();
+}
+// Plätze 0 und 2 sind Orange, 1 und 3 Blau
+function plaetzeOrdnen() {
+  const W = S.W, leute = [...S.leute.values()], mensch = i => i === S.ich ? { wirt: true, weg: false, menue: S.menue } : leute.find(p => p.platz === i), n = leute.length + 1, zahlT = t => [t, t + 2].filter(mensch).length;
+  for (let i = 0; i < PLAETZE; i++) {
+    const r = W.robots[i], m = mensch(i), t = i % 2, leer = zahlT(t) === 0; // ein Team ohne Menschen bekommt immer Bots
+    r.da = !!m || S.bots || (leer && (i === t || zahlT(1 - t) === 2));
+    botSetzen(W, r, !m || (n > 2 && (m.weg || m.menue))); // wer kurz weg ist, wird vertreten
+  }
+  S.G.ich = S.ich; for (const p of leute) S.G.gaeste.get(p.id).platz = p.platz;
+  S.lobby = { n, bots: S.bots, p: W.robots.map((r, i) => { const m = mensch(i); return m ? (m.wirt ? 'wirt' : m.bereit ? 'bereit' : 'mensch') : r.da ? 'bot' : 'leer' }) };
+  sende({ lobby: S.lobby }); lobbyZeigen();
+}
+function pausePruefen() {
+  if (S.rolle !== 'wirt') return; const g = [...S.leute.values()], zuZweit = g.length < 2;
+  const weg = g.find(p => p.weg), menue = g.find(p => p.menue); S.pauseText = !zuZweit ? '' : weg ? 'Drüben ist gerade ein anderes Fenster vorn.' : menue ? 'Drüben ist das Menü offen.' : '';
+  const p = S.ichWeg || (zuZweit && !!(S.menue || weg || menue)); if (S.W.pause && !p && S.W.phase === 'spiel') anstoss(S.W); S.W.pause = p; // nach jeder Pause neuer Anstoß
+  sende({ pause: zuZweit && S.menue ? 'Beim Gastgeber ist das Menü offen.' : '' }); plaetzeOrdnen();
+}
+function platzWechsel(p, ziel) { // p: Person oder null für den Gastgeber
+  if (laeuft() || !Number.isInteger(ziel) || ziel < 0 || ziel >= PLAETZE || ziel === S.ich || [...S.leute.values()].some(x => x.platz === ziel)) return;
+  if (p) { p.platz = ziel; p.bereit = false } else { S.ich = ziel; autosBauen(S.W) } plaetzeOrdnen();
+}
+function vomGast(p, o) {
+  if (o.hallo && o.hallo !== VERSION) return gastWeg(p);
+  if (/^im selben Netz, IPv[46]$/.test(o.heim)) { p.art = o.heim; artMerken() }
+  if (o.bereit) { p.bereit = true; plaetzeOrdnen() }
+  if ('weg' in o) { p.weg = !!o.weg; pausePruefen() }
+  if ('menue' in o) { p.menue = !!o.menue; pausePruefen() }
+  if ('platz' in o) platzWechsel(p, o.platz);
+  if ([0, 40, 100, 200].includes(o.zusatz)) zusatzSetzen(o.zusatz);
+  if (o.tschuess) gastWeg(p);
+}
+function anpfiff() { if (!S.leute.size) return; for (const p of S.leute.values()) p.bereit = false; S.menue = false; pausePruefen(); rundeStarten(S.W); autosBauen(S.W); raumVersuche = 0 }
+
+// ---------------- Kabine: Plätze und Einladung ----------------
+function lobbyZeigen() { if (S.karte === 'lobby') karteLobby(); else if (S.karte === 'ende' && $('bereitDa')) $('bereitDa').textContent = bereitText() }
+function bereitText() { const p = S.lobby ? S.lobby.p : [], ja = p.filter(x => x === 'bereit').length, alle = p.filter(x => x === 'bereit' || x === 'mensch').length; return !alle ? '' : S.rolle === 'wirt' ? (ja === alle ? 'Alle sind bereit.' : `${ja} von ${alle} sind bereit.`) : S.ichBereit ? 'Der Gastgeber pfeift an.' : '' }
+const WER = { wirt: 'Gastgeber', mensch: 'verbunden', bereit: 'bereit ✓', bot: 'Bot', leer: 'frei' };
+function karteLobby() {
+  const wirt = S.rolle === 'wirt', l = S.lobby, p = l ? l.p : [], alt = S.karte === 'lobby' ? $('inhalt').scrollTop : 0, warn = S.lobbyHinweis ? `<p class="warn">${S.lobbyHinweis}</p>` : '';
+  const tafel = i => `<button class="platz grau t${i % 2}${i === S.ich ? ' an' : ''}" data-p="${i}" ${p[i] === 'bot' || p[i] === 'leer' ? '' : 'disabled'}><b>${i + 1}</b> ${i === S.ich ? 'Du' + (p[i] === 'bereit' ? ' ✓' : '') : WER[p[i]] || ''}</button>`;
+  const ein = !wirt ? '' : S.wort ? `<div class="reihe"><button id="bLink">Link kopieren</button><span>oder Raumwort <span class="kennung">${esc(S.wort)}</span></span></div><p class="klar">Schick den Link an bis zu drei Leute. Sie öffnen ihn am Rechner und klicken auf „Verbinden“. Lass dieses Fenster vorn offen.</p>`
+    : S.raumFehler ? `<p class="warn">${esc(S.raumFehler)} Zu zweit geht es auch ohne Raumwort.</p><div class="reihe"><button class="grau klein" id="bNochmal">Noch einmal versuchen</button></div>` : '<p>Raumwort wird geholt …</p>';
+  karte('lobby', `<h2>${wirt ? 'Lade die anderen ein' : 'Verbunden ✓'}</h2>${warn}${ein}
+    <div class="team"><span class="t0">Orange spielt nach rechts →</span>${tafel(0)}${tafel(2)}</div><div class="team"><span class="t1">Blau spielt nach links ←</span>${tafel(1)}${tafel(3)}</div>
+    <p class="klar">Klick auf einen freien Platz, um zu wechseln. ${SPIELZEIT / 60} Minuten, wer mehr Tore hat, gewinnt.</p>${wirt ? `<div class="reihe"><button class="grau klein${S.bots ? ' an' : ''}" id="bBots">Freie Plätze: ${S.bots ? 'Bots' : 'leer'}</button>${S.leute.size < 1 ? '<button class="grau klein" id="bOhne">Zu zweit ohne Raumwort</button>' : ''}</div>` : ''}
+    <p><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> fahren · <kbd>Q</kbd> <kbd>E</kbd> drehen · <kbd>Leertaste</kbd> schießen · <kbd>Shift</kbd> Turbo · <kbd>C</kbd> Kamera</p><p id="bereitDa">${bereitText()}</p>`,
+    wirt ? [['Anpfiff', anpfiff], ['Abbrechen', beenden, true]] : [[S.ichBereit ? 'Bereit ✓' : 'Bereit', ichBereit], ['Verlassen', beenden, true]]);
+  $('inhalt').scrollTop = alt; $('fuss').firstChild.disabled = wirt ? !S.leute.size : S.ichBereit;
+  document.querySelectorAll('[data-p]').forEach(b => { b.onclick = () => { if (wirt) platzWechsel(null, +b.dataset.p); else { S.ichBereit = false; sende({ platz: +b.dataset.p }) } } });
+  const tu = (id, f) => { if ($(id)) $(id).onclick = f };
+  tu('bLink', () => kopieren(location.href.split('#')[0] + '#r=' + S.wort.toLowerCase(), $('bLink'))); tu('bNochmal', () => { S.raumFehler = ''; karteLobby(); raumOeffnen() }); tu('bBots', () => { S.bots = !S.bots; plaetzeOrdnen() }); tu('bOhne', ohneWort);
+}
+function ichBereit() { S.ichBereit = true; sende({ bereit: true }); if (S.karte === 'ende') { const b = $('fuss').firstChild; b.disabled = true; b.textContent = 'Bereit ✓'; lobbyZeigen() } else karteLobby() }
+// Ohne Schulserver: Link hin, Code zurück, für genau einen Gast
+async function ohneWort() {
   karte('warte', '<h2>Einen Moment …</h2><p>Dein Rechner sucht seine Adresse im Internet.</p>', []);
-  const L = neueLeitung('wirt'); let brief;
-  try { brief = await L.einladen() } catch (e) { return karteStart('Dein Browser konnte keine Verbindung vorbereiten. Probier es mit Chrome oder Edge.') }
-  if (S.L !== L) return;
+  const L = leitungNeu(), G = S.G; L.aufOffen = () => { if (S.G !== G) return L.schliessen(); gastDazu(L); karteLobby() }; let brief;
+  try { brief = await L.einladen() } catch (e) { return karteLobby() } if (S.G !== G) return;
   const bezug = kurzhash(brief.u + brief.p), link = location.href.split('#')[0] + '#e=' + codeAus(brief, bezug);
-  karte('einladen', `<h2>Lade jemanden ein</h2>${L.mitStun ? '' : OHNE_STUN}
-    <div class="schritt"><b>1</b><div>Schick diesen Link, zum Beispiel per Messenger. Drüben muss er am Rechner geöffnet werden.<div class="reihe"><button id="bLink">Link kopieren</button></div></div></div>
+  karte('einladen', `<h2>Zu zweit ohne Raumwort</h2>${L.mitStun ? '' : OHNE_STUN}
+    <div class="schritt"><b>1</b><div>Schick diesen Link. Drüben muss er am Rechner geöffnet werden.<div class="reihe"><button id="bLink">Link kopieren</button></div></div></div>
     <div class="schritt"><b>2</b><div>Du bekommst einen Code zurück. Füg ihn hier ein:<textarea id="antwort" rows="3" spellcheck="false" aria-label="Antwort-Code"></textarea><p class="warn hide" id="antwortFehler"></p></div></div>
-    <p id="raumwort" class="hide"></p><p class="klar">Lass dieses Fenster so lange offen. Nach dem Neuladen gilt der Link nicht mehr.</p>`, [['Abbrechen', () => { abbauen(); karteStart() }, true]]);
+    <p class="klar">Lass dieses Fenster so lange offen. Nach dem Neuladen gilt der Link nicht mehr.</p>`, [['Zurück', () => { if (L.zustand !== 'offen') L.schliessen(); karteLobby() }, true]]);
   $('bLink').onclick = () => kopieren(link, $('bLink'));
   $('antwort').oninput = () => {
     const t = $('antwort').value.trim(), f = $('antwortFehler'); if (!t) return f.classList.add('hide');
@@ -1839,106 +1959,90 @@ async function wirtStart() {
     if (!a) f.textContent = 'Der Code ist noch nicht vollständig. Kopier ihn drüben mit dem Knopf und füg ihn ganz ein.';
     else if (a.d.art === 'frage') f.textContent = 'Das ist dein eigener Einladungslink. Gebraucht wird der Code, der drüben nach „Verbinden“ erscheint.';
     else if (a.bezug !== bezug) f.textContent = 'Der Code gehört zu einer älteren Einladung. Schick den neuen Link noch einmal.';
-    else annehmen(L, a.d);
+    else {
+      L.annehmen(a.d).catch(() => { }); karte('verbinde', '<h2>Verbinde …</h2><p>Das dauert meist ein paar Sekunden.</p>', [['Zurück', () => karteLobby(), true]]);
+      setTimeout(() => { if (S.G === G && S.karte === 'verbinde') { S.lobbyHinweis = 'Keine direkte Verbindung. Vielleicht klappt es über den Hotspot eines Handys oder ohne VPN.'; karteLobby(); S.lobbyHinweis = '' } }, 25000);
+    }
   };
-  // Läuft live.php auf dem Schulserver, geht es auch mit einem kurzen Raumwort
-  try {
-    if (!await LIVE.erreichbar() || S.L !== L || L.zustand === 'offen') return;
-    const raum = await LIVE.oeffnen({ ...LIVE_REGELN, aufStatus: s => { if (S.raum && s.da && s.da.includes(1)) S.raum.brief(1, brief) }, aufBrief: d => { if (briefOk(d) && d.art === 'antwort') annehmen(L, d) } });
-    if (S.L !== L || L.zustand === 'offen') return raum.verlasse(); S.raum = raum;
-    if ($('raumwort')) { $('raumwort').classList.remove('hide'); $('raumwort').innerHTML = `Einfacher geht es mit dem Raumwort <span class="kennung">${esc(raum.kennung)}</span><br>Drüben dieselbe Seite öffnen und das Wort eintippen.` }
-  } catch (e) { }
 }
-function annehmen(L, d) {
-  L.annehmen(d).then(() => {
-    if (L.zustand === 'offen') return; karte('verbinde', '<h2>Verbinde …</h2><p>Das dauert meist ein paar Sekunden.</p>', [['Abbrechen', () => { abbauen(); karteStart() }, true]]);
-    setTimeout(() => { if (S.L === L && S.karte === 'verbinde') klapptNicht() }, 25000);
-  }, () => { abbauen(); karteStart('Der Antwort-Code passte nicht. Fangt bitte noch einmal von vorn an.') });
-}
+
+// ---------------- Gast ----------------
+function gastLeitung() { abbauen(); S.rolle = 'gast'; const L = S.L = leitungNeu(); L.aufOffen = () => { if (S.L === L) offen() }; L.aufWeg = () => { if (S.L === L) verloren() }; return L }
 function klapptNicht() {
-  karte('klapptnicht', `<h2>Keine direkte Verbindung</h2><p>Eure Router oder ein Schutzprogramm lassen die beiden Rechner nicht direkt zueinander. Das liegt am Netz, nicht an euch.</p>
-    <p>Das könnt ihr versuchen:</p><ul><li>Hat der andere das Fenster noch offen? Wenn nicht, fangt neu an.</li><li>Einer geht über den Hotspot seines Handys ins Netz.</li><li>VPN ausschalten, falls eins läuft.</li></ul><p class="klar">Ich versuche es im Hintergrund weiter. Für die Fehlersuche: eigene Wege ${esc(S.L.wege || 'keine')}, Adressauskunft ${S.L.mitStun ? 'ja' : 'nein'}.</p>`, [['Neu anfangen', () => { abbauen(); karteStart(' Neuer Versuch: Der alte Link gilt nicht mehr.') }]]);
+  karte('klapptnicht', `<h2>Keine direkte Verbindung</h2><p>Dein Router, der des Gastgebers oder ein Schutzprogramm lassen die beiden Rechner nicht direkt zueinander. Das liegt am Netz, nicht an euch.</p>
+    <p>Das könnt ihr versuchen:</p><ul><li>Hat der Gastgeber sein Fenster noch offen? Wenn nicht, eröffnet neu.</li><li>Jemand anderes eröffnet das Spiel.</li><li>Geh über den Hotspot deines Handys ins Netz.</li><li>VPN ausschalten, falls eins läuft.</li></ul><p class="klar">Ich versuche es im Hintergrund weiter. Für die Fehlersuche: eigene Wege ${esc(S.L.wege || 'keine')}, Adressauskunft ${S.L.mitStun ? 'ja' : 'nein'}.</p>`, [['Neu verbinden', () => { abbauen(); karteStart() }]]);
 }
 async function gastStart(ein) {
   karte('warte', '<h2>Einen Moment …</h2><p>Dein Rechner sucht seine Adresse im Internet.</p>', []);
-  const L = neueLeitung('gast'); let brief; try { brief = await L.antworten(ein.d) } catch (e) { return karteStart('Mit diesem Browser klappt es nicht. Probier es mit Chrome oder Edge.') }
+  const L = gastLeitung(); let brief; try { brief = await L.antworten(ein.d) } catch (e) { return karteStart('Mit diesem Browser klappt es nicht. Probier es mit Chrome oder Edge.') }
   if (L.zustand === 'offen' || S.L !== L) return;
   const code = codeAus(brief, ein.bezug);
   karte('antworten', `<h2>Schick diesen Code zurück</h2>${L.mitStun ? '' : OHNE_STUN}<textarea rows="4" readonly aria-label="Dein Antwort-Code">${code}</textarea><div class="reihe"><button id="bCode">Code kopieren</button></div>
-    <p>Sobald er drüben eingefügt ist, geht es hier von allein weiter. Lass das Fenster offen.</p><p class="klar">Tut sich eine Minute nach dem Einfügen nichts, braucht ihr einen neuen Link.</p>`, [['Abbrechen', () => { abbauen(); history.replaceState(null, '', location.pathname); karteStart() }, true]]);
+    <p>Sobald er drüben eingefügt ist, geht es hier von allein weiter. Lass das Fenster offen.</p><p class="klar">Tut sich eine Minute nach dem Einfügen nichts, braucht ihr einen neuen Link.</p>`, [['Abbrechen', () => { abbauen(); hashWeg(); karteStart() }, true]]);
   $('bCode').onclick = () => kopieren(code, $('bCode'));
 }
 async function wortBeitreten(text) {
-  const f = $('wortFehler'), zeig = t => { f.textContent = t; f.classList.remove('hide') }; if (!LIVE.lies(text)) return zeig('Das Raumwort besteht aus einem Wort und zwei Ziffern, zum Beispiel KRAN-38.');
-  const L = neueLeitung('gast'); let dran = false;
+  const zeig = t => { const f = $('wortFehler'); if (f) { f.textContent = t; f.classList.remove('hide') } }; if (!LIVE.lies(text)) return zeig('Das Raumwort besteht aus einem Wort und zwei Ziffern, zum Beispiel KRAN-38.');
+  const L = gastLeitung(); let dran = false;
   try {
-    S.raum = await LIVE.beitreten({ ...LIVE_REGELN, kennung: text, aufBrief: async d => { if (dran || !briefOk(d) || d.art !== 'frage') return; dran = true; try { S.raum.brief(0, await L.antworten(d)) } catch (e) { karteStart('Mit diesem Browser klappt es nicht. Probier es mit Chrome oder Edge.') } } });
+    const raum = await LIVE.beitreten({ ...LIVE_REGELN, kennung: text, aufBrief: async d => { if (dran || S.L !== L || !briefOk(d) || d.art !== 'frage') return; dran = true; try { const b = await L.antworten(d); if (S.raum) S.raum.brief(0, b) } catch (e) { karteStart('Mit diesem Browser klappt es nicht. Probier es mit Chrome oder Edge.') } } });
+    if (S.L !== L) return raum.verlasse(); S.raum = raum;
     karte('verbinde', '<h2>Verbinde …</h2><p>Das dauert meist ein paar Sekunden.</p>', [['Abbrechen', () => { abbauen(); karteStart() }, true]]);
     setTimeout(() => { if (S.L === L && S.karte === 'verbinde') klapptNicht() }, 35000);
   } catch (e) { zeig(e.message) }
 }
-
-// ---------------- Verbunden ----------------
 function offen() {
-  const L = S.L; if (S.raum) { S.raum.verlasse(); S.raum = null }
-  S.ich = S.rolle === 'wirt' ? 0 : 1; S.seit = jetzt(); S.bereitIch = S.bereitDa = S.daWeg = S.daMenue = false; S.zusatz = 0; S.stufen = []; S.antworten = {}; S.rest = 0; S.vor = null; gesehen = { phase: 'warten', tore: '0:0', runde: 0 }; stufeNeu();
-  if (S.rolle === 'wirt') { S.W = weltNeu(PLAETZE); S.G = gastgeberNeu(S.W); S.G.dazu(1, L); L.aufSchnell = p => S.G.empfang(1, p, jetzt()) }
-  else { S.G = gastNeu(PLAETZE, 1, L); S.W = S.G.W; L.aufSchnell = p => S.G.empfang(p, jetzt()) }
-  L.aufSicher = nachricht; autosBauen(S.W); S.verbunden = true; S.art = ''; L.artDerVerbindung().then(a => { if (!S.art) S.art = a; if (a.startsWith('im selben')) L.sicher({ heim: a }) });
-  ['hud', 'netz', 'knoepfe', 'akku'].forEach(i => $(i).classList.remove('hide')); if (location.hash) history.replaceState(null, '', location.pathname + location.search);
-  L.sicher({ hallo: VERSION }); if (document.hidden) L.sicher({ weg: true }); kameraSetzen(0, true, kamera, { p: [0, 0], th: 0 }); karteBereit();
+  const L = S.L, raum = S.raum; S.raum = null; if (raum) setTimeout(() => raum.verlasse(), 1500);
+  S.G = gastNeu(PLAETZE, 1, L); S.W = S.G.W; S.ich = 1; S.lobby = null; L.aufSchnell = p => S.G && S.G.empfang(p, jetzt()); L.aufSicher = vomWirt;
+  S.G.aufPlatz = p => { S.ich = p; autosBauen(S.W); lobbyZeigen() }; spielBereiten();
+  L.artDerVerbindung().then(a => { if (!S.art) S.art = a; if (a.startsWith('im selben')) L.sicher({ heim: a }) }); hashWeg();
+  L.sicher({ hallo: VERSION }); if (document.hidden) L.sicher({ weg: true }); karteLobby();
 }
-function karteBereit() {
-  karte('bereit', `<h2>Verbunden ✓</h2><p>Du bist <b class="t${S.ich}">${TEAMS[S.ich].name}</b> und spielst nach <b>${S.ich ? 'links ←' : 'rechts →'}</b>. ${SPIELZEIT / 60} Minuten, wer mehr Tore hat, gewinnt.</p>
-    <p><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> fahren, auch seitwärts und schräg · <kbd>Q</kbd> <kbd>E</kbd> drehen · <kbd>Leertaste</kbd> schießen, wenn der Ball vor der Front liegt · <kbd>Shift</kbd> Turbo · <kbd>C</kbd> Kamera. Gamepad geht auch.</p>
-    <p class="klar">Oben links steht, wie schnell eure Leitung ist. Im Menü könnt ihr sie zum Vergleich künstlich verzögern.</p><p id="bereitDa" class="klar">${S.bereitDa ? 'Drüben ist schon alles bereit.' : ''}</p>`, [['Bereit', ichBereit]]);
-}
-function ichBereit(b) { S.bereitIch = true; if (b) { b.disabled = true; b.textContent = 'Warte auf den anderen …' } S.L.sicher({ bereit: true }); starten() }
-function starten() { if (S.rolle !== 'wirt' || !S.bereitIch || !S.bereitDa) return; S.bereitIch = S.bereitDa = false; rundeStarten(S.W); S.L.sicher({ los: true }) }
-function pausePruefen() {
-  if (S.rolle !== 'wirt') return; const p = S.menue || S.ichWeg || S.daWeg || S.daMenue; if (S.W.pause && !p && S.W.phase === 'spiel') anstoss(S.W); S.W.pause = p; // nach jeder Pause neuer Anstoß
-}
-function nachricht(o) {
-  if (o.hallo && o.hallo !== VERSION) { abbauen(); karteStart('Ihr habt verschiedene Fassungen dieser Seite. Ladet beide neu und fangt noch einmal an.'); return }
-  if (/^im selben Netz, IPv[46]$/.test(o.heim)) S.art = o.heim; // nur eine Seite kann das sicher erkennen
-  if (o.bereit) { S.bereitDa = true; if ($('bereitDa')) $('bereitDa').textContent = 'Drüben ist schon alles bereit.'; starten() }
-  if (o.los) S.bereitIch = S.bereitDa = false;
-  if ('weg' in o) { S.daWeg = !!o.weg; pausePruefen() }
-  if ('menue' in o) { S.daMenue = !!o.menue; pausePruefen() }
+function vomWirt(o) {
+  if (o.voll) { abbauen(); return karteStart('In diesem Spiel sind schon vier.') }
+  if (o.hallo && o.hallo !== VERSION) { abbauen(); return karteStart('Ihr habt verschiedene Fassungen dieser Seite. Ladet alle neu und fangt noch einmal an.') }
+  if (o.lobby && Array.isArray(o.lobby.p) && o.lobby.p.length === PLAETZE && o.lobby.p.every(x => Object.hasOwn(WER, x))) { S.lobby = { n: +o.lobby.n || 1, p: o.lobby.p }; lobbyZeigen() }
+  if (typeof o.pause === 'string') S.pauseText = o.pause.slice(0, 80);
+  if ('weg' in o) S.wirtWeg = !!o.weg;
   if ([0, 40, 100, 200].includes(o.zusatz)) zusatzSetzen(o.zusatz, true);
-  if (o.tschuess) { abbauen(); karteEndeWeg('Drüben wurde das Spiel beendet.') }
+  if (o.tschuess) { abbauen(); karteEndeWeg('Der Gastgeber hat das Spiel beendet.') }
 }
-function zusatzSetzen(ms, vonDrueben) {
-  if (ms === S.zusatz) return; S.zusatz = ms; S.L.schlecht.ms = ms; S.warteStufe = 3; stufeNeu(); if (!vonDrueben) S.L.sicher({ zusatz: ms });
+function zusatzSetzen(ms, vomAnderen) {
+  if (ms === S.zusatz) return; S.zusatz = ms; for (const L of S.rolle === 'wirt' ? [...S.leute.values()].map(p => p.L) : [S.L]) L.schlecht.ms = ms; S.warteStufe = 3; stufeNeu(); if (!vomAnderen) sende({ zusatz: ms });
   hinweis(ms ? `Die Leitung wird jetzt künstlich um ${ms} ms verzögert.` : 'Wieder die echte Leitung.', 4); if (S.menue) menueAuf();
 }
-document.addEventListener('visibilitychange', () => { if (!S.verbunden) return; S.ichWeg = document.hidden; S.L.sicher({ weg: document.hidden }); if (!document.hidden) { letzt = jetzt(); S.seit = jetzt() } pausePruefen() });
+document.addEventListener('visibilitychange', () => { if (!S.verbunden) return; S.ichWeg = document.hidden; if (!document.hidden) { letzt = jetzt(); S.seit = jetzt(); for (const p of S.leute.values()) p.seit = jetzt() } sende({ weg: document.hidden }); pausePruefen() });
 
 const fragenHtml = () => FRAGEN.map(([k, n, a]) => `<div class="frage"><span>${n}</span>${a.map((t, i) => `<button class="grau klein${S.antworten[k] === i ? ' an' : ''}" data-f="${k}" data-i="${i}">${t}</button>`).join('')}</div>`).join('');
 function fragenBinden() { document.querySelectorAll('[data-f]').forEach(b => { b.onclick = () => { S.antworten[b.dataset.f] = +b.dataset.i; document.querySelectorAll(`[data-f="${b.dataset.f}"]`).forEach(x => x.classList.toggle('an', x === b)) } }) }
 function menueAuf() {
-  if (!S.menue) { S.menue = true; S.L.sicher({ menue: true }); pausePruefen() }
-  karte('menue', `<h2>Pause</h2><h3>Leitung zum Vergleich künstlich verzögern</h3><div class="reihe">${[0, 40, 100, 200].map(m => `<button class="grau klein${S.zusatz === m ? ' an' : ''}" data-z="${m}">${m ? '+' + m + ' ms' : 'echt'}</button>`).join('')}</div><p class="klar">Gilt für euch beide. So merkt ihr, ab wann es zäh wird.</p>
-    <h3>Wie fühlt es sich an?</h3>${fragenHtml()}`, [['Weiter', menueZu], ['Rückmeldung kopieren', b => kopieren(rueckmeldungText(), b), true], ['Spiel beenden', beenden, true]]);
+  if (!S.menue) { S.menue = true; if (S.rolle === 'gast') sende({ menue: true }); pausePruefen() }
+  karte('menue', `<h2>${S.lobby && S.lobby.n > 2 ? 'Menü' : 'Pause'}</h2>${S.lobby && S.lobby.n > 2 ? '<p class="klar">Das Spiel läuft weiter, ein Bot fährt solange für dich.</p>' : ''}${S.wort ? `<p>Raumwort zum Dazukommen: <b>${esc(S.wort)}</b></p>` : ''}<h3>Leitung zum Vergleich künstlich verzögern</h3><div class="reihe">${[0, 40, 100, 200].map(m => `<button class="grau klein${S.zusatz === m ? ' an' : ''}" data-z="${m}">${m ? '+' + m + ' ms' : 'echt'}</button>`).join('')}</div><p class="klar">Gilt für alle. So merkt ihr, ab wann es zäh wird.</p>
+    <h3>Wie fühlt es sich an?</h3>${fragenHtml()}`, [['Weiter', menueZu], ['Rückmeldung kopieren', b => kopieren(rueckmeldungText(), b), true], [S.rolle === 'wirt' ? 'Spiel beenden' : 'Verlassen', beenden, true]]);
   document.querySelectorAll('[data-z]').forEach(b => { b.onclick = () => zusatzSetzen(+b.dataset.z) }); fragenBinden();
 }
-function menueZu() { S.menue = false; S.L.sicher({ menue: false }); pausePruefen(); if (S.W.phase === 'ende') karteEnde(); else if (S.W.phase === 'warten') karteBereit(); else karteZu() }
-function beenden(b) { if (!b.dataset.sicher) { b.dataset.sicher = 1; b.textContent = 'Wirklich beenden?'; return } S.L.sicher({ tschuess: true }); const alt = S.L; S.L = null; setTimeout(() => alt.schliessen(), 300); abbauen(); karteEndeWeg('Spiel beendet.') }
+function menueZu() { S.menue = false; if (S.rolle === 'gast') sende({ menue: false }); karteZu(); pausePruefen(); if (S.W.phase === 'ende') karteEnde(); else if (S.W.phase === 'warten') karteLobby() }
+function beenden(b) {
+  if (!b.dataset.sicher && (S.rolle === 'gast' || S.leute.size)) { b.dataset.sicher = 1; b.textContent = S.rolle === 'wirt' ? 'Für alle beenden?' : 'Wirklich verlassen?'; return }
+  sende({ tschuess: true }); const alle = [...S.leute.values()].map(p => p.L).concat(S.L || []); S.leute.clear(); S.L = null; setTimeout(() => alle.forEach(L => L.schliessen()), 300); abbauen(); karteEndeWeg('');
+}
 function karteEnde() {
-  const [a, b] = S.W.tore, meins = S.ich ? b : a, seins = S.ich ? a : b;
-  karte('ende', `<h2>${a} : ${b} · ${meins > seins ? 'Gewonnen.' : meins < seins ? 'Verloren. Revanche?' : 'Unentschieden.'}</h2><h3>Wie hat es sich angefühlt?</h3>${fragenHtml()}<p class="klar">„Rückmeldung kopieren“ nimmt eure Antworten und die Messwerte mit, ohne Namen und Adressen. ${S.ich ? '' : 'Du hast als Gastgeber keine Verzögerung. Ob es sich gut anfühlt, merkt man vor allem drüben.'}</p><p id="bereitDa" class="klar">${S.bereitDa ? 'Drüben will jemand noch ein Spiel.' : ''}</p>`, [['Noch ein Spiel', ichBereit], ['Rückmeldung kopieren', k => kopieren(rueckmeldungText(), k), true], ['Spiel beenden', beenden, true]]); fragenBinden();
+  const [a, b] = S.W.tore, t = S.ich % 2, meins = t ? b : a, seins = t ? a : b, wirt = S.rolle === 'wirt';
+  karte('ende', `<h2>${a} : ${b} · ${meins > seins ? 'Gewonnen.' : meins < seins ? 'Verloren. Revanche?' : 'Unentschieden.'}</h2><h3>Wie hat es sich angefühlt?</h3>${fragenHtml()}<p class="klar">„Rückmeldung kopieren“ nimmt deine Antworten und die Messwerte mit, ohne Namen und Adressen. ${wirt ? 'Du hast als Gastgeber keine Verzögerung. Ob es sich gut anfühlt, merkt man vor allem bei den anderen.' : ''}</p><p id="bereitDa" class="klar">${bereitText()}</p>`,
+    [...(wirt ? [['Noch ein Spiel', anpfiff], ['Plätze', () => { S.W.phase = 'warten' }, true]] : [['Bereit', ichBereit]]), ['Rückmeldung kopieren', k => kopieren(rueckmeldungText(), k), true], [wirt ? 'Spiel beenden' : 'Verlassen', beenden, true]]); fragenBinden();
 }
 function karteEndeWeg(t) {
-  const da = S.stufen.some(x => x.sek >= 5); if (!da) return karteStart(t);
-  karte('weg', `<h2>${t}</h2><h3>Wie hat es sich angefühlt?</h3>${fragenHtml()}`, [['Rückmeldung kopieren', b => kopieren(rueckmeldungText(), b)], ['Neues Spiel', () => karteStart(), true]]); fragenBinden();
+  if (!S.stufen.some(x => x.sek >= 5)) return karteStart(t);
+  karte('weg', `<h2>${t || 'Spiel beendet.'}</h2><h3>Wie hat es sich angefühlt?</h3>${fragenHtml()}`, [['Rückmeldung kopieren', b => kopieren(rueckmeldungText(), b)], ['Neues Spiel', () => karteStart(), true]]); fragenBinden();
 }
-function verloren() { if (!S.verbunden) return; abbauen(); karteEndeWeg('Die Verbindung ist abgerissen.') }
+function verloren() { if (!S.verbunden) return; abbauen(); karteEndeWeg('Die Verbindung zum Gastgeber ist abgerissen.') }
 function abbauen() {
-  if (S.L) S.L.schliessen(); S.L = null; if (S.raum) { S.raum.verlasse(); S.raum = null } S.verbunden = false; S.menue = false; mesh.forEach(m => scene.remove(m)); mesh.length = 0;
+  if (S.L) S.L.schliessen(); S.L = null; for (const p of S.leute.values()) p.L.schliessen(); S.leute.clear(); for (const L of S.vermittlung.values()) L.schliessen(); S.vermittlung.clear();
+  if (S.raum) { const r = S.raum; S.raum = null; r.verlasse() } S.wort = S.lobbyHinweis = ''; S.verbunden = false; S.menue = S.ichWeg = false; mesh.forEach(m => scene.remove(m)); mesh.length = 0;
   ['hud', 'netz', 'knoepfe', 'akku', 'meldung', 'hinweis'].forEach(i => $(i).classList.add('hide'));
 }
 $('bMenu').onclick = menueAuf; $('bKam').onclick = () => { kameraWechsel(); $('bKam').blur() }; $('netz').onclick = () => { netzOffen = !netzOffen; $('netz').blur() };
-addEventListener('beforeunload', e => { if (S.verbunden || S.karte === 'einladen' || S.karte === 'antworten') e.preventDefault() });
+addEventListener('beforeunload', e => { if (S.verbunden || S.karte === 'antworten') e.preventDefault() });
 window.__qpo = { S, malen: an => { malen = an }, // nur für die automatische Prüfung
    eingabe: f => { testEingabe = f }, rueckmeldungText, zusatzSetzen, codeLesen };
 karteStart(); kameraSetzen(0, true, 'menu'); requestAnimationFrame(schleife);
@@ -1947,7 +2051,7 @@ karteStart(); kameraSetzen(0, true, 'menu'); requestAnimationFrame(schleife);
 </script>
 <script>
 // ================= VOLLBILD 1.0 · ein Knopf, immer oben rechts, immer anklickbar =================
-// Wunsch Vorgabe 23.12.2026. Liegt über allem, auch über Dialogen und Rätselfenstern.
+// Vorgabe 23.12.2026. Liegt über allem, auch über Dialogen und Rätselfenstern.
 // Im Studio zeigt schon die Leiste von spiel.html den Knopf. Dann erscheint hier keiner, und nichts rückt zur Seite.
 // Platz machen: html.vb ist gesetzt, solange der eigene Knopf da ist. Was oben rechts liegt, rückt dann um 40 px nach links.
 // Vollbild gilt nur für die offene Seite. Wechselt die Adresse (Reise in eine andere Mission), beendet der Browser es von selbst.
