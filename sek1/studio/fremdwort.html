@@ -103,6 +103,13 @@ button.haupt,.unten>button.haupt{background:var(--haupt);color:var(--haupttinte)
 .reihe.drei{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}.reihe.drei button{padding-inline:6px}
 #kennung{min-height:56px;width:100%;border:0;border-radius:13px;background:var(--papier);color:var(--tinte);padding:4px 14px;font:650 19px Lexend,system-ui,sans-serif;text-transform:uppercase;-webkit-user-select:text;user-select:text}#kennung:focus{outline:3px solid var(--haupt)}#kForm{margin:0}
 @media (max-width:440px){.drin.netz #kopf h1{font-size:15px}}
+.unten>button.pulst:not(:disabled){animation:puls 1.5s ease-in-out infinite}@keyframes puls{50%{background:#fff;box-shadow:0 0 0 7px #ffe14d73}}
+@media (prefers-reduced-motion:reduce){.unten>button.pulst:not(:disabled){animation:none;background:#fff}}
+@media (max-width:392px) and (max-height:640px){#karte{font-size:14px;line-height:1.26;padding:10px 14px}#karte p{margin-top:5px}#karte li{margin-bottom:2px}#karte .reihe{margin-top:8px}#karte .reihe button{min-height:44px}}
+/* Fünfzehn Kategorien: quer breitere rechte Hälfte und mehr Spalten, auf kurzen Handys hochkant ohne Bild */
+@media (min-width:620px) and (max-height:480px){#buehne:has(.themen){grid-template-columns:minmax(0,1fr) minmax(0,1.7fr)}#buehne .themen{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media (min-width:780px) and (max-height:320px){#buehne .themen{grid-template-columns:repeat(8,minmax(0,1fr))}}
+@media (max-width:440px) and (max-height:600px){#bild{display:none}}
 </style></head><body>
 <header id="kopf"><button id="bRaus" class="hide">← Spielecke</button><h1>Imposter</h1><button id="bStart" class="hide">Anfang</button><button id="bHilfe" class="rund" title="So geht's" aria-label="So geht's">?</button></header>
 <div id="funk" class="hide" role="status">Verbindung weg. Ich versuche es weiter.</div>
@@ -427,6 +434,86 @@ Diagramm|Tabelle|Gleiche Zahlen, nur einmal zum Hinschauen und einmal zum Suchen
 Dreieck|Pyramide|Die Pyramide hat Dreiecke als Seiten. Das Dreieck hat nur Strecken.
 Minuszeichen|Bruchstrich|Sehen gleich aus. Das eine zieht ab, der andere teilt.
 Unendlich|Null|Durch das eine kann man nicht teilen, beim anderen kommt man nie an.`) },
+    ausreden: { kurz: 'Ausreden', name: 'Ausreden fürs Zuspätkommen', paare: paare(`
+Bus verpasst|Bahn verspätet|Der Bus war pünktlich. Genau das war das Problem.
+Wecker kaputt|Akku leer|Der Wecker kann selten etwas dafür. Der Akku auch nicht.
+Verschlafen|Verlaufen|Nur eins davon geht im eigenen Bett.
+Stau|Rote Ampel|Eine rote Ampel dauert eine Minute. In der Ausrede waren es zwölf.
+Platter Reifen|Kette abgesprungen|Beides klappt nur, wenn man ein Fahrrad hat.
+Arzttermin|Zahnschmerzen|Für den Termin gibt es einen Zettel, für die Schmerzen nur ein Gesicht.
+Schlüssel verloren|Ausgesperrt|Ohne Schlüssel bleibt man draußen. Ausgesperrt auch, nur mit Socken.
+Hund entlaufen|Katze im Baum|Die Katze kommt meistens allein wieder runter.
+Oma geholfen|Paket angenommen|Bei der Oma gab es wenigstens Kuchen.
+Glatteis|Schneesturm|Auf Glatteis geht es langsam, im Juni ist es unglaubwürdig.
+Falscher Raum|Falsches Gebäude|Nach drei Jahren an derselben Schule wirkt beides dünn.
+Zeitumstellung|Falscher Stundenplan|Die Zeitumstellung zählt zweimal im Jahr, nicht jeden Montag.
+Stromausfall|Internet weg|Ohne Strom ist auch das Internet weg. Umgekehrt bleibt wenigstens Licht.
+Aufzug stecken geblieben|Tür klemmt|Die Treppe wäre frei gewesen.
+Wasserrohrbruch|Waschmaschine ausgelaufen|Nass sind beide Male die Socken.
+Hausaufgabe vergessen|Hausaufgabe gefressen|Der Hund hat dazu nie etwas gesagt.
+Handy gesucht|Brille gesucht|Das Handy war in der Hand, die Brille auf der Nase.
+Lange Schlange|Langsame Kasse|Am Ende stand man für ein Brötchen an.`) },
+    feier: { kurz: 'Feier', name: 'Typisch Familienfeier', paare: paare(`
+Tischdecke|Serviette|Den Rotweinfleck bekommen beide ab.
+Gruppenfoto|Selfie|Beim Gruppenfoto hat immer jemand die Augen zu.
+Kartoffelsalat|Nudelsalat|Zu jeder Feier gibt es drei davon, und alle sind „ganz anders gewürzt“.
+Sahnetorte|Käsekuchen|Ein Stück geht noch. Das war vor drei Stücken.
+Kindertisch|Stehtisch|Am Kindertisch sitzt man auch mit 17 noch.
+Tischrede|Trinkspruch|Der Trinkspruch hat ein Ende, auf das alle hinarbeiten.
+Bierbank|Klappstuhl|Steht einer von der Bank auf, kippt der andere.
+Fotoalbum|Diashow|Das Album kann man zuklappen.
+Polonaise|Stuhltanz|Bei der Polonaise verliert man nur die Würde.
+Luftballon|Girlande|Der Ballon knallt, die Girlande fällt leise.
+Kaffeekanne|Thermoskanne|Aus der einen tropft es auf die Decke, aus der anderen kommt nichts.
+Geschirrtuch|Spülbürste|Wer das Tuch nimmt, steht wenigstens nicht im Wasser.
+Sektglas|Kaffeetasse|Mit dem Glas stößt man an, mit der Tasse wartet man.
+Anekdote|Witz|Die Anekdote kennt jeder schon. Der Witz ist auch nicht neu.
+Kinderfoto|Passbild|Das Kinderfoto hängt gerahmt im Flur, für alle sichtbar.
+Verdauungsspaziergang|Mittagsschlaf|Beides beginnt mit „nur ganz kurz“.
+Resteessen|Buffet|Das Buffet von heute ist das Resteessen bis Donnerstag.
+Einladungskarte|Gästeliste|Auf der einen steht wann, auf der anderen wer neben wem nicht sitzen darf.
+Gesellschaftsspiel|Kartenspiel|Ab der zweiten Runde diskutieren alle nur noch über Regeln.
+Abschied an der Tür|Abschied am Auto|Zusammen dauern sie länger als das Essen.`) },
+    geschenke: { kurz: 'Geschenke', name: 'Schlechte Geschenke', paare: paare(`
+Socken|Unterhosen|Mit 12 eine Enttäuschung, mit 30 ein Volltreffer.
+Duftkerze|Raumspray|Beide riechen nach „Karibik“, und keiner war da.
+Gutschein|Bargeld|Bargeld läuft nicht ab.
+Krawatte|Fliege|Beide hängen bis zur nächsten Hochzeit im Schrank.
+Duschgel|Deo|Da fragt man sich schon, ob es ein Hinweis ist.
+Kochbuch|Kochschürze|Die Schürze benutzt man wenigstens beim Grillen.
+Topflappen|Ofenhandschuh|Selbst gehäkelt sieht man durch die Löcher die Brandblase kommen.
+Kalender|Notizbuch|Ab Februar ist der eine reduziert und das andere noch leer.
+Tasse mit Spruch|T-Shirt mit Spruch|Die Tasse muss man wenigstens nicht anziehen.
+Kaktus im Topf|Plastikblume|Nur einer von beiden kann eingehen.
+Puzzle|Malbuch|Beim Puzzle fehlt ein Teil, beim Malbuch die Geduld.
+Staubsauger|Bügeleisen|Beides sagt: Ich habe dabei an deine Aufgaben gedacht.
+Badesalz|Seifenset|Steht seit Jahren im Bad und wird beim nächsten Geburtstag weitergeschenkt.
+Gartenzwerg|Porzellanfigur|Der Zwerg darf wenigstens draußen wohnen.
+Schlüsselanhänger|Kühlschrankmagnet|Beide kommen aus einem Urlaub, in dem man selbst nicht war.
+Blockflöte|Trommel|Ein Geschenk ans Kind und eine Strafe für die Eltern.
+Wollschal|Strickmütze|Kratzen beide, aber nur einer davon ruiniert die Frisur.
+Selbstgemaltes Bild|Gebasteltes Mobile|Das Bild braucht nur einen Magneten, das Mobile einen Dübel.
+Mathebuch|Wörterbuch|Packt man beides aus, lächelt man gleich höflich.
+Batterien|Verlängerungskabel|Langweilig, bis an Heiligabend genau das fehlt.`) },
+    peinlich: { kurz: 'Peinlich', name: 'Peinliche Momente', paare: paare(`
+Magenknurren|Schluckauf|Beides wartet, bis es ganz still ist.
+Offener Hosenstall|Pulli falsch herum|Vom Pulli erfährt man morgens, von der Hose erst am Abend.
+Spinat im Zahn|Milchbart|Alle sehen es, keiner sagt etwas.
+Handyklingeln|Weckerklingeln|Der Wecker klingelt auch im Flugmodus.
+Namen vergessen|Geburtstag vergessen|Beim Namen hilft ein fröhliches „Na, du!“.
+Mikro noch an|Kamera noch an|Beim Mikro hört man das Brötchen, bei der Kamera sieht man die Schlafanzughose.
+Falscher Chat|Falsche Nummer|Löschen kann man die Nachricht. Gelesen ist sie trotzdem.
+Gestolpert|Ausgerutscht|Danach läuft man weiter, als wäre es Absicht gewesen.
+Gegen die Glastür|Gegen die Laterne|Die Laterne war wenigstens zu sehen.
+Ziehen statt drücken|Falsche Toilette|An der Tür stand es in beiden Fällen dran.
+Falsch gewunken|Falsch gegrüßt|Der Gruß galt der Person dahinter.
+Karte abgelehnt|Kleingeld zählen|Die Schlange dahinter wird bei beidem sehr still.
+Toilettenpapier am Schuh|Preisschild am Pulli|Das Preisschild verrät wenigstens ein Schnäppchen.
+Singen mit Kopfhörern|Singen unter der Dusche|Nur eins davon passiert im Bus.
+Alte Profilbilder|Alte Kommentare|Das Internet vergisst nichts, schon gar nicht die Frisur.
+Lehrkraft Mama genannt|Lehrkraft geduzt|Beides wird in der Pause noch einmal nachgespielt.
+Zu früh geklatscht|Zu laut gelacht|Man merkt es daran, dass sonst niemand mitmacht.
+Im Unterricht geschnarcht|Im Unterricht gegähnt|Gähnen steckt an. Schnarchen weckt auf.`) },
   };
 })();
 if (typeof module === 'object') module.exports = WOERTER;
@@ -706,15 +793,19 @@ const N_REGELN = {
   stand: d => !!d && typeof d === 'object' && Object.keys(d).sort().join() === Object.keys(N0()).sort().join() && zahl(d.nr, 1, 999) && ['hinweise', 'wahl', 'raten', 'ende'].includes(d.wo) && Array.isArray(d.wer) && d.wer.length === 10 && d.wer.every(x => zahl(x, -1, 11)) && rundeGut(d) && d.k === d.f.length && zahl(d.z, 0, 40) && zahl(d.stich, 0, 1) && Array.isArray(d.da) && d.da.length <= 12 && d.da.every(x => zahl(x, 0, 11)) && Array.isArray(d.st) && d.st.length === 10 && d.st.every(x => x === 0 || marken(x, 3)) && (d.erw === null || marken(d.erw, 3)) && zahl(d.auf, 0, 1) && marken(d.err, 3) && Array.isArray(d.pkt) && d.pkt.length === 10 && d.pkt.every(x => zahl(x, 0, 99999)),
 };
 // Ändert sich die Wortliste, passen Paarnummern nicht mehr zusammen: Die Fassung folgt deshalb aus den Wörtern. Bei anderen Regeln NETZREGEL erhöhen
-const NETZREGEL = 1, NFASSUNG = (() => { let h = NETZREGEL; for (const t in WOERTER) for (const c of t + WOERTER[t].paare.map(p => p[0] + p[1]).join()) h = (h * 31 + c.charCodeAt(0)) % 999983; return h + 1 })();
+const NETZREGEL = 2, NFASSUNG = (() => { let h = NETZREGEL; for (const t in WOERTER) for (const c of t + WOERTER[t].paare.map(p => p[0] + p[1]).join()) h = (h * 31 + c.charCodeAt(0)) % 999983; return h + 1 })();
 
 const nGefasst = N => N.f.filter(x => (N.erw || []).includes(x));
-function nSchluss(N) { const G = nGefasst(N), raus = G.filter(x => !N.err.includes(x)).length; N.wo = 'ende'; for (const x of N.m) N.pkt[x] += !N.f.includes(x) ? raus : G.includes(x) && !N.err.includes(x) ? 0 : 2 }
+// Geraten wird nach jeder Abstimmung (Vorgabe 1.1.2027), nicht nur, wenn jemand erwischt ist. Erwischt: 0, mit richtigem Wort 2. Durchgerutscht: 2, mit richtigem Wort 3
+const punkteImp = (erwischt, erraten) => erwischt ? (erraten ? 2 : 0) : (erraten ? 3 : 2);
+const rateKopf = (G, W) => !W.length ? 'Erwischt.' : !G.length ? 'Durchgerutscht.' : `Erwischt: ${liste(G)}. Durchgerutscht: ${liste(W)}.`;
+const rateText = (A, art, weg) => `${liste(A)} ${A.length > 1 ? 'hatten' : 'hatte'} ${art === 'wort' ? 'ein anderes Wort' : 'kein Wort'}. ${A.length > 1 ? 'Jetzt dürft ihr raten: Zählt bis drei und sagt gleichzeitig, welches Wort die anderen haben.' : `Jetzt darfst du raten: Sag laut, welches Wort die anderen haben. ${weg ? 'Stimmt es, gibt es einen Punkt extra.' : 'Stimmt es, gewinnst du trotzdem.'}`}`;
+function nSchluss(N) { const G = nGefasst(N), raus = G.filter(x => !N.err.includes(x)).length; N.wo = 'ende'; for (const x of N.m) N.pkt[x] += !N.f.includes(x) ? raus : punkteImp(G.includes(x), N.err.includes(x)) }
 function nZaehle(N) { // die k mit den meisten Stimmen. Liegt an der Grenze jemand gleichauf, gibt es einmal einen Stich, danach sind alle durch
   const z = Array(10).fill(0); for (const s of N.st) if (s) for (const x of s) z[x]++;
   const L = [...N.m].sort((a, b) => z[b] - z[a] || a - b);
-  if (z[L[N.k - 1]] === z[L[N.k]]) { if (N.stich) { N.erw = null; return nSchluss(N) } N.stich = 1; N.z = 0; N.st = Array(10).fill(0); N.wo = 'hinweise'; return }
-  N.erw = L.slice(0, N.k).sort((a, b) => a - b); if (nGefasst(N).length) N.wo = 'raten'; else nSchluss(N);
+  if (z[L[N.k - 1]] === z[L[N.k]]) { if (N.stich) { N.erw = null; N.wo = 'raten'; return } N.stich = 1; N.z = 0; N.st = Array(10).fill(0); N.wo = 'hinweise'; return }
+  N.erw = L.slice(0, N.k).sort((a, b) => a - b); N.wo = 'raten';
 }
 function tu(N, platz, typ, d) {
   const jetzt = d.n === N.nr;
@@ -726,7 +817,7 @@ function tu(N, platz, typ, d) {
   else if (typ === 'stimme') { if (N.wo !== 'wahl' || d.x !== N.stich || !N.m.includes(d.v) || N.wer[d.v] !== platz || d.w.length !== N.k || d.w.some(x => x === d.v || !N.m.includes(x))) return; N.st[d.v] = d.w; if (N.m.every(x => N.st[x])) nZaehle(N) }
   else if (typ === 'zu') { if (N.wo === 'wahl' && d.x === N.stich) nZaehle(N) }
   else if (typ === 'auf') { if (N.wo === 'raten') N.auf = 1 }
-  else if (typ === 'raten') { if (N.wo !== 'raten' || !N.auf) return; const G = nGefasst(N); N.err = d.e.filter(x => G.includes(x)); nSchluss(N) }
+  else if (typ === 'raten') { if (N.wo !== 'raten' || !N.auf) return; N.err = d.e.filter(x => N.f.includes(x)); nSchluss(N) }
 }
 
 // ---------- Raum
@@ -785,7 +876,8 @@ function netzZeige() {
     return bild(['hin', N.stich, N.z, liest, N.m.filter(weg), chef], () => {
       setze(`<h2>${meins ? (viele ? `${nName(m)}, du bist dran.` : 'Du bist dran.') : `${nName(m)} ist dran.`}</h2><p>${N.stich ? 'Gleichstand. Noch ein Hinweis von allen.' : `Runde ${Math.floor(N.z / N.m.length) + 1} von 2.`} ${meins ? 'Sag laut einen kurzen Hinweis zu deinem Wort. Zu genau verrät es, zu vage macht verdächtig.' : 'Hör gut zu.'}</p>${nRunde(folge, m, x => weg(x) ? '<em>weg</em>' : liest.includes(x) ? '<em>liest</em>' : '')}`,
         (meins ? '<button id="gesagt" class="haupt">Gesagt, weiter</button>' : fehlt && chef ? `<button id="gesagt">${nName(m)} überspringen</button>` : `<button disabled>${nName(m)} redet</button>`) + '<button id="nochmal">Wort vergessen?</button>');
-      if ($('gesagt')) bei('gesagt', () => nSende('dran', { z: N.z })); bei('nochmal', () => { l.ort = 'nach'; netzZeige() });
+      if ($('gesagt')) bei('gesagt', () => nSende('dran', { z: N.z })); if (meins) { // Wer dran ist und das Antippen vergisst (Vorgabe 1.1.2027): nach 5 Sekunden pulsiert der Knopf, bei allen gleich, egal ob Imposter
+        const t = [N.nr, N.stich, N.z].join(); if (l.dranZug !== t) { l.dranZug = t; l.dranSeit = Date.now() } const k = $('gesagt'); setTimeout(() => k.classList.add('pulst'), Math.max(0, l.dranSeit + 5000 - Date.now())) } bei('nochmal', () => { l.ort = 'nach'; netzZeige() });
     });
   }
   if (N.wo === 'wahl') {
@@ -799,9 +891,9 @@ function netzZeige() {
       bei('fest', () => nSende('stimme', { x: N.stich, v: m, w }));
     });
   }
-  // Letzte Chance: Aufdecken am Gerät der Erwischten, entscheiden an einem anderen, sofern jemand da ist
-  const G = nGefasst(N), brav = N.m.filter(x => !G.includes(x) && !weg(x)).map(x => N.wer[x]), richter = brav.length ? Math.min(...brav) : Math.min(...da), ich = richter === r.platz, zeigt = G.some(x => spiel.includes(x)) || G.every(weg) && ich, X = nMarke(richter), namenG = liste(G.map(nName));
-  if (!N.auf) return bild(['raten', zeigt], () => { setze(`<div class="gross${G.length > 1 ? ' viele' : ''}">${G.map(marke).join('')}</div><h2>Erwischt.</h2><p>${G.length > 1 ? `${namenG} hatten ${N.a === 'wort' ? 'ein anderes Wort' : 'kein Wort'}. Zählt bis drei und sagt gleichzeitig, welches Wort die anderen haben.` : `${namenG} hatte ${N.a === 'wort' ? 'ein anderes Wort' : 'kein Wort'}. Eine Chance bleibt: laut sagen, welches Wort die anderen haben.`}</p>`, zeigt ? '<button id="auf" class="haupt">Gesagt. Wort zeigen</button>' : ''); if (zeigt) bei('auf', () => nSende('auf', {})) });
+  // Raten: Aufdecken am Gerät der Imposter, entscheiden an einem anderen, sofern jemand da ist
+  const G = N.f, E = nGefasst(N), brav = N.m.filter(x => !G.includes(x) && !weg(x)).map(x => N.wer[x]), richter = brav.length ? Math.min(...brav) : Math.min(...da), ich = richter === r.platz, zeigt = G.some(x => spiel.includes(x)) || G.every(weg) && ich, X = nMarke(richter);
+  if (!N.auf) return bild(['raten', zeigt], () => { setze(`<div class="gross${G.length > 1 ? ' viele' : ''}">${G.map(marke).join('')}</div><h2>${rateKopf(E.map(nName), G.filter(x => !E.includes(x)).map(nName))}</h2><p>${rateText(G.map(nName), N.a, !E.length)}</p>`, zeigt ? '<button id="auf" class="haupt">Gesagt. Wort zeigen</button>' : ''); if (zeigt) bei('auf', () => nSende('auf', {})) });
   bild(['urteil', ich, X], () => {
     const w = new Set(); setze(`<h2>Es war: ${R.paar[0]}</h2><p>${ich ? 'Wurde das gesagt? Tipp an, wer es erraten hat. Knapp daneben entscheidet ihr zusammen.' : `Wurde das gesagt? ${X} tippt ein, worauf ihr euch einigt.`}</p>${ich ? nGitter(G) : nRunde(G, -1)}`, ich ? '<button id="nein" class="haupt">Daneben</button>' : ''); if (!ich) return;
     for (const b of document.querySelectorAll('[data-p]')) b.onclick = () => { const i = +b.dataset.p; w.has(i) ? w.delete(i) : w.add(i); b.setAttribute('aria-pressed', w.has(i)); $('nein').textContent = w.size ? 'Erraten' : 'Daneben' }; bei('nein', () => nSende('raten', { e: [...w] }));
@@ -908,7 +1000,7 @@ function schrumpfe(L, rand) { for (const e of L) e.style.fontSize = ''; for (let
 function passe() {
   for (const g of document.querySelectorAll('.wahl,.themen,.schalter:not(.zwei *)')) schrumpfe([...g.querySelectorAll('button')], 9);
   schrumpfe([...document.querySelectorAll('.zwei small')], 0); for (const b of document.querySelectorAll('.unten>button,.reihe button')) schrumpfe([b], 12);
-  const O = document.querySelector('.oben'); if (!O) return; O.style.zoom = ''; for (let z = 1; z > .62; z -= .04) { const k = [...O.children], q = O.getBoundingClientRect(); if (!k.length || k.every(e => { const b = e.getBoundingClientRect(); return b.top >= q.top - 1 && b.bottom <= q.bottom + 1 })) break; O.style.zoom = z - .04 }
+  const O = document.querySelector('.oben'); if (!O) return; O.style.zoom = ''; for (let z = 1; z > .62; z -= .04) { const k = [...O.children].filter(e => e.getClientRects().length), q = O.getBoundingClientRect(); if (!k.length || k.every(e => { const b = e.getBoundingClientRect(); return b.top >= q.top - 1 && b.bottom <= q.bottom + 1 })) break; O.style.zoom = z - .04 }
 }
 const bei = (id, f) => { $(id).onclick = f };
 let start = true; // Startbild offen (auch über einer laufenden Runde)
@@ -996,14 +1088,14 @@ function wahl() {
   setze(`<h2>${k > 1 ? `Auf welche ${k} zeigen die meisten?` : 'Auf wen zeigen die meisten?'}</h2><div class="wahl">${R.marken.map((m, i) => `<button data-p="${i}">${marke(m)}${MARKEN[m][0]}</button>`).join('')}</div>`, `<button id="fest" class="haupt" disabled></button><button id="gleich">${R.stich ? 'Wieder Gleichstand' : 'Gleichstand'}</button>`);
   const B = document.querySelectorAll('[data-p]'), neu = () => { for (const c of B) c.setAttribute('aria-pressed', w.includes(+c.dataset.p)); $('fest').disabled = w.length < k; $('fest').textContent = w.length < k ? (k > 1 ? `Noch ${k - w.length} antippen` : 'Marke antippen') : k > 1 ? 'Die sind verdächtig' : `${nameVon(w[0])} ist verdächtig`; schrumpfe([$('fest')], 12) }; neu();
   for (const b of B) b.onclick = () => { const i = +b.dataset.p, da = w.indexOf(i); if (da >= 0) w.splice(da, 1); else { if (w.length === k) w.shift(); w.push(i) } neu() };
-  bei('fest', () => { R.erwischt = [...w].sort((a, b) => a - b); if (gefasst().length) { R.wo = 'raten'; zeige() } else schluss() });
-  bei('gleich', () => { if (R.stich) { R.erwischt = null; schluss() } else { R.stich = 1; R.wo = 'hinweise'; zeige() } });
+  bei('fest', () => { R.erwischt = [...w].sort((a, b) => a - b); R.wo = 'raten'; zeige() });
+  bei('gleich', () => { if (R.stich) { R.erwischt = null; R.wo = 'raten'; zeige() } else { R.stich = 1; R.wo = 'hinweise'; zeige() } });
 }
 const gefasst = () => R.fremd.filter(i => (R.erwischt || []).includes(i));
 function raten() {
-  const G = gefasst(), viele = G.length > 1;
+  const G = R.fremd, E = gefasst(), viele = G.length > 1;
   if (!R.auf) {
-    setze(`<div class="gross${viele ? ' viele' : ''}">${G.map(i => marke(R.marken[i])).join('')}</div><h2>Erwischt.</h2><p>${viele ? `${namen(G)} hatten ${R.art === 'wort' ? 'ein anderes Wort' : 'kein Wort'}. Eine Chance bleibt: Zählt bis drei und sagt gleichzeitig, welches Wort die anderen haben.` : `${namen(G)} hatte ${R.art === 'wort' ? 'ein anderes Wort' : 'kein Wort'}. Eine Chance bleibt: Sag laut, welches Wort die anderen haben. Stimmt es, gewinnst du trotzdem.`}</p>`, '<button id="auf" class="haupt">Gesagt. Wort zeigen</button>');
+    setze(`<div class="gross${viele ? ' viele' : ''}">${G.map(i => marke(R.marken[i])).join('')}</div><h2>${rateKopf(E.map(nameVon), G.filter(i => !E.includes(i)).map(nameVon))}</h2><p>${rateText(G.map(nameVon), R.art, !E.length)}</p>`, '<button id="auf" class="haupt">Gesagt. Wort zeigen</button>');
     bei('auf', () => { R.auf = 1; zeige() });
   } else if (viele) {
     setze(`<h2>Es war: ${R.paar[0]}</h2><p>Wer hat das gesagt? Ob knapp daneben zählt, entscheidet der Tisch.</p><div class="wahl" style="grid-template-columns:repeat(${G.length},84px);justify-content:center">${G.map(i => `<button data-p="${i}" aria-pressed="false">${marke(R.marken[i])}${nameVon(i)}</button>`).join('')}</div>`, '<button id="nein" class="haupt">Alle daneben</button>');
@@ -1014,15 +1106,15 @@ function raten() {
     bei('nein', () => schluss()); bei('ja', () => { R.erraten = G; schluss() });
   }
 }
-// Je Imposter: erwischt und daneben gibt allen ohne Imposter-Rolle 1 Punkt, entkommen oder erraten gibt ihm selbst 2
+// Je Imposter: erwischt und daneben gibt allen ohne Imposter-Rolle 1 Punkt, sonst punkteImp für ihn selbst
 function schluss() {
   const G = gefasst(), raus = G.filter(i => !R.erraten.includes(i)).length;
-  R.wo = 'ende'; R.marken.forEach((m, i) => { R.punkte[m] += !R.fremd.includes(i) ? raus : G.includes(i) && !R.erraten.includes(i) ? 0 : 2 });
+  R.wo = 'ende'; R.marken.forEach((m, i) => { R.punkte[m] += !R.fremd.includes(i) ? raus : punkteImp(G.includes(i), R.erraten.includes(i)) });
   S.runden++; abzeichen(0); if (G.length) abzeichen(1); if (R.erraten.length) abzeichen(2); zeige();
 }
 function ende() {
   const F = R.fremd, G = gefasst(), weg = F.filter(i => !G.includes(i)), f = namen(F), kein = R.art !== 'wort', [a, b, satz] = R.paar;
-  const titel = R.k === 1 ? (G.length ? (R.erraten.length ? `Erwischt und trotzdem gewonnen: ${f}` : 'Erwischt. Punkt für alle anderen.') : R.erwischt === null ? `Durchgerutscht: ${f} war es.` : `${namen(R.erwischt)} war es nicht. Es war ${f}.`)
+  const titel = R.k === 1 ? (G.length ? (R.erraten.length ? `Erwischt und trotzdem gewonnen: ${f}` : 'Erwischt. Punkt für alle anderen.') : R.erraten.length ? `Durchgerutscht und das Wort erraten: ${f}.` : R.erwischt === null ? `Durchgerutscht: ${f} war es.` : `${namen(R.erwischt)} war es nicht. Es war ${f}.`)
     : !weg.length ? `Alle erwischt: ${f}.` : !G.length ? `Alle durchgerutscht: ${f}.` : `Erwischt: ${namen(G)}. Durchgerutscht: ${namen(weg)}.`;
   setze(`<h2>${titel}</h2><div class="paar"><div>Alle anderen<b>${a}</b></div><div class="fremd">${R.k > 1 ? R.k + ' Imposter' : f}<b>${kein ? 'Kein Wort' : b}</b></div></div><p class="satz">${kein ? `Zum Vergleich, ${a} und ${b}: ` : ''}${satz}</p><div class="stand" aria-label="Punkte">${R.marken.map(m => `<span>${marke(m)}${R.punkte[m]}</span>`).join('')}</div>`, NETZ ? `<button id="noch" class="haupt" ${nChef() ? '' : 'disabled'}>${nChef() ? 'Noch eine Runde' : `${nMarke(Math.min(...nDa()))} startet die nächste`}</button><button id="andere">Raum und Leute</button>` : '<button id="noch" class="haupt">Noch eine Runde</button><button id="andere">Einstellungen ändern</button>');
   const P = document.querySelector('.paar'), w = P.firstChild.clientWidth - 16; P.style.setProperty('--w', Math.min(...[a, kein ? 'Kein Wort' : b].map(t => breite(t, w, 38))) + 'px'); passe();
@@ -1043,7 +1135,7 @@ function wuensche() {
 // ---------- Hilfe
 const zuDecke = () => { $('decke').classList.add('hide'); $('bHilfe').focus({ preventScroll: true }) };
 $('bHilfe').onclick = () => {
-  $('karte').innerHTML = `<h2 id="karteTitel">So geht’s</h2><ol><li>Das Gerät geht rum. Alle lesen heimlich ihr Wort.</li><li>Imposter haben kein Wort und bluffen. „Tipp“ zeigt ihnen das Thema. Bei „anderes Wort“ haben sie ein ähnliches und ahnen nichts.</li><li>Reihum ein kurzer Hinweis, zweimal rum. Das Wort selbst und Teile davon sind tabu.</li><li>Bei „Zeigen!“ zeigen alle gleichzeitig auf eine Person.</li><li>Erwischt? Dann darf man das Wort der anderen raten.</li></ol><p>Je erwischtem Imposter 1 Punkt für alle anderen. Entkommen oder erraten: 2 Punkte. Ab 5 Leuten gehen 2 Imposter, ab 7 auch 3.</p><p>Mehrere Geräte: Alle lesen und stimmen am eigenen Gerät ab, geredet wird am Tisch oder am Telefon.</p><p class="klein">Das Spiel fragt keine Namen ab. Punkte und Marken sind weg, sobald ihr das Fenster schließt.</p><div class="reihe"><button id="zuHilfe" class="haupt">Alles klar</button></div>`;
+  $('karte').innerHTML = `<h2 id="karteTitel">So geht’s</h2><ol><li>Das Gerät geht rum. Alle lesen heimlich ihr Wort.</li><li>Imposter haben kein Wort und bluffen. „Tipp“ zeigt ihnen das Thema. Bei „anderes Wort“ haben sie ein ähnliches und ahnen nichts.</li><li>Reihum ein kurzer Hinweis, zweimal rum. Das Wort selbst und Teile davon sind tabu.</li><li>Bei „Zeigen!“ zeigen alle gleichzeitig auf eine Person.</li><li>Danach dürfen Imposter immer das Wort raten.</li></ol><p>Erwischt: 1 Punkt für alle anderen. Erwischt, aber erraten: 2 für den Imposter. Entkommen: 2, mit erratenem Wort 3. Ab 5 Leuten gehen 2 Imposter, ab 7 auch 3.</p><p class="klein">Das Spiel fragt keine Namen ab. Punkte und Marken sind weg, sobald ihr das Fenster schließt.</p><div class="reihe"><button id="zuHilfe" class="haupt">Alles klar</button></div>`;
   $('decke').classList.remove('hide'); passe(); bei('zuHilfe', zuDecke); $('zuHilfe').focus({ preventScroll: true });
 };
 $('decke').onclick = e => { if (e.target === $('decke')) zuDecke() };
