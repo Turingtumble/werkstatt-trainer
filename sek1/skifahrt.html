@@ -447,6 +447,35 @@ body:not(.faehrt) #flaeche,body:not(.faehrt) #knoepfe{display:none!important}
 /* Quer steht das Namensfeld neben den Pisten, der Satz zum Wetter behält seinen Platz */
 @media (max-height:460px) and (orientation:landscape){.hand #wahl{order:-2}.hand #rname{order:-1;flex:0 1 6.3rem}.hand #rname{min-width:5.8rem}}
 @media (min-height:311px) and (max-height:460px) and (orientation:landscape){.hand .links{padding-right:3.4rem}}
+/* Kippen von der Seite gesehen: Auge, Handy, Skifahrer */
+.kippbild{display:flex;gap:.6rem;color:#14324f}
+.kippbild>span{flex:1 1 0;min-width:0;font-size:.84rem;line-height:1.25;text-align:center}
+.kippbild svg{display:block;width:100%;max-width:8.4rem;height:3.6rem;margin:.1rem auto .15rem}
+.kippbild strong{font-weight:700;white-space:nowrap}
+.blatt .kippbild{max-width:22rem;margin:.2rem 0 .4rem}
+@media (max-height:460px) and (orientation:landscape){.hand #lenkwahl{width:min(42rem,94vw);grid-template-columns:2.1fr 1fr 1fr}.hand #lenkwahl .kippbild svg{height:3.1rem}}
+@media (max-height:310px) and (orientation:landscape){.hand #lenkwahl .klein{display:none}.hand #lenkwahl p{grid-column:1/3}.hand .kippbild>span{font-size:.76rem;line-height:1.15}.hand #lenkwahl .kippbild svg{height:2.5rem}}
+@media (orientation:portrait) and (max-height:600px){.hand #lenkwahl .kippbild svg{height:2.7rem}.hand #lenkwahl .klein{display:none}}
+#lenkwahl #wKippen{flex-shrink:0;height:auto}
+.kbild{color:#14324f;text-align:center}
+.kbild svg{display:block;width:100%;height:8rem}
+#kGrad{font-weight:600;min-height:1.5em;font-variant-numeric:tabular-nums}
+.ktun{display:flex;flex-direction:column;gap:.55rem}
+#kText{min-height:2.9em}
+#kippstell button:disabled{opacity:.45}
+@media (max-height:460px) and (orientation:landscape){.hand #kippstell{width:min(40rem,94vw);gap:.3rem 1.2rem}.hand #kippstell h2{grid-column:1/-1}.hand .ktun{gap:.4rem}.hand .ktun button{min-height:40px;padding:.3rem .8rem}.kippwahl.hand #pause{gap:.4rem .8rem}}
+@media (max-height:310px) and (orientation:landscape){.hand #kippstell{padding:.5rem 1rem}.hand #kippstell h2{font-size:1.1rem}.hand .kbild svg{height:6.4rem}.hand .ktun{gap:.25rem;font-size:.86rem;line-height:1.25}.hand #kText{min-height:2.5em}.hand .ktun button{min-height:34px;font-size:.95rem}.kippwahl.hand #pause{grid-template-columns:repeat(3,1fr);width:94vw}.kippwahl.hand #pause button{font-size:.88rem;padding:.2rem .4rem;line-height:1.15}}
+@media (orientation:portrait) and (max-height:600px){.hand .kbild svg{height:6.6rem}.kippwahl.hand #pause{padding-top:.9rem;padding-bottom:.9rem;gap:.45rem}}
+/* Beide Beschriftungen liegen übereinander, der Knopf bleibt dadurch gleich groß */
+#knoepfe button:not(:last-child){display:grid;place-items:center}
+#knoepfe span{grid-area:1/1;line-height:1.15;pointer-events:none}
+#knoepfe .sa,.saltos #knoepfe span:not(.sa){visibility:hidden}
+.saltos #knoepfe .sa{visibility:visible;font-weight:600}
+@media (orientation:portrait) and (max-height:645px){.hand #lenkwahl .klein{display:none}}
+/* Im Hochformat sitzt „Mitte neu“ unter „Pause“, das Schild zu Toren und Zwischenzeit weicht nach links unter den Fokus aus */
+@media (orientation:portrait) and (max-width:700px){.hand.kippt #aDiff{left:0;top:4.7rem}}
+@media (orientation:portrait) and (max-width:350px){.hand #lenkwahl h2{font-size:1.25rem}}
+@media (max-height:460px) and (orientation:landscape){.hand #lenkwahl{gap:.4rem .8rem}}
 </style>
 <script>
 /* >>> LEHRERCODE 1.0 (31.12.2026): ein Code für alle Spiele. Öffnet Runden, die sonst Rechenaufgaben verlangen, zum Testen und Vorführen.
@@ -544,18 +573,28 @@ window.LEHRERCODE = window.LEHRERCODE || (() => {
 </div>
 
 <div id="flaeche" class="nurhand" aria-hidden="true"><i>‹</i><i>›</i></div>
-<div id="knoepfe" class="nurhand"><button data-t="h">Hocke</button><button data-t="b">Bremsen</button><button data-t="s">Springen</button></div>
+<div id="knoepfe" class="nurhand"><button data-t="h"><span>Hocke</span><span class="sa">Salto<br>vor</span></button><button data-t="b"><span>Bremsen</span><span class="sa">Salto<br>zurück</span></button><button data-t="s">Springen</button></div>
 
 <div id="oben"><button id="heim" class="heim" hidden>Zur Schule</button><button id="ton" aria-pressed="true">Ton an</button><button id="mitteneu">Mitte neu</button><button id="pauseknopf">Pause</button></div>
 
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="sHocke" viewBox="82 0 52 60"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M84 54H124q5 0 6-4" stroke-width="3"/><path d="M102 51L109 41L95 38L112 27" stroke-width="5.5"/><path d="M111 29L119 36L124 33" stroke-width="3.5"/></g><circle cx="119" cy="22" r="5.5" fill="currentColor"/></symbol><symbol id="sBrems" viewBox="82 0 52 60"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M92 56L120 48" stroke-width="3.5"/><path d="M104 50L110 40L100 31L102 15" stroke-width="5.5"/><path d="M102 18L112 26L119 23" stroke-width="3.5"/></g><circle cx="103" cy="7" r="5.5" fill="currentColor"/><g fill="#6f9cc4"><circle cx="124" cy="44" r="2.6"/><circle cx="129" cy="37" r="2"/><circle cx="130" cy="47" r="2.2"/><circle cx="122" cy="36" r="1.6"/></g></symbol><symbol id="sSteh" viewBox="82 0 52 60"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M86 54H122q5 0 6-4" stroke-width="3"/><path d="M104 51L109 40L103 29L107 15" stroke-width="5.5"/><path d="M106 18L114 27L120 24" stroke-width="3.5"/></g><circle cx="109" cy="7" r="5.5" fill="currentColor"/></symbol><symbol id="kWeg" viewBox="0 0 134 60"><path d="M4 15q7-8 14 0q-7 7-14 0z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="15" r="2.6" fill="currentColor"/><path d="M38 52L59.9 26.0" stroke="currentColor" stroke-width="3" stroke-dasharray="3 4" opacity=".5"/><path d="M38 52L71.0 43.8" stroke="currentColor" stroke-width="5.5" stroke-linecap="round"/><path d="M67.3 24.7A40 40 0 0 1 75.5 37.5" fill="none" stroke="#d8622b" stroke-width="3"/><path d="M77.1 43.3L70.2 36.9L79.8 34.3z" fill="#d8622b"/><use href="#sHocke" x="82" y="0" width="52" height="60"/></symbol><symbol id="kHer" viewBox="0 0 134 60"><path d="M4 15q7-8 14 0q-7 7-14 0z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="15" r="2.6" fill="currentColor"/><path d="M38 52L59.9 26.0" stroke="currentColor" stroke-width="3" stroke-dasharray="3 4" opacity=".5"/><path d="M38 52L38.0 18.0" stroke="currentColor" stroke-width="5.5" stroke-linecap="round"/><path d="M59.8 18.5A40 40 0 0 0 43.0 12.1" fill="none" stroke="#d8622b" stroke-width="3"/><path d="M37.0 12.0L45.1 7.2L44.9 17.2z" fill="#d8622b"/><use href="#sBrems" x="82" y="0" width="52" height="60"/></symbol></svg>
 <section id="lenkwahl" class="tafel mitte" aria-labelledby="wTitel" hidden>
   <h2 id="wTitel">Wie willst du steuern?</h2>
-  <button id="wKippen"><b>Daumen und Kippen</b><small>Handy weg: Hocke, her: Bremsen</small></button>
+  <button id="wKippen"><b>Daumen und Kippen</b><span class="kippbild"><span><svg aria-hidden="true"><use href="#kWeg"/></svg>Obere Kante von dir weg: <strong>Hocke</strong></span><span><svg aria-hidden="true"><use href="#kHer"/></svg>Obere Kante zu dir: <strong>Bremsen</strong></span></span></button>
   <button id="wNeigen"><b>Handy neigen</b><small>lenkt wie ein Lenkrad</small></button>
   <button id="wDaumen"><b>Nur Daumen</b><small>Hocke und Bremsen als Knöpfe</small></button>
   <p id="wText" role="status">Saubere Tore füllen den Fokus. Damit läuft der Sprung an der nächsten Schanze von allein in Zeitlupe, für Salto und 360.</p>
   <p class="klein">Umstellen kannst du auf dem Startbild und in der Pause.</p>
   <button class="hilfe">Anleitung</button>
+</section>
+
+<section id="kippstell" class="tafel mitte" aria-labelledby="kTitel" hidden>
+  <h2 id="kTitel">Kippen einstellen</h2>
+  <div class="kbild"><svg viewBox="0 0 200 84" aria-hidden="true"><path id="kFeldW" fill="#a9c8e4"/><path id="kFeldH" fill="#f2bfa4"/><path d="M4 20q9-10 18 0q-9 9-18 0z" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="14" cy="20" r="3.2" fill="currentColor"/><path id="kMitte" d="M66 76H122" stroke="currentColor" stroke-width="2.5" stroke-dasharray="3 4" opacity=".55"/><path id="kHandy" d="M66 76H118" stroke="currentColor" stroke-width="7" stroke-linecap="round"/><use id="kFigur" href="#sSteh" x="132" y="8" width="62" height="72"/></svg><p id="kGrad"></p></div>
+  <div class="ktun"><p class="klein" id="kSchritt"></p><p id="kText" role="status"></p>
+  <button id="kJa" class="haupt"></button>
+  <button id="kNein"></button>
+  <button id="kStd" hidden>Zurück auf Standard, 11°</button></div>
 </section>
 
 <section id="pause" class="tafel mitte" hidden>
@@ -565,6 +604,7 @@ window.LEHRERCODE = window.LEHRERCODE || (() => {
   <button id="zumlift" hidden>Zum Sessellift</button>
   <button id="blick" class="nurhand">Blick wechseln</button>
   <button id="neigen2" class="nurhand">Lenken: Daumen</button>
+  <button id="kippknopf" hidden>Kippen einstellen</button>
   <button id="geist" aria-pressed="true" hidden></button>
   <button class="hilfe">Anleitung</button>
   <button id="ende1">Andere Piste wählen</button>
@@ -599,7 +639,9 @@ window.LEHRERCODE = window.LEHRERCODE || (() => {
       <p>„Locker“ verzeiht mehr, „Realistisch“ fordert mehr. Auf Eis früher bremsen, durch Buckel führt am Rand eine glatte Gasse. Jede Auswahl hat eigene Bestzeiten.</p>
       <p class="nurpc">Die Maus lenkt: Mitte heißt talwärts, außen heißt quer zum Hang. Bögen kosten Tempo. Vor engen Toren bremsen, sonst rutschen die Ski weg. <kbd>W</kbd> Hocke, schneller. Bei „Realistisch“ ermüden dabei die Beine. <kbd>S</kbd> oder rechte Maustaste bremst.</p>
       <p class="nurhand">Links oder rechts halten lenkt, weiter außen enger. Vor engen Toren bremsen, sonst rutschen die Ski weg. Beide Daumen zugleich bremsen. „Hocke“ macht schneller. Bei „Realistisch“ ermüden dabei die Beine.</p>
-      <p class="nurhand">Mit „Daumen und Kippen“ lenken die Daumen. Kippst du das Handy von dir weg, geht es in die Hocke, zu dir hin wird gebremst. Die Haltung beim Losfahren ist die Mitte, „Mitte neu“ setzt sie unterwegs. Saltos macht man weiter mit den Knöpfen.</p>
+      <p class="nurhand">Mit „Daumen und Kippen“ lenken die Daumen. Kipp die obere Kante des Handys von dir weg für die Hocke und zu dir zum Bremsen.</p>
+      <p class="nurhand"><span class="kippbild"><span><svg aria-hidden="true"><use href="#kWeg"/></svg>Obere Kante von dir weg: <strong>Hocke</strong></span><span><svg aria-hidden="true"><use href="#kHer"/></svg>Obere Kante zu dir: <strong>Bremsen</strong></span></span></p>
+      <p class="nurhand">Die Haltung beim Losfahren ist die Mitte, „Mitte neu“ setzt sie unterwegs. Ab welchem Winkel es schaltet, legst du in der Pause mit „Kippen einstellen“ fest. Saltos macht man mit den Knöpfen, sie wechseln im Sprung ihre Beschriftung.</p>
       <p class="nurhand">Mit „Lenken: Neigen“ lenkst du, indem du das Handy zur Seite neigst. Die Haltung beim Losfahren ist die Mitte. In der Luft drehen die Daumen.</p>
     </div>
     <div>
@@ -615,8 +657,8 @@ window.LEHRERCODE = window.LEHRERCODE || (() => {
       <dl class="tricks nurhand">
         <div><dt>Springen</dt><dd>„Springen“ halten, an der Schanze loslassen</dd></div>
         <div><dt>360</dt><dd>links oder rechts halten</dd></div>
-        <div><dt>Salto vorwärts</dt><dd>„Hocke“</dd></div>
-        <div><dt>Salto rückwärts (Backflip)</dt><dd>„Bremsen“</dd></div>
+        <div><dt>Salto vorwärts</dt><dd>„Salto vor“</dd></div>
+        <div><dt>Salto rückwärts (Backflip)</dt><dd>„Salto zurück“</dd></div>
         <div><dt>Salto mit 360</dt><dd>beides zusammen</dd></div>
         <div><dt>Zeitlupe</dt><dd>startet von allein</dd></div>
       </dl>
@@ -3354,7 +3396,7 @@ const PLANTAFEL = (() => {
    Lenken durch Neigen: Gemessen wird nur, wohin die Schwerkraft im Gerät zeigt, die Himmelsrichtung spielt keine Rolle.
    Es zählt, wie weit die rechte Bildkante tiefer liegt als die linke. Das gilt für ein aufrecht gehaltenes Gerät (Lenkrad) wie für ein flach gehaltenes (Tablett). */
 const NEIGUNG = (() => {
-  const RAD = Math.PI / 180, N = { hoert: false, roh: 0, wert: 0, mitte: 0, dreht: false, VOLL: 22, TOT: 1.2, steil: 0, aufrecht: 0, kippt: 0, AN: 11, AUS: 7 };
+  const RAD = Math.PI / 180, N = { hoert: false, roh: 0, wert: 0, mitte: 0, dreht: false, VOLL: 22, TOT: 1.2, steil: 0, aufrecht: 0, kippt: 0, weg: 11, her: 11, halten: false };   // weg, her: ab so viel Grad aus der Mitte heißt es Hocke oder Bremsen
   let zuletzt = -1e9, seit = 0, letzte = [], winkel0 = 0, kipp = false, warten = [], wach = null, will = false;
   /* Lage des Bildes im Gerät. window.orientation zuerst: screen.orientation.angle hat auf manchen iPhones im Querformat das falsche Vorzeichen. Die oberste Seite weiß es am sichersten. */
   const schirm = () => { let w = window; try { if (typeof top.orientation === 'number') w = top; } catch (x) { /* fremder Rahmen */ } return ((typeof w.orientation === 'number' ? w.orientation : screen.orientation && screen.orientation.angle || 0) + 360) % 360; };
@@ -3391,11 +3433,14 @@ const NEIGUNG = (() => {
      Unterwegs bleibt sie fest. Eine mitwandernde Mitte war in langen Kurven schlechter, weil man dort lange zur selben Seite neigt. Nach einer Pause gilt die neue Haltung. */
   const mitte = () => { const l = letzte.filter(x => performance.now() - x[0] < 900).map(x => x[1]).sort((a, b) => a - b); return klemm(l.length ? l[l.length >> 1] : N.roh, -15, 15); };
   const haltung = () => { const l = letzte.filter(x => performance.now() - x[0] < 900).map(x => N.steil + rund(x[2] - N.steil)).sort((a, b) => a - b); return l.length ? l[l.length >> 1] : N.steil; };
-  N.neu = () => { seit = 0; N.wert = N.kippt = 0; N.mitte = mitte(); N.aufrecht = haltung(); N.dreht = false; };
+  N.neu = () => { seit = 0; N.wert = N.kippt = 0; N.mitte = mitte(); if (!N.halten || N.dreht) N.aufrecht = haltung(); N.halten = N.dreht = false; };   // halten: die eben eingestellte Mitte gilt noch
+  /* Abstand von der Mitte in Grad, unter null heißt von sich weg. Beim Festlegen zählt die Haltung kurz vor dem Tippen, nicht der Ruck dabei. */
+  N.winkel = () => rund(N.steil - N.aufrecht);
+  N.gehalten = () => { const l = letzte.filter(x => performance.now() - x[0] < 400).map(x => rund(x[2] - N.aufrecht)).sort((a, b) => a - b); return l.length ? l[l.length >> 1] : N.winkel(); };
   /* -1 von sich weg gekippt, 1 zu sich hin, 0 dazwischen. Zurück in die Mitte schaltet es früher ab als an, damit nichts flattert. */
   N.kippen = dt => {
     seit += dt; if (seit < .3 && letzte.length < 20) N.aufrecht = haltung();
-    const a = rund(N.steil - N.aufrecht); N.kippt = Math.abs(a) > N.AN || (N.kippt && a * N.kippt > N.AUS) ? Math.sign(a) : 0; return N.kippt;
+    const a = N.winkel(), ab = a < 0 ? N.weg : N.her; N.kippt = Math.abs(a) > ab || (N.kippt && a * N.kippt > ab * .64) ? Math.sign(a) : 0; return N.kippt;
   };
   N.schritt = dt => {
     seit += dt; if (seit < .3 && letzte.length < 20) N.mitte = mitte();   // gerade erst eingeschaltet, es gibt kaum Werte von vorher
@@ -4197,7 +4242,7 @@ const GEBIET = { art: '', gesagt: {} };
 <script>
 'use strict';
 /* Ablauf: Laden, Startbild, Fahrt, Pause, Ziel */
-const SKI = { zustand: 'laden', fassung: '2.4' };
+const SKI = { zustand: 'laden', fassung: '2.5' };
 window.SKI = SKI;
 (() => {
   const $ = id => document.getElementById(id), frage = new URLSearchParams(location.search), AUTO = frage.has('auto');
@@ -4205,7 +4250,7 @@ window.SKI = SKI;
   /* Bestwerte und Ton liegen in einem eigenen Speicherplatz. Fremde oder kaputte Einträge stören nicht. */
   const PLATZ = 'sek1-skifahrt-v1', merk = { v: 1, best: {}, ton: 1, kennt: 0, geist: 1, weise: 'locker', wetter: 'sonne', neigen: 0, gefragt: 0, zufall: 1 };
   try { const q = JSON.parse(localStorage.getItem(PLATZ)), z = (x, a, b) => typeof x === 'number' && x >= a && x <= b ? x : 0;
-    if (q && typeof q === 'object') { if (q.ton === 0) merk.ton = TON.an = 0; if (q.kennt === 1) merk.kennt = 1; if (q.geist === 0) merk.geist = 0; if ((q.neigen === 1 || q.neigen === 2) && HAND) merk.neigen = q.neigen; if (q.gefragt === 2) merk.gefragt = 2; if (q.weise === 'real') merk.weise = 'real'; if (typeof q.wetter === 'string' && WETTER.ARTEN.hasOwnProperty(q.wetter)) merk.wetter = q.wetter; if (q.zufall === 0) merk.zufall = 0; ZEITEN.lesen(q); KANTEN.lesen(q.kanten, q.bahn === ZEITEN.BAHN); for (const p in G.PISTEN) { const w = q.best && q.best[p]; if (w && z(w.zeit, 20, 3600)) merk.best[p] = { zeit: w.zeit, tore: Math.round(z(w.tore, 0, 60)), sprung: z(w.sprung, 0, 200) }; } } } catch (x) { /* kein Speicher: ohne Bestwerte */ }
+    if (q && typeof q === 'object') { if (q.ton === 0) merk.ton = TON.an = 0; if (q.kennt === 1) merk.kennt = 1; if (q.geist === 0) merk.geist = 0; if ((q.neigen === 1 || q.neigen === 2) && HAND) merk.neigen = q.neigen; if (q.gefragt === 2) merk.gefragt = 2; if (q.kippda === 1) merk.kippda = 1; if (Array.isArray(q.kipp) && q.kipp.length === 2 && q.kipp.every(w => z(w, 6, 30))) merk.kipp = q.kipp.map(Math.round); if (q.weise === 'real') merk.weise = 'real'; if (typeof q.wetter === 'string' && WETTER.ARTEN.hasOwnProperty(q.wetter)) merk.wetter = q.wetter; if (q.zufall === 0) merk.zufall = 0; ZEITEN.lesen(q); KANTEN.lesen(q.kanten, q.bahn === ZEITEN.BAHN); for (const p in G.PISTEN) { const w = q.best && q.best[p]; if (w && z(w.zeit, 20, 3600)) merk.best[p] = { zeit: w.zeit, tore: Math.round(z(w.tore, 0, 60)), sprung: z(w.sprung, 0, 200) }; } } } catch (x) { /* kein Speicher: ohne Bestwerte */ }
   if (WEISEN[frage.get('weise')]) merk.weise = frage.get('weise'); FAHR = WEISEN[merk.weise]; /* Wetter: ohne eigene Wahl wird gezogen, und zwar nie zweimal hintereinander dasselbe. Ein Wetter in der Adresse gilt für diesen Besuch. */
   let zufall = merk.zufall === 1; if (WETTER.ARTEN[frage.get('wetter')]) { merk.wetter = frage.get('wetter'); zufall = false; }
   const ziehen = nicht => { const l = Object.keys(WETTER.ARTEN).filter(a => a !== nicht); return l[Math.floor(Math.random() * l.length)]; };
@@ -4377,9 +4422,11 @@ window.SKI = SKI;
   /* Safari: weder Lupe noch Zoomen noch Blättern während der Fahrt */
   for (const n of ['touchstart', 'touchmove']) document.addEventListener(n, ev => { if (SKI.zustand === 'fahrt' && !ev.target.closest('#oben,.tafel')) ev.preventDefault(); }, zu);
   addEventListener('gesturestart', ev => ev.preventDefault()); addEventListener('contextmenu', ev => { if (HAND || SKI.zustand === 'fahrt') ev.preventDefault(); });
+  let saltos = false;
   function daumen(dt) {
     const art = merk.neigen && NEIGUNG.lebt() ? merk.neigen : 0;
     if (art && NEIGUNG.dreht) { if (ZUSAMMEN.rennt) NEIGUNG.neu(); else { pause(); $('pTitelP').textContent = 'Pause, das Bild hat sich gedreht'; return; } }
+    saltos = f.luft && !f.sturz && (saltos || grosserSprung()); document.body.classList.toggle('saltos', saltos);   // im Sprung heißen Hocke und Bremsen nach dem, was sie dort tun
     const kipp = art === 2 ? NEIGUNG.kippen(dt) : 0; document.body.classList.toggle('kippt', art === 2);
     let l = 0, li = false, re = false;
     for (const x of finger.values()) { const q = (x / breit - .5) * 2; if (q < 0) li = true; else re = true; l = -Math.sign(q || 1) * (.36 + .64 * stufe(.10, .62, Math.abs(q))); }
@@ -4397,11 +4444,11 @@ window.SKI = SKI;
   }
   /* Schalter auf dem Startbild und in der Pause. Klappt es nicht, bleibt es beim Lenken mit den Daumen, und der Grund steht da. */
   let neigWartet = false;
-  const neigZeigen = () => { const an = merk.neigen === 1, ki = merk.neigen === 2; $('neigen').setAttribute('aria-pressed', merk.neigen > 0); $('neigen').textContent = $('neigen2').textContent = ki ? 'Daumen und Kippen' : an ? 'Lenken: Neigen' : 'Lenken: Daumen'; $('tKipp').textContent = ki ? 'Handy kippen' : 'Beide Daumen'; $('tKippD').textContent = ki ? 'Weg: Hocke, her: Bremsen' : 'Bremsen'; $('tLenk').textContent = an ? 'Handy neigen' : 'Links, rechts halten'; };
+  const neigZeigen = () => { const an = merk.neigen === 1, ki = merk.neigen === 2; $('kippknopf').hidden = !ki; document.body.classList.toggle('kippwahl', ki); $('neigen').setAttribute('aria-pressed', merk.neigen > 0); $('neigen').textContent = $('neigen2').textContent = ki ? 'Daumen und Kippen' : an ? 'Lenken: Neigen' : 'Lenken: Daumen'; $('tKipp').textContent = ki ? 'Handy kippen' : 'Beide Daumen'; $('tKippD').textContent = ki ? 'Obere Kante weg: Hocke, zu dir: Bremsen' : 'Bremsen'; $('tLenk').textContent = an ? 'Handy neigen' : 'Links, rechts halten'; };
   async function neigen(an) {   // 0 nur Daumen, 1 Neigen lenkt, 2 Daumen lenken und Kippen für Hocke und Bremsen
     if (neigWartet) return; neigWartet = true; let r = ''; try { r = an ? await NEIGUNG.ein() : NEIGUNG.aus(); } finally { neigWartet = false; }
     merk.neigen = r === 'da' ? an : 0; merke(); neigZeigen(); if (!an) { if (SKI.zustand === 'start') wahlZeigen(); return r; }
-    const t = r === 'da' ? an === 2 ? 'Daumen lenken. Handy von dir weg kippen: Hocke. Zu dir hin: bremsen. Deine Haltung beim Losfahren ist die Mitte.' : 'Neigen lenkt. Halte das Handy beim Losfahren bequem, diese Haltung ist die Mitte.' : r === 'nein' ? 'Der Bewegungssensor ist nicht erlaubt, du lenkst mit den Daumen. Zum Ändern den Browser ganz schließen und neu öffnen.' : 'Vom Bewegungssensor kommt hier nichts an, du lenkst mit den Daumen.';
+    const t = r === 'da' ? an === 2 ? 'Daumen lenken. Obere Kante von dir weg: Hocke, zu dir: Bremsen. Deine Haltung beim Losfahren ist die Mitte.' : 'Neigen lenkt. Halte das Handy beim Losfahren bequem, diese Haltung ist die Mitte.' : r === 'nein' ? 'Der Bewegungssensor ist nicht erlaubt, du lenkst mit den Daumen. Zum Ändern den Browser ganz schließen und neu öffnen.' : 'Vom Bewegungssensor kommt hier nichts an, du lenkst mit den Daumen.';
     if (SKI.zustand === 'start') $('sText').textContent = t; else if (SKI.zustand === 'pause' && r !== 'da') $('neigen2').textContent = r === 'nein' ? 'Neigen nicht erlaubt' : 'Kein Sensor, Daumen';
     return r;
   }
@@ -4429,8 +4476,6 @@ window.SKI = SKI;
   VD.addEventListener('fullscreenchange', vollWechsel); addEventListener('pagehide', () => VD.removeEventListener('fullscreenchange', vollWechsel));
   if (window.VOLLBILD) VOLLBILD.knopf.addEventListener('click', () => { wunsch = !VD.fullscreenElement; });
   vollStand();
-  /* Vor der allerersten Fahrt am Handy: einmal wählen, wie gelenkt wird. Der Schalter auf dem Startbild allein wird leicht übersehen.
-     Klappt das Neigen nicht, bleibt die Tafel mit dem Grund stehen, und die Daumen sind noch da. */
   /* Spielername: steht auf dem eigenen Rücken, beim Zusammenfahren sehen ihn die direkt verbundenen Mitfahrer. Er liegt in einem eigenen Fach, nicht im Spielstand, und geht nie an den Server.
      Am Handy bleibt er gespeichert. Am PC sitzen oft mehrere nacheinander, dort gilt er, bis das Fenster geschlossen wird. */
   const NAME = 'ski-rueckenname', fach = () => HAND ? localStorage : sessionStorage, felder = [$('rname'), $('rName')]; let rufname = '';
@@ -4440,9 +4485,38 @@ window.SKI = SKI;
     e.value = rufname; e.oninput = () => { nennen(e.value); for (const a of felder) if (a !== e) a.value = rufname; try { if (rufname) fach().setItem(NAME, rufname); else fach().removeItem(NAME); } catch (x) { /* kein Speicher: gilt bis zum Neuladen */ } };
     e.onchange = () => { e.value = rufname; }; e.onkeydown = ev => { if (ev.key === 'Enter') { ev.preventDefault(); e.blur(); } };
   }
+  /* Kippen einstellen: Mitte halten, so weit weg wie für die Hocke, so weit her wie zum Bremsen, dann ausprobieren. Nur ein Angebot, sonst gelten 11 Grad.
+     Unter 6 Grad würde es beim Lenken ständig schalten, über 30 sieht man das Bild nicht mehr gut. */
+  const KMIN = 6, KMAX = 30; let kSchritt = 0, kUhr = 0, kDann = null, kNeu = [11, 11];
+  const kippGelten = l => { [NEIGUNG.weg, NEIGUNG.her] = l || merk.kipp || [11, 11]; };
+  const kippWeg = () => { clearInterval(kUhr); kUhr = 0; $('kippstell').hidden = true; kippGelten(); };
+  const kStufe = n => {
+    kSchritt = n; if (n === 0) kNeu = [0, 0]; if (n === 3) kippGelten(kNeu);
+    $('kText').textContent = ['Halte das Handy so, wie du fahren willst.', 'Kipp die obere Kante so weit von dir weg, wie du für die Hocke willst.', 'Kipp die obere Kante so weit zu dir, wie du zum Bremsen willst.', `Probier es aus. Hocke ab ${kNeu[0]}°, Bremsen ab ${kNeu[1]}°.`][n];
+    $('kSchritt').textContent = n < 3 ? `Schritt ${n + 1} von 3` : 'Fertig eingestellt'; $('kJa').textContent = ['Das ist meine Mitte', 'Ab hier Hocke', 'Ab hier Bremsen', kDann ? 'Losfahren' : 'Fertig'][n];
+    $('kNein').textContent = n ? 'Noch einmal von vorn' : kDann ? 'Ohne Einstellen losfahren' : 'Zurück'; $('kStd').hidden = n > 0 || !merk.kipp; kTakt();
+  };
+  const kTakt = () => {
+    if (!NEIGUNG.lebt()) { $('kGrad').textContent = 'Vom Bewegungssensor kommt gerade nichts an.'; $('kJa').disabled = true; return; }
+    if (NEIGUNG.dreht && kSchritt) { NEIGUNG.neu(); kStufe(0); return; } if (!kSchritt) NEIGUNG.neu();
+    const a = NEIGUNG.winkel(), g = Math.abs(Math.round(a)), nah = kSchritt === 1 ? a > -KMIN : kSchritt === 2 ? a < KMIN : false, k = kSchritt === 3 ? NEIGUNG.kippen(.05) : kSchritt && !nah ? kSchritt === 1 ? -1 : 1 : 0, M = NEIGUNG.aufrecht;
+    $('kJa').disabled = nah; $('kGrad').textContent = (kSchritt && g > 1 ? `${g}° ${a < 0 ? 'von dir weg' : 'zu dir'}` : 'In der Mitte') + (nah ? ', noch etwas weiter' : kSchritt && kSchritt < 3 && g > KMAX ? `, es zählen höchstens ${KMAX}°` : '');
+    $('kHandy').setAttribute('transform', `rotate(${-NEIGUNG.steil} 66 76)`); $('kMitte').setAttribute('transform', `rotate(${-M} 66 76)`); $('kFigur').setAttribute('href', ['#sHocke', '#sSteh', '#sBrems'][k + 1]);
+    const feld = (id, an, w0, w1) => { const q = w => { const b = w * Math.PI / 180; return `${(66 + 56 * Math.cos(b)).toFixed(1)} ${(76 - 56 * Math.sin(b)).toFixed(1)}`; }; $(id).setAttribute('d', an ? `M66 76L${q(w0)}A56 56 0 0 0 ${q(w1)}z` : ''); };
+    feld('kFeldW', kSchritt > 1, M - kNeu[0] - 22, M - kNeu[0]); feld('kFeldH', kSchritt > 2, M + kNeu[1], M + kNeu[1] + 22);
+  };
+  const kippStellen = dann => { kDann = dann; $('start').hidden = $('pause').hidden = $('lenkwahl').hidden = true; $('kippstell').hidden = false; NEIGUNG.neu(); kStufe(0); clearInterval(kUhr); kUhr = setInterval(kTakt, 50); };
+  const kippEnde = () => { merk.kippda = 1; merke(); const d = kDann; kippWeg(); if (d) d(); else $('pause').hidden = false; };
+  $('kJa').onclick = () => { const g = klemm(Math.round(Math.abs(NEIGUNG.gehalten())), KMIN, KMAX); if (kSchritt === 0) { NEIGUNG.neu(); kStufe(1); } else if (kSchritt < 3) { kNeu[kSchritt - 1] = g; kStufe(kSchritt + 1); } else { merk.kipp = kNeu.slice(); NEIGUNG.halten = !!kDann; kippEnde(); } };
+  $('kNein').onclick = () => { if (kSchritt) kStufe(0); else kippEnde(); }; $('kStd').onclick = () => { delete merk.kipp; kippEnde(); };
+  $('kippknopf').onclick = () => mitNeigung(() => { if (merk.neigen === 2 && SKI.zustand === 'pause') kippStellen(null); }); kippGelten();
+  /* Wer mit Kippen fährt, bekommt das Einstellen einmal vor der Fahrt angeboten */
+  const kippFragen = dann => { if (merk.neigen !== 2 || merk.kippda || !NEIGUNG.lebt()) dann(); else kippStellen(dann); };
+  /* Vor der allerersten Fahrt am Handy: einmal wählen, wie gelenkt wird. Der Schalter auf dem Startbild allein wird leicht übersehen.
+     Klappt das Neigen nicht, bleibt die Tafel mit dem Grund stehen, und die Daumen sind noch da. */
   const erstWahl = dann => {
-    if (!HAND || merk.gefragt === 2) return mitNeigung(dann);
-    const los = () => { merk.gefragt = 2; merke(); $('lenkwahl').hidden = true; dann(); };
+    if (!HAND || merk.gefragt === 2) return mitNeigung(() => kippFragen(dann));
+    const los = () => { merk.gefragt = 2; merke(); $('lenkwahl').hidden = true; kippFragen(dann); };
     $('start').hidden = true; $('lenkwahl').hidden = false;
     $('wDaumen').onclick = async () => { if (neigWartet) return; if (merk.neigen) await neigen(0); los(); };
     for (const [id, art] of [['wKippen', 2], ['wNeigen', 1]]) $(id).onclick = async () => { if (neigWartet) return; const r = await neigen(art); if (r === 'da') los(); else { $('wKippen').disabled = $('wNeigen').disabled = true; $('wText').textContent = $('sText').textContent; } };
@@ -4468,9 +4542,9 @@ window.SKI = SKI;
   /* ---------- Zustände ---------- */
   let zeit = 0, spitze = 0, weitester = 0, tricks = 0, tipp = 0, vor = 0, sicht = 0, blende = 0, warten = 0, hinweisT = 0, takt = [], kraft = 0, zf = 1, selbst = false, kenntT = 0, tippT = 0, tippS = -1;
   let oben = 0;   // Skigebiet: Bahn, an deren Start es wieder losgeht
-  const zeigen = z => { SKI.zustand = z; $('lifte').hidden = z !== 'tal'; $('ueber').hidden = z !== 'lift'; $('zumlift').hidden = !G.gebiet; if (HAND) { if (z === 'fahrt') NEIGUNG.neu(); NEIGUNG.fahrt(z === 'fahrt' && merk.neigen > 0); } $('hilfe').hidden = $('kanten').hidden = $('lenkwahl').hidden = true; hilfeVon = planVon = null; $('start').hidden = z !== 'start' || ZUSAMMEN.offen; $('pause').hidden = z !== 'pause'; $('ziel').hidden = z !== 'ziel' || ZUSAMMEN.rennt; ZUSAMMEN.zeigen(z); $('anzeige').hidden = !(z === 'fahrt' || z === 'pause'); document.body.classList.toggle('faehrt', z === 'fahrt'); document.body.dataset.fertig = ['fahrt', 'pause', 'lift', 'tal'].includes(z) ? '' : '1'; if (z === 'start') wahlZeigen(); };
+  const zeigen = z => { SKI.zustand = z; $('lifte').hidden = z !== 'tal'; $('ueber').hidden = z !== 'lift'; $('zumlift').hidden = !G.gebiet; if (HAND) { if (z === 'fahrt') NEIGUNG.neu(); NEIGUNG.fahrt(z === 'fahrt' && merk.neigen > 0); } $('hilfe').hidden = $('kanten').hidden = $('lenkwahl').hidden = true; if (kUhr) kippWeg(); hilfeVon = planVon = null; $('start').hidden = z !== 'start' || ZUSAMMEN.offen; $('pause').hidden = z !== 'pause'; $('ziel').hidden = z !== 'ziel' || ZUSAMMEN.rennt; ZUSAMMEN.zeigen(z); $('anzeige').hidden = !(z === 'fahrt' || z === 'pause'); document.body.classList.toggle('faehrt', z === 'fahrt'); document.body.dataset.fertig = ['fahrt', 'pause', 'lift', 'tal'].includes(z) ? '' : '1'; if (z === 'start') wahlZeigen(); };
   function neuStart() { ZEITEN.neu(); KANTEN.los(); $('aKante').hidden = true; WETTER.neu(); diffT = 0; $('aDiff').className = ''; f.neu(); TORE.neu(); ZAUN.neu(); kraft = tippT = 0; tippS = -1; zf = 1; zeit = spitze = weitester = tricks = 0; warten = 0; vor = 0; blende = 0; spur.forEach(s => s.leer()); mit.forEach((m, i) => m.setze(oben + 150 + i * 105)); kamNeu(); loslassen(); }
-  function losfahren() { neuStart(); f.neu(oben + G.START, 5); if (G.gebiet) { kamNeu(); GEBIET.neu(); } TON.start(); zeigen('fahrt'); hinweis(HAND ? merk.neigen === 2 ? 'Daumen lenken, Handy weg kippen: Hocke, her: bremsen' : merk.neigen ? 'Handy nach links und rechts neigen' : 'Links oder rechts halten und Bögen fahren' : 'Maus zur Mitte, dann nach links und rechts lenken', 5); if (document.activeElement) document.activeElement.blur(); }
+  function losfahren() { neuStart(); f.neu(oben + G.START, 5); if (G.gebiet) { kamNeu(); GEBIET.neu(); } TON.start(); zeigen('fahrt'); hinweis(HAND ? merk.neigen === 2 ? 'Obere Kante von dir weg: Hocke, zu\u00a0dir:\u00a0Bremsen' : merk.neigen ? 'Handy nach links und rechts neigen' : 'Links oder rechts halten und Bögen fahren' : 'Maus zur Mitte, dann nach links und rechts lenken', 5); if (document.activeElement) document.activeElement.blur(); }
   function pause() { if (ZUSAMMEN.rennt) { ZUSAMMEN.menu(); return; } geistText(); neigZeigen(); $('pTitelP').textContent = 'Pause'; zeigen('pause'); loslassen(); TON.lauf(0, 0, 0, true); fokus('weiter'); }
   function weiter() { TON.start(); zeigen('fahrt'); }
   /* Skigebiet: unten oder aus der Pause zum Lift, dann nach oben. Der Lift fährt wirklich, gezeigt werden Einstieg, Mitte und Ausstieg. */
