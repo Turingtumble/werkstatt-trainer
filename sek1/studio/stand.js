@@ -10,7 +10,7 @@ window.STAND = {
  "studio/wuerfel.html": "c2b54ccfaf",
  "studio/schach.html": "1db10233aa",
  "studio/go.html": "9523360c6e",
- "studio/viererlei.html": "ee463b6e2c",
+ "studio/viererlei.html": "837bf4204f",
  "studio/fremdwort.html": "02bbbca504",
  "studio/g2048.html": "924a6f7864",
  "studio/nonogramm.html": "93f4fbbc45",
@@ -40,4 +40,4 @@ window.STAND = {
  "studio/grafikinnenhof.html": "d231325606",
  "studio/grafikfilm.html": "eb862a20e1"
 };
-window.BILDSTAND = {"formel":"9d38a523","block":"076b8fd3","mondsprung":"d72e41d2","querpass":"bc9489b7","skifahrt":"13c4d2d5","nachtschicht":"64f6dced","silvesterchaos":"5d5e7261","wuerfel":"0df533ff","schach":"01d345f4","go":"c861237b","viererlei":"624f3c0b","fremdwort":"0a69cf3b","g2048":"53f0d34a","nonogramm":"92eabfa0","tagesraetsel":"0fb3c85f","gang":"1f04ea44","escape":"2c30b083","parabel":"4db4d4ce","mond":"caf5583d","londonzug":"32a741aa","chester":"4972fc78","sorpekapelle":"c73a25d2","doetinchem":"37ac7975","nimes":"6ae67427","reichstag":"de942a34","montevideo":"d8cf2fc8","freiwurf":"27d5ee2d","festessen":"71112373","drehmaschine":"7adc52c3","rampe":"e42bf4c2","wurfmaschine":"991cffb8","galton":"72164a27","offroad":"86821318","berlin":"a133ee86","nrw":"3f17ecb1","sorpesee":"b3595943","schule":"3934ea25","grafikinnenhof":"f5898b68","grafikfilm":"40af8a37"};
+window.BILDSTAND = {"formel":"9d38a523","block":"076b8fd3","mondsprung":"d72e41d2","querpass":"bc9489b7","skifahrt":"13c4d2d5","nachtschicht":"64f6dced","silvesterchaos":"5d5e7261","wuerfel":"0df533ff","schach":"01d345f4","go":"c861237b","viererlei":"2cd18fcb","fremdwort":"0a69cf3b","g2048":"53f0d34a","nonogramm":"92eabfa0","tagesraetsel":"0fb3c85f","gang":"1f04ea44","escape":"2c30b083","parabel":"4db4d4ce","mond":"caf5583d","londonzug":"32a741aa","chester":"4972fc78","sorpekapelle":"c73a25d2","doetinchem":"37ac7975","nimes":"6ae67427","reichstag":"de942a34","montevideo":"d8cf2fc8","freiwurf":"27d5ee2d","festessen":"71112373","drehmaschine":"7adc52c3","rampe":"e42bf4c2","wurfmaschine":"991cffb8","galton":"72164a27","offroad":"86821318","berlin":"a133ee86","nrw":"3f17ecb1","sorpesee":"b3595943","schule":"3934ea25","grafikinnenhof":"f5898b68","grafikfilm":"40af8a37"};
