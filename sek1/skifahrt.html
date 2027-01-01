@@ -81,7 +81,16 @@ h2{font-size:1.7rem;font-weight:600}
 #lenkwahl button b,#lenkwahl button small{display:block}
 #lenkwahl button b{font-size:1.15rem;font-weight:600}
 #lenkwahl button small{font-size:.86rem;color:#3d5164}
-#lenkwahl :is(#wNeigen,#wDaumen){background:#fff;border:2px solid #14324f;min-height:64px;line-height:1.3}
+.rufname{font:inherit;font-size:16px;min-height:38px;padding:.3rem .6rem;border:1px solid rgba(16,32,47,.4);border-radius:4px;background:#fff;color:inherit}
+#rname{flex:0 1 9.2rem;width:9.2rem;min-width:6.5rem}
+#rName{width:100%}
+.rufname:focus-visible{outline:3px solid #d8622b;outline-offset:1px}
+.rufname::placeholder{color:#55687a;opacity:1}
+#schilder{position:fixed;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+#schilder b{position:absolute;left:0;top:0;transform-origin:50% 100%;white-space:nowrap;font-weight:600;font-size:15px;line-height:1.2;color:#fff;background:rgba(16,32,47,.66);border-bottom:3px solid;border-radius:3px;padding:.08rem .45rem}
+#mitteneu{display:none}
+.kippt.faehrt #mitteneu{display:block}
+#lenkwahl :is(#wKippen,#wNeigen,#wDaumen){background:#fff;border:2px solid #14324f;min-height:64px;line-height:1.3}
 #lenkwahl button:disabled{opacity:.5}
 #weise button{padding:.4rem .8rem;background:rgba(255,255,255,.75)}
 #weise button[aria-pressed=true]{background:#fff;border-color:#14324f;box-shadow:inset 0 0 0 2px #14324f;font-weight:600}
@@ -364,7 +373,9 @@ body:not(.faehrt) #flaeche,body:not(.faehrt) #knoepfe{display:none!important}
   .hand .erg{display:flex;gap:1.2rem;justify-content:space-between}
   .hand .erg div{border:0;display:block;padding:0}
   .hand #lenkwahl :is(h2,p){grid-column:1/-1}
-  .hand #lenkwahl .klein{grid-column:1}
+  .hand #lenkwahl{grid-template-columns:repeat(3,1fr)}
+  .hand #lenkwahl :is(#wKippen,#wNeigen,#wDaumen){height:100%}
+  .hand #lenkwahl .klein{grid-column:1/3}
   .neigt #knoepfe{left:max(1rem,env(safe-area-inset-left));right:max(1rem,env(safe-area-inset-right));transform:none}
   .neigt #knoepfe button:last-child{margin-left:auto}
   .hand #flaeche{padding-bottom:3.2rem}
@@ -373,7 +384,7 @@ body:not(.faehrt) #flaeche,body:not(.faehrt) #knoepfe{display:none!important}
   .hand #hinweis{top:25%}
 }
 @media (max-height:640px){body:not(.hand) #ziel{display:grid;grid-template-columns:1fr 1fr;width:min(34rem,92vw);padding:1.3rem 1.6rem;gap:.6rem .8rem;align-items:center}body:not(.hand) #ziel .gross{font-size:2.6rem;text-align:right}body:not(.hand) #ziel :is(#zBest,#zListe,.erg,#zKante,#nochmal){grid-column:1/-1}body:not(.hand) #ziel .erg div{padding:.25rem 0}}
-@media (max-height:310px) and (orientation:landscape){.hand #kanten[data-a=plan] #pFeld,.hand .stell input{display:none}.hand #kanten .rat{font-size:.78rem;line-height:1.2}.hand #kanten[data-a=rechner] :is(.stell,.rat){display:none}.hand #ziel #zKante{font-size:.78rem}.hand #ziel{gap:.2rem .5rem;padding:.5rem .9rem}.hand #ziel button{min-height:36px}.hand #zListe small,.hand #ziel:not(.falsch) #zBest,.hand #ziel.falsch #zListe,.hand #best:not(.voll){display:none}.hand #ziel .gross{font-size:1.6rem}.hand #ziel .erg{font-size:.86rem;line-height:1.25}.hand #hinweis{top:36%;font-size:1.15rem}.hand h1,.hand #pause h2,.hand #start .tasten~.klein:not(.quelle):not(#meldung){display:none}.hand .links{gap:.35rem}.hand #auswahl{gap:.3rem .6rem}.hand #pause{gap:.4rem .8rem;padding:.6rem 1rem}.hand #pause button{min-height:36px;padding:.25rem .8rem;font-size:1rem}.hand .links{padding-right:1rem}.hand #auswahl button{font-size:.8rem;padding:.15rem .3rem;gap:.3rem}.hand #lenkwahl{gap:.35rem .8rem;padding:.6rem 1rem}.hand #lenkwahl :is(#wNeigen,#wDaumen){min-height:54px;padding:.2rem .6rem}.hand #lenkwahl p{font-size:.86rem;line-height:1.3}.hand #lenkwahl .hilfe{min-height:36px;padding:.2rem .8rem}.hand #wetter{max-width:23.5rem}.hand #sText{font-size:.8rem;line-height:1.25}.hand .links{padding-top:.4rem;padding-bottom:.4rem}.hand .links .neben button,.hand #wetter button{min-height:32px;padding-left:.6rem;padding-right:.6rem}.hand .links .haupt,.hand #fenster{min-height:38px;padding-top:.3rem;padding-bottom:.3rem}.hand:not(.faehrt) #heim:not([hidden])~#ton{display:none}}
+@media (max-height:310px) and (orientation:landscape){.hand #kanten[data-a=plan] #pFeld,.hand .stell input{display:none}.hand #kanten .rat{font-size:.78rem;line-height:1.2}.hand #kanten[data-a=rechner] :is(.stell,.rat){display:none}.hand #ziel #zKante{font-size:.78rem}.hand #ziel{gap:.2rem .5rem;padding:.5rem .9rem}.hand #ziel button{min-height:36px}.hand #zListe small,.hand #ziel:not(.falsch) #zBest,.hand #ziel.falsch #zListe,.hand #best:not(.voll){display:none}.hand #ziel .gross{font-size:1.6rem}.hand #ziel .erg{font-size:.86rem;line-height:1.25}.hand #hinweis{top:36%;font-size:1.15rem}.hand h1,.hand #pause h2,.hand #start .tasten~.klein:not(.quelle):not(#meldung){display:none}.hand .links{gap:.35rem}.hand #auswahl{gap:.3rem .6rem}.hand #pause{gap:.4rem .8rem;padding:.6rem 1rem}.hand #pause button{min-height:36px;padding:.25rem .8rem;font-size:1rem}.hand .links{padding-right:1rem}.hand #auswahl button{font-size:.8rem;padding:.15rem .3rem;gap:.3rem}.hand #lenkwahl{gap:.35rem .8rem;padding:.6rem 1rem}.hand #lenkwahl :is(#wKippen,#wNeigen,#wDaumen){min-height:54px;padding:.2rem .6rem}.hand #lenkwahl p{font-size:.86rem;line-height:1.3}.hand #lenkwahl .hilfe{min-height:36px;padding:.2rem .8rem}.hand #wetter{max-width:23.5rem}.hand #sText{font-size:.8rem;line-height:1.25}.hand .links{padding-top:.4rem;padding-bottom:.4rem}.hand .links .neben button,.hand #wetter button{min-height:32px;padding-left:.6rem;padding-right:.6rem}.hand .links .haupt,.hand #fenster{min-height:38px;padding-top:.3rem;padding-bottom:.3rem}.hand:not(.faehrt) #heim:not([hidden])~#ton{display:none}}
 @media (max-height:240px) and (orientation:landscape){.hand .links .tasten{display:none}.hand .links{font-size:.8rem;padding-top:.4rem;padding-bottom:.4rem}.hand .links .tasten{font-size:.78rem;gap:0}.hand .links{gap:.25rem}.hand #wahl button,.hand #weise button,.hand #wetter button{min-height:32px;font-size:.78rem;padding:.1rem .38rem}.hand .links .haupt{min-height:34px;padding:.15rem .8rem;font-size:.95rem}.hand #best{display:none}.hand .links .neben button{min-height:30px;padding:.1rem .6rem}.hand .links .quelle{font-size:.66rem}}
 @media (max-height:660px){body:not(.hand) #hilfe{padding:.8rem 1.4rem}body:not(.hand) .blatt{font-size:.84rem;line-height:1.32}}
 @media (max-height:620px){body:not(.hand) .links .tasten{display:none}}
@@ -427,6 +438,15 @@ body:not(.faehrt) #flaeche,body:not(.faehrt) #knoepfe{display:none!important}
 /* Handy quer: vier Pisten brauchen eine eigene Zeile, der Satz zum Wetter steht deshalb neben der Fahrweise */
 @media (max-height:460px) and (orientation:landscape){.hand #sText{order:1;flex:1 1 9rem;width:auto;min-width:0;align-self:center;font-size:.8rem;line-height:1.2}.hand #wetter{order:2}}
 @media (max-height:335px) and (orientation:landscape){.hand h1{display:none}}
+/* Namensfeld und drei Steuerungen auf niedrigen Bildschirmen */
+@media (max-height:460px) and (orientation:landscape){.hand #rTuer form{grid-column:1/-1}}
+@media (max-height:310px) and (orientation:landscape){.hand .rufname{min-height:32px;height:32px;padding-top:0;padding-bottom:0}.hand #lenkwahl h2{font-size:1.1rem}.hand #lenkwahl :is(#wKippen,#wNeigen,#wDaumen){font-size:.92rem;line-height:1.2}.hand #lenkwahl small{font-size:.76rem;line-height:1.2}.hand #lenkwahl p{font-size:.8rem;line-height:1.25}}
+.hand #rname{flex:1 1 6.3rem;min-width:6.3rem;max-width:9.2rem;width:auto}
+@media (max-height:240px) and (orientation:landscape){.hand #raum{padding-top:.3rem;padding-bottom:.3rem;gap:.2rem}.hand #raum h2{font-size:1.05rem;line-height:1.1}.hand #rTuer{gap:.25rem .8rem!important}.hand #rTuer>p{line-height:1.15}.hand #raum button,.hand #rEin{min-height:30px}}
+@media (orientation:portrait) and (max-height:600px){.hand #lenkwahl{padding-top:.9rem;padding-bottom:.9rem;gap:.55rem}}
+/* Quer steht das Namensfeld neben den Pisten, der Satz zum Wetter behält seinen Platz */
+@media (max-height:460px) and (orientation:landscape){.hand #wahl{order:-2}.hand #rname{order:-1;flex:0 1 6.3rem}.hand #rname{min-width:5.8rem}}
+@media (min-height:311px) and (max-height:460px) and (orientation:landscape){.hand .links{padding-right:3.4rem}}
 </style>
 <script>
 /* >>> LEHRERCODE 1.0 (31.12.2026): ein Code für alle Spiele. Öffnet Runden, die sonst Rechenaufgaben verlangen, zum Testen und Vorführen.
@@ -491,6 +511,7 @@ window.LEHRERCODE = window.LEHRERCODE || (() => {
   <div id="auswahl">
   <div id="wahl" role="group" aria-label="Piste wählen"><button data-p="blau">Blau</button><button data-p="rot">Rot</button><button data-p="schwarz">Schwarz</button><button data-p="gebiet">Skigebiet</button></div>
   <div id="weise" role="group" aria-label="Fahrweise wählen"><button data-w="locker">Locker</button><button data-w="real">Realistisch</button></div>
+  <input id="rname" class="rufname" type="text" maxlength="12" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" placeholder="Dein Name" aria-label="Dein Name auf der Jacke, höchstens 12 Zeichen, kann leer bleiben" title="Steht auf deiner Jacke. Beim Zusammenfahren sehen ihn die Mitfahrer, mit denen du direkt verbunden bist.">
   <div id="wetter" role="group" aria-label="Wetter und Schnee wählen"><button data-a="zufall">Zufall<small id="wZufall">gemischt</small></button><button data-a="sonne">Sonne<small>griffig</small></button><button data-a="abendrot">Abendrot<small>vereist</small></button><button data-a="schneefall">Schneefall<small>Neuschnee</small></button><button data-a="nebel">Nebel<small>Buckel</small></button></div>
   <p id="sText" role="status"></p>
   </div>
@@ -498,7 +519,7 @@ window.LEHRERCODE = window.LEHRERCODE || (() => {
   <div id="best" hidden><p class="klein" id="bText"></p><ol class="liste" id="bListe"></ol></div>
   <dl class="tasten nurhand">
     <div><dt id="tLenk">Links, rechts halten</dt><dd>Bögen fahren, außen enger</dd></div>
-    <div><dt>Beide Daumen</dt><dd>Bremsen</dd></div>
+    <div><dt id="tKipp">Beide Daumen</dt><dd id="tKippD">Bremsen</dd></div>
     <div><dt>Knöpfe unten</dt><dd>Hocke, Bremsen, Springen</dd></div>
   </dl>
   <dl class="tasten nurpc">
@@ -525,12 +546,13 @@ window.LEHRERCODE = window.LEHRERCODE || (() => {
 <div id="flaeche" class="nurhand" aria-hidden="true"><i>‹</i><i>›</i></div>
 <div id="knoepfe" class="nurhand"><button data-t="h">Hocke</button><button data-t="b">Bremsen</button><button data-t="s">Springen</button></div>
 
-<div id="oben"><button id="heim" class="heim" hidden>Zur Schule</button><button id="ton" aria-pressed="true">Ton an</button><button id="pauseknopf">Pause</button></div>
+<div id="oben"><button id="heim" class="heim" hidden>Zur Schule</button><button id="ton" aria-pressed="true">Ton an</button><button id="mitteneu">Mitte neu</button><button id="pauseknopf">Pause</button></div>
 
 <section id="lenkwahl" class="tafel mitte" aria-labelledby="wTitel" hidden>
-  <h2 id="wTitel">Wie willst du lenken?</h2>
-  <button id="wNeigen"><b>Handy neigen</b><small>wie ein Lenkrad</small></button>
-  <button id="wDaumen"><b>Mit den Daumen</b><small>links oder rechts halten</small></button>
+  <h2 id="wTitel">Wie willst du steuern?</h2>
+  <button id="wKippen"><b>Daumen und Kippen</b><small>Handy weg: Hocke, her: Bremsen</small></button>
+  <button id="wNeigen"><b>Handy neigen</b><small>lenkt wie ein Lenkrad</small></button>
+  <button id="wDaumen"><b>Nur Daumen</b><small>Hocke und Bremsen als Knöpfe</small></button>
   <p id="wText" role="status">Saubere Tore füllen den Fokus. Damit läuft der Sprung an der nächsten Schanze von allein in Zeitlupe, für Salto und 360.</p>
   <p class="klein">Umstellen kannst du auf dem Startbild und in der Pause.</p>
   <button class="hilfe">Anleitung</button>
@@ -577,6 +599,7 @@ window.LEHRERCODE = window.LEHRERCODE || (() => {
       <p>„Locker“ verzeiht mehr, „Realistisch“ fordert mehr. Auf Eis früher bremsen, durch Buckel führt am Rand eine glatte Gasse. Jede Auswahl hat eigene Bestzeiten.</p>
       <p class="nurpc">Die Maus lenkt: Mitte heißt talwärts, außen heißt quer zum Hang. Bögen kosten Tempo. Vor engen Toren bremsen, sonst rutschen die Ski weg. <kbd>W</kbd> Hocke, schneller. Bei „Realistisch“ ermüden dabei die Beine. <kbd>S</kbd> oder rechte Maustaste bremst.</p>
       <p class="nurhand">Links oder rechts halten lenkt, weiter außen enger. Vor engen Toren bremsen, sonst rutschen die Ski weg. Beide Daumen zugleich bremsen. „Hocke“ macht schneller. Bei „Realistisch“ ermüden dabei die Beine.</p>
+      <p class="nurhand">Mit „Daumen und Kippen“ lenken die Daumen. Kippst du das Handy von dir weg, geht es in die Hocke, zu dir hin wird gebremst. Die Haltung beim Losfahren ist die Mitte, „Mitte neu“ setzt sie unterwegs. Saltos macht man weiter mit den Knöpfen.</p>
       <p class="nurhand">Mit „Lenken: Neigen“ lenkst du, indem du das Handy zur Seite neigst. Die Haltung beim Losfahren ist die Mitte. In der Luft drehen die Daumen.</p>
     </div>
     <div>
@@ -631,6 +654,7 @@ window.LEHRERCODE = window.LEHRERCODE || (() => {
   <div id="rTuer" hidden>
     <p>Zu zweit bis zu sechst: Einer öffnet einen Raum, die anderen tippen seine Kennung ein.</p>
     <div class="neben"><button id="rAuf" class="haupt">Raum öffnen</button><button id="rZurueck" hidden></button></div>
+    <input id="rName" class="rufname" type="text" maxlength="12" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" placeholder="Dein Name für die anderen" aria-label="Dein Name, höchstens 12 Zeichen, kann leer bleiben">
     <form id="rForm" class="neben"><input id="rEin" aria-label="Kennung des Raums" placeholder="KRAN-38" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12"><button>Beitreten</button></form>
   </div>
   <div id="rDrin" hidden>
@@ -671,6 +695,7 @@ window.LEHRERCODE = window.LEHRERCODE || (() => {
 <section id="verloren" class="tafel mitte" hidden><h2>Die Grafik wurde unterbrochen</h2><button class="haupt" onclick="location.reload()">Neu laden</button></section>
 <span id="zumstart" hidden></span>
 <div id="takt" hidden></div>
+<div id="schilder" aria-hidden="true" hidden></div>
 <div id="rand"></div>
 <div id="blende"></div>
 
@@ -754,6 +779,8 @@ function kurve(p, z) {
   const t2 = t * t, t3 = t2 * t;
   return (2 * t3 - 3 * t2 + 1) * a + (t3 - 2 * t2 + t) * h * m(i) + (-2 * t3 + 3 * t2) * b + (t3 - t2) * h * m(i + 1);
 }
+/* Spielername: ohne Steuer- und Richtungszeichen, höchstens zwölf Zeichen. Gilt für den eigenen und für jeden empfangenen. */
+const nameSauber = t => Array.from(String(t).replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff]/g, '').replace(/\s+/g, ' ').trim()).slice(0, 12).join('').trim();
 
 </script>
 <script>
@@ -1897,7 +1924,7 @@ void main(){
   gl_Position = projectionMatrix * viewMatrix * vec4(vP, 1.);
 }`;
 const FIG_FS = KOPF + `
-uniform vec3 uFa[10]; uniform float uLicht, uA; varying vec3 vP, vN, vL; varying float vF;
+uniform vec3 uFa[10]; uniform float uLicht, uA, uName; uniform sampler2D tName; varying vec3 vP, vN, vL; varying float vF;
 void main(){
   vec3 N = normalize(vN), V = normalize(cameraPosition - vP);
   if (!gl_FrontFacing) N = -N;
@@ -1909,6 +1936,9 @@ void main(){
     N = normalize(N + (vec3(r.g, q.g, r.b) - .5) * .75);
     alb *= .90 + .2 * r.r;
   }
+  /* Name auf dem Rücken: nur das Feld zwischen den Schulterblättern, von hinten lesbar */
+  vec3 ql = vL - 3.1; vec2 nt = vec2(.5 - ql.x / .30, (ql.y - .28) / .13); float na = texture2D(tName, nt).a * uName;
+  if (f == 0 && ql.z < 0. && abs(nt.x - .5) < .5 && abs(nt.y - .5) < .5) alb = mix(alb, dot(alb, vec3(.3, .59, .11)) > .4 ? vec3(.02, .03, .05) : vec3(.92), na);   // helle Jacke: dunkle Schrift
   if (f == 2) { gl = .55; sch = 60.; } if (f == 3) { gl = 1.; sch = 160.; } if (f == 6 || f == 7) { gl = .40; sch = 40.; } if (f == 8) { gl = .8; sch = 50.; }
   float nl = dot(N, uSonne), fr = pow(1. - max(dot(N, V), 0.), 4.);
   vec3 H = normalize(V + uSonne), R = reflect(-V, N);
@@ -1932,8 +1962,8 @@ class Figur {
     const t = TRACHT[tracht % TRACHT.length], fa = h => { const c = new THREE.Color(h); return new THREE.Vector3(c.r * c.r, c.g * c.g, c.b * c.b); };
     this.gl = Array.from({ length: NGL }, () => new THREE.Matrix4());
     this.uLicht = { value: 1 };
-    const u = { uGl: { value: this.gl }, uLicht: this.uLicht, uA: { value: 1 }, uFa: { value: [fa(t.j), fa(t.h), fa(t.helm), fa(0x6b3f22), fa(0xd9a889), fa(0x24272b), fa(0x2d3138), fa(0x2a3036), fa(0xaab0b6), fa(t.a)] } };
-    this.fa = u.uFa.value;
+    const u = { uGl: { value: this.gl }, uLicht: this.uLicht, uA: { value: 1 }, uName: { value: 0 }, tName: { value: null }, uFa: { value: [fa(t.j), fa(t.h), fa(t.helm), fa(0x6b3f22), fa(0xd9a889), fa(0x24272b), fa(0x2d3138), fa(0x2a3036), fa(0xaab0b6), fa(t.a)] } };
+    this.fa = u.uFa.value; this.un = u;
     this.netz = new THREE.Mesh(figurNetz(), werkstoff(FIG_VS, FIG_FS, u, { side: THREE.DoubleSide }));
     this.netz.frustumCulled = false; this.netz.renderOrder = 0; szene.add(this.netz);
     if (maske) { const m = new THREE.Mesh(figurNetz(), werkstoff(FIG_VS, MASKE_FS, u, { side: THREE.DoubleSide })); m.frustumCulled = false; maske.add(m); }
@@ -1941,6 +1971,17 @@ class Figur {
     this.R = new THREE.Matrix4(); this.t = Array.from({ length: 24 }, () => new THREE.Vector3());
     this.kante = [new THREE.Vector3(), new THREE.Vector3()]; this.mitte = new THREE.Vector3(); this.auge = new THREE.Vector3();
     this.m1 = new THREE.Matrix4(); this.m2 = new THREE.Matrix4(); this.e = new THREE.Euler();
+  }
+  /* Name auf den Rücken schreiben. Die Schrift wird so groß, wie sie ganz ins Feld passt, mit Leerzeichen auch in zwei Zeilen. Leer: Rücken wie immer. */
+  beschriften(text) {
+    const u = this.un; u.uName.value = text ? 1 : 0; if (!text) return;
+    const c = this.feld || (this.feld = document.createElement('canvas')); c.width = 512; c.height = 224; const g = c.getContext('2d'), art = p => `700 ${p}px Bahnschrift,"DIN Alternate","Segoe UI",Roboto,Arial,sans-serif`;
+    const mass = L => { g.font = art(100); let b = 0, h = 0; for (const z of L) { const m = g.measureText(z); b = Math.max(b, m.width, m.actualBoundingBoxLeft + m.actualBoundingBoxRight); h = Math.max(h, m.actualBoundingBoxAscent + m.actualBoundingBoxDescent); } return Math.min(484 / b, 206 / (h * L.length * 1.08), 1.9) * 100; };
+    const wege = [[text]]; for (let i = text.indexOf(' '); i > 0; i = text.indexOf(' ', i + 1)) wege.push([text.slice(0, i), text.slice(i + 1)]);
+    let L = wege[0], p = 0; for (const w of wege) { const q = mass(w); if (q > p * 1.15) { p = q; L = w; } }
+    g.clearRect(0, 0, 512, 224); g.fillStyle = '#fff'; g.font = art(p); const M = L.map(z => g.measureText(z)), auf = Math.max(...M.map(m => m.actualBoundingBoxAscent)), ab = Math.max(...M.map(m => m.actualBoundingBoxDescent)), h = (auf + ab) * 1.08, y0 = 112 - h * L.length / 2 + h * .037 + auf;
+    L.forEach((z, i) => { const m = M[i]; g.fillText(z, 256 - (m.actualBoundingBoxRight - m.actualBoundingBoxLeft) / 2, y0 + i * h); });
+    if (!u.tName.value) { const t = new THREE.CanvasTexture(c); t.anisotropy = 8; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; u.tName.value = t; } u.tName.value.needsUpdate = true;
   }
   /* Glied von a nach b, z-Achse möglichst in Richtung vorn */
   glied(k, a, b, vorn) {
@@ -3309,23 +3350,27 @@ const PLANTAFEL = (() => {
 </script>
 <script>
 'use strict';
-/* Lenken durch Neigen am Handy oder Tablet. Gemessen wird nur, wohin die Schwerkraft im Gerät zeigt, die Himmelsrichtung spielt keine Rolle.
+/* Bewegungssensor am Handy oder Tablet, zwei Arten. Neigen: zur Seite, lenkt. Kippen: von sich weg heißt Hocke, zu sich hin heißt bremsen, gelenkt wird dann mit den Daumen.
+   Lenken durch Neigen: Gemessen wird nur, wohin die Schwerkraft im Gerät zeigt, die Himmelsrichtung spielt keine Rolle.
    Es zählt, wie weit die rechte Bildkante tiefer liegt als die linke. Das gilt für ein aufrecht gehaltenes Gerät (Lenkrad) wie für ein flach gehaltenes (Tablett). */
 const NEIGUNG = (() => {
-  const RAD = Math.PI / 180, N = { hoert: false, roh: 0, wert: 0, mitte: 0, dreht: false, VOLL: 22, TOT: 1.2 };
+  const RAD = Math.PI / 180, N = { hoert: false, roh: 0, wert: 0, mitte: 0, dreht: false, VOLL: 22, TOT: 1.2, steil: 0, aufrecht: 0, kippt: 0, AN: 11, AUS: 7 };
   let zuletzt = -1e9, seit = 0, letzte = [], winkel0 = 0, kipp = false, warten = [], wach = null, will = false;
   /* Lage des Bildes im Gerät. window.orientation zuerst: screen.orientation.angle hat auf manchen iPhones im Querformat das falsche Vorzeichen. Die oberste Seite weiß es am sichersten. */
   const schirm = () => { let w = window; try { if (typeof top.orientation === 'number') w = top; } catch (x) { /* fremder Rahmen */ } return ((typeof w.orientation === 'number' ? w.orientation : screen.orientation && screen.orientation.angle || 0) + 360) % 360; };
   /* Senkrechte nach oben, zerlegt nach rechts, oben und vorn aus dem Bild heraus */
   N.zerlegen = (beta, gamma, winkel) => { const b = beta * RAD, g = gamma * RAD, a = winkel * RAD, x = -Math.cos(b) * Math.sin(g), y = Math.sin(b); return { r: x * Math.cos(a) - y * Math.sin(a), o: x * Math.sin(a) + y * Math.cos(a), v: Math.cos(b) * Math.cos(g) }; };
+  const rund = g => g - 360 * Math.round(g / 360);
   const messen = ev => {
     if (typeof ev.beta !== 'number' || typeof ev.gamma !== 'number') return;   // Geräte ohne Sensor melden sich einmal mit leeren Werten
     const w = schirm(), q = N.zerlegen(ev.beta, ev.gamma, w), jetzt = performance.now(), dt = (jetzt - zuletzt) / 1000;
     if (w !== winkel0) { if (seit > 0) N.dreht = true; winkel0 = w; kipp = false; }
     /* Steht das Bild laut Schwerkraft auf dem Kopf, stimmt das Vorzeichen der gemeldeten Lage nicht */
     if (seit < .3 && q.v > -.2 && Math.abs(q.o) > .3) kipp = q.o < 0;
-    const a = -Math.asin(klemm(q.r, -1, 1)) / RAD * (kipp ? -1 : 1); N.roh = dt > .3 ? a : daempf(N.roh, a, 18, dt); zuletzt = jetzt;
-    letzte.push([jetzt, a]); while (letzte.length > 1 && jetzt - letzte[0][0] > 900) letzte.shift();
+    const a = -Math.asin(klemm(q.r, -1, 1)) / RAD * (kipp ? -1 : 1); N.roh = dt > .3 ? a : daempf(N.roh, a, 18, dt); 
+    /* Wie steil das Bild steht: 0 liegt flach, 90 steht aufrecht. Oberkante von sich weg macht es flacher. */
+    const st = Math.atan2(q.o * (kipp ? -1 : 1), q.v) / RAD; N.steil = dt > .3 ? st : N.steil + rund(st - N.steil) * (1 - Math.exp(-18 * dt)); zuletzt = jetzt;
+    letzte.push([jetzt, a, st]); while (letzte.length > 1 && jetzt - letzte[0][0] > 900) letzte.shift();
     for (const f of warten.splice(0)) f();
   };
   N.lebt = () => performance.now() - zuletzt < 600;
@@ -3345,7 +3390,13 @@ const NEIGUNG = (() => {
   /* Mitte ist die übliche Haltung in der knappen Sekunde vor dem Losfahren, der Ruck beim Tippen fällt dabei heraus.
      Unterwegs bleibt sie fest. Eine mitwandernde Mitte war in langen Kurven schlechter, weil man dort lange zur selben Seite neigt. Nach einer Pause gilt die neue Haltung. */
   const mitte = () => { const l = letzte.filter(x => performance.now() - x[0] < 900).map(x => x[1]).sort((a, b) => a - b); return klemm(l.length ? l[l.length >> 1] : N.roh, -15, 15); };
-  N.neu = () => { seit = 0; N.wert = 0; N.mitte = mitte(); N.dreht = false; };
+  const haltung = () => { const l = letzte.filter(x => performance.now() - x[0] < 900).map(x => N.steil + rund(x[2] - N.steil)).sort((a, b) => a - b); return l.length ? l[l.length >> 1] : N.steil; };
+  N.neu = () => { seit = 0; N.wert = N.kippt = 0; N.mitte = mitte(); N.aufrecht = haltung(); N.dreht = false; };
+  /* -1 von sich weg gekippt, 1 zu sich hin, 0 dazwischen. Zurück in die Mitte schaltet es früher ab als an, damit nichts flattert. */
+  N.kippen = dt => {
+    seit += dt; if (seit < .3 && letzte.length < 20) N.aufrecht = haltung();
+    const a = rund(N.steil - N.aufrecht); N.kippt = Math.abs(a) > N.AN || (N.kippt && a * N.kippt > N.AUS) ? Math.sign(a) : 0; return N.kippt;
+  };
   N.schritt = dt => {
     seit += dt; if (seit < .3 && letzte.length < 20) N.mitte = mitte();   // gerade erst eingeschaltet, es gibt kaum Werte von vorher
     const a = N.roh - N.mitte; N.wert = Math.sign(a) * Math.pow(klemm((Math.abs(a) - N.TOT) / (N.VOLL - N.TOT), 0, 1), 1.2); return N.wert;
@@ -3714,7 +3765,7 @@ const NEIGUNG = (() => {
 
     function nachricht(m) {
       const d = m.daten, p = m.platz;
-      if (m.typ === 'hallo') { st.ja[p] = d.d; delete st.bereit[p]; if (!m.ich && !holtNach) { wer(p).versuche = 0; wer(p).seit = performance.now(); plane(p, 100) } }
+      if (m.typ === 'hallo') { if (!m.ich) ruf(o.aufName, p, ''); st.ja[p] = d.d; delete st.bereit[p]; if (!m.ich && !holtNach) { wer(p).versuche = 0; wer(p).seit = performance.now(); plane(p, 100) } }
       else if (m.typ === 'bereit') st.bereit[p] = d.b;
       else if (m.typ === 'wahl') { st.wahl = d; ruf(o.aufWahl, d, m.ich) }
       else if (m.typ === 'ziel') { if (d.n === st.n && st.dabei.includes(p) && st.erg[p] === undefined) st.erg[p] = d.z }
@@ -3756,7 +3807,7 @@ const NEIGUNG = (() => {
       const x = wer(p); if (x.l) x.l.zu();
       const t = o.test || {}, l = x.l = leitung(o.stun || STUN, {
         brief: d => x.l === l && !t.sperre && raum.brief(p, d),
-        offen() { x.seit = -1e9; x.pong = performance.now(); x.ping = []; x.empf = []; l.netz().then(n => { x.netz = n; melde() }) },
+        offen() { x.seit = -1e9; x.pong = performance.now(); x.ping = []; x.empf = []; if (o.name) l.sicher(JSON.stringify({ nm: String(o.name).slice(0, 40) })); l.netz().then(n => { x.netz = n; melde() }) },
         weg() { if (x.l === l) { x.l = null; melde(); if (ich < p && ++x.versuche < 3) plane(p, 2000 * x.versuche) } },
         schnell: s => schnellDa(p, s), sicher: s => sicherDa(p, s)
       });
@@ -3772,6 +3823,7 @@ const NEIGUNG = (() => {
     }
     function sicherDa(p, s) {
       const d = lies(s); if (!d || typeof d !== 'object') return;
+      if (typeof d.nm === 'string' && d.nm.length <= 40) ruf(o.aufName, p, d.nm); // Spielername: nur über die direkte Leitung, nie über den Server. Ältere Fassungen überlesen ihn.
       if (d.e && [d.e.n, d.e.a, d.e.v, d.e.i].every(Number.isFinite)) ereignisDa(p, d.e);
       if (Array.isArray(d.z) && d.z[0] === st.n && st.dabei.includes(p) && st.erg[p] === undefined && d.z[1] >= -1 && d.z[1] <= o.maxDauer) { st.erg[p] = d.z[1]; phaseNeu(); melde() }
     }
@@ -3901,9 +3953,10 @@ const ZUSAMMEN = (() => {
   const FELDER = { s: [-300, 2800], d: [-600, 600], h: [-20, 120], w: [-9, 9, 'winkel'], lage: [-4, 4], tief: [-2, 3], hocke: [-1, 2], quer: [-7, 7], pflug: [-1, 2], schub: [-1, 2], luft: [-1, 2], dx: [-60, 60, 'winkel'], dy: [-60, 60, 'winkel'], eng: [-1, 2], stock: [-2, 2], sturz: [0, 1, 'stufe'] };
   const WEIT = { s: 1, d: 1, h: 1 }, voraus = (l, j, dt) => { const o = {}; for (const n in FELDER) o[n] = l[n] + j[n] * (WEIT[n] ? dt : Math.min(dt, .08)); if (l.luft > .5) o.h -= ERD * .4 * dt * dt; o.h = Math.max(0, o.h); o.d = klemm(o.d, l.d - 6, l.d + 6); return o; };
   const PISTEN = Object.keys(G.PISTEN), ARTEN = Object.keys(WETTER.ARTEN), FW = ['locker', 'real'], FWN = ['Locker', 'Realistisch'];
+  let NAMEN = {};   // Platz → Spielername, nur von direkt verbundenen Mitfahrern und der eigene
   let H = null, direkt = null, gang = 0, soll = null, laedt = false, wartet = null, erg = null, meine = null, satz = '', schluss = '', seitWahl = 0, wahlUhr = 0, zahlAlt = 9, vorhin = '';
   const zwei = ms => { const t = Math.round(ms / 10), m = Math.floor(t / 6000), s = (t % 6000) / 100; return m + ':' + (s < 10 ? '0' : '') + s.toFixed(2).replace('.', ','); };
-  const name = p => 'Rechner ' + (p + 1), el = (t, k, x) => { const e = document.createElement(t); if (k) e.className = k; if (x !== undefined) e.textContent = x; return e; }, punkt = p => { const e = el('i', 'punkt'); e.style.background = RENNEN.FARBEN[p]; return e; };
+  const name = p => NAMEN[p] || 'Rechner ' + (p + 1), el = (t, k, x) => { const e = document.createElement(t); if (k) e.className = k; if (x !== undefined) e.textContent = x; return e; }, punkt = p => { const e = el('i', 'punkt'); e.style.background = RENNEN.FARBEN[p]; return e; };
   const tracht = p => ({ j: parseInt(RENNEN.FARBEN[p].slice(1), 16), h: 0x23272d, helm: 0xe6e8ea, a: 0x23272d });
 
   /* ---------- Fenster ---------- */
@@ -3919,7 +3972,7 @@ const ZUSAMMEN = (() => {
     const seit = performance.now() - seitWahl, fertig = l.filter(p => p.bereit).length, geht = chef && andere.length > 0 && !laeuft && !laedt && R.verbunden && seit > 1500 && (R.alleBereit || (fertig > 1 && seit > 25000));
     if (chef && !R.wahl && !wahlUhr && !laeuft) { const { piste, wetter, weise } = H.stand(); waehlen({ piste, wetter, weise }); }
     if (!$('raum').hidden) {
-      $('rCode').textContent = R.kennung; const w = R.wahl, bild = JSON.stringify([l.map(p => [p.platz, p.ich, p.bereit, p.weg]), laeuft]);
+      $('rCode').textContent = R.kennung; const w = R.wahl, bild = JSON.stringify([l.map(p => [p.platz, p.ich, p.bereit, p.weg, name(p.platz)]), laeuft]);
       if (bild !== vorhin) { vorhin = bild; $('rLeute').replaceChildren(...l.map(p => { const li = el('li'); li.append(punkt(p.platz), el('b', '', name(p.platz) + (p.ich ? ', du' : '')), el('small', '', [laeuft ? '' : p.bereit ? 'bereit' : 'lädt', p.ich ? '' : { direkt: 'direkt', server: 'Schulserver', sucht: 'verbindet' }[p.weg]].filter(Boolean).join(', '))); return li; })); }
       $('rWahl').hidden = !chef || laeuft; $('rText2').hidden = chef && !laeuft; if (w) { $('rText2').textContent = G.PISTEN[PISTEN[w.piste]].name + ', ' + FWN[w.weise] + ', ' + WETTER.ARTEN[ARTEN[w.wetter]].name; if (!wahlUhr) for (const k of ['piste', 'weise', 'wetter']) if (document.activeElement !== $('r_' + k) || seit > 3000) $('r_' + k).value = w[k]; }
       $('rStart').hidden = !chef; $('rStart').disabled = !geht;
@@ -3940,14 +3993,14 @@ const ZUSAMMEN = (() => {
   function wahl() {
     const nr = ++gang, meins = f => (...a) => { if (nr === gang) f(...a); };
     return { spiel: 'ski', fassung: Z.FASSUNG, personen: 6, direkt: direkt === true, vorlauf: 6000, nachlauf: 120000, maxDauer: 600000, sprung: 40, felder: FELDER, voraus, wahl: { piste: [0, PISTEN.length - 1], wetter: [0, ARTEN.length - 1], weise: [0, 1] },
-      aufRaum: meins(malen), aufWahl: meins(w => { seitWahl = performance.now(); soll = w; if (Z.raum) laden(); }), aufStart: meins(starten), aufEnde: meins(ende), aufSchluss: meins(aus), ...(Z.probe || {}) };
+      name: H.name(), aufName: meins((p, t) => { NAMEN[p] = nameSauber(t); malen(); }), aufRaum: meins(malen), aufWahl: meins(w => { seitWahl = performance.now(); soll = w; if (Z.raum) laden(); }), aufStart: meins(starten), aufEnde: meins(ende), aufSchluss: meins(aus), ...(Z.probe || {}) };
   }
   async function rein(tun) {
     if (Z.raum) return; meldung(''); const kn = $('raum').querySelectorAll('button,input'); kn.forEach(b => { b.disabled = true; }); let r = null;
-    try { r = await tun(); if (!r) meldung('Diesen Raum gibt es nicht mehr.'); } catch (e) { meldung(e.code ? e.message + (e.warte ? ' In ' + e.warte + ' Sekunden noch einmal versuchen.' : '') : 'Die Verbindung hat nicht geklappt.'); if (!e.code) console.warn(e); }
+    NAMEN = {}; try { r = await tun(); if (!r) meldung('Diesen Raum gibt es nicht mehr.'); } catch (e) { meldung(e.code ? e.message + (e.warte ? ' In ' + e.warte + ' Sekunden noch einmal versuchen.' : '') : 'Die Verbindung hat nicht geklappt.'); if (!e.code) console.warn(e); }
     kn.forEach(b => { b.disabled = false; }); if (!r) { gang++; soll = wartet = null; stufeZeigen(); return; }
     if (!Z.offen) { r.verlasse(); return; }
-    Z.raum = r; vorhin = ''; schluss = ''; while (Z.gegner.length < 5) Z.gegner.push(new Mitspieler(H.szene)); H.fig().kleiden(tracht(r.platz));
+    Z.raum = r; NAMEN[r.platz] = H.name(); vorhin = ''; schluss = ''; while (Z.gegner.length < 5) Z.gegner.push(new Mitspieler(H.szene)); H.fig().kleiden(tracht(r.platz));
     if (r.wahl) soll = r.wahl; stufeZeigen(); if (soll) laden();
   }
   function waehlen(w) { seitWahl = performance.now(); Z.raum.waehle(w); }
@@ -3990,13 +4043,29 @@ const ZUSAMMEN = (() => {
     for (let p = 0; p < 6; p++) punkte[p].hidden = true;
     for (const a of da) {
       let g = Z.gegner.find(q => q.platz === a.platz); if (!g) { g = Z.gegner.find(q => q.platz < 0); if (!g) continue; g.platz = a.platz; g.f.kleiden(tracht(a.platz)); }
+      const nm = NAMEN[a.platz] || ''; if (g.name !== nm) { g.name = nm; g.f.beschriften(nm); }
       g.zeigen(a.lage, dt, ich, kam); if (a.ziel || a.lage.s + Math.hypot(g.v.x, g.v.z) * a.verzug / 1000 > s) vorn++;
       const q = punkte[a.platz]; q.hidden = false; q.style.background = a.farbe; q.style.top = klemm((a.lage.s - G.START) / (G.ZIEL - G.START), 0, 1) * 100 + '%';
     }
     if (Z.los && meine === null) { $('aRang').firstChild.textContent = vorn + 1 + '.'; $('aRang').lastChild.textContent = 'von ' + Z.zahl; }
   };
+  /* Kleines Schild über jedem Mitfahrer mit Namen. Wer hinter einer Kuppe ist, hat keins, dicht beieinander rücken sie übereinander. */
+  const so = new THREE.Vector3(), sp = new THREE.Vector3();
+  Z.schilder = kam => {
+    const K = $('schilder'); K.hidden = !(Z.rennt && SKI.zustand === 'fahrt'); if (K.hidden) return; kam.updateMatrixWorld(); const gelegt = [];
+    const l = Z.gegner.map((g, i) => ({ g, e: K.children[i], t: g.platz >= 0 && g.da && g.f.netz.visible ? g.name : '', w: g.p.distanceTo(kam.position) })).sort((a, b) => a.w - b.w);
+    for (const { g, e, t, w } of l) {
+      let da = !!t && w < 450; if (da) { so.copy(g.p); so.y += g.puppe ? 1.3 : 2.15; sp.copy(so).project(kam); da = sp.z > -1 && sp.z < 1 && Math.abs(sp.x) < 1.05 && Math.abs(sp.y) < 1.05; }
+      for (let i = 1; da && i < 9; i++) { const u = i / 9, x = misch(kam.position.x, so.x, u), z = misch(kam.position.z, so.z, u); if (G.sichtHoehe(x, z) > misch(kam.position.y, so.y, u) + .4) da = false; }
+      e.style.visibility = da ? 'visible' : 'hidden'; if (!da) continue;
+      if (e.textContent !== t) { e.textContent = t; e.breit = e.offsetWidth; e.hochs = e.offsetHeight; } e.style.borderColor = RENNEN.FARBEN[g.platz];
+      const m = klemm(1.05 - w * .004, .74, 1), b = e.breit * m / 2, x = klemm((sp.x * .5 + .5) * innerWidth, b + 6, innerWidth - b - 6), h = e.hochs * m; let y = (.5 - sp.y * .5) * innerHeight;
+      for (let i = 0; i < 5; i++) for (const q of gelegt) if (Math.abs(q.x - x) < q.b + b + 3 && Math.abs(q.y - y) < (q.h + h) / 2 + 2) y = q.y - (q.h + h) / 2 - 2;
+      gelegt.push({ x, y, b, h }); e.style.opacity = g.uA.value * (1 - stufe(330, 450, w)); e.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-100%) scale(${m.toFixed(3)})`;
+    }
+  };
   Z.anbinden = h => {
-    H = h; if (!window.RENNEN) { $('zusammen').hidden = true; return; }
+    H = h; $('schilder').replaceChildren(...[0, 1, 2, 3, 4].map(() => el('b'))); if (!window.RENNEN) { $('zusammen').hidden = true; return; }
     const N = RENNEN.HINWEIS; $('rText').textContent = N.text; $('rJa').textContent = N.ja; $('rNein').textContent = N.nein; $('aAndere').replaceChildren(...RENNEN.FARBEN.map(() => el('i'))); for (const e of $('aAndere').children) e.hidden = true;
     const fuell = (id, l) => $(id).replaceChildren(...l.map((t, i) => { const o = el('option', '', t); o.value = i; return o; })); fuell('r_piste', PISTEN.map(p => G.PISTEN[p].name)); fuell('r_weise', FWN); fuell('r_wetter', ARTEN.map(a => WETTER.ARTEN[a].name + ', ' + WETTER.ARTEN[a].kurz));
     $('zusammen').onclick = () => { if (SKI.zustand !== 'start') return; Z.offen = true; direkt = null; meldung(''); H.zeigen('start'); if (!HAND) $('rJa').focus(); };
@@ -4128,7 +4197,7 @@ const GEBIET = { art: '', gesagt: {} };
 <script>
 'use strict';
 /* Ablauf: Laden, Startbild, Fahrt, Pause, Ziel */
-const SKI = { zustand: 'laden', fassung: '2.3' };
+const SKI = { zustand: 'laden', fassung: '2.4' };
 window.SKI = SKI;
 (() => {
   const $ = id => document.getElementById(id), frage = new URLSearchParams(location.search), AUTO = frage.has('auto');
@@ -4136,7 +4205,7 @@ window.SKI = SKI;
   /* Bestwerte und Ton liegen in einem eigenen Speicherplatz. Fremde oder kaputte Einträge stören nicht. */
   const PLATZ = 'sek1-skifahrt-v1', merk = { v: 1, best: {}, ton: 1, kennt: 0, geist: 1, weise: 'locker', wetter: 'sonne', neigen: 0, gefragt: 0, zufall: 1 };
   try { const q = JSON.parse(localStorage.getItem(PLATZ)), z = (x, a, b) => typeof x === 'number' && x >= a && x <= b ? x : 0;
-    if (q && typeof q === 'object') { if (q.ton === 0) merk.ton = TON.an = 0; if (q.kennt === 1) merk.kennt = 1; if (q.geist === 0) merk.geist = 0; if (q.neigen === 1 && HAND) merk.neigen = 1; if (q.gefragt === 1) merk.gefragt = 1; if (q.weise === 'real') merk.weise = 'real'; if (typeof q.wetter === 'string' && WETTER.ARTEN.hasOwnProperty(q.wetter)) merk.wetter = q.wetter; if (q.zufall === 0) merk.zufall = 0; ZEITEN.lesen(q); KANTEN.lesen(q.kanten, q.bahn === ZEITEN.BAHN); for (const p in G.PISTEN) { const w = q.best && q.best[p]; if (w && z(w.zeit, 20, 3600)) merk.best[p] = { zeit: w.zeit, tore: Math.round(z(w.tore, 0, 60)), sprung: z(w.sprung, 0, 200) }; } } } catch (x) { /* kein Speicher: ohne Bestwerte */ }
+    if (q && typeof q === 'object') { if (q.ton === 0) merk.ton = TON.an = 0; if (q.kennt === 1) merk.kennt = 1; if (q.geist === 0) merk.geist = 0; if ((q.neigen === 1 || q.neigen === 2) && HAND) merk.neigen = q.neigen; if (q.gefragt === 2) merk.gefragt = 2; if (q.weise === 'real') merk.weise = 'real'; if (typeof q.wetter === 'string' && WETTER.ARTEN.hasOwnProperty(q.wetter)) merk.wetter = q.wetter; if (q.zufall === 0) merk.zufall = 0; ZEITEN.lesen(q); KANTEN.lesen(q.kanten, q.bahn === ZEITEN.BAHN); for (const p in G.PISTEN) { const w = q.best && q.best[p]; if (w && z(w.zeit, 20, 3600)) merk.best[p] = { zeit: w.zeit, tore: Math.round(z(w.tore, 0, 60)), sprung: z(w.sprung, 0, 200) }; } } } catch (x) { /* kein Speicher: ohne Bestwerte */ }
   if (WEISEN[frage.get('weise')]) merk.weise = frage.get('weise'); FAHR = WEISEN[merk.weise]; /* Wetter: ohne eigene Wahl wird gezogen, und zwar nie zweimal hintereinander dasselbe. Ein Wetter in der Adresse gilt für diesen Besuch. */
   let zufall = merk.zufall === 1; if (WETTER.ARTEN[frage.get('wetter')]) { merk.wetter = frage.get('wetter'); zufall = false; }
   const ziehen = nicht => { const l = Object.keys(WETTER.ARTEN).filter(a => a !== nicht); return l[Math.floor(Math.random() * l.length)]; };
@@ -4178,7 +4247,7 @@ window.SKI = SKI;
     U.tRausch.value = rauschBild();
     WETTER.setze(WETTER.art); WALD.bauen(szene, renderer); szene.add(LAND.himmel());
     await pisteBauen();
-    fig = new Figur(0, szene, maske, nah); for (let i = 0; i < 5; i++) mit.push(new Mitfahrer(i, szene));
+    fig = new Figur(0, szene, maske, nah); for (let i = 0; i < 5; i++) mit.push(new Mitfahrer(i, szene)); fig.beschriften(nameSauber($('rname').value));
     geist = new Geist(szene); spur = [new Spur(szene), new Spur(szene)]; staub = new Staub(szene); uH = flocken(szene); flug = schneefall(szene); uV = striche(szene); flecken = new Flecken(szene, 5);
     SKI.fig = fig; SKI.mit = mit; U.tMaske.value = maskeRT.texture;
     await bereit(t0); if (AUTO) losfahren();
@@ -4309,33 +4378,36 @@ window.SKI = SKI;
   for (const n of ['touchstart', 'touchmove']) document.addEventListener(n, ev => { if (SKI.zustand === 'fahrt' && !ev.target.closest('#oben,.tafel')) ev.preventDefault(); }, zu);
   addEventListener('gesturestart', ev => ev.preventDefault()); addEventListener('contextmenu', ev => { if (HAND || SKI.zustand === 'fahrt') ev.preventDefault(); });
   function daumen(dt) {
+    const art = merk.neigen && NEIGUNG.lebt() ? merk.neigen : 0;
+    if (art && NEIGUNG.dreht) { if (ZUSAMMEN.rennt) NEIGUNG.neu(); else { pause(); $('pTitelP').textContent = 'Pause, das Bild hat sich gedreht'; return; } }
+    const kipp = art === 2 ? NEIGUNG.kippen(dt) : 0; document.body.classList.toggle('kippt', art === 2);
     let l = 0, li = false, re = false;
     for (const x of finger.values()) { const q = (x / breit - .5) * 2; if (q < 0) li = true; else re = true; l = -Math.sign(q || 1) * (.36 + .64 * stufe(.10, .62, Math.abs(q))); }
     beide = li && re ? beide + dt : 0; const br = beide > .16;
-    if (br || taste.b) ruhe = .7; else ruhe = Math.max(0, ruhe - dt);
+    if (br || taste.b || kipp > 0) ruhe = .7; else ruhe = Math.max(0, ruhe - dt);
     pfeile[0].classList.toggle('an', li); pfeile[1].classList.toggle('an', re);
-    e.lenk = br ? 0 : l || (taste.l ? 1 : 0) - (taste.r ? 1 : 0); e.brems = !!taste.b || br; e.sprung = !!taste.s;
+    e.lenk = br ? 0 : l || (taste.l ? 1 : 0) - (taste.r ? 1 : 0); e.brems = !!taste.b || br || kipp > 0; e.sprung = !!taste.s;
     e.dreh = Math.sign(e.lenk); e.salto = (taste.h ? 1 : 0) - (taste.b ? 1 : 0); e.frei = false;
-    e.hocke = !!taste.h || (f.tempo < 4.4 && ruhe === 0);          // angeschoben wird von selbst
+    e.hocke = !!taste.h || kipp < 0 || (f.tempo < 4.4 && ruhe === 0);          // angeschoben wird von selbst
+    if (art === 2) for (const b of $('knoepfe').children) if (b.dataset.t !== 's') b.classList.toggle('an', taste[b.dataset.t] || (b.dataset.t === 'h' ? kipp < 0 : kipp > 0));   // Salto bleibt bei den Knöpfen, sonst käme er ungewollt
     /* Mit Neigen gehören die Daumen im Sprung den Drehungen, am Boden bremsen sie nur zu zweit. Bleibt der Sensor stumm, lenken sie wie sonst. */
-    const neigt = merk.neigen === 1 && NEIGUNG.lebt(); document.body.classList.toggle('neigt', neigt); $('flaeche').classList.toggle('flug', f.luft);
+    const neigt = art === 1; document.body.classList.toggle('neigt', neigt); $('flaeche').classList.toggle('flug', f.luft);
     if (!neigt) return;
-    if (NEIGUNG.dreht && ZUSAMMEN.rennt) NEIGUNG.neu(); if (NEIGUNG.dreht) { pause(); $('pTitelP').textContent = 'Pause, das Bild hat sich gedreht'; return; }
     e.frei = f.luft; const w = NEIGUNG.schritt(dt); if (br) e.lenk = 0; else zielen(w, dt);
   }
   /* Schalter auf dem Startbild und in der Pause. Klappt es nicht, bleibt es beim Lenken mit den Daumen, und der Grund steht da. */
   let neigWartet = false;
-  const neigZeigen = () => { const an = merk.neigen === 1; $('neigen').setAttribute('aria-pressed', an); $('neigen').textContent = $('neigen2').textContent = an ? 'Lenken: Neigen' : 'Lenken: Daumen'; $('tLenk').textContent = an ? 'Handy neigen' : 'Links, rechts halten'; };
-  async function neigen(an) {
+  const neigZeigen = () => { const an = merk.neigen === 1, ki = merk.neigen === 2; $('neigen').setAttribute('aria-pressed', merk.neigen > 0); $('neigen').textContent = $('neigen2').textContent = ki ? 'Daumen und Kippen' : an ? 'Lenken: Neigen' : 'Lenken: Daumen'; $('tKipp').textContent = ki ? 'Handy kippen' : 'Beide Daumen'; $('tKippD').textContent = ki ? 'Weg: Hocke, her: Bremsen' : 'Bremsen'; $('tLenk').textContent = an ? 'Handy neigen' : 'Links, rechts halten'; };
+  async function neigen(an) {   // 0 nur Daumen, 1 Neigen lenkt, 2 Daumen lenken und Kippen für Hocke und Bremsen
     if (neigWartet) return; neigWartet = true; let r = ''; try { r = an ? await NEIGUNG.ein() : NEIGUNG.aus(); } finally { neigWartet = false; }
-    merk.neigen = r === 'da' ? 1 : 0; merke(); neigZeigen(); if (!an) { if (SKI.zustand === 'start') wahlZeigen(); return r; }
-    const t = r === 'da' ? 'Neigen lenkt. Halte das Handy beim Losfahren bequem, diese Haltung ist die Mitte.' : r === 'nein' ? 'Der Bewegungssensor ist nicht erlaubt, du lenkst mit den Daumen. Zum Ändern den Browser ganz schließen und neu öffnen.' : 'Vom Bewegungssensor kommt hier nichts an, du lenkst mit den Daumen.';
+    merk.neigen = r === 'da' ? an : 0; merke(); neigZeigen(); if (!an) { if (SKI.zustand === 'start') wahlZeigen(); return r; }
+    const t = r === 'da' ? an === 2 ? 'Daumen lenken. Handy von dir weg kippen: Hocke. Zu dir hin: bremsen. Deine Haltung beim Losfahren ist die Mitte.' : 'Neigen lenkt. Halte das Handy beim Losfahren bequem, diese Haltung ist die Mitte.' : r === 'nein' ? 'Der Bewegungssensor ist nicht erlaubt, du lenkst mit den Daumen. Zum Ändern den Browser ganz schließen und neu öffnen.' : 'Vom Bewegungssensor kommt hier nichts an, du lenkst mit den Daumen.';
     if (SKI.zustand === 'start') $('sText').textContent = t; else if (SKI.zustand === 'pause' && r !== 'da') $('neigen2').textContent = r === 'nein' ? 'Neigen nicht erlaubt' : 'Kein Sensor, Daumen';
     return r;
   }
-  $('neigen').onclick = $('neigen2').onclick = () => neigen(merk.neigen !== 1); if (merk.neigen) NEIGUNG.still(); neigZeigen();
+  $('neigen').onclick = $('neigen2').onclick = () => neigen([2, 0, 1][merk.neigen]); $('mitteneu').onclick = ev => { ev.currentTarget.blur(); NEIGUNG.neu(); hinweis('Diese Haltung ist jetzt die Mitte', 2); }; if (merk.neigen) NEIGUNG.still(); neigZeigen();
   /* Das iPhone will nach jedem Öffnen der Seite erneut gefragt werden, das geht nur mit einem Tipp. Sonst ohne Umweg weiter. */
-  const mitNeigung = dann => { if (merk.neigen !== 1 || NEIGUNG.hoert) dann(); else neigen(true).then(dann); };
+  const mitNeigung = dann => { if (!merk.neigen || NEIGUNG.hoert) dann(); else neigen(merk.neigen).then(dann); };
   const loslassen = () => { for (const k in taste) taste[k] = false; finger.clear(); beide = 0; maus.nach = 0; maus.ri = undefined; maus.s = maus.b = maus.f = maus.an = maus.da = false; maus.weg = 0; for (const b of $('knoepfe').children) b.classList.remove('an'); };
   document.addEventListener('visibilitychange', () => { if (document.hidden && SKI.zustand === 'fahrt' && !AUTO && !ZUSAMMEN.rennt) pause(); });
   addEventListener('blur', () => { loslassen(); if (SKI.zustand === 'fahrt' && !AUTO && !ZUSAMMEN.rennt) pause(); });
@@ -4359,12 +4431,21 @@ window.SKI = SKI;
   vollStand();
   /* Vor der allerersten Fahrt am Handy: einmal wählen, wie gelenkt wird. Der Schalter auf dem Startbild allein wird leicht übersehen.
      Klappt das Neigen nicht, bleibt die Tafel mit dem Grund stehen, und die Daumen sind noch da. */
+  /* Spielername: steht auf dem eigenen Rücken, beim Zusammenfahren sehen ihn die direkt verbundenen Mitfahrer. Er liegt in einem eigenen Fach, nicht im Spielstand, und geht nie an den Server.
+     Am Handy bleibt er gespeichert. Am PC sitzen oft mehrere nacheinander, dort gilt er, bis das Fenster geschlossen wird. */
+  const NAME = 'ski-rueckenname', fach = () => HAND ? localStorage : sessionStorage, felder = [$('rname'), $('rName')]; let rufname = '';
+  const nennen = t => { rufname = nameSauber(t); if (fig) fig.beschriften(rufname); };
+  { let t = ''; try { t = fach().getItem(NAME) || ''; } catch (x) { /* kein Speicher */ } nennen(t); }
+  for (const e of felder) {
+    e.value = rufname; e.oninput = () => { nennen(e.value); for (const a of felder) if (a !== e) a.value = rufname; try { if (rufname) fach().setItem(NAME, rufname); else fach().removeItem(NAME); } catch (x) { /* kein Speicher: gilt bis zum Neuladen */ } };
+    e.onchange = () => { e.value = rufname; }; e.onkeydown = ev => { if (ev.key === 'Enter') { ev.preventDefault(); e.blur(); } };
+  }
   const erstWahl = dann => {
-    if (!HAND || merk.gefragt) return mitNeigung(dann);
-    const los = () => { merk.gefragt = 1; merke(); $('lenkwahl').hidden = true; dann(); };
+    if (!HAND || merk.gefragt === 2) return mitNeigung(dann);
+    const los = () => { merk.gefragt = 2; merke(); $('lenkwahl').hidden = true; dann(); };
     $('start').hidden = true; $('lenkwahl').hidden = false;
-    $('wDaumen').onclick = async () => { if (neigWartet) return; if (merk.neigen) await neigen(false); los(); };
-    $('wNeigen').onclick = async () => { if (neigWartet) return; const r = await neigen(true); if (r === 'da') los(); else { $('wNeigen').disabled = true; $('wText').textContent = $('sText').textContent; } };
+    $('wDaumen').onclick = async () => { if (neigWartet) return; if (merk.neigen) await neigen(0); los(); };
+    for (const [id, art] of [['wKippen', 2], ['wNeigen', 1]]) $(id).onclick = async () => { if (neigWartet) return; const r = await neigen(art); if (r === 'da') los(); else { $('wKippen').disabled = $('wNeigen').disabled = true; $('wText').textContent = $('sText').textContent; } };
   };
   $('los').onclick = () => { wunsch = true; erstWahl(() => voll(losfahren)); }; $('fenster').onclick = () => { wunsch = false; erstWahl(losfahren); };
   $('weiter').onclick = () => mitNeigung(() => voll(weiter)); $('nochmal').onclick = $('neu').onclick = () => mitNeigung(() => voll(losfahren)); $('ton').onclick = ev => { tonKnopf(); ev.currentTarget.blur(); };
@@ -4387,9 +4468,9 @@ window.SKI = SKI;
   /* ---------- Zustände ---------- */
   let zeit = 0, spitze = 0, weitester = 0, tricks = 0, tipp = 0, vor = 0, sicht = 0, blende = 0, warten = 0, hinweisT = 0, takt = [], kraft = 0, zf = 1, selbst = false, kenntT = 0, tippT = 0, tippS = -1;
   let oben = 0;   // Skigebiet: Bahn, an deren Start es wieder losgeht
-  const zeigen = z => { SKI.zustand = z; $('lifte').hidden = z !== 'tal'; $('ueber').hidden = z !== 'lift'; $('zumlift').hidden = !G.gebiet; if (HAND) { if (z === 'fahrt') NEIGUNG.neu(); NEIGUNG.fahrt(z === 'fahrt' && merk.neigen === 1); } $('hilfe').hidden = $('kanten').hidden = $('lenkwahl').hidden = true; hilfeVon = planVon = null; $('start').hidden = z !== 'start' || ZUSAMMEN.offen; $('pause').hidden = z !== 'pause'; $('ziel').hidden = z !== 'ziel' || ZUSAMMEN.rennt; ZUSAMMEN.zeigen(z); $('anzeige').hidden = !(z === 'fahrt' || z === 'pause'); document.body.classList.toggle('faehrt', z === 'fahrt'); document.body.dataset.fertig = ['fahrt', 'pause', 'lift', 'tal'].includes(z) ? '' : '1'; if (z === 'start') wahlZeigen(); };
+  const zeigen = z => { SKI.zustand = z; $('lifte').hidden = z !== 'tal'; $('ueber').hidden = z !== 'lift'; $('zumlift').hidden = !G.gebiet; if (HAND) { if (z === 'fahrt') NEIGUNG.neu(); NEIGUNG.fahrt(z === 'fahrt' && merk.neigen > 0); } $('hilfe').hidden = $('kanten').hidden = $('lenkwahl').hidden = true; hilfeVon = planVon = null; $('start').hidden = z !== 'start' || ZUSAMMEN.offen; $('pause').hidden = z !== 'pause'; $('ziel').hidden = z !== 'ziel' || ZUSAMMEN.rennt; ZUSAMMEN.zeigen(z); $('anzeige').hidden = !(z === 'fahrt' || z === 'pause'); document.body.classList.toggle('faehrt', z === 'fahrt'); document.body.dataset.fertig = ['fahrt', 'pause', 'lift', 'tal'].includes(z) ? '' : '1'; if (z === 'start') wahlZeigen(); };
   function neuStart() { ZEITEN.neu(); KANTEN.los(); $('aKante').hidden = true; WETTER.neu(); diffT = 0; $('aDiff').className = ''; f.neu(); TORE.neu(); ZAUN.neu(); kraft = tippT = 0; tippS = -1; zf = 1; zeit = spitze = weitester = tricks = 0; warten = 0; vor = 0; blende = 0; spur.forEach(s => s.leer()); mit.forEach((m, i) => m.setze(oben + 150 + i * 105)); kamNeu(); loslassen(); }
-  function losfahren() { neuStart(); f.neu(oben + G.START, 5); if (G.gebiet) { kamNeu(); GEBIET.neu(); } TON.start(); zeigen('fahrt'); hinweis(HAND ? merk.neigen ? 'Handy nach links und rechts neigen' : 'Links oder rechts halten und Bögen fahren' : 'Maus zur Mitte, dann nach links und rechts lenken', 5); if (document.activeElement) document.activeElement.blur(); }
+  function losfahren() { neuStart(); f.neu(oben + G.START, 5); if (G.gebiet) { kamNeu(); GEBIET.neu(); } TON.start(); zeigen('fahrt'); hinweis(HAND ? merk.neigen === 2 ? 'Daumen lenken, Handy weg kippen: Hocke, her: bremsen' : merk.neigen ? 'Handy nach links und rechts neigen' : 'Links oder rechts halten und Bögen fahren' : 'Maus zur Mitte, dann nach links und rechts lenken', 5); if (document.activeElement) document.activeElement.blur(); }
   function pause() { if (ZUSAMMEN.rennt) { ZUSAMMEN.menu(); return; } geistText(); neigZeigen(); $('pTitelP').textContent = 'Pause'; zeigen('pause'); loslassen(); TON.lauf(0, 0, 0, true); fokus('weiter'); }
   function weiter() { TON.start(); zeigen('fahrt'); }
   /* Skigebiet: unten oder aus der Pause zum Lift, dann nach oben. Der Lift fährt wirklich, gezeigt werden Einstieg, Mitte und Ausstieg. */
@@ -4538,7 +4619,7 @@ window.SKI = SKI;
     renderer.setRenderTarget(maskeRT); renderer.setClearColor(0x000000, 0); renderer.clear(); if (SKI.zustand !== 'lift') renderer.render(maske, maskeKam); renderer.setRenderTarget(null);
     /* Ich-Ansicht: Arme, Stöcke, Beine und Ski kommen in einem zweiten Durchgang mit kurzer Naheinstellung dazu, sonst schneidet die Kamera die Arme ab */
     const ich = sicht === 1 && SKI.zustand !== 'start' && SKI.zustand !== 'lift' && !f.sturz && !(f.luft && Math.abs(f.dx) + Math.abs(f.dy) > .02);
-    fig.netz.visible = !ich; renderer.render(szene, kam); void puffer;
+    fig.netz.visible = !ich; ZUSAMMEN.schilder(kam); renderer.render(szene, kam); void puffer;
     if (ich) { for (const k of [0, 1, 2]) fig.gl[k].makeScale(0, 0, 0); renderer.autoClear = false; renderer.clearDepth(); const { near, far } = kam; const fo = kam.fov, qa = t2.set(0, 0, -1).transformDirection(kam.matrixWorld), rel = Math.atan2(-qa.y, Math.hypot(qa.x, qa.z)) - Math.atan(G.gefaelle(f.s)) * Math.max(0, Math.cos(kr - G.richt(f.s))); kam.near = .05; kam.far = 40; kam.fov = Math.min(104, Math.max(fo, 88)); kam.updateProjectionMatrix(); const hin = Math.max(0, .46 - rel); kam.rotateX(-hin); kam.updateMatrixWorld(); renderer.render(nah, kam); kam.rotateX(hin); kam.near = near; kam.far = far; kam.fov = fo; kam.updateProjectionMatrix(); kam.updateMatrixWorld(); renderer.autoClear = true; }
   }
 
@@ -4549,7 +4630,7 @@ window.SKI = SKI;
     { const ab = KANTEN.schritt(st, dt); if (ab >= 0 && zeit > 0) { KANTEN.gefahren(ab); if (KANTEN.arten()[ab] === 3) hinweis('Kanten gerutscht, der Hang ' + KANTEN.NAMEN[ab] + ' hat ein anderes Gefälle', 3); } }
     f.schritt(e, dt); { const s0 = TORE.strafe(), tor = TORE.pruefen(f); if (tor > 0) f.melde('tor'); else if (TORE.strafe() > s0 && zeit > 0) { $('aDiff').textContent = '+' + zahl(TORE.STRAFE, 1) + ' Tor verpasst'; $('aDiff').className = 'da hinten'; diffT = 1.8; } }
     if (st < G.ZIEL && (f.weg > 1 || zeit > 0)) { zeit = ZUSAMMEN.rennt ? Math.max(zeit, ZUSAMMEN.zeit() / 1000 - rest) : zeit + dt; spitze = Math.max(spitze, f.tempo); const q = G.gebiet ? null : ZEITEN.merken(f, zeit, TORE.strafe()); if (q !== null) { const r = Math.round(q * 10) / 10; $('aDiff').textContent = (r > 0 ? '+' : r < 0 ? '−' : '±') + zahl(Math.abs(r), 1); $('aDiff').className = 'da ' + (r > 0 ? 'hinten' : 'vorn'); diffT = 3.5; } }
-    if (tipp < 1 && !AUTO && f.s > G.SCHANZEN[0].z - 125 && f.s < G.SCHANZEN[0].z - 95) { tipp++; hinweis(HAND ? merk.neigen ? 'Schanze: Springen, in der Luft links oder rechts halten zum Drehen' : 'Schanze: Springen, dann neu antippen zum Drehen' : 'Schanze: Linksklick, dann A oder D zum Drehen', 3); }
+    if (tipp < 1 && !AUTO && f.s > G.SCHANZEN[0].z - 125 && f.s < G.SCHANZEN[0].z - 95) { tipp++; hinweis(HAND ? merk.neigen === 1 ? 'Schanze: Springen, in der Luft links oder rechts halten zum Drehen' : 'Schanze: Springen, dann neu antippen zum Drehen' : 'Schanze: Linksklick, dann A oder D zum Drehen', 3); }
     /* Solange die Zeitlupe noch nie benutzt wurde, steht vor jeder weiteren Schanze, wozu der Fokus gut ist */
     if (!merk.kennt && !AUTO && kraft > .15) { const i = G.SCHANZEN.findIndex(S => f.s > S.z - 130 && f.s < S.z - 70); if (i > 0 && i !== tippS) { tippS = i; hinweis(HAND ? 'Fokus geladen: Im Sprung kommt die Zeitlupe von allein' : (kraft > .99 ? 'Fokus voll. ' : '') + 'Im Sprung Rechtsklick halten: Zeitlupe für Salto und 360', 3.5); } }
     if (G.gebiet && hinweisT <= .2) { const t = GEBIET.ansage(f.s); if (t) hinweis(t, 3.4); }
@@ -4590,7 +4671,7 @@ window.SKI = SKI;
   /* Zusammen fahren: was der Raum am Spiel stellen darf */
   const stelleAuf = (d, tempo) => { f.neu(G.START, tempo); f.stelle(G.START, d); pos.copy(f.p); };
   ZUSAMMEN.anbinden({
-    szene, fig: () => fig, zeigen, hinweis, loslassen, zumStart, mitNeigung,
+    szene, fig: () => fig, name: () => rufname, zeigen, hinweis, loslassen, zumStart, mitNeigung,
     stand: () => ({ piste: Object.keys(G.PISTEN).indexOf(G.piste), wetter: Object.keys(WETTER.ARTEN).indexOf(WETTER.art), weise: merk.weise === 'real' ? 1 : 0, gebiet: G.gebiet }),
     async setzen(piste, wetter, weise) {
       while (SKI.zustand !== 'start') { if (SKI.zustand === 'ziel') zumStart(); else await new Promise(r => setTimeout(r, 100)); }
