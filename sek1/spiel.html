@@ -115,7 +115,9 @@ const $ = i => document.getElementById(i);
 // heim: Von dort ist man losgefahren. Ohne gültiges „von“ (Kachel, QR-Code) führt der Rückweg wie immer ins Studio.
 const heim = spiel && (spiel.von || []).includes(angabe.get('von')) ? eintrag(angabe.get('von')) : null;
 const adresse = (ziel, von) => 'spiel.html?s=' + ziel.id + (von ? '&von=' + von : '');
-const heimweg = heim ? adresse(heim, angabe.get('ab') === 'studio' ? '' : (heim.von || [])[0]) + '#rueck=' + spiel.id : spiel && spiel.versteckt ? './?alle' : './';
+// &ab=code: Mit einem Spielcode aus der Zwischenstation (../hoennelab/) gekommen, dorthin führt dann der Rückweg.
+const mitCode = !heim && angabe.get('ab') === 'code';
+const heimweg = mitCode ? '../hoennelab/' : heim ? adresse(heim, angabe.get('ab') === 'studio' ? '' : (heim.von || [])[0]) + '#rueck=' + spiel.id : spiel && spiel.versteckt ? './?alle' : './';
 // Woher man gerade zurückkommt. Das Spiel erfährt es über #rueck=… in seiner Adresse; mit ?… müsste der Browser die ganze Datei neu holen.
 let rueck = (/^#rueck=(\w+)$/.exec(location.hash) || [])[1]; if (!spiel || !reiseziele(spiel.id).some(z => z.id === rueck)) rueck = '';
 // Mathe-Zettel aus dem Betrieb (&zettel=stufe.anlass,…): Text für das Schulgelände, es prüft ihn und leert ihn wieder. Aus der Adresse heraus, damit er beim Neuladen nicht noch einmal ankommt.
@@ -293,9 +295,9 @@ if (spiel) {
   document.getElementById('titel').textContent = spiel.kopf || spiel.name;
   if (window.SEK1_TUTOREN) zeigeTutoren();
   try { localStorage.removeItem('sek1-studio') } catch (e) { } // frühere Marke „angespielt“
-  $('zurueck').href = heimweg; if (heim) $('zurueck').textContent = '← ' + heim.ruck;
+  $('zurueck').href = heimweg; if (heim) $('zurueck').textContent = '← ' + heim.ruck; else if (mitCode) $('zurueck').textContent = '← Deine Themen';
   // Im Schulgelände sind viele Missionen erst freizuspielen, auf der Startseite sind alle offen: Der Weg dorthin fällt deshalb auf (Vorgabe 23.12.)
-  const beta = spiel.id === 'schule' && !heim;
+  const beta = spiel.id === 'schule' && !heim && !mitCode;
   if (beta) { $('zurueck').className = 'beta'; $('zurueck').innerHTML = '<span>Beta-Test<span class="lang">: alle Missionen</span></span>'; $('zurueck').setAttribute('aria-label', 'Beta-Test: alle Missionen') }
   $('zurueck').onclick = e => {
     // Nicht noch einmal fragen, wenn das Spiel selbst den Verweis auslöst (z. B. „Zurück zur Schule“ auf dem Mond)
@@ -305,7 +307,7 @@ if (spiel) {
   };
   raus = () => {
     if (beta) frage('Zu allen Missionen?', 'Auf der Beta-Test-Seite kannst du jede Mission sofort starten. Dein Spielstand bleibt gespeichert, und über „Zum Schulgelände“ kommst du wieder hierher.', 'Alle Missionen', () => location.assign($('zurueck').href));
-    else frage('Spiel verlassen?', GESPEICHERT, heim ? heim.ruck : 'Zum Studio', () => location.assign($('zurueck').href));
+    else frage('Spiel verlassen?', GESPEICHERT, heim ? heim.ruck : mitCode ? 'Deine Themen' : 'Zum Studio', () => location.assign($('zurueck').href));
   };
   $('neu').onclick = () => gespielt ? frage('Spiel neu laden?', GESPEICHERT, 'Neu laden', lade) : lade();
   if (spiel.menue) {
