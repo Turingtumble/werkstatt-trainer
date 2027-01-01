@@ -4,6 +4,7 @@ const H = dirname(fileURLToPath(import.meta.url)), c = vm.createContext({}); c.w
 const { SPIELCODE: P, KATALOG: K } = c; let codes = 0, fehler = 0, falsch = 0; const ok = (b, t) => { if (!b) { fehler++; if (fehler < 9) console.log('FEHLER', t) } };
 for (const w of ['S', 'W']) {
   const n = K[w].themen.map(t => t.n); ok(new Set(n).size === n.length, 'Nummer doppelt'); ok(new Set(K[w].themen.map(t => t.i)).size === n.length, 'Kennung doppelt');
+  const da = new Set(K[w].themen.map(t => t.i)); for (const t of K[w].themen) { ok([0, 1, 2].includes(t.h) && !t.h === !t.v, 'Vorwissen unklar: ' + t.i); for (const v of t.v || []) ok(da.has(v), t.i + ' setzt Unbekanntes voraus: ' + v) }
   const listen = [...n.map(x => [x]), ...Array.from({ length: 300 }, (_, i) => Array.from({ length: 2 + i % 7 }, (_, j) => n[(i * 37 + j * 53) % n.length]))];
   for (const l of listen) {
     const k = P.mache(w, l), r = P.lies(P.zeige(k).toLowerCase()); codes++; ok(!r.fehler && r.welt === w && r.themen.map(t => t.n).join() === l.join(), k);
