@@ -18,14 +18,17 @@ header>*{pointer-events:auto}header .marke{margin-right:auto;color:#fff}header .
 header .b,header button{min-height:44px;padding:0 15px}header .s,header .w{border-color:#fff}
 #ton{width:44px;padding:0;background:none;border-color:#fff;color:#fff}#ton:hover{background:#ffffff22}#ton svg{width:22px;height:22px}#ton[aria-pressed=false] .an{display:none}#ton[aria-pressed=true] .aus{display:none}
 #unten{position:fixed;inset:auto 0 0;display:grid;justify-items:center;gap:12px;padding:0 20px calc(26px + env(safe-area-inset-bottom));text-align:center;pointer-events:none;z-index:2}
-#sagt{font:700 clamp(26px,3.4vw,42px)/1.1 var(--eng);text-wrap:balance;max-width:22em}
-#auto{pointer-events:auto;min-height:64px;padding:0 30px;font-size:24px;border-color:#fff}
+#sagt{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#hilf{font:700 clamp(22px,2.6vw,32px)/1.15 var(--eng)}#unten{grid-template-columns:1fr}#finger,#auto{grid-row:1!important}#hilf{grid-row:2;background:var(--tinte);border-radius:10px;padding:8px 16px}#hilf:empty{display:none}
+#finger{width:112px;height:112px;overflow:visible;opacity:0;transition:opacity .2s;grid-area:1/1}#finger.da{opacity:1}#finger .hand{transition:transform .09s;transform:translate(6px,12px) rotate(8deg);transform-origin:50% 100%}#finger.unten .hand{transform:none}#finger circle{fill:none;stroke:#fff;stroke-width:5;opacity:0;transform:scale(.4);transform-origin:44px 26px;transition:transform .25s,opacity .12s}#finger.unten circle{opacity:1;transform:none}#finger.gelb .hand path{fill:var(--schule)}#finger.gelb circle{stroke:var(--schule)}#finger.gelb .hand{transition-duration:.03s}
+#serie{position:fixed;font:700 60px/1 var(--eng);color:#fff;text-shadow:0 0 3px var(--tinte),0 3px 0 var(--tinte),3px 0 0 var(--tinte),-3px 0 0 var(--tinte),0 -3px 0 var(--tinte);opacity:0;pointer-events:none;z-index:2;transform:translate(-50%,-50%)}#serie.hoch{animation:hoch .8s cubic-bezier(.2,.9,.3,1)}@keyframes hoch{0%{opacity:0;transform:translate(-50%,-20%) scale(.5)}20%{opacity:1;transform:translate(-50%,-60%) scale(1.15)}60%{opacity:1}100%{opacity:0;transform:translate(-50%,-150%)}}
+#auto{grid-area:1/1;align-self:center;pointer-events:auto;min-height:72px;padding:0 30px 0 22px;font-size:26px;border:3px solid #fff;border-radius:40px;animation:puls .7s infinite alternate}#auto svg{width:38px;height:38px}@keyframes puls{to{transform:scale(1.07)}}@media (prefers-reduced-motion:reduce){#auto,#serie.hoch{animation:none}}
 #ende{position:fixed;inset:auto 0 0;display:grid;justify-items:center;gap:14px;padding:26px 20px calc(24px + env(safe-area-inset-bottom));background:#fff;color:var(--tinte);text-align:center;z-index:3}
 #ende h1{font-size:clamp(30px,4vw,46px)}#ende p{max-width:46ch}#ende div{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}#ende .b{min-height:56px;font-size:21px;padding:0 24px}
 dialog{border:0;border-radius:12px;padding:22px;width:min(420px,calc(100vw - 32px));color:var(--tinte)}dialog::backdrop{background:#14202cb3}dialog form{display:grid;gap:12px}dialog div{display:flex;gap:8px}dialog div>*{flex:1}#fehl{color:var(--rot);font-weight:600}
 @media (max-width:620px){header .marke{flex:1 0 calc(100% - 60px)}header .w,header .s,header #bCode{flex:1 1 auto}#ton{order:-1}header .marke{order:-2}}
-@media (orientation:portrait){#unten{padding-bottom:17vh}}
-@media (max-height:460px){#sagt{font-size:24px}#unten{padding-bottom:12px}#auto{min-height:52px}#ende{padding-top:14px;gap:8px}#ende h1{font-size:26px}#ende .b{min-height:46px}}
+@media (orientation:portrait){#unten{padding-bottom:13vh}}
+@media (max-height:460px){#finger{width:84px;height:84px}#hilf{position:fixed;left:16px;bottom:14px;font-size:20px}#unten{padding-bottom:10px}#auto{min-height:52px}#ende{padding-top:14px;gap:8px}#ende h1{font-size:26px}#ende .b{min-height:46px}}
 </style>
 </head>
 <body>
@@ -37,11 +40,12 @@ dialog{border:0;border-radius:12px;padding:22px;width:min(420px,calc(100vw - 32p
 <a class="b w" href="../../factory-sim/">Werk</a>
 <button type="button" id="ton" aria-pressed="true" aria-label="Ton"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path class="an" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="aus" d="M17 9.5l5 5M22 9.5l-5 5"/></svg></button>
 </header>
-<div id="unten"><p id="sagt" role="status"></p><button type="button" class="s" id="auto" hidden>Automatik einschalten</button></div>
-<section id="ende" hidden><h1>Läuft. Ganz ohne dich.</h1><p id="bilanz"></p><p>Warum dein Gefühl richtig lag, zeigt die Schule. Wie man so eine Station baut, das Werk.</p><div><a class="b s" href="../../sek1/spiel.html?s=schule">Zur Schule</a><a class="b w" href="../../factory-sim/">Zum Werk</a><button type="button" class="b" id="nochmal">Noch einmal</button></div></section>
+<div id="unten"><p id="sagt" role="status"></p><p id="hilf"></p><svg id="finger" viewBox="0 0 112 112" aria-hidden="true"><circle cx="44" cy="26" r="22"/><g class="hand"><path d="M36 64V27a8 8 0 0 1 16 0v25l25 6c6 2 9 6 8 12l-4 23c-1 7-6 11-13 11H50c-5 0-9-2-12-6L20 74c-4-6 3-13 9-9z" fill="#fff" stroke="#14202c" stroke-width="5" stroke-linejoin="round"/></g></svg><button type="button" class="s" id="auto" hidden><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M33 17A14 14 0 0 0 8 13M7 23a14 14 0 0 0 25 4M8 5v8h8M32 35v-8h-8"/></svg>Automatik</button></div>
+<div id="serie" aria-hidden="true"></div>
+<section id="ende" hidden><h1>Läuft.</h1><p id="bilanz"></p><div><a class="b s" href="../../sek1/spiel.html?s=schule">Zur Schule</a><a class="b w" href="../../factory-sim/">Zum Werk</a><button type="button" class="b" id="nochmal">Noch einmal</button></div></section>
 <dialog id="dlg" aria-label="Spielcode eingeben"><form id="form" method="dialog"><h2>Spielcode von deiner Lehrkraft</h2><input id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="30" aria-label="Spielcode"><p id="fehl" role="alert" hidden></p><div><button type="button" id="dZu">Zurück</button><button class="voll">Los</button></div></form></dialog>
 <script src="../katalog.js?v=2"></script>
 <script src="../code.js?v=1"></script>
-<script type="module" src="station.js?v=1"></script>
+<script type="module" src="station.js?v=2"></script>
 </body>
 </html>
