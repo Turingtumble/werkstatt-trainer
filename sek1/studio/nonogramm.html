@@ -46,6 +46,81 @@ html.vb #tisch{margin-right:30px}
 </div>
 <div id="ansage" aria-live="polite"></div>
 <script>
+// ================= TAG 1.0 · Tageswechsel, Nachholen, Ergebnis verschicken =================
+// Gemeinsamer Baustein für Rätsel des Tages, Schach und Viererlei (Vorgabe 24.12.2026). Ohne Netz, ohne Konto. Anleitung: LIESMICH.md daneben.
+// Ein Tag ist immer der Text 'JJJJ-MM-TT' und gilt nach der Uhr in Deutschland, egal wo das Gerät steht.
+window.TAG = (() => {
+  'use strict';
+  const TAGE = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'], MONATE = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
+  const zwei = n => String(n).padStart(2, '0'), text = z => { const d = new Date(z); return d.getUTCFullYear() + '-' + zwei(d.getUTCMonth() + 1) + '-' + zwei(d.getUTCDate()) };
+  const zahl = d => Date.UTC(+d.slice(0, 4), d.slice(5, 7) - 1, +d.slice(8, 10));
+  let uhr = null; try { uhr = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Berlin', year: 'numeric', month: '2-digit', day: '2-digit' }) } catch (e) { }
+  // Der heutige Tag in Deutschland. jetzt: nur für Prüfungen
+  function heute(jetzt = Date.now()) {
+    if (uhr && uhr.formatToParts) { const t = {}; for (const p of uhr.formatToParts(jetzt)) t[p.type] = p.value; return t.year + '-' + t.month + '-' + t.day }
+    const d = new Date(jetzt); return d.getFullYear() + '-' + zwei(d.getMonth() + 1) + '-' + zwei(d.getDate());
+  }
+  const echt = d => /^\d{4}-\d\d-\d\d$/.test(d || '') && text(zahl(d)) === d;
+  const plus = (d, n) => text(zahl(d) + n * 864e5), abstand = (von, bis) => Math.round((zahl(bis) - zahl(von)) / 864e5);
+  const wtag = d => new Date(zahl(d)).getUTCDay(), wochentag = d => TAGE[wtag(d)];                    // 0 = Sonntag
+  const kurz = d => wochentag(d).slice(0, 2) + ', ' + +d.slice(8) + '.' + +d.slice(5, 7) + '.', lang = d => wochentag(d) + ', ' + +d.slice(8) + '. ' + MONATE[d.slice(5, 7) - 1];
+  // Zufall, der auf jedem Gerät gleich ausfällt (nur ganze Zahlen). r = zufall('go 2026-12-24'); r(6) → 0 bis 5
+  function zufall(saat) {
+    let a = 2166136261; for (const z of String(saat)) a = Math.imul(a ^ z.charCodeAt(0), 16777619) >>> 0;
+    return n => { a = a + 0x6D2B79F5 >>> 0; let t = Math.imul(a ^ a >>> 15, a | 1); t = t + Math.imul(t ^ t >>> 7, t | 61) ^ t; return ((t ^ t >>> 14) >>> 0) % n };
+  }
+  // Welcher Tag steht im Link? spiel.html?s=<Spiel>&tag=2026-12-24 oder #tag=2026-12-24, „&tag“ oder „#tag“ allein = heute. Sonst ''. Die Zukunft bleibt zu.
+  function ausAdresse(start) {
+    const orte = [location]; try { if (parent !== window && /\/spiel\.html$/.test(parent.location.pathname)) orte.push(parent.location) } catch (e) { }
+    for (const o of orte) for (const t of [o.hash.slice(1), o.search.slice(1)]) for (const x of t.split('&')) {
+      const m = /^tag(?:=(.*))?$/.exec(x); if (!m) continue;
+      const h = heute(); return echt(m[1]) && m[1] <= h && (!start || m[1] >= start) ? m[1] : h;
+    }
+    return '';
+  }
+  const link = (spiel, d) => 'https://turingtumble.github.io/werkstatt-trainer/sek1/spiel.html?s=' + spiel + '&tag=' + d;
+  // Ruft tun(neuerTag) nach Mitternacht, auch wenn das Gerät geschlafen hat. Bitte nur ein Angebot zeigen, nie eine laufende Stellung wegnehmen.
+  function beiWechsel(tun) {
+    let alt = heute(); const schau = () => { const n = heute(); if (n !== alt) { alt = n; tun(n) } };
+    setInterval(schau, 30000); document.addEventListener('visibilitychange', schau); addEventListener('focus', schau);
+  }
+  // Verschickt einen Text: am Handy das Teilen-Menü, sonst Zwischenablage. Ergebnis: 'geteilt', 'kopiert', 'abgebrochen' oder 'nein' (dann den Text zum Markieren zeigen)
+  async function teile(t) {
+    if (navigator.share && matchMedia('(pointer:coarse)').matches) try { await navigator.share({ text: t }); return 'geteilt' } catch (e) { if (e.name === 'AbortError') return 'abgebrochen' }
+    try { await navigator.clipboard.writeText(t); return 'kopiert' } catch (e) { }
+    const f = document.createElement('textarea'), vorher = document.activeElement; f.value = t; f.style.cssText = 'position:fixed;top:0;left:0;width:2em;height:2em;opacity:0;font-size:16px'; (document.querySelector('dialog[open]') || document.body).append(f); f.select();
+    let ok = false; try { ok = document.execCommand('copy') } catch (e) { } f.remove(); if (vorher && vorher.focus) vorher.focus(); return ok ? 'kopiert' : 'nein';
+  }
+  // ---------- Kalender zum Nachholen. o = { start, tag, stand: d => '' | 'offen' | 'fertig', bild: d => HTML oder '', waehle: d => … }
+  // Zählt absichtlich keine Serie: Ausgelassene Tage sehen aus wie jeder andere offene Tag.
+  function kalender(wirt, o) {
+    if (!document.getElementById('tagStil')) {
+      const s = document.createElement('style'); s.id = 'tagStil';
+      s.textContent = `.tk{--tk-a:var(--akzent,#ffb84d);display:block;user-select:none;-webkit-user-select:none}.tk-k{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px;font-weight:700}
+.tk-k button{min-width:44px;min-height:40px}.tk-k button:disabled{opacity:.3}.tk-g{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.tk-g>span{text-align:center;font-size:12px;line-height:16px;opacity:.7}
+.tk-g button,.tk-k button{border:1px solid #ffffff2e;border-radius:8px;background:#ffffff12;color:inherit;font:inherit;cursor:pointer}.tk-g button{position:relative;min-height:0;aspect-ratio:1;min-width:0;max-height:var(--tk-h,64px);width:100%;padding:0;overflow:hidden;font-size:15px;font-weight:600}
+.tk-g button:hover:enabled,.tk-k button:hover:enabled{border-color:var(--tk-a)}.tk button:focus-visible{outline:2px solid var(--tk-a);outline-offset:1px}.tk-g button:disabled{opacity:.28;cursor:default;background:none}
+.tk-g .heute{border:2px solid var(--tk-a)}.tk-g .hier{background:#ffffff30}.tk-g .angefangen::after{content:"";position:absolute;left:50%;bottom:4px;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:var(--tk-a)}
+.tk-g .fertig{color:var(--tk-a)}.tk-g .fertig:not(.mitbild)::after{content:"✓";position:absolute;right:4px;bottom:1px;font-size:12px}.tk-g .mitbild svg,.tk-g .mitbild img{position:absolute;inset:0;margin:auto;height:100%;width:100%}.tk-g .mitbild b{position:absolute;left:2px;top:2px;padding:0 4px;border-radius:5px;background:#0009;color:#fff;font-size:11px}`;
+      document.head.append(s);
+    }
+    const h = heute(), start = o.start; let m = (o.tag || h).slice(0, 7);
+    const schiebe = n => { const z = new Date(Date.UTC(+m.slice(0, 4), m.slice(5) - 1 + n, 1)); return text(+z).slice(0, 7) };
+    (function zeichne(fokus) {
+      const erster = m + '-01', leer = (wtag(erster) + 6) % 7, tage = abstand(erster, schiebe(1) + '-01');
+      wirt.innerHTML = `<div class="tk"><div class="tk-k"><button type="button" data-n="-1" aria-label="Monat davor"${m <= start.slice(0, 7) ? ' disabled' : ''}>◀</button><span aria-live="polite">${MONATE[m.slice(5) - 1]} ${m.slice(0, 4)}</span><button type="button" data-n="1" aria-label="Monat danach"${m >= h.slice(0, 7) ? ' disabled' : ''}>▶</button></div><div class="tk-g">${['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'].map(t => `<span>${t}</span>`).join('')}${'<i></i>'.repeat(leer)}${Array.from({ length: tage }, (_, i) => {
+        const d = m + '-' + zwei(i + 1), zu = d > h || d < start, s = zu ? '' : o.stand(d) || '', b = s === 'fertig' && o.bild ? o.bild(d) || '' : '';
+        return `<button type="button" data-d="${d}"${zu ? ' disabled' : ''} class="${d === h ? 'heute ' : ''}${d === o.tag ? 'hier ' : ''}${s === 'fertig' ? 'fertig ' : s === 'offen' ? 'angefangen ' : ''}${b ? 'mitbild' : ''}" aria-label="${lang(d)}${d === h ? ', heute' : ''}${s === 'fertig' ? ', gelöst' : s === 'offen' ? ', angefangen' : ''}">${b}${b ? `<b>${i + 1}</b>` : i + 1}</button>`;
+      }).join('')}</div></div>`;
+      wirt.querySelectorAll('[data-n]').forEach(k => { k.onclick = () => { m = schiebe(+k.dataset.n); zeichne(k.dataset.n) } });
+      wirt.querySelectorAll('[data-d]').forEach(k => { k.onclick = () => o.waehle(k.dataset.d) });
+      if (fokus) { const k = wirt.querySelector(`[data-n="${fokus}"]:enabled`) || wirt.querySelector('[data-n]:enabled'); if (k) k.focus() }
+    })();
+  }
+  return { heute, plus, abstand, wtag, wochentag, kurz, lang, zufall, ausAdresse, link, beiWechsel, teile, kalender, echt };
+})();
+</script>
+<script>
 // ================= BILDER =================
 // Buchstabe = volles Feld in dieser Farbe, Punkt oder Ziffer = leeres Feld (Ziffern bekommen erst beim Aufdecken eine Farbe).
 // id nie umbenennen (steht im Spielstand). Jedes neue Bild mit pruefung/raetsel.js prüfen: ohne Raten lösbar oder gar nicht.
@@ -81,6 +156,54 @@ const BILDER = [
   { id: 'kart', name: 'Das Kart', satz: 'Bremse ist links. Nur falls das mal jemand wissen will.', grund: '#dbe6d3', f: ['......YYYY.....', '.....YYYYYY....', '.....YYY666....', '.....YYYYYY....', '......KKKK.....', '.....BBBB...K..', '....BBBBBB.KK..', 'R...BBBBBBBKR..', 'RR..BBBBBB.RR..', 'RRR..RRRRRRR...', 'RRRRRRRRRRRRRR.', '.KKKK.....KKKK.', 'KKSSKK...KKSSKK', 'KKSSKK...KKSSKK', '.KKKK.....KKKK.'] }
 ];
 BILDER.forEach((b, i) => { b.nr = i + 1; b.n = b.f.length; b.voll = b.f.join('').split('').map(z => /[A-Z]/.test(z) ? 1 : 0) });
+</script>
+<script>
+// ================= BILD DER WOCHE: gehört zum Rätsel des Tages (mittwochs, ab 6.1.2027) =================
+// [linke Hälfte, 10 Zeilen mit je 5 Bit im 32er-System, Name, Satz, Farbe, Hintergrund]. Die rechte Hälfte ist gespiegelt, Löcher werden beim Aufdecken gelb.
+// Reihenfolge NIE ändern, nur hinten anhängen. Nach dem letzten beginnt die Liste von vorn. Erzeugt und von Hand ausgesucht, pruefung/woche.js rechnet nach.
+const FUND = [
+  ['266ffbfvv7', 'Der Hase', 'Hört alles. Sagt nichts.', 'L', '#dfe8f5'],
+  ['67fvpcve73', 'Der Grinser', 'Hat den Drucker kaputt gemacht und freut sich.', 'R', '#f3d9a4'],
+  ['23fbfrp132', 'Der Roboter', 'Zu kurze Arme. Für den Stecker reicht es gerade nicht.', 'M', '#cfe3e6'],
+  ['hvvddr7731', 'Die Ziege', 'Schaut, als wäre das dein Fehler.', 'H', '#cfe6cf'],
+  ['2ffv9tr332', 'Mit Schutzbrille', 'Vorschrift ist Vorschrift.', 'B', '#f0dcc0'],
+  ['46337fu676', 'Der Käfer', 'Steht im Protokoll als „kein Befund“.', 'D', '#f1e6c2'],
+  ['13fv9bvf72', 'Der Frosch', 'Wartet auf Fliegen und Feierabend.', 'G', '#cfeaf2'],
+  ['319vvf9ff7', 'Der Müde', 'Montag, erste Stunde.', 'T', '#f3d9a4'],
+  ['57ffdfrb31', 'Der Krake', 'Sechs Arme, und trotzdem nichts aufgeräumt.', 'P', '#f3cfd2'],
+  ['3111bvb731', 'Die Drohne', 'Flog gut. Bis zum Baum.', 'K', '#8fcbe0'],
+  ['4evb7ffe67', 'Der Bär', 'Hat das Mettbrötchen nicht gegessen. Sagt er.', 'N', '#dfe8c8'],
+  ['9vffrhbff2', 'Die Schlafmaske', 'Mit aufgemalten Kreuzen. Überzeugt niemanden.', 'V', '#f0dcc0'],
+  ['271135ffv3', 'Die Stehlampe', 'Brennt noch. Seit Freitag.', 'O', '#2f3b63'],
+  ['3733pfnvc8', 'Die Krabbe', 'Kommt nur seitlich durch die Tür.', 'R', '#e7ddc4'],
+  ['27fftvff31', 'Der Kugelfisch', 'Bitte nicht erschrecken. Er ist es schon.', 'Y', '#5fb0d6'],
+  ['133fvdff73', 'Das Ufo', 'Parkt in der Feuerwehrzufahrt.', 'S', '#2f3b63'],
+  ['1339tbvff2', 'Die Kuh', 'Steht auf der Wiese und wird gefragt, was sie da macht.', 'N', '#cfe6cf'],
+  ['1rtbdf7332', 'Die Fliege', 'Sieht dich sechsmal.', 'K', '#e6dff5'],
+  ['cf77fevrb1', 'Der Bulle', 'Ganz ruhig. Meistens.', 'V', '#dfe8c8'],
+  ['27ffvvc631', 'Der Sänger', 'Hat den Ton getroffen. Den anderen auch.', 'L', '#f3d9a4'],
+  ['2335fv777d', 'Die Katze', 'War nie auf dem Tisch.', 'O', '#cfe3e6'],
+  ['7f7brf7774', 'Der Automat', 'Nimmt Münzen. Gibt nichts.', 'B', '#f0dcc0'],
+  ['cu76ccdf71', 'Der Taucher', 'Im Sorpesee, auf der Suche nach seinem Handy.', 'T', '#8fcbe0'],
+  ['1tfb7ff773', 'Die Eule', 'Hat Nachtschicht.', 'H', '#2f3b63'],
+  ['137vd8dft8', 'Die Spinne', 'Wohnt länger hier als du.', 'K', '#e7ddc4'],
+  ['4673ff7rfe', 'Der Elch', 'Falsches Land. Will trotzdem bleiben.', 'N', '#dfe8f5'],
+  ['237733frvf', 'Die Rakete', 'Startfreigabe steht aus.', 'R', '#23305a'],
+  ['67rvff3331', 'Der Teufel', 'Steckt im Detail.', 'V', '#f3d9a4'],
+  ['15vvf66772', 'Der Backofen', 'Vorheizen nicht vergessen.', 'M', '#f0dcc0'],
+  ['377ccfv931', 'Der Schreibtisch', 'Samt Bildschirm. Aufgeräumt für das Foto.', 'H', '#cfe3e6'],
+];
+const WOCHENBILD = (() => {
+  const AB = '2027-01-06', mittwoch = d => { const w = Math.floor(TAG.abstand(AB, d) / 7); return w < 0 ? '' : TAG.plus(AB, 7 * w) };
+  // d = beliebiger Tag, es zählt der letzte Mittwoch davor. null = noch keins
+  function bild(d) {
+    d = mittwoch(d); if (!d) return null; const w = TAG.abstand(AB, d) / 7, [k, name, satz, farbe, grund] = FUND[w % FUND.length], h = [...k].map(z => parseInt(z, 32).toString(2).padStart(5, '0')), voll = h.map(z => z + [...z].reverse().join('')).join('').split('').map(Number);
+    const aus = new Set, L = []; for (let i = 0; i < 100; i++) if (!voll[i] && (i < 10 || i > 89 || i % 10 === 0 || i % 10 === 9)) { aus.add(i); L.push(i) }
+    while (L.length) { const i = L.pop(); for (const j of [i % 10 && i - 1, i % 10 < 9 && i + 1, i - 10, i + 10]) if (j !== false && j >= 0 && j < 100 && !voll[j] && !aus.has(j)) { aus.add(j); L.push(j) } }
+    return { id: 'woche-' + d, tag: d, name, satz, grund, n: 10, nr: 0, voll, f: Array.from({ length: 10 }, (_, y) => voll.slice(y * 10, y * 10 + 10).map((v, x) => v ? farbe : aus.has(y * 10 + x) ? '.' : '3').join('')) };
+  }
+  return { bild, AB };
+})();
 </script>
 <script>
 // ================= LOGIK: eine Reihe betrachten wie ein Mensch, ohne je zu raten =================
@@ -163,7 +286,7 @@ const TIPPS = (() => {
 <script>
 // ================= SPIEL =================
 const $ = id => document.getElementById(id), KEY = 'sek1-nonogramm', ABZEICHEN = ['Erstes Bild aufgedeckt', 'Zehn Bilder aufgedeckt', 'Ein großes Bild aufgedeckt'];
-const S = (() => { let s = {}; try { s = JSON.parse(localStorage.getItem(KEY)) || {} } catch (e) { } const o = x => x && typeof x === 'object' && !Array.isArray(x) ? x : {}; s = o(s); return { ...s, v: 1, ton: s.ton !== false, fertig: { ...o(s.fertig) }, laufend: { ...o(s.laufend) }, letzt: typeof s.letzt === 'string' ? s.letzt : '', etappen: [0, 1, 2].map(i => Array.isArray(s.etappen) && s.etappen[i] ? 1 : 0) } })();
+const S = (() => { let s = {}; try { s = JSON.parse(localStorage.getItem(KEY)) || {} } catch (e) { } const o = x => x && typeof x === 'object' && !Array.isArray(x) ? x : {}; s = o(s); return { ...s, v: 1, ton: s.ton !== false, fertig: { ...o(s.fertig) }, laufend: { ...o(s.laufend) }, tage: { ...o(s.tage) }, letzt: typeof s.letzt === 'string' ? s.letzt : '', etappen: [0, 1, 2].map(i => Array.isArray(s.etappen) && s.etappen[i] ? 1 : 0) } })();
 const sichern = () => { try { localStorage.setItem(KEY, JSON.stringify(S)) } catch (e) { } };
 const ruhig = matchMedia('(prefers-reduced-motion:reduce)');
 const TON = (() => {
@@ -174,21 +297,23 @@ const TON = (() => {
 
 let ort = 'menue', B = null, s = [], gut = '', hist = [], offen = false, werk = 1, tipp = null, stufe = 0, meldung = '', zeiger = null, tasten = false, finger = matchMedia('(pointer:coarse)').matches, strich = null, wirk = [], auf = 0, kniff = 0;
 const G = { z: 0, ox: 0, oy: 0, b: 0, h: 0 };
+const geloest = b => b.tag ? !!(S.tage[b.tag] && S.tage[b.tag].f) : !!S.fertig[b.id], woche = () => WOCHENBILD.bild(TAG.heute());   // das Bild der Woche zählt nicht zu den 25
 const fertigZahl = () => BILDER.filter(b => S.fertig[b.id]).length, falsch = i => s[i] === 1 ? !B.voll[i] : s[i] === 2 ? !!B.voll[i] : false;
 
 // ---------- Bild öffnen, ändern, fertig ----------
 function oeffne(b, neu) {
   B = b; ort = 'spiel'; hist = []; tipp = null; meldung = ''; strich = null; zeiger = null; tasten = false; werk = 1; auf = 0; const L = S.laufend[b.id], ok = t => typeof t === 'string' && t.length === b.n * b.n && /^[012]*$/.test(t);
-  offen = neu || !S.fertig[b.id] || !!(L && ok(L.s)); s = L && ok(L.s) && !neu ? [...L.s].map(Number) : Array(b.n * b.n).fill(0); gut = L && ok(L.g) && !neu ? L.g : '0'.repeat(b.n * b.n); if (!offen) s = b.voll.slice(); S.letzt = b.id; sichern(); wirken(); alles(); if (!finger) $('brett').focus({ preventScroll: true });
+  offen = neu || !geloest(b) || !!(L && ok(L.s)); s = L && ok(L.s) && !neu ? [...L.s].map(Number) : Array(b.n * b.n).fill(0); gut = L && ok(L.g) && !neu ? L.g : '0'.repeat(b.n * b.n); if (!offen) s = b.voll.slice(); if (!b.tag) S.letzt = b.id; sichern(); wirken(); alles(); if (!finger) $('brett').focus({ preventScroll: true });
 }
 const wirken = () => { wirk = LOGIK.wirksam(B, s) };
-function gemerkt() { const t = s.join(''); if (!s.some((v, i) => falsch(i))) gut = t; if (s.some(v => v)) S.laufend[B.id] = { s: t, g: gut }; else delete S.laufend[B.id]; sichern() }
+function gemerkt() { const t = s.join(''); if (!s.some((v, i) => falsch(i))) gut = t; if (s.some(v => v)) S.laufend[B.id] = { s: t, g: gut }; else delete S.laufend[B.id]; if (B.tag && !S.tage[B.tag]) S.tage[B.tag] = { f: 0, n: 0 }; sichern() }
 function setze(i, v) { s[i] = v; wirken(); gemerkt() }
 function nachZug(vorher) { // nach einem Strich oder Tastendruck
   if (vorher !== s.join('')) { hist.push(vorher); if (hist.length > 400) hist.shift(); meldung = ''; if (tipp && tippErledigt()) tipp = null }
   if (s.every((v, i) => (v === 1) === !!B.voll[i])) return sieg(); rede(); knoepfe(); male();
 }
 function sieg() {
+  if (B.tag) { offen = false; tipp = null; S.tage[B.tag] = { f: 1, n: 1 }; delete S.laufend[B.id]; sichern(); TON.sieg(); auf = performance.now(); alles(); return lauf() }
   offen = false; tipp = null; const neu = !S.fertig[B.id]; S.fertig[B.id] = 1; delete S.laufend[B.id]; const alt = S.etappen.slice(), z = fertigZahl(); if (z) S.etappen[0] = 1; if (z >= 10) S.etappen[1] = 1; if (B.n >= 15) S.etappen[2] = 1; sichern();
   meldung = ABZEICHEN.filter((_, i) => S.etappen[i] && !alt[i]).join(' · '); if (neu && z === 1) sende('fertig'); TON.sieg(); auf = performance.now(); alles(); lauf();
 }
@@ -223,26 +348,27 @@ const LAUT = '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor
 function alles() {
   document.body.dataset.s = ort; $('brett').classList.toggle('hide', ort !== 'spiel'); $('galerie').classList.toggle('hide', ort === 'spiel');
   $('bMenu').classList.toggle('hide', ort === 'menue'); $('bRegeln').classList.toggle('hide', ort === 'kniffe'); let schule = false; try { schule = parent !== window && !!parent.SCHULE } catch (e) { } $('bRaus').classList.toggle('hide', ort !== 'menue' || !schule);
-  $('titel').innerHTML = ort === 'spiel' ? `Bild ${B.nr}<span class="nq"> · ${B.n} × ${B.n}</span>` : ort === 'kniffe' ? 'So geht es' : 'Spielecke'; $('bTon').innerHTML = S.ton ? TONAN : TONAUS; $('bTon').title = S.ton ? 'Ton aus' : 'Ton an'; $('bTon').setAttribute('aria-label', $('bTon').title);
+  $('titel').innerHTML = ort === 'spiel' ? B.tag ? 'Bild der Woche' : `Bild ${B.nr}<span class="nq"> · ${B.n} × ${B.n}</span>` : ort === 'kniffe' ? 'So geht es' : 'Spielecke'; $('bTon').innerHTML = S.ton ? TONAN : TONAUS; $('bTon').title = S.ton ? 'Ton aus' : 'Ton an'; $('bTon').setAttribute('aria-label', $('bTon').title);
   if (ort !== 'spiel') galerie(); rede(); knoepfe(); groesse();
 }
 function rede() {
   let h = '';
   if (ort === 'menue') { const z = fertigZahl(); h = `<h1>Nonogramme</h1><p>${z === BILDER.length ? 'Alle Bilder aufgedeckt. Jetzt hängen sie nur noch rum.' : 'Zahlen am Rand, Bild in der Mitte.'}</p><p><small>${z ? `${z} von ${BILDER.length} aufgedeckt. ` : ''}${z === BILDER.length ? '' : 'Such dir eins aus<span class="nq">, die kleinen dauern keine Minute</span>.'}</small></p>` }
   else if (ort === 'kniffe') h = `<h2>${KNIFFE[kniff][0]}</h2>` + KNIFFE[kniff][1]();
-  else if (!offen) h = `<h2 class="gross">${B.name}</h2><p>${B.satz}</p>` + (meldung ? `<p class="abz">★ ${meldung}</p>` : '');
+  else if (!offen) h = `<h2 class="gross">${B.name}</h2><p>${B.satz}</p>` + (meldung ? `<p class="abz">${B.tag ? '' : '★ '}${meldung}</p>` : '');
   else if (tipp && tipp.art === 'falsch') h = tipp.r >= 0 ? `<h2>${TIPPS.reihe(B, tipp.r)} geht nicht mehr auf</h2><p>${TIPPS.und(LOGIK.zahlen(B)[tipp.r]) || 0} ${LOGIK.zahlen(B)[tipp.r].length > 1 ? 'passen' : 'passt'} dort nicht zu dem, was schon da ist. Der Fehler kann auch in einer Reihe quer dazu stecken.</p>` : '<h2>Da stimmt etwas nicht</h2><p>Man sieht es noch nicht, aber mindestens ein Feld ist falsch. Alles vor dem Fehler ist noch da.</p>';
   else if (tipp) h = TIPPS.text(B, tipp, stufe);
   else if (leite()) h = `<p>${leite()[1]}</p>`;
-  else h = (meldung ? `<p>${meldung}</p>` : '') + (finger ? '<p>Antippen oder ziehen. Mit <b>Kreuz</b> merkst du dir, wo nichts hinkommt.</p>' : '<p>Linke Maustaste füllt, rechte setzt ein Kreuz. Ziehen geht auch.</p>') + `<p class="nq"><small>${B.nr <= 3 && !fertigZahlUeber(3) ? 'Fang mit der größten Zahl an, die hat am wenigsten Platz.' : 'Hängst du fest, sagt dir der Tipp, wo sich Hinschauen lohnt.'}</small></p>` + (finger && G.z && G.z < 20 && innerWidth > innerHeight ? '<p><small>Hochkant sind die Felder größer.</small></p>' : '');
+  else h = (meldung ? `<p>${meldung}</p>` : '') + (finger ? '<p>Antippen oder ziehen. Mit <b>Kreuz</b> merkst du dir, wo nichts hinkommt.</p>' : '<p>Linke Maustaste füllt, rechte setzt ein Kreuz. Ziehen geht auch.</p>') + `<p class="nq"><small>${B.tag && !fertigZahl() ? 'Noch nie gemacht? Das Fragezeichen oben erklärt es in einer Minute.' : B.nr <= 3 && !fertigZahlUeber(3) ? 'Fang mit der größten Zahl an, die hat am wenigsten Platz.' : 'Hängst du fest, sagt dir der Tipp, wo sich Hinschauen lohnt.'}</small></p>` + (finger && G.z && G.z < 20 && innerWidth > innerHeight ? '<p><small>Hochkant sind die Felder größer.</small></p>' : '');
   $('rede').innerHTML = h;
 }
 const fertigZahlUeber = k => fertigZahl() > k;
 const ZURUECK = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5L4 9l4 4M4 9h10a5.500 5.500 0 0 1 0 11H9"/></svg><span class="w">Rückgängig</span>', VONVORN = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg><span class="w">Von vorn</span>';
 function knoepfe() {
   let L; const w = naechstes();
-  if (ort === 'menue') { const l = BILDER.find(b => b.id === S.letzt && S.laufend[b.id]), b = l || BILDER.find(b => !S.fertig[b.id]); L = [b && { t: l ? `Weiter mit Bild ${b.nr}` : fertigZahl() ? `Bild ${b.nr} aufdecken` : 'Erstes Bild', k: 'haupt v', f: () => oeffne(b) }] }
+  if (ort === 'menue') { const l = BILDER.find(b => b.id === S.letzt && S.laufend[b.id]), b = l || BILDER.find(b => !S.fertig[b.id]); L = [b && { t: l ? `Weiter mit Bild ${b.nr}` : fertigZahl() ? `Bild ${b.nr} aufdecken` : 'Erstes Bild', k: 'haupt v', f: () => oeffne(b) }, woche() && { t: 'Bild der Woche', k: 'v', f: () => oeffne(woche()) }] }
   else if (ort === 'kniffe') L = [{ t: 'Zurück', aus: !kniff, f: () => { kniff--; alles() } }, kniff < KNIFFE.length - 1 ? { t: 'Weiter', k: 'haupt', f: () => { kniff++; alles() } } : { t: B && offen ? 'Zum Bild' : 'Alles klar', k: 'haupt', f: kniffeZu }];
+  else if (!offen && B.tag) L = [{ t: 'Link verschicken', k: 'haupt v', f: async () => { const b = B, t = await TAG.teile(`HönneLab: Nonogramm vom ${TAG.kurz(b.tag)}\n${TAG.link('nonogramm', b.tag)}`); if (B !== b || offen) return; meldung = t === 'kopiert' ? 'Kopiert. Das Bild steht nicht drin.' : t === 'nein' ? 'Kopieren geht hier nicht.' : ''; rede() } }, { t: 'Alle Bilder', f: menue }, { t: 'Noch mal', f: () => oeffne(B, true) }];
   else if (!offen) L = [w ? { t: `Nächstes Bild<small>${w.n} × ${w.n}</small>`, k: 'haupt v', f: () => oeffne(w) } : null, { t: 'Alle Bilder', f: menue }, { t: 'Noch mal', f: () => oeffne(B, true) }];
   else if (tipp && tipp.art === 'falsch') L = [{ t: 'Zurück zum letzten guten Stand', k: 'haupt v', f: sauber }, { t: 'Rückgängig', aus: !hist.length, f: zurueck }, { t: 'Ich suche selbst', f: () => { tipp = null; alles() } }];
   else L = [{ t: '<i class="w1"></i>Füllen', k: 'wahl', an: werk === 1, f: () => { werk = 1; knoepfe() } }, { t: '<i class="w2">×</i>Kreuz', k: 'wahl', an: werk === 2, f: () => { werk = 2; knoepfe() } }, { t: ZURUECK, k: 'd', titel: 'Rückgängig', aus: !hist.length, f: zurueck }, { t: VONVORN, k: 'd', aus: !s.some(v => v), titel: 'Von vorn. Lässt sich rückgängig machen.', f: () => { const t = s.join(''); s = s.map(() => 0); wirken(); gemerkt(); nachZug(t) } }, { t: tipp ? stufe < 3 ? 'Genauer' : 'Tipp' : 'Tipp', k: 'd haupt', aus: !!tipp && stufe > 2, f: tippe }];
@@ -326,12 +452,12 @@ addEventListener('keydown', e => {
 });
 function sagAn() { const [x, y] = zeiger, Z = LOGIK.zahlen(B), k = wirk[y * B.n + x]; $('ansage').textContent = `Zeile ${y + 1}, Spalte ${x + 1}, ${k === 1 ? 'voll' : k === 2 ? 'Kreuz' : 'offen'}. Zeile: ${Z[y].join(' ') || 0}. Spalte: ${Z[B.n + x].join(' ') || 0}.` }
 $('bMenu').onclick = menue; $('bRaus').onclick = () => sende('zurueck'); $('bRegeln').onclick = kniffeAuf; $('bTon').onclick = () => { S.ton = !S.ton; sichern(); alles() };
-new ResizeObserver(groesse).observe($('tisch')); if (document.fonts) document.fonts.ready.then(groesse); alles();
-window.__NONO = { S: () => S, s: () => s, B: () => B, G, BILDER, LOGIK, TIPPS, oeffne: id => oeffne(BILDER.find(b => b.id === id)), tipp: () => tipp && { ...tipp, stufe } };
+new ResizeObserver(groesse).observe($('tisch')); if (document.fonts) document.fonts.ready.then(groesse); { const d = TAG.ausAdresse(WOCHENBILD.AB), b = d && WOCHENBILD.bild(d); if (b) oeffne(b); else alles() }
+window.__NONO = { S: () => S, s: () => s, B: () => B, G, BILDER, LOGIK, TIPPS, woche: d => oeffne(WOCHENBILD.bild(d)), oeffne: id => oeffne(BILDER.find(b => b.id === id)), tipp: () => tipp && { ...tipp, stufe } };
 </script>
 <script>
 // ================= VOLLBILD 1.0 · ein Knopf, immer oben rechts, immer anklickbar =================
-// Wunsch Vorgabe 23.12.2026. Liegt über allem, auch über Dialogen und Rätselfenstern.
+// Vorgabe 23.12.2026. Liegt über allem, auch über Dialogen und Rätselfenstern.
 // Im Studio zeigt schon die Leiste von spiel.html den Knopf. Dann erscheint hier keiner, und nichts rückt zur Seite.
 // Platz machen: html.vb ist gesetzt, solange der eigene Knopf da ist. Was oben rechts liegt, rückt dann um 40 px nach links.
 // Vollbild gilt nur für die offene Seite. Wechselt die Adresse (Reise in eine andere Mission), beendet der Browser es von selbst.
