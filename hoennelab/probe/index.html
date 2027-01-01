@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>HönneLab · Probe für den Einstieg</title>
+<meta name="description" content="Spielbare Probe: eine Station, drei Handgriffe, ein Finger.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="../zeichen.svg" type="image/svg+xml">
+<meta name="theme-color" content="#0b6bcb">
+<link rel="stylesheet" href="../stil.css">
+<style>
+html,body{overflow:hidden;background:#0b6bcb;overscroll-behavior:none}
+body{color:#fff;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block;outline:0}
+header{position:fixed;inset:0 0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:calc(12px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) 0 calc(16px + env(safe-area-inset-left));pointer-events:none;z-index:2}
+header>*{pointer-events:auto}header .marke{margin-right:auto;color:#fff}header .marke img{border-radius:10px;box-shadow:0 0 0 2px #fff}
+header .b,header button{min-height:44px;padding:0 15px}header .s,header .w{border-color:#fff}
+#ton{width:44px;padding:0;background:none;border-color:#fff;color:#fff}#ton:hover{background:#ffffff22}#ton svg{width:22px;height:22px}#ton[aria-pressed=false] .an{display:none}#ton[aria-pressed=true] .aus{display:none}
+#unten{position:fixed;inset:auto 0 0;display:grid;justify-items:center;gap:12px;padding:0 20px calc(26px + env(safe-area-inset-bottom));text-align:center;pointer-events:none;z-index:2}
+#sagt{font:700 clamp(26px,3.4vw,42px)/1.1 var(--eng);text-wrap:balance;max-width:22em}
+#auto{pointer-events:auto;min-height:64px;padding:0 30px;font-size:24px;border-color:#fff}
+#ende{position:fixed;inset:auto 0 0;display:grid;justify-items:center;gap:14px;padding:26px 20px calc(24px + env(safe-area-inset-bottom));background:#fff;color:var(--tinte);text-align:center;z-index:3}
+#ende h1{font-size:clamp(30px,4vw,46px)}#ende p{max-width:46ch}#ende div{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}#ende .b{min-height:56px;font-size:21px;padding:0 24px}
+dialog{border:0;border-radius:12px;padding:22px;width:min(420px,calc(100vw - 32px));color:var(--tinte)}dialog::backdrop{background:#14202cb3}dialog form{display:grid;gap:12px}dialog div{display:flex;gap:8px}dialog div>*{flex:1}#fehl{color:var(--rot);font-weight:600}
+@media (max-width:620px){header .marke{flex:1 0 calc(100% - 60px)}header .w,header .s,header #bCode{flex:1 1 auto}#ton{order:-1}header .marke{order:-2}}
+@media (orientation:portrait){#unten{padding-bottom:17vh}}
+@media (max-height:460px){#sagt{font-size:24px}#unten{padding-bottom:12px}#auto{min-height:52px}#ende{padding-top:14px;gap:8px}#ende h1{font-size:26px}#ende .b{min-height:46px}}
+</style>
+</head>
+<body>
+<canvas id="bild" tabindex="0" aria-label="Spiel: Station mit Klappe, Wurfarm und Bremse. Bedienung mit Klick, Tippen oder Leertaste."></canvas>
+<header>
+<a class="marke" href="../"><img src="../zeichen.svg" alt="" width="42" height="42">HönneLab</a>
+<button type="button" id="bCode">Spielcode</button>
+<a class="b s" href="../../sek1/spiel.html?s=schule">Schule</a>
+<a class="b w" href="../../factory-sim/">Werk</a>
+<button type="button" id="ton" aria-pressed="true" aria-label="Ton"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path class="an" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="aus" d="M17 9.5l5 5M22 9.5l-5 5"/></svg></button>
+</header>
+<div id="unten"><p id="sagt" role="status"></p><button type="button" class="s" id="auto" hidden>Automatik einschalten</button></div>
+<section id="ende" hidden><h1>Läuft. Ganz ohne dich.</h1><p id="bilanz"></p><p>Warum dein Gefühl richtig lag, zeigt die Schule. Wie man so eine Station baut, das Werk.</p><div><a class="b s" href="../../sek1/spiel.html?s=schule">Zur Schule</a><a class="b w" href="../../factory-sim/">Zum Werk</a><button type="button" class="b" id="nochmal">Noch einmal</button></div></section>
+<dialog id="dlg" aria-label="Spielcode eingeben"><form id="form" method="dialog"><h2>Spielcode von deiner Lehrkraft</h2><input id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="30" aria-label="Spielcode"><p id="fehl" role="alert" hidden></p><div><button type="button" id="dZu">Zurück</button><button class="voll">Los</button></div></form></dialog>
+<script src="../katalog.js?v=2"></script>
+<script src="../code.js?v=1"></script>
+<script type="module" src="station.js?v=1"></script>
+</body>
+</html>
