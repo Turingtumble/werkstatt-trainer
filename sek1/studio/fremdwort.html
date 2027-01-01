@@ -95,8 +95,17 @@ button.haupt,.unten>button.haupt{background:var(--haupt);color:var(--haupttinte)
 @media (min-width:620px) and (max-height:290px){.satz{font-size:14.5px;line-height:1.22}.paar div{padding:4px 8px 5px}.stand{--g:19px;font-size:13px}#karte{font-size:13.8px;line-height:1.2;padding:6px 14px}#karte h2{margin-bottom:2px}#karte li{margin-bottom:1px}#karte .reihe{margin-top:4px}#karte .reihe button{min-height:36px}}
 @media (max-width:760px){.zwei .schalter .pm{flex:0 0 36px;padding:0}}
 .zwei small{width:100%;text-align:center}
+
+/* Mehrere Geräte */
+#funk{flex:none;width:100%;max-width:980px;margin:0 auto;background:#d8431c;color:#fff;border-radius:10px;padding:5px 12px;font-size:15px;font-weight:600;text-align:center}
+.raum{display:flex;align-items:center;justify-content:center;gap:16px;text-align:left;width:100%;max-width:560px}.raum p{text-wrap:wrap;margin-top:4px}.raum .qr{flex:none;width:clamp(118px,24vh,210px);background:#fff;border-radius:12px;padding:6px;line-height:0}.raum .qr svg{width:100%;height:auto;display:block}
+.runde em{font-style:normal;font-size:12.5px;color:var(--haupt)}.runde .dran{color:var(--haupt)}.runde .dran .m{outline:4px solid var(--haupt);outline-offset:2px}
+.reihe.drei{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}.reihe.drei button{padding-inline:6px}
+#kennung{min-height:56px;width:100%;border:0;border-radius:13px;background:var(--papier);color:var(--tinte);padding:4px 14px;font:650 19px Lexend,system-ui,sans-serif;text-transform:uppercase;-webkit-user-select:text;user-select:text}#kennung:focus{outline:3px solid var(--haupt)}#kForm{margin:0}
+@media (max-width:440px){.drin.netz #kopf h1{font-size:15px}}
 </style></head><body>
 <header id="kopf"><button id="bRaus" class="hide">← Spielecke</button><h1>Imposter</h1><button id="bStart" class="hide">Anfang</button><button id="bHilfe" class="rund" title="So geht's" aria-label="So geht's">?</button></header>
+<div id="funk" class="hide" role="status">Verbindung weg. Ich versuche es weiter.</div>
 <main id="buehne"></main>
 <div id="decke" class="hide"><div id="karte" role="dialog" aria-modal="true" aria-labelledby="karteTitel"></div></div>
 <div id="zaehler" class="hide" aria-live="assertive"></div>
@@ -423,6 +432,408 @@ Unendlich|Null|Durch das eine kann man nicht teilen, beim anderen kommt man nie 
 if (typeof module === 'object') module.exports = WOERTER;
 </script>
 <script>
+// ================= ZWEITGERÄT 1.0 · zwei Geräte, eine Runde, keine Verbindung =================
+// Beide Geräte berechnen aus Spiel, Kennung, Runde und Fassung dasselbe. Es wird nichts übertragen, der Link reicht.
+// Anleitung: /mnt/project-files/sek1-zweitgeraet/LIESMICH.md
+(() => {
+  if (window.ZWEIT) return;
+  // qrcode-generator 2.0.4, Copyright (c) 2009 Kazuhiko Arase, MIT-Lizenz (http://www.opensource.org/licenses/mit-license.php)
+  var qrcode=function(){var qrcode=function(t,r){var e=t,n=c[r],o=null,i=0,a=null,u=[],f={},g=function(t,r){o=function(t){for(var r=new Array(t),e=0;e<t;e+=1){r[e]=new Array(t);for(var n=0;n<t;n+=1)r[e][n]=null}return r}(i=4*e+17),l(0,0),l(i-7,0),l(0,i-7),s(),h(),d(t,r),e>=7&&v(t),null==a&&(a=p(e,n,u)),w(a,r)},l=function(t,r){for(var e=-1;e<=7;e+=1)if(!(t+e<=-1||i<=t+e))for(var n=-1;n<=7;n+=1)r+n<=-1||i<=r+n||(o[t+e][r+n]=0<=e&&e<=6&&(0==n||6==n)||0<=n&&n<=6&&(0==e||6==e)||2<=e&&e<=4&&2<=n&&n<=4)},h=function(){for(var t=8;t<i-8;t+=1)null==o[t][6]&&(o[t][6]=t%2==0);for(var r=8;r<i-8;r+=1)null==o[6][r]&&(o[6][r]=r%2==0)},s=function(){for(var t=y.getPatternPosition(e),r=0;r<t.length;r+=1)for(var n=0;n<t.length;n+=1){var i=t[r],a=t[n];if(null==o[i][a])for(var u=-2;u<=2;u+=1)for(var f=-2;f<=2;f+=1)o[i+u][a+f]=-2==u||2==u||-2==f||2==f||0==u&&0==f}},v=function(t){for(var r=y.getBCHTypeNumber(e),n=0;n<18;n+=1){var a=!t&&1==(r>>n&1);o[Math.floor(n/3)][n%3+i-8-3]=a}for(n=0;n<18;n+=1){a=!t&&1==(r>>n&1);o[n%3+i-8-3][Math.floor(n/3)]=a}},d=function(t,r){for(var e=n<<3|r,a=y.getBCHTypeInfo(e),u=0;u<15;u+=1){var f=!t&&1==(a>>u&1);u<6?o[u][8]=f:u<8?o[u+1][8]=f:o[i-15+u][8]=f}for(u=0;u<15;u+=1){f=!t&&1==(a>>u&1);u<8?o[8][i-u-1]=f:u<9?o[8][15-u-1+1]=f:o[8][15-u-1]=f}o[i-8][8]=!t},w=function(t,r){for(var e=-1,n=i-1,a=7,u=0,f=y.getMaskFunction(r),c=i-1;c>0;c-=2)for(6==c&&(c-=1);;){for(var g=0;g<2;g+=1)if(null==o[n][c-g]){var l=!1;u<t.length&&(l=1==(t[u]>>>a&1)),f(n,c-g)&&(l=!l),o[n][c-g]=l,-1==(a-=1)&&(u+=1,a=7)}if((n+=e)<0||i<=n){n-=e,e=-e;break}}},p=function(t,r,e){for(var n=k.getRSBlocks(t,r),o=A(),i=0;i<e.length;i+=1){var a=e[i];o.put(a.getMode(),4),o.put(a.getLength(),y.getLengthInBits(a.getMode(),t)),a.write(o)}var u=0;for(i=0;i<n.length;i+=1)u+=n[i].dataCount;if(o.getLengthInBits()>8*u)throw"code length overflow. ("+o.getLengthInBits()+">"+8*u+")";for(o.getLengthInBits()+4<=8*u&&o.put(0,4);o.getLengthInBits()%8!=0;)o.putBit(!1);for(;!(o.getLengthInBits()>=8*u||(o.put(236,8),o.getLengthInBits()>=8*u));)o.put(17,8);return function(t,r){for(var e=0,n=0,o=0,i=new Array(r.length),a=new Array(r.length),u=0;u<r.length;u+=1){var f=r[u].dataCount,c=r[u].totalCount-f;n=Math.max(n,f),o=Math.max(o,c),i[u]=new Array(f);for(var g=0;g<i[u].length;g+=1)i[u][g]=255&t.getBuffer()[g+e];e+=f;var l=y.getErrorCorrectPolynomial(c),h=C(i[u],l.getLength()-1).mod(l);for(a[u]=new Array(l.getLength()-1),g=0;g<a[u].length;g+=1){var s=g+h.getLength()-a[u].length;a[u][g]=s>=0?h.getAt(s):0}}var v=0;for(g=0;g<r.length;g+=1)v+=r[g].totalCount;var d=new Array(v),w=0;for(g=0;g<n;g+=1)for(u=0;u<r.length;u+=1)g<i[u].length&&(d[w]=i[u][g],w+=1);for(g=0;g<o;g+=1)for(u=0;u<r.length;u+=1)g<a[u].length&&(d[w]=a[u][g],w+=1);return d}(o,n)};f.addData=function(t,r){var e=null;switch(r=r||"Byte"){case"Numeric":e=b(t);break;case"Alphanumeric":e=M(t);break;case"Byte":e=x(t);break;case"Kanji":e=m(t);break;default:throw"mode:"+r}u.push(e),a=null},f.isDark=function(t,r){if(t<0||i<=t||r<0||i<=r)throw t+","+r;return o[t][r]},f.getModuleCount=function(){return i},f.make=function(){if(e<1){for(var t=1;t<40;t++){for(var r=k.getRSBlocks(t,n),o=A(),i=0;i<u.length;i++){var a=u[i];o.put(a.getMode(),4),o.put(a.getLength(),y.getLengthInBits(a.getMode(),t)),a.write(o)}var c=0;for(i=0;i<r.length;i++)c+=r[i].dataCount;if(o.getLengthInBits()<=8*c)break}e=t}g(!1,function(){for(var t=0,r=0,e=0;e<8;e+=1){g(!0,e);var n=y.getLostPoint(f);(0==e||t>n)&&(t=n,r=e)}return r}())},f.createTableTag=function(t,r){t=t||2;var e="";e+='<table style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: "+(r=void 0===r?4*t:r)+"px;",e+='">',e+="<tbody>";for(var n=0;n<f.getModuleCount();n+=1){e+="<tr>";for(var o=0;o<f.getModuleCount();o+=1)e+='<td style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: 0px;",e+=" width: "+t+"px;",e+=" height: "+t+"px;",e+=" background-color: ",e+=f.isDark(n,o)?"#000000":"#ffffff",e+=";",e+='"/>';e+="</tr>"}return e+="</tbody>",e+="</table>"},f.createSvgTag=function(t,r,e,n){var o={};"object"==typeof arguments[0]&&(t=(o=arguments[0]).cellSize,r=o.margin,e=o.alt,n=o.title),t=t||2,r=void 0===r?4*t:r,(e="string"==typeof e?{text:e}:e||{}).text=e.text||null,e.id=e.text?e.id||"qrcode-description":null,(n="string"==typeof n?{text:n}:n||{}).text=n.text||null,n.id=n.text?n.id||"qrcode-title":null;var i,a,u,c,g=f.getModuleCount()*t+2*r,l="";for(c="l"+t+",0 0,"+t+" -"+t+",0 0,-"+t+"z ",l+='<svg version="1.1" xmlns="http://www.w3.org/2000/svg"',l+=o.scalable?"":' width="'+g+'px" height="'+g+'px"',l+=' viewBox="0 0 '+g+" "+g+'" ',l+=' preserveAspectRatio="xMinYMin meet"',l+=n.text||e.text?' role="img" aria-labelledby="'+B([n.id,e.id].join(" ").trim())+'"':"",l+=">",l+=n.text?'<title id="'+B(n.id)+'">'+B(n.text)+"</title>":"",l+=e.text?'<description id="'+B(e.id)+'">'+B(e.text)+"</description>":"",l+='<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>',l+='<path d="',a=0;a<f.getModuleCount();a+=1)for(u=a*t+r,i=0;i<f.getModuleCount();i+=1)f.isDark(a,i)&&(l+="M"+(i*t+r)+","+u+c);return l+='" stroke="transparent" fill="black"/>',l+="</svg>"},f.createDataURL=function(t,r){t=t||2,r=void 0===r?4*t:r;var e=f.getModuleCount()*t+2*r,n=r,o=e-r;return S(e,e,function(r,e){if(n<=r&&r<o&&n<=e&&e<o){var i=Math.floor((r-n)/t),a=Math.floor((e-n)/t);return f.isDark(a,i)?0:1}return 1})},f.createImgTag=function(t,r,e){t=t||2,r=void 0===r?4*t:r;var n=f.getModuleCount()*t+2*r,o="";return o+="<img",o+=' src="',o+=f.createDataURL(t,r),o+='"',o+=' width="',o+=n,o+='"',o+=' height="',o+=n,o+='"',e&&(o+=' alt="',o+=B(e),o+='"'),o+="/>"};var B=function(t){for(var r="",e=0;e<t.length;e+=1){var n=t.charAt(e);switch(n){case"<":r+="&lt;";break;case">":r+="&gt;";break;case"&":r+="&amp;";break;case'"':r+="&quot;";break;default:r+=n}}return r};return f.createASCII=function(t,r){if((t=t||1)<2)return function(t){t=void 0===t?2:t;var r,e,n,o,i,a=1*f.getModuleCount()+2*t,u=t,c=a-t,g={"██":"█","█ ":"▀"," █":"▄","  ":" "},l={"██":"▀","█ ":"▀"," █":" ","  ":" "},h="";for(r=0;r<a;r+=2){for(n=Math.floor((r-u)/1),o=Math.floor((r+1-u)/1),e=0;e<a;e+=1)i="█",u<=e&&e<c&&u<=r&&r<c&&f.isDark(n,Math.floor((e-u)/1))&&(i=" "),u<=e&&e<c&&u<=r+1&&r+1<c&&f.isDark(o,Math.floor((e-u)/1))?i+=" ":i+="█",h+=t<1&&r+1>=c?l[i]:g[i];h+="\n"}return a%2&&t>0?h.substring(0,h.length-a-1)+Array(a+1).join("▀"):h.substring(0,h.length-1)}(r);t-=1,r=void 0===r?2*t:r;var e,n,o,i,a=f.getModuleCount()*t+2*r,u=r,c=a-r,g=Array(t+1).join("██"),l=Array(t+1).join("  "),h="",s="";for(e=0;e<a;e+=1){for(o=Math.floor((e-u)/t),s="",n=0;n<a;n+=1)i=1,u<=n&&n<c&&u<=e&&e<c&&f.isDark(o,Math.floor((n-u)/t))&&(i=0),s+=i?g:l;for(o=0;o<t;o+=1)h+=s+"\n"}return h.substring(0,h.length-1)},f.renderTo2dContext=function(t,r){r=r||2;for(var e=f.getModuleCount(),n=0;n<e;n++)for(var o=0;o<e;o++)t.fillStyle=f.isDark(n,o)?"black":"white",t.fillRect(o*r,n*r,r,r)},f};qrcode.stringToBytes=(qrcode.stringToBytesFuncs={default:function(t){for(var r=[],e=0;e<t.length;e+=1){var n=t.charCodeAt(e);r.push(255&n)}return r}}).default,qrcode.createStringToBytes=function(t,r){var e=function(){for(var e=D(t),n=function(){var t=e.read();if(-1==t)throw"eof";return t},o=0,i={};;){var a=e.read();if(-1==a)break;var u=n(),f=n()<<8|n();i[String.fromCharCode(a<<8|u)]=f,o+=1}if(o!=r)throw o+" != "+r;return i}(),n="?".charCodeAt(0);return function(t){for(var r=[],o=0;o<t.length;o+=1){var i=t.charCodeAt(o);if(i<128)r.push(i);else{var a=e[t.charAt(o)];"number"==typeof a?(255&a)==a?r.push(a):(r.push(a>>>8),r.push(255&a)):r.push(n)}}return r}};var t,r,e,n,o,i=1,a=2,u=4,f=8,c={L:1,M:0,Q:3,H:2},g=0,l=1,h=2,s=3,v=4,d=5,w=6,p=7,y=(t=[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50],[6,30,54],[6,32,58],[6,34,62],[6,26,46,66],[6,26,48,70],[6,26,50,74],[6,30,54,78],[6,30,56,82],[6,30,58,86],[6,34,62,90],[6,28,50,72,94],[6,26,50,74,98],[6,30,54,78,102],[6,28,54,80,106],[6,32,58,84,110],[6,30,58,86,114],[6,34,62,90,118],[6,26,50,74,98,122],[6,30,54,78,102,126],[6,26,52,78,104,130],[6,30,56,82,108,134],[6,34,60,86,112,138],[6,30,58,86,114,142],[6,34,62,90,118,146],[6,30,54,78,102,126,150],[6,24,50,76,102,128,154],[6,28,54,80,106,132,158],[6,32,58,84,110,136,162],[6,26,54,82,110,138,166],[6,30,58,86,114,142,170]],r=1335,e=7973,o=function(t){for(var r=0;0!=t;)r+=1,t>>>=1;return r},(n={}).getBCHTypeInfo=function(t){for(var e=t<<10;o(e)-o(r)>=0;)e^=r<<o(e)-o(r);return 21522^(t<<10|e)},n.getBCHTypeNumber=function(t){for(var r=t<<12;o(r)-o(e)>=0;)r^=e<<o(r)-o(e);return t<<12|r},n.getPatternPosition=function(r){return t[r-1]},n.getMaskFunction=function(t){switch(t){case g:return function(t,r){return(t+r)%2==0};case l:return function(t,r){return t%2==0};case h:return function(t,r){return r%3==0};case s:return function(t,r){return(t+r)%3==0};case v:return function(t,r){return(Math.floor(t/2)+Math.floor(r/3))%2==0};case d:return function(t,r){return t*r%2+t*r%3==0};case w:return function(t,r){return(t*r%2+t*r%3)%2==0};case p:return function(t,r){return(t*r%3+(t+r)%2)%2==0};default:throw"bad maskPattern:"+t}},n.getErrorCorrectPolynomial=function(t){for(var r=C([1],0),e=0;e<t;e+=1)r=r.multiply(C([1,B.gexp(e)],0));return r},n.getLengthInBits=function(t,r){if(1<=r&&r<10)switch(t){case i:return 10;case a:return 9;case u:case f:return 8;default:throw"mode:"+t}else if(r<27)switch(t){case i:return 12;case a:return 11;case u:return 16;case f:return 10;default:throw"mode:"+t}else{if(!(r<41))throw"type:"+r;switch(t){case i:return 14;case a:return 13;case u:return 16;case f:return 12;default:throw"mode:"+t}}},n.getLostPoint=function(qrcode){for(var t=qrcode.getModuleCount(),r=0,e=0;e<t;e+=1)for(var n=0;n<t;n+=1){for(var o=0,i=qrcode.isDark(e,n),a=-1;a<=1;a+=1)if(!(e+a<0||t<=e+a))for(var u=-1;u<=1;u+=1)n+u<0||t<=n+u||0==a&&0==u||i==qrcode.isDark(e+a,n+u)&&(o+=1);o>5&&(r+=3+o-5)}for(e=0;e<t-1;e+=1)for(n=0;n<t-1;n+=1){var f=0;qrcode.isDark(e,n)&&(f+=1),qrcode.isDark(e+1,n)&&(f+=1),qrcode.isDark(e,n+1)&&(f+=1),qrcode.isDark(e+1,n+1)&&(f+=1),0!=f&&4!=f||(r+=3)}for(e=0;e<t;e+=1)for(n=0;n<t-6;n+=1)qrcode.isDark(e,n)&&!qrcode.isDark(e,n+1)&&qrcode.isDark(e,n+2)&&qrcode.isDark(e,n+3)&&qrcode.isDark(e,n+4)&&!qrcode.isDark(e,n+5)&&qrcode.isDark(e,n+6)&&(r+=40);for(n=0;n<t;n+=1)for(e=0;e<t-6;e+=1)qrcode.isDark(e,n)&&!qrcode.isDark(e+1,n)&&qrcode.isDark(e+2,n)&&qrcode.isDark(e+3,n)&&qrcode.isDark(e+4,n)&&!qrcode.isDark(e+5,n)&&qrcode.isDark(e+6,n)&&(r+=40);var c=0;for(n=0;n<t;n+=1)for(e=0;e<t;e+=1)qrcode.isDark(e,n)&&(c+=1);return r+=Math.abs(100*c/t/t-50)/5*10},n),B=function(){for(var t=new Array(256),r=new Array(256),e=0;e<8;e+=1)t[e]=1<<e;for(e=8;e<256;e+=1)t[e]=t[e-4]^t[e-5]^t[e-6]^t[e-8];for(e=0;e<255;e+=1)r[t[e]]=e;var n={glog:function(t){if(t<1)throw"glog("+t+")";return r[t]},gexp:function(r){for(;r<0;)r+=255;for(;r>=256;)r-=255;return t[r]}};return n}();function C(t,r){if(void 0===t.length)throw t.length+"/"+r;var e=function(){for(var e=0;e<t.length&&0==t[e];)e+=1;for(var n=new Array(t.length-e+r),o=0;o<t.length-e;o+=1)n[o]=t[o+e];return n}(),n={getAt:function(t){return e[t]},getLength:function(){return e.length},multiply:function(t){for(var r=new Array(n.getLength()+t.getLength()-1),e=0;e<n.getLength();e+=1)for(var o=0;o<t.getLength();o+=1)r[e+o]^=B.gexp(B.glog(n.getAt(e))+B.glog(t.getAt(o)));return C(r,0)},mod:function(t){if(n.getLength()-t.getLength()<0)return n;for(var r=B.glog(n.getAt(0))-B.glog(t.getAt(0)),e=new Array(n.getLength()),o=0;o<n.getLength();o+=1)e[o]=n.getAt(o);for(o=0;o<t.getLength();o+=1)e[o]^=B.gexp(B.glog(t.getAt(o))+r);return C(e,0).mod(t)}};return n}var k=function(){var t=[[1,26,19],[1,26,16],[1,26,13],[1,26,9],[1,44,34],[1,44,28],[1,44,22],[1,44,16],[1,70,55],[1,70,44],[2,35,17],[2,35,13],[1,100,80],[2,50,32],[2,50,24],[4,25,9],[1,134,108],[2,67,43],[2,33,15,2,34,16],[2,33,11,2,34,12],[2,86,68],[4,43,27],[4,43,19],[4,43,15],[2,98,78],[4,49,31],[2,32,14,4,33,15],[4,39,13,1,40,14],[2,121,97],[2,60,38,2,61,39],[4,40,18,2,41,19],[4,40,14,2,41,15],[2,146,116],[3,58,36,2,59,37],[4,36,16,4,37,17],[4,36,12,4,37,13],[2,86,68,2,87,69],[4,69,43,1,70,44],[6,43,19,2,44,20],[6,43,15,2,44,16],[4,101,81],[1,80,50,4,81,51],[4,50,22,4,51,23],[3,36,12,8,37,13],[2,116,92,2,117,93],[6,58,36,2,59,37],[4,46,20,6,47,21],[7,42,14,4,43,15],[4,133,107],[8,59,37,1,60,38],[8,44,20,4,45,21],[12,33,11,4,34,12],[3,145,115,1,146,116],[4,64,40,5,65,41],[11,36,16,5,37,17],[11,36,12,5,37,13],[5,109,87,1,110,88],[5,65,41,5,66,42],[5,54,24,7,55,25],[11,36,12,7,37,13],[5,122,98,1,123,99],[7,73,45,3,74,46],[15,43,19,2,44,20],[3,45,15,13,46,16],[1,135,107,5,136,108],[10,74,46,1,75,47],[1,50,22,15,51,23],[2,42,14,17,43,15],[5,150,120,1,151,121],[9,69,43,4,70,44],[17,50,22,1,51,23],[2,42,14,19,43,15],[3,141,113,4,142,114],[3,70,44,11,71,45],[17,47,21,4,48,22],[9,39,13,16,40,14],[3,135,107,5,136,108],[3,67,41,13,68,42],[15,54,24,5,55,25],[15,43,15,10,44,16],[4,144,116,4,145,117],[17,68,42],[17,50,22,6,51,23],[19,46,16,6,47,17],[2,139,111,7,140,112],[17,74,46],[7,54,24,16,55,25],[34,37,13],[4,151,121,5,152,122],[4,75,47,14,76,48],[11,54,24,14,55,25],[16,45,15,14,46,16],[6,147,117,4,148,118],[6,73,45,14,74,46],[11,54,24,16,55,25],[30,46,16,2,47,17],[8,132,106,4,133,107],[8,75,47,13,76,48],[7,54,24,22,55,25],[22,45,15,13,46,16],[10,142,114,2,143,115],[19,74,46,4,75,47],[28,50,22,6,51,23],[33,46,16,4,47,17],[8,152,122,4,153,123],[22,73,45,3,74,46],[8,53,23,26,54,24],[12,45,15,28,46,16],[3,147,117,10,148,118],[3,73,45,23,74,46],[4,54,24,31,55,25],[11,45,15,31,46,16],[7,146,116,7,147,117],[21,73,45,7,74,46],[1,53,23,37,54,24],[19,45,15,26,46,16],[5,145,115,10,146,116],[19,75,47,10,76,48],[15,54,24,25,55,25],[23,45,15,25,46,16],[13,145,115,3,146,116],[2,74,46,29,75,47],[42,54,24,1,55,25],[23,45,15,28,46,16],[17,145,115],[10,74,46,23,75,47],[10,54,24,35,55,25],[19,45,15,35,46,16],[17,145,115,1,146,116],[14,74,46,21,75,47],[29,54,24,19,55,25],[11,45,15,46,46,16],[13,145,115,6,146,116],[14,74,46,23,75,47],[44,54,24,7,55,25],[59,46,16,1,47,17],[12,151,121,7,152,122],[12,75,47,26,76,48],[39,54,24,14,55,25],[22,45,15,41,46,16],[6,151,121,14,152,122],[6,75,47,34,76,48],[46,54,24,10,55,25],[2,45,15,64,46,16],[17,152,122,4,153,123],[29,74,46,14,75,47],[49,54,24,10,55,25],[24,45,15,46,46,16],[4,152,122,18,153,123],[13,74,46,32,75,47],[48,54,24,14,55,25],[42,45,15,32,46,16],[20,147,117,4,148,118],[40,75,47,7,76,48],[43,54,24,22,55,25],[10,45,15,67,46,16],[19,148,118,6,149,119],[18,75,47,31,76,48],[34,54,24,34,55,25],[20,45,15,61,46,16]],r=function(t,r){var e={};return e.totalCount=t,e.dataCount=r,e},e={};return e.getRSBlocks=function(e,n){var o=function(r,e){switch(e){case c.L:return t[4*(r-1)+0];case c.M:return t[4*(r-1)+1];case c.Q:return t[4*(r-1)+2];case c.H:return t[4*(r-1)+3];default:return}}(e,n);if(void 0===o)throw"bad rs block @ typeNumber:"+e+"/errorCorrectionLevel:"+n;for(var i=o.length/3,a=[],u=0;u<i;u+=1)for(var f=o[3*u+0],g=o[3*u+1],l=o[3*u+2],h=0;h<f;h+=1)a.push(r(g,l));return a},e}(),A=function(){var t=[],r=0,e={getBuffer:function(){return t},getAt:function(r){var e=Math.floor(r/8);return 1==(t[e]>>>7-r%8&1)},put:function(t,r){for(var n=0;n<r;n+=1)e.putBit(1==(t>>>r-n-1&1))},getLengthInBits:function(){return r},putBit:function(e){var n=Math.floor(r/8);t.length<=n&&t.push(0),e&&(t[n]|=128>>>r%8),r+=1}};return e},b=function(t){var r=i,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+2<r.length;)t.put(o(r.substring(n,n+3)),10),n+=3;n<r.length&&(r.length-n==1?t.put(o(r.substring(n,n+1)),4):r.length-n==2&&t.put(o(r.substring(n,n+2)),7))}},o=function(t){for(var r=0,e=0;e<t.length;e+=1)r=10*r+a(t.charAt(e));return r},a=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);throw"illegal char :"+t};return n},M=function(t){var r=a,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+1<r.length;)t.put(45*o(r.charAt(n))+o(r.charAt(n+1)),11),n+=2;n<r.length&&t.put(o(r.charAt(n)),6)}},o=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);if("A"<=t&&t<="Z")return t.charCodeAt(0)-"A".charCodeAt(0)+10;switch(t){case" ":return 36;case"$":return 37;case"%":return 38;case"*":return 39;case"+":return 40;case"-":return 41;case".":return 42;case"/":return 43;case":":return 44;default:throw"illegal char :"+t}};return n},x=function(t){var r=u,e=qrcode.stringToBytes(t),n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=0;r<e.length;r+=1)t.put(e[r],8)}};return n},m=function(t){var r=f,e=qrcode.stringToBytesFuncs.SJIS;if(!e)throw"sjis not supported.";!function(){var t=e("友");if(2!=t.length||38726!=(t[0]<<8|t[1]))throw"sjis not supported."}();var n=e(t),o={getMode:function(){return r},getLength:function(t){return~~(n.length/2)},write:function(t){for(var r=n,e=0;e+1<r.length;){var o=(255&r[e])<<8|255&r[e+1];if(33088<=o&&o<=40956)o-=33088;else{if(!(57408<=o&&o<=60351))throw"illegal char at "+(e+1)+"/"+o;o-=49472}o=192*(o>>>8&255)+(255&o),t.put(o,13),e+=2}if(e<r.length)throw"illegal char at "+(e+1)}};return o},L=function(){var t=[],r={writeByte:function(r){t.push(255&r)},writeShort:function(t){r.writeByte(t),r.writeByte(t>>>8)},writeBytes:function(t,e,n){e=e||0,n=n||t.length;for(var o=0;o<n;o+=1)r.writeByte(t[o+e])},writeString:function(t){for(var e=0;e<t.length;e+=1)r.writeByte(t.charCodeAt(e))},toByteArray:function(){return t},toString:function(){var r="";r+="[";for(var e=0;e<t.length;e+=1)e>0&&(r+=","),r+=t[e];return r+="]"}};return r},D=function(t){var r=t,e=0,n=0,o=0,i={read:function(){for(;o<8;){if(e>=r.length){if(0==o)return-1;throw"unexpected end of file./"+o}var t=r.charAt(e);if(e+=1,"="==t)return o=0,-1;t.match(/^\s$/)||(n=n<<6|a(t.charCodeAt(0)),o+=6)}var i=n>>>o-8&255;return o-=8,i}},a=function(t){if(65<=t&&t<=90)return t-65;if(97<=t&&t<=122)return t-97+26;if(48<=t&&t<=57)return t-48+52;if(43==t)return 62;if(47==t)return 63;throw"c:"+t};return i},S=function(t,r,e){for(var n=function(t,r){var e=t,n=r,o=new Array(t*r),i={setPixel:function(t,r,n){o[r*e+t]=n},write:function(t){t.writeString("GIF87a"),t.writeShort(e),t.writeShort(n),t.writeByte(128),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(255),t.writeByte(255),t.writeByte(255),t.writeString(","),t.writeShort(0),t.writeShort(0),t.writeShort(e),t.writeShort(n),t.writeByte(0);var r=a(2);t.writeByte(2);for(var o=0;r.length-o>255;)t.writeByte(255),t.writeBytes(r,o,255),o+=255;t.writeByte(r.length-o),t.writeBytes(r,o,r.length-o),t.writeByte(0),t.writeString(";")}},a=function(t){for(var r=1<<t,e=1+(1<<t),n=t+1,i=u(),a=0;a<r;a+=1)i.add(String.fromCharCode(a));i.add(String.fromCharCode(r)),i.add(String.fromCharCode(e));var f,c,g,l=L(),h=(f=l,c=0,g=0,{write:function(t,r){if(t>>>r!=0)throw"length over";for(;c+r>=8;)f.writeByte(255&(t<<c|g)),r-=8-c,t>>>=8-c,g=0,c=0;g|=t<<c,c+=r},flush:function(){c>0&&f.writeByte(g)}});h.write(r,n);var s=0,v=String.fromCharCode(o[s]);for(s+=1;s<o.length;){var d=String.fromCharCode(o[s]);s+=1,i.contains(v+d)?v+=d:(h.write(i.indexOf(v),n),i.size()<4095&&(i.size()==1<<n&&(n+=1),i.add(v+d)),v=d)}return h.write(i.indexOf(v),n),h.write(e,n),h.flush(),l.toByteArray()},u=function(){var t={},r=0,e={add:function(n){if(e.contains(n))throw"dup key:"+n;t[n]=r,r+=1},size:function(){return r},indexOf:function(r){return t[r]},contains:function(r){return void 0!==t[r]}};return e};return i}(t,r),o=0;o<r;o+=1)for(var i=0;i<t;i+=1)n.setPixel(i,o,e(i,o));var a=L();n.write(a);for(var u=function(){var t=0,r=0,e=0,n="",o={},i=function(t){n+=String.fromCharCode(a(63&t))},a=function(t){if(t<0);else{if(t<26)return 65+t;if(t<52)return t-26+97;if(t<62)return t-52+48;if(62==t)return 43;if(63==t)return 47}throw"n:"+t};return o.writeByte=function(n){for(t=t<<8|255&n,r+=8,e+=1;r>=6;)i(t>>>r-6),r-=6},o.flush=function(){if(r>0&&(i(t<<6-r),t=0,r=0),e%3!=0)for(var o=3-e%3,a=0;a<o;a+=1)n+="="},o.toString=function(){return n},o}(),f=a.toByteArray(),c=0;c<f.length;c+=1)u.writeByte(f[c]);return u.flush(),"data:image/gif;base64,"+u};return qrcode}();qrcode.stringToBytesFuncs["UTF-8"]=function(t){return function(t){for(var r=[],e=0;e<t.length;e++){var n=t.charCodeAt(e);n<128?r.push(n):n<2048?r.push(192|n>>6,128|63&n):n<55296||n>=57344?r.push(224|n>>12,128|n>>6&63,128|63&n):(e++,n=65536+((1023&n)<<10|1023&t.charCodeAt(e)),r.push(240|n>>18,128|n>>12&63,128|n>>6&63,128|63&n))}return r}(t)},function(t){"function"==typeof define&&define.amd?define([],t):"object"==typeof exports&&(module.exports=t())}(function(){return qrcode});
+  // Wörter, die man sich zurufen kann. Reihenfolge und Inhalt nie ändern, sonst passen alte Kennungen nicht mehr.
+  const WORT = ['KRAN', 'BOLZEN', 'FEILE', 'ZANGE', 'NIETE', 'WELLE', 'FEDER', 'KOLBEN', 'AMBOSS', 'HEBEL', 'KETTE', 'ROLLE', 'LAGER', 'DOSE', 'PUMPE', 'MOTOR', 'SPULE', 'KABEL', 'LAMPE', 'BIRNE', 'TANNE', 'MELONE', 'KAKTUS', 'GURKE', 'NUDEL', 'WAFFEL', 'KEKS', 'TOAST', 'SENF', 'ANANAS', 'OTTER', 'DACHS', 'MOTTE', 'TAUBE', 'ZEBRA', 'LAMA', 'DELFIN', 'KOMET', 'ORKAN', 'NEBEL'];
+  const SEITE = 'https://turingtumble.github.io/werkstatt-trainer/sek1/';
+  // 32-Bit-Streuwert (FNV-1a mit Nachmischen), rein ganzzahlig, deshalb auf jedem Gerät gleich
+  const streu = s => { s = String(s); let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) } h ^= h >>> 16; h = Math.imul(h, 2246822507); h ^= h >>> 13; h = Math.imul(h, 3266489909); return (h ^ h >>> 16) >>> 0 };
+  function zufall(...teile) { // zufall('spiel', 'KRAN-38', 2, 1): gleiche Teile, gleiche Folge
+    let a = streu(teile.join('|'));
+    const z = () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 };
+    z.ganz = (von, bis) => von + Math.floor(z() * (bis - von + 1)); // beide Enden eingeschlossen
+    z.wahl = liste => liste[Math.floor(z() * liste.length)];
+    z.misch = liste => { const l = liste.slice(); for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(z() * (i + 1)); [l[i], l[j]] = [l[j], l[i]] } return l };
+    return z;
+  }
+  const kennung = () => WORT[Math.floor(Math.random() * WORT.length)] + '-' + (10 + Math.floor(Math.random() * 90));
+  // Eingetippte Kennung großzügig lesen: „kran 38“, „Kran38“ → KRAN-38, sonst null
+  const lesKennung = t => { const m = String(t || '').toUpperCase().replace(/[^A-Z0-9]/g, '').match(/^([A-Z]+)(\d\d)$/); return m && WORT.includes(m[1]) && +m[2] > 9 ? m[1] + '-' + m[2] : null };
+  // Adresse, die ein fremdes Gerät öffnen kann. Datei, Artefakt und eingebettete Spiele kennt nur das eigene Gerät, dann gilt die Schülerseite.
+  function adresse(datei) {
+    const l = location;
+    if (/^https?:$/.test(l.protocol) && !/claude/.test(l.hostname) && l.pathname.endsWith('/' + datei.split('/').pop())) return l.origin + l.pathname;
+    return SEITE + datei;
+  }
+  // o: { spiel, kennung, runde, fassung, datei } oder statt datei eine ganze adresse
+  const link = o => (o.adresse || adresse(o.datei)) + '#zg=' + [o.spiel, o.kennung, o.runde || 1, o.fassung || 1].join('/');
+  function lies(hash) {
+    const m = decodeURIComponent(hash == null ? location.hash : hash).match(/zg=([\w-]+)\/([^/&]+)\/(\d+)\/(\d+)/), k = m && lesKennung(m[2]);
+    return k ? { spiel: m[1], kennung: k, runde: +m[3], fassung: +m[4] } : null;
+  }
+  // Prüfwort aus allem, worauf es ankommt: Zeigen beide Geräte dasselbe, sind sie auf demselben Stand
+  const pruefwort = (...teile) => { const h = streu('pruef|' + teile.join('|')); return WORT[h % WORT.length] + ' ' + (10 + (h >>> 8) % 90) };
+  // QR-Code als SVG-Text. Immer dunkel auf weiß mit vier Feldern Rand, sonst lesen ihn manche Kameras nicht.
+  function qr(text, titel) {
+    const q = qrcode(0, 'M'); q.addData(text); q.make();
+    const n = q.getModuleCount(); let d = '';
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.isDark(y, x)) { let b = 1; while (x + b < n && q.isDark(y, x + b)) b++; d += `M${x + 4} ${y + 4}h${b}v1h-${b}z`; x += b - 1 }
+    return `<svg class="zgqr" viewBox="0 0 ${n + 8} ${n + 8}" role="img" aria-label="${titel || 'QR-Code'}" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg"><path fill="#fff" d="M0 0h${n + 8}v${n + 8}H0z"/><path fill="#111" d="${d}"/></svg>`;
+  }
+  window.ZWEIT = { kennung, lesKennung, zufall, streu, link, lies, pruefwort, qr, adresse, SEITE };
+})();
+</script>
+<script>
+// ================= LIVE 1.1 · mehrere Rechner, ein Raum =================
+// Browser-Baustein zu live.php auf dem Schulserver. Ohne Server läuft das Spiel weiter, der Aufruf meldet nur e.code 'server'.
+// Anleitung: /mnt/project-files/sek1-live/LIESMICH.md
+(() => {
+  if (window.LIVE) return;
+  const SERVER = 'https://hbk-digital.de/I40/live/live.php';
+  const KENNUNG = /^[A-Z]{3,8}-[1-9]\d$/;
+  const TEXT = {
+    server: 'Der Schulserver ist gerade nicht erreichbar.',
+    unbekannt: 'Diesen Raum gibt es nicht (mehr).',
+    kennung: 'Das ist keine gültige Kennung.',
+    voll: 'Dieser Raum ist schon voll.',
+    personen: 'So viele Personen erlaubt der Schulserver nicht.',
+    belegt: 'Diese Kennung ist gerade vergeben.',
+    fassung: 'Ihr habt verschiedene Fassungen des Spiels. Ladet beide die Seite neu.',
+    'anderes-spiel': 'Diese Kennung gehört zu einem anderen Spiel.',
+    'zu-viel': 'Zu viele Versuche. Wartet zehn Minuten.',
+    ausgebucht: 'Gerade sind alle Räume belegt.',
+    ersetzt: 'Das Spiel läuft in einem anderen Fenster weiter.',
+    'verlauf-voll': 'Die Runde ist zu lang geworden.',
+    schreiben: 'Der Schulserver kann nichts speichern.',
+    herkunft: 'Von dieser Seite aus ist die Verbindung nicht erlaubt.',
+    verlassen: 'Raum verlassen.'
+  };
+  const fehler = (code, warte) => Object.assign(new Error(TEXT[code] || 'Die Verbindung hat nicht geklappt.'), { code, warte });
+  const warte = ms => new Promise(r => setTimeout(r, ms));
+
+  async function frage(q, zeit = 6000) {
+    const ab = new AbortController(), uhr = setTimeout(() => ab.abort(), zeit);
+    let a;
+    try {
+      // Text statt JSON als Inhaltsart: so entfällt die Vorabfrage des Browsers
+      const r = await fetch(window.LIVE_SERVER || SERVER, { method: 'POST', body: JSON.stringify(q), headers: { 'Content-Type': 'text/plain' }, credentials: 'omit', cache: 'no-store', signal: ab.signal });
+      a = await r.json();
+    } catch (e) { throw fehler('server') } finally { clearTimeout(uhr) }
+    if (!a || typeof a.zeit !== 'number') throw fehler('server');
+    if (!a.ok) throw fehler(a.fehler, a.warte);
+    return a;
+  }
+
+  // ---------- Nur erwartete Daten ----------
+  // [0,9] Zahl von bis · Boolean · RegExp · ['auf','zu'] eins davon · { liste: Regel, max } · Funktion(wert) → ja/nein · 'name?' darf fehlen
+  function passt(w, regel) {
+    if (regel === Boolean) return typeof w === 'boolean';
+    if (regel instanceof RegExp) return typeof w === 'string' && regel.test(w);
+    if (typeof regel === 'function') return !!regel(w);
+    if (Array.isArray(regel)) return typeof regel[0] === 'number' ? typeof w === 'number' && w >= regel[0] && w <= regel[1] : regel.includes(w);
+    if (regel && regel.liste) return Array.isArray(w) && w.length <= (regel.max || 100) && w.every(x => passt(x, regel.liste));
+    return false;
+  }
+  function erlaubt(d, felder) {
+    if (typeof felder === 'function') return !!felder(d);
+    if (!felder || !d || typeof d !== 'object' || Array.isArray(d)) return false;
+    const namen = Object.keys(felder);
+    return namen.every(n => { const k = n.replace('?', ''); return Object.hasOwn(d, k) ? passt(d[k], felder[n]) : n.endsWith('?') })
+      && Object.keys(d).every(k => namen.includes(k) || namen.includes(k + '?'));
+  }
+
+  const merkort = spiel => 'sek1-live-' + spiel;
+  function merken(spiel, w) { try { w ? sessionStorage.setItem(merkort(spiel), JSON.stringify(w)) : sessionStorage.removeItem(merkort(spiel)) } catch (e) { } }
+  function gemerkt(spiel) { try { return JSON.parse(sessionStorage.getItem(merkort(spiel))) } catch (e) { return null } }
+
+  function raum(o, wer, erste) {
+    const regeln = o.regeln || {}, post = [], ich = { kennung: wer.kennung, platz: wer.platz, marke: wer.marke }, personen = erste.personen || 2, lagen = {};
+    let da = [], briefe = [], briefHat = 0, nr = 0, rev = 0, k = erste.k, partner = false, status = 'verbunden', grund = '';
+    let lageNeu = null, lageUhr = 0, lageZuletzt = 0, standNeu = null, sendet = false, lahm = 0, fehlversuche = 0;
+    let versatz = 0, besteRunde = Infinity, wecken = () => { };
+    const ruf = (f, ...a) => { try { f && f(...a) } catch (e) { console.error('LIVE:', e) } };
+    const melde = () => ruf(o.aufStatus, { status, partner, da: da.slice(), grund });
+
+    function setze(s, g = '') { if (status === 'ende' || (s === status && g === grund)) return; status = s; grund = g; if (s !== 'verbunden') { partner = false; da = [] } melde() }
+    function schluss(g) { if (status === 'ende') return; merken(o.spiel, null); setze('ende', g); wecken(); removeEventListener('pagehide', zumachen); removeEventListener('online', los); removeEventListener('pageshow', los) }
+    function uhrStellen(a, von) { const rund = Date.now() - von; if (rund < besteRunde) { besteRunde = rund; versatz = a.zeit - (von + rund / 2) } }
+
+    function lies(a) { // jede Antwort beginnt spätestens bei nr + 1, doppelte fallen heraus
+      if (status === 'ende') return;
+      fehlversuche = 0;
+      if (a.k > k) return schluss('ersetzt'); // ein zweites Fenster sendet für diesen Platz
+      rev = Math.max(rev, a.rev);
+      while (post.length && post[0][0] <= a.k) post.shift();
+      const jetztDa = a.da || (a.partner ? [1 - ich.platz] : []); // ohne a.da: Server 1.0
+      if (status !== 'verbunden' || jetztDa.join() !== da.join()) {
+        status = 'verbunden'; grund = ''; da = jetztDa; partner = da.length > 0;
+        for (const i in lagen) if (!da.includes(+i)) delete lagen[i]; // wer zurückkommt, meldet seine Lage neu
+        melde();
+      }
+      if (a.stand && a.stand.nr > nr) {
+        const d = JSON.parse(a.stand.d); nr = a.stand.nr;
+        if (!regeln.stand || erlaubt(d, regeln.stand)) ruf(o.aufStand, d); else console.warn('LIVE: Stand verworfen');
+      }
+      for (const [n, platz, typ, roh, zeit] of a.neu) {
+        if (n <= nr || status === 'ende') continue;
+        nr = n;
+        const daten = JSON.parse(roh);
+        if (typ !== 'lage' && typ !== 'stand' && Object.hasOwn(regeln, typ) && erlaubt(daten, regeln[typ])) ruf(o.aufNachricht, { nr, platz, ich: platz === ich.platz, typ, daten, zeit });
+        else console.warn('LIVE: Nachricht verworfen', typ);
+      }
+      briefeLesen(a);
+      for (const [platz, roh] of a.lagen || (a.lage ? [[1 - ich.platz, a.lage]] : [])) if (roh !== lagen[platz]) {
+        lagen[platz] = roh; const d = JSON.parse(roh);
+        if (erlaubt(d, regeln.lage)) ruf(o.aufLage, d, platz); else console.warn('LIVE: Lage verworfen');
+      }
+    }
+    const briefeLesen = a => { for (const [n, von, d] of a.briefe || []) if (n > briefHat) { briefHat = n; ruf(o.aufBrief, d, von) } };
+    function daneben(e) { // true: noch einmal versuchen
+      if (e.code !== 'server') { schluss(e.code); return false }
+      if (++fehlversuche > 1) setze('getrennt', 'server'); // ein einzelner Aussetzer bleibt unbemerkt
+      return status !== 'ende';
+    }
+    const pause = ms => new Promise(r => { const u = setTimeout(r, ms); wecken = () => { clearTimeout(u); r() } });
+    const los = () => wecken();
+    const abstand = () => Math.min(8000, 500 * 2 ** Math.min(fehlversuche, 5)) * (.8 + Math.random() * .4);
+
+    async function hoeren() {
+      while (status !== 'ende') {
+        const von = Date.now();
+        try {
+          const a = await frage({ was: 'holen', ...ich, seit: nr, rev, bhat: briefHat, lahm: lahm > 1 }, 10000);
+          lies(a);
+          if (a.gehalten === false) await pause(document.hidden ? 4000 : partner ? 700 : 2000);
+          else if (personen > 2) await warte(Math.max(0, 220 - (Date.now() - von))); // viele Lagen zusammen abholen statt jede einzeln
+        } catch (e) { if (!daneben(e)) return; await pause(abstand()) }
+      }
+    }
+    async function senden() {
+      if (sendet || status === 'ende') return;
+      sendet = true;
+      while (status !== 'ende' && (post.length || lageNeu !== null || standNeu || briefe.length)) {
+        const q = { was: 'senden', ...ich, seit: nr, n: post.slice(0, 12), bhat: briefHat, lahm: lahm > 1 }, l = lageNeu, s = standNeu, b = briefe[0], von = Date.now();
+        if (b) q.brief = b;
+        if (l !== null) q.lage = l;
+        if (s) q.stand = s;
+        try {
+          const a = await frage(q);
+          if (lageNeu === l) lageNeu = null;
+          if (standNeu === s) standNeu = null;
+          if (b) briefe.shift();
+          // Braucht das Senden lange, während das Hören offen ist, hat der Server zu wenige Leitungen: ab dann kurz nachfragen
+          if (Date.now() - von > 1500) lahm++; else uhrStellen(a, von)
+          lies(a);
+          if (a.fehl === 'brief') console.warn('LIVE: Brief nicht angenommen');
+          else if (a.fehl === 'zu-schnell') await warte(400);
+          else if (a.fehl === 'verlauf-voll') schluss('verlauf-voll');
+          else if (a.fehl) { console.warn('LIVE: vom Server abgelehnt, erste offene Nachricht:', post[0]); schluss('inhalt') }
+        } catch (e) { lahm++; if (!daneben(e)) break; await warte(abstand()) }
+      }
+      sendet = false;
+    }
+    function zumachen() { try { navigator.sendBeacon(window.LIVE_SERVER || SERVER, JSON.stringify({ was: 'weg', ...ich })) } catch (e) { } }
+
+    addEventListener('pagehide', zumachen); addEventListener('online', los); addEventListener('pageshow', los);
+    merken(o.spiel, ich);
+    setTimeout(() => { lies(erste); melde(); hoeren() }, 0); // erst nachdem der Aufrufer den Raum in der Hand hat
+
+    return {
+      kennung: ich.kennung, platz: ich.platz, personen,
+      get da() { return da.slice() },
+      get partner() { return partner }, get status() { return status }, get grund() { return grund }, get offen() { return post.length },
+      jetzt: () => Date.now() + versatz,
+      sende(typ, daten = {}) { // false: nicht angenommen
+        if (status === 'ende' || post.length >= 200) return false;
+        if (typ === 'lage' || typ === 'stand' || !Object.hasOwn(regeln, typ) || !erlaubt(daten, regeln[typ])) { console.warn('LIVE: passt nicht zu den Regeln', typ, daten); return false }
+        post.push([++k, typ, JSON.stringify(daten)]);
+        senden(); return true;
+      },
+      lage(daten) {
+        if (status === 'ende') return false;
+        if (!erlaubt(daten, regeln.lage)) { console.warn('LIVE: Lage passt nicht zu den Regeln', daten); return false }
+        lageNeu = JSON.stringify(daten);
+        if (!lageUhr) lageUhr = setTimeout(() => { lageUhr = 0; lageZuletzt = Date.now(); senden() }, Math.max(0, lageZuletzt + 450 - Date.now()));
+        return true;
+      },
+      merke(stand) { if (status === 'ende') return false; standNeu = { nr, d: JSON.stringify(stand) }; senden(); return true },
+      // Vermittlung für direkte Verbindungen: nur mit { direkt: true } geöffnet, Form siehe LIESMICH.md
+      brief(an, d) { if (status === 'ende' || !da.includes(an)) return false; briefe.push([an, d]); senden(); return true },
+      verlasse() { if (status === 'ende') return; const q = { was: 'raus', ...ich }; schluss('verlassen'); frage(q).catch(() => { }) }
+    };
+  }
+
+  const grund = o => ({ spiel: o.spiel, fassung: o.fassung || 1 });
+  // Großzügig lesen: „kran 38“ → KRAN-38
+  const lies = t => { const m = String(t || '').toUpperCase().replace(/[^A-Z0-9]/g, '').match(/^([A-Z]+)(\d\d)$/), k = m && m[1] + '-' + m[2]; return k && KENNUNG.test(k) ? k : null };
+
+  window.LIVE = {
+    fassung: '1.1', KENNUNG, TEXT, lies, frage,
+    erreichbar: () => frage({ was: 'hallo' }, 4000).then(() => true, () => false),
+    async oeffnen(o) {
+      const q = { was: 'oeffnen', ...grund(o) };
+      if (o.kennung) { q.kennung = lies(o.kennung); if (!q.kennung) throw fehler('kennung') }
+      if (o.personen > 2) q.personen = o.personen;
+      if (o.direkt) q.direkt = true;
+      const a = await frage(q);
+      if (o.personen > 2 && !a.personen) { frage({ was: 'raus', kennung: a.kennung, platz: a.platz, marke: a.marke }).catch(() => { }); throw fehler('personen') } // Server 1.0
+      return raum(o, a, a);
+    },
+    async beitreten(o) {
+      const kennung = lies(o.kennung); if (!kennung) throw fehler('kennung');
+      const a = await frage({ was: 'beitreten', ...grund(o), kennung }); return raum(o, a, a);
+    },
+    gemerkt: spiel => { const w = gemerkt(spiel); return w ? w.kennung : null },
+    async zurueckkehren(o) { // nach dem Neuladen im selben Fenster auf denselben Platz; null: nichts offen
+      const w = gemerkt(o.spiel); if (!w) return null;
+      try { return raum(o, w, await frage({ was: 'holen', ...w, seit: 0, halte: false })) }
+      catch (e) { if (e.code === 'server') throw e; merken(o.spiel, null); return null }
+    }
+  };
+})();
+</script>
+<script>
+// ================= MEHRERE GERÄTE: jeder an seinem, auch an verschiedenen Orten =================
+// Baustein LIVE (sek1-live) über den Schulserver. Übertragen werden nur Marken, Nummern und Spielzüge, nie Namen oder Wörter.
+// NETZ.N ist der gemeinsame Zustand. Ihn ändert NUR tu(), auf allen Geräten in derselben Reihenfolge. Alles andere zeichnet ihm hinterher.
+// N: nr Runde, wo, wer[10] Platz des Geräts je Marke (-1 frei), m Marken der Runde, k, a Art, t Thema, p Paar, u vertauscht, f Marken der Imposter, s wer anfängt (Stelle in m),
+//    z gesprochene Hinweise, stich, da Geräte, die gelesen haben, st[10] Stimmen je Marke oder 0, erw Beschuldigte oder null, auf, err erraten, pkt[10]
+let NETZ = null; // { r, N, key, ort, wahl, ich Marke, bei der das Gerät gerade ist }
+const N0 = () => ({ nr: 0, wo: 'raum', wer: Array(10).fill(-1), m: [], k: 1, a: 'leer', t: 'schule', p: 0, u: 0, f: [], s: 0, z: 0, stich: 0, da: [], st: Array(10).fill(0), erw: null, auf: 0, err: [], pkt: Array(10).fill(0) });
+const zahl = (x, a, b) => Number.isInteger(x) && x >= a && x <= b, marken = (l, max) => Array.isArray(l) && l.length <= max && l.every(x => zahl(x, 0, 9)) && new Set(l).size === l.length;
+const rundeGut = d => typeof d.t === 'string' && Object.hasOwn(WOERTER, d.t) && zahl(d.p, 0, WOERTER[d.t].paare.length - 1) && zahl(d.u, 0, 1) && ['leer', 'ohne', 'wort'].includes(d.a) && marken(d.m, 10) && d.m.length >= MIN && marken(d.f, 3) && d.f.length > 0 && d.f.length <= maxImp(d.m.length) && d.f.every(x => d.m.includes(x)) && zahl(d.s, 0, d.m.length - 1);
+const N_REGELN = {
+  marke: { m: d => zahl(d, 0, 9), an: Boolean },
+  runde: d => !!d && typeof d === 'object' && Object.keys(d).sort().join() === 'a,f,m,n,p,s,t,u' && zahl(d.n, 1, 999) && rundeGut(d),
+  gelesen: { n: [1, 999] }, dran: { n: [1, 999], z: [0, 40] }, stimme: { n: [1, 999], x: [0, 1], v: d => zahl(d, 0, 9), w: d => marken(d, 3) && d.length > 0 },
+  zu: { n: [1, 999], x: [0, 1] }, auf: { n: [1, 999] }, raten: { n: [1, 999], e: d => marken(d, 3) },
+  stand: d => !!d && typeof d === 'object' && Object.keys(d).sort().join() === Object.keys(N0()).sort().join() && zahl(d.nr, 1, 999) && ['hinweise', 'wahl', 'raten', 'ende'].includes(d.wo) && Array.isArray(d.wer) && d.wer.length === 10 && d.wer.every(x => zahl(x, -1, 11)) && rundeGut(d) && d.k === d.f.length && zahl(d.z, 0, 40) && zahl(d.stich, 0, 1) && Array.isArray(d.da) && d.da.length <= 12 && d.da.every(x => zahl(x, 0, 11)) && Array.isArray(d.st) && d.st.length === 10 && d.st.every(x => x === 0 || marken(x, 3)) && (d.erw === null || marken(d.erw, 3)) && zahl(d.auf, 0, 1) && marken(d.err, 3) && Array.isArray(d.pkt) && d.pkt.length === 10 && d.pkt.every(x => zahl(x, 0, 99999)),
+};
+// Ändert sich die Wortliste, passen Paarnummern nicht mehr zusammen: Die Fassung folgt deshalb aus den Wörtern. Bei anderen Regeln NETZREGEL erhöhen
+const NETZREGEL = 1, NFASSUNG = (() => { let h = NETZREGEL; for (const t in WOERTER) for (const c of t + WOERTER[t].paare.map(p => p[0] + p[1]).join()) h = (h * 31 + c.charCodeAt(0)) % 999983; return h + 1 })();
+
+const nGefasst = N => N.f.filter(x => (N.erw || []).includes(x));
+function nSchluss(N) { const G = nGefasst(N), raus = G.filter(x => !N.err.includes(x)).length; N.wo = 'ende'; for (const x of N.m) N.pkt[x] += !N.f.includes(x) ? raus : G.includes(x) && !N.err.includes(x) ? 0 : 2 }
+function nZaehle(N) { // die k mit den meisten Stimmen. Liegt an der Grenze jemand gleichauf, gibt es einmal einen Stich, danach sind alle durch
+  const z = Array(10).fill(0); for (const s of N.st) if (s) for (const x of s) z[x]++;
+  const L = [...N.m].sort((a, b) => z[b] - z[a] || a - b);
+  if (z[L[N.k - 1]] === z[L[N.k]]) { if (N.stich) { N.erw = null; return nSchluss(N) } N.stich = 1; N.z = 0; N.st = Array(10).fill(0); N.wo = 'hinweise'; return }
+  N.erw = L.slice(0, N.k).sort((a, b) => a - b); if (nGefasst(N).length) N.wo = 'raten'; else nSchluss(N);
+}
+function tu(N, platz, typ, d) {
+  const jetzt = d.n === N.nr;
+  if (typ === 'marke') { if (N.wer[d.m] >= 0 && N.wer[d.m] !== platz || !d.an && N.m.includes(d.m) && !['raum', 'ende'].includes(N.wo)) return; N.wer[d.m] = d.an ? platz : -1 }
+  else if (typ === 'runde') { if (d.n !== N.nr + 1 || !['raum', 'ende'].includes(N.wo) || d.m.some(x => N.wer[x] < 0)) return; const { n, ...rest } = d; Object.assign(N, rest, { nr: n, wo: 'hinweise', k: d.f.length, z: 0, stich: 0, da: [], st: Array(10).fill(0), erw: null, auf: 0, err: [] }) }
+  else if (!jetzt) return;
+  else if (typ === 'gelesen') { if (!N.da.includes(platz)) N.da.push(platz) }
+  else if (typ === 'dran') { if (N.wo === 'hinweise' && d.z === N.z && ++N.z >= N.m.length * (N.stich ? 1 : 2)) N.wo = 'wahl' }
+  else if (typ === 'stimme') { if (N.wo !== 'wahl' || d.x !== N.stich || !N.m.includes(d.v) || N.wer[d.v] !== platz || d.w.length !== N.k || d.w.some(x => x === d.v || !N.m.includes(x))) return; N.st[d.v] = d.w; if (N.m.every(x => N.st[x])) nZaehle(N) }
+  else if (typ === 'zu') { if (N.wo === 'wahl' && d.x === N.stich) nZaehle(N) }
+  else if (typ === 'auf') { if (N.wo === 'raten') N.auf = 1 }
+  else if (typ === 'raten') { if (N.wo !== 'raten' || !N.auf) return; const G = nGefasst(N); N.err = d.e.filter(x => G.includes(x)); nSchluss(N) }
+}
+
+// ---------- Raum
+const nDa = () => [NETZ.r.platz, ...NETZ.r.da], nChef = () => Math.min(...nDa()) === NETZ.r.platz; // genau ein Gerät startet Runden
+const nMein = () => NETZ.N.wer.flatMap((p, m) => p === NETZ.r.platz ? [m] : []), nHier = () => NETZ.N.wer.flatMap((p, m) => nDa().includes(p) ? [m] : []);
+const nWahl = l => ({ spiel: 'fremdwort', fassung: NFASSUNG, regeln: N_REGELN,
+  aufNachricht: m => { const vor = l.N.wo; tu(l.N, m.platz, m.typ, m.daten); if (l.N.wo === 'ende' && vor !== 'ende') nGezaehlt(l); bald(l) },
+  aufStand: d => { l.N = d; if (d.wo === 'ende') nGezaehlt(l); bald(l) },
+  aufStatus: s => { if (l !== NETZ) return; if (s.status === 'ende') { netzAus(); if (s.grund !== 'verlassen') karteZeigen('Der Raum ist zu', LIVE.TEXT[s.grund] || 'Die Verbindung wurde beendet.') } else bald(l) } });
+const bald = l => { if (!l.bald) l.bald = setTimeout(() => { l.bald = 0; if (l === NETZ) netzZeige() }, 0) };
+function nGezaehlt(l) { // Abzeichen und Zähler nur einmal je Runde, auch wenn nach dem Neuladen alles noch einmal ankommt
+  const N = l.N, [k, n] = (() => { try { return (sessionStorage.getItem(KEY + '-gez') || '').split('/') } catch (e) { return [] } })();
+  if (!(k === l.r.kennung && +n >= N.nr) && N.m.some(x => N.wer[x] === l.r.platz)) { try { sessionStorage.setItem(KEY + '-gez', l.r.kennung + '/' + N.nr) } catch (e) { } S.runden++; const p = WOERTER[N.t].paare[N.p], id = p[0] + '/' + p[1]; if (!S.dran.includes(id)) S.dran.push(id); abzeichen(0); if (nGefasst(N).length) abzeichen(1); if (N.err.length) abzeichen(2) }
+  setTimeout(() => { if (l === NETZ && l.N.wo === 'ende' && nChef()) l.r.merke(l.N) }, 300); // kürzt den Verlauf, damit der Raum nicht vollläuft
+}
+function karteZeigen(titel, text, knoepfe = '<button id="kZu" class="haupt">Alles klar</button>') { $('karte').innerHTML = `<h2 id="karteTitel">${titel}</h2><p>${text}</p><div class="reihe">${knoepfe}</div>`; $('decke').classList.remove('hide'); passe(); bei('kZu', zuDecke) }
+const nKopf = () => { document.querySelector('#kopf h1').textContent = NETZ ? NETZ.r.kennung : 'Imposter'; $('bStart').textContent = NETZ ? 'Verlassen' : 'Anfang'; document.body.classList.toggle('netz', !!NETZ); $('funk').classList.toggle('hide', !NETZ || NETZ.r.status !== 'getrennt') };
+function netzAus() { NETZ = null; ladeR(); nKopf(); zeigeStart() }
+const netzRaus = () => { karteZeigen('Raum verlassen?', `Mit der Kennung ${NETZ.r.kennung} kommt ihr wieder hinein, solange noch jemand da ist.`, '<button id="kRaus">Verlassen</button><button id="kZu" class="haupt">Weiterspielen</button>'); bei('kRaus', () => { zuDecke(); if (NETZ) NETZ.r.verlasse(); }) };
+async function netzRein(wie, still) {
+  const l = { r: null, N: N0(), key: '', ort: '', nr: 0 };
+  for (const e of document.querySelectorAll('#buehne button,#buehne input')) e.disabled = true;
+  try { const r = await wie(nWahl(l)); if (!r) return zeigeStart(); l.r = r; NETZ = l; R = null; start = false; nKopf(); netzZeige() }
+  catch (e) { const t = (e.code === 'server' ? 'Der Schulserver antwortet gerade nicht. An einem Gerät geht alles wie immer.' : LIVE.TEXT[e.code] || 'Die Verbindung hat nicht geklappt.') + (e.warte ? ` Noch ${e.warte} Sekunden.` : ''); const k = $('kennung') ? $('kennung').value : ''; still ? zeigeStart() : netzStart(k); karteZeigen('Das klappt gerade nicht', t) }
+}
+function netzStart(kenn = '') {
+  start = true; setze(`<h2>${kenn ? 'Du bist eingeladen' : 'Jeder an seinem Gerät'}</h2><p>Bis zu 6 Geräte, zusammen 3 bis 10 Leute. Sitzt ihr an verschiedenen Orten, ruft euch dabei an.</p><p class="leise">Über den Schulserver gehen nur Kennung, Marken und Spielzüge. Keine Namen.</p>`,
+    `<form id="kForm" class="reihe"><input id="kennung" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="14" placeholder="KRAN-38" aria-label="Kennung vom anderen Gerät"><button id="kRein"${kenn ? ' class="haupt"' : ''}>Mitspielen</button></form><button id="kNeu"${kenn ? '' : ' class="haupt"'}>Neuen Raum öffnen</button><button id="zurueck">Zurück</button>`);
+  $('kennung').value = kenn; $('kForm').onsubmit = e => { e.preventDefault(); const k = $('kennung').value.trim(); if (k) netzRein(w => LIVE.beitreten({ ...w, kennung: k })); else $('kennung').focus() };
+  bei('kNeu', () => netzRein(w => LIVE.oeffnen({ ...w, personen: 6 }))); bei('zurueck', zeigeStart);
+}
+const nLink = () => `https://turingtumble.github.io/werkstatt-trainer/sek1/spiel.html?s=fremdwort&live=${NETZ.r.kennung}`;
+const einladung = () => { const O = [location]; try { if (parent !== window) O.push(parent.location) } catch (e) { } for (const o of O) try { const m = /[?&#]live=([A-Za-z]+-?\d\d)(?:&|$|#)/.exec(o.search + o.hash); if (m && LIVE.lies(m[1])) return LIVE.lies(m[1]) } catch (e) { } return '' };
+
+// ---------- Anzeige: baut nur neu, wenn sich für dieses Bild etwas geändert hat. Sonst verschwände das Wort beim Lesen oder eine halbe Auswahl
+const nName = m => MARKEN[m][0], nRunde = (L, hell, unten = () => '') => `<div class="runde">${L.map(m => `<span${m === hell ? ' class="dran"' : ''}>${marke(m)}${nName(m)}${unten(m)}</span>`).join('')}</div>`;
+function bild(key, f) { key = JSON.stringify(key); if (key === NETZ.key) return; NETZ.key = key; f() }
+const nSende = (typ, d) => { for (const b of document.querySelectorAll('.unten button')) b.disabled = true; NETZ.r.sende(typ, { n: NETZ.N.nr, ...d }); const l = NETZ, k = l.key; setTimeout(() => { if (l === NETZ && l.key === k) { l.key = ''; netzZeige() } }, 6000) };
+function netzZeige() {
+  const l = NETZ, N = l.N, r = l.r, mein = nMein(), spiel = N.m.filter(m => N.wer[m] === r.platz), da = nDa(), weg = m => !da.includes(N.wer[m]), chef = nChef(), viele = spiel.length > 1; nKopf();
+  if (l.nr !== N.nr) { l.nr = N.nr; l.ort = ''; l.gelesen = 0; l.offen = 0; if (!$('decke').classList.contains('hide') && $('kRaus') === null) zuDecke() }
+  if (N.nr) { const ix = L => L.map(x => N.m.indexOf(x)), q = WOERTER[N.t].paare[N.p]; R = { wo: N.wo, n: N.m.length, k: N.k, art: N.a, themen: [N.t], marken: N.m, i: 0, fremd: ix(N.f), paar: [q[N.u], q[1 - N.u], q[2], q[3] || WOERTER[N.t].name], start: N.s, punkte: N.pkt, erste: false, stich: N.stich, erwischt: N.erw && ix(N.erw), erraten: ix(N.err) } } else R = null;
+  $('bStart').classList.remove('hide');
+  if (l.ort === 'einst') return bild(['einst'], nEinst);
+  if (!mein.length || l.ort === 'leute') return bild(['leute', N.wer, N.wo], nLeute);
+  if (N.wo === 'raum' || l.ort === 'raum' || !spiel.length && N.wo !== 'ende') return bild(['raum', N.wer, N.wo, da, S.opt], nRaum);
+  if (N.wo === 'ende') return bild(['ende', chef, chef || N.wer, da], ende);
+  if (!N.da.includes(r.platz) && l.gelesen < spiel.length) { // erst lesen alle an diesem Gerät ihr Wort
+    const m = spiel[l.gelesen], i = N.m.indexOf(m), letzte = l.gelesen === spiel.length - 1, dann = () => { l.offen = 0; if (++l.gelesen === spiel.length) l.r.sende('gelesen', { n: N.nr }); netzZeige() };
+    if (viele && l.offen !== m + 1) return bild(['gib', m], () => { nGib(m); bei('da', () => { l.offen = m + 1; netzZeige() }) });
+    return bild(['wort', m], () => { nZettel(m, letzte ? 'Gelesen' : 'Gelesen, weitergeben', 'fertig'); $('fertig').disabled = true; halten(i, () => { $('fertig').disabled = false }); bei('fertig', dann) });
+  }
+  if (l.ort === 'nach') return bild(['nach'], () => { const z = m => { nZettel(m, 'Fertig', 'zurueck'); halten(N.m.indexOf(m)); bei('zurueck', () => { l.ort = ''; netzZeige() }) }; if (!viele) return z(spiel[0]); setze(`<h2>Wer bist du?</h2><p class="leise">Die anderen gucken kurz weg.</p>${nGitter(spiel)}`, '<button id="zurueck">Zurück</button>'); bei('zurueck', () => { l.ort = ''; netzZeige() }); for (const b of document.querySelectorAll('[data-p]')) b.onclick = () => z(+b.dataset.p) });
+  if (N.wo === 'hinweise') {
+    const m = N.m[(N.s + N.z) % N.m.length], meins = spiel.includes(m), fehlt = weg(m), folge = N.m.map((_, i) => N.m[(N.s + i) % N.m.length]), liest = N.m.filter(x => !N.da.includes(N.wer[x]) && !weg(x));
+    return bild(['hin', N.stich, N.z, liest, N.m.filter(weg), chef], () => {
+      setze(`<h2>${meins ? (viele ? `${nName(m)}, du bist dran.` : 'Du bist dran.') : `${nName(m)} ist dran.`}</h2><p>${N.stich ? 'Gleichstand. Noch ein Hinweis von allen.' : `Runde ${Math.floor(N.z / N.m.length) + 1} von 2.`} ${meins ? 'Sag laut einen kurzen Hinweis zu deinem Wort. Zu genau verrät es, zu vage macht verdächtig.' : 'Hör gut zu.'}</p>${nRunde(folge, m, x => weg(x) ? '<em>weg</em>' : liest.includes(x) ? '<em>liest</em>' : '')}`,
+        (meins ? '<button id="gesagt" class="haupt">Gesagt, weiter</button>' : fehlt && chef ? `<button id="gesagt">${nName(m)} überspringen</button>` : `<button disabled>${nName(m)} redet</button>`) + '<button id="nochmal">Wort vergessen?</button>');
+      if ($('gesagt')) bei('gesagt', () => nSende('dran', { z: N.z })); bei('nochmal', () => { l.ort = 'nach'; netzZeige() });
+    });
+  }
+  if (N.wo === 'wahl') {
+    const m = spiel.find(x => !N.st[x]), offen = N.m.filter(x => !N.st[x]);
+    if (m === undefined) return bild(['warte', offen, offen.filter(weg), chef], () => { const alle = offen.every(weg); setze(`<h2>${offen.length === 1 ? 'Eine Stimme fehlt noch.' : `Noch ${offen.length} Stimmen.`}</h2><p class="leise">Aufgedeckt wird erst, wenn alle abgestimmt haben.</p>${nRunde(offen, -1, x => weg(x) ? '<em>weg</em>' : '')}`, alle && chef ? '<button id="zu" class="haupt">Ohne sie auszählen</button>' : ''); if ($('zu')) bei('zu', () => nSende('zu', { x: N.stich })) });
+    if (viele && l.offen !== -m - 1) return bild(['gibw', m, N.stich], () => { nGib(m); bei('da', () => { l.offen = -m - 1; netzZeige() }) });
+    return bild(['stimme', m, N.stich], () => {
+      const w = [], k = N.k; setze(`<h2>${k > 1 ? `Welche ${k} bluffen?` : 'Wer blufft?'}</h2><p class="leise">${viele ? nName(m) + ', n' : 'N'}iemand sieht deine Stimme, bis alle abgestimmt haben.</p>${nGitter(N.m, m)}`, '<button id="fest" class="haupt" disabled></button>');
+      const B = document.querySelectorAll('[data-p]'), neu = () => { for (const c of B) c.setAttribute('aria-pressed', w.includes(+c.dataset.p)); $('fest').disabled = w.length < k; $('fest').textContent = w.length < k ? (k > 1 ? `Noch ${k - w.length} antippen` : 'Marke antippen') : k > 1 ? 'Stimmen abgeben' : `Stimme für ${nName(w[0])}`; schrumpfe([$('fest')], 12) }; neu();
+      for (const b of B) b.onclick = () => { const i = +b.dataset.p, d = w.indexOf(i); if (d >= 0) w.splice(d, 1); else { if (w.length === k) w.shift(); w.push(i) } neu() };
+      bei('fest', () => nSende('stimme', { x: N.stich, v: m, w }));
+    });
+  }
+  // Letzte Chance: Aufdecken am Gerät der Erwischten, entscheiden an einem anderen, sofern jemand da ist
+  const G = nGefasst(N), brav = N.m.filter(x => !G.includes(x) && !weg(x)).map(x => N.wer[x]), richter = brav.length ? Math.min(...brav) : Math.min(...da), ich = richter === r.platz, zeigt = G.some(x => spiel.includes(x)) || G.every(weg) && ich, X = nMarke(richter), namenG = liste(G.map(nName));
+  if (!N.auf) return bild(['raten', zeigt], () => { setze(`<div class="gross${G.length > 1 ? ' viele' : ''}">${G.map(marke).join('')}</div><h2>Erwischt.</h2><p>${G.length > 1 ? `${namenG} hatten ${N.a === 'wort' ? 'ein anderes Wort' : 'kein Wort'}. Zählt bis drei und sagt gleichzeitig, welches Wort die anderen haben.` : `${namenG} hatte ${N.a === 'wort' ? 'ein anderes Wort' : 'kein Wort'}. Eine Chance bleibt: laut sagen, welches Wort die anderen haben.`}</p>`, zeigt ? '<button id="auf" class="haupt">Gesagt. Wort zeigen</button>' : ''); if (zeigt) bei('auf', () => nSende('auf', {})) });
+  bild(['urteil', ich, X], () => {
+    const w = new Set(); setze(`<h2>Es war: ${R.paar[0]}</h2><p>${ich ? 'Wurde das gesagt? Tipp an, wer es erraten hat. Knapp daneben entscheidet ihr zusammen.' : `Wurde das gesagt? ${X} tippt ein, worauf ihr euch einigt.`}</p>${ich ? nGitter(G) : nRunde(G, -1)}`, ich ? '<button id="nein" class="haupt">Daneben</button>' : ''); if (!ich) return;
+    for (const b of document.querySelectorAll('[data-p]')) b.onclick = () => { const i = +b.dataset.p; w.has(i) ? w.delete(i) : w.add(i); b.setAttribute('aria-pressed', w.has(i)); $('nein').textContent = w.size ? 'Erraten' : 'Daneben' }; bei('nein', () => nSende('raten', { e: [...w] }));
+  });
+}
+const nMarke = p => { const m = NETZ.N.wer.indexOf(p); return m < 0 ? 'Ein anderes Gerät' : nName(m) };
+const nGitter = (L, selbst = -1) => `<div class="wahl"${L.length < 5 ? ` style="grid-template-columns:repeat(${L.length},84px);justify-content:center"` : ''}>${L.map(m => `<button data-p="${m}" aria-pressed="false"${m === selbst ? ' disabled' : ''}>${marke(m)}${nName(m)}</button>`).join('')}</div>`;
+const nGib = m => setze(`<div class="gross">${marke(m)}</div><h2>Weiter an: ${nName(m)}</h2><p class="leise">Alle anderen gucken kurz weg.</p>`, `<button id="da" class="haupt">Ich bin ${nName(m)}</button>`);
+const nZettel = (m, text, id) => setze(`<div class="runde">${mitName(m)}</div>${zettel}`, `<button id="halten" class="haupt">Gedrückt halten zum Lesen</button><button id="${id}">${text}</button>`);
+function nLeute() {
+  const { N, r } = NETZ, mein = nMein(), fest = m => N.m.includes(m) && !['raum', 'ende'].includes(N.wo);
+  setze(`<h2>Wer spielt an diesem Gerät?</h2><p class="leise">Je Person eine Marke. Sagt den anderen, wer welche hat.</p><div class="wahl">${MARKEN.map((x, m) => `<button data-m="${m}" aria-pressed="${N.wer[m] === r.platz}" ${N.wer[m] >= 0 && N.wer[m] !== r.platz || fest(m) ? 'disabled' : ''}>${marke(m)}${x[0]}</button>`).join('')}</div>`, `<button id="fertig" class="haupt" ${mein.length ? '' : 'disabled'}>${mein.length ? 'Fertig' : 'Marke antippen'}</button>`);
+  NETZ.ort = 'leute'; for (const b of document.querySelectorAll('[data-m]')) b.onclick = () => { const an = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', an); r.sende('marke', { m: +b.dataset.m, an }) };
+  bei('fertig', () => { NETZ.ort = N.wo === 'ende' ? 'raum' : ''; netzZeige() });
+}
+const nSicht = { leer: 'mit Tipp', ohne: 'ohne Tipp', wort: 'mit anderem Wort' };
+function nRaum() {
+  const { N, r } = NETZ, hier = nHier(), n = hier.length, chef = nChef(), laeuft = !['raum', 'ende'].includes(N.wo), k = Math.max(1, Math.min(S.opt.k, maxImp(n))), wer = nMarke(Math.min(...nDa()));
+  setze(`<div class="raum"><div class="qr">${ZWEIT.qr(nLink())}</div><div><h2>${r.kennung}</h2><p>${laeuft ? 'Hier läuft schon eine Runde. Bei der nächsten seid ihr dabei.' : 'Auf den anderen Geräten Imposter öffnen, „Mehrere Geräte“ antippen und die Kennung eintippen. Oder Code scannen.'}</p></div></div>${nRunde(N.wer.flatMap((p, m) => p >= 0 ? [m] : []), -1, m => hier.includes(m) ? '' : '<em>weg</em>')}<p class="leise">${n === 1 ? 'Eine Person' : n + ' Leute'} an ${nDa().length === 1 ? 'einem Gerät' : nDa().length + ' Geräten'}${chef ? `, ${k} Imposter ${nSicht[S.opt.variante]}` : ''}.</p>`,
+    (laeuft ? '' : `<button id="los" class="haupt" ${chef && n >= MIN ? '' : 'disabled'}>${n < MIN ? `Noch ${MIN - n === 1 ? 'eine Person' : MIN - n + ' Leute'} nötig` : chef ? 'Los geht’s' : `${wer} startet die Runde`}</button>`) + `<div class="reihe drei"><button id="link">Link kopieren</button><button id="leute2">Leute hier</button>${chef && !laeuft ? '<button id="einst">Einstellen</button>' : ''}</div>`);
+  if ($('los')) bei('los', netzRunde); bei('leute2', () => { NETZ.ort = 'leute'; netzZeige() }); if ($('einst')) bei('einst', () => { NETZ.ort = 'einst'; netzZeige() });
+  bei('link', async () => { let ok = false; try { await navigator.clipboard.writeText(nLink()); ok = true } catch (e) { } if (ok) $('link').textContent = 'Kopiert'; else karteZeigen('Link', nLink()) });
+}
+function nEinst() { setze('<h2>Einstellungen</h2><p class="leise">Gelten ab der nächsten Runde für alle Geräte.</p>', einst(false) + '<button id="zurueck" class="haupt">Fertig</button>'); einstAn(false); bei('zurueck', () => { NETZ.ort = 'raum'; netzZeige() }) }
+function netzRunde() {
+  const m = nHier(), n = m.length, o = S.opt; if (n < MIN || !nChef()) return;
+  const k = Math.max(1, Math.min(o.k, maxImp(n))), f = []; while (f.length < k) { const x = m[zufall(n)]; if (!f.includes(x)) f.push(x) }
+  let s = zufall(n); if (o.variante !== 'wort' && f.includes(m[s])) s = zufall(n);
+  const [, , , , t, p, u] = ziehe(o.themen); nSende('runde', { n: NETZ.N.nr + 1, t, p, u, a: o.variante, m, f, s });
+}
+</script>
+<script>
 // ================= SPIEL =================
 const $ = id => document.getElementById(id), KEY = 'sek1-fremdwort', RKEY = KEY + '-runde', MIN = 3, MAX = 10;
 const maxImp = n => Math.min(3, Math.floor((n - 1) / 2)); // Imposter bleiben immer in der Minderheit
@@ -465,8 +876,8 @@ const sichern = () => { try { localStorage.setItem(KEY, JSON.stringify(S)) } cat
 //    fremd [Plätze der Imposter], paar [Wort, Fremdwort, Satz, Thema], start, punkte, erste, stich, erwischt [Plätze, auf die gezeigt wurde] oder null, erraten [Plätze]
 let R = null;
 const gutR = r => r && ['weiter', 'geheim', 'hinweise', 'wahl', 'raten', 'ende'].includes(r.wo) && r.n >= MIN && r.n <= MAX && Array.isArray(r.marken) && Array.isArray(r.fremd) && Array.isArray(r.erraten) && Array.isArray(r.paar) && themenGut(r.themen) && Array.isArray(r.punkte);
-try { const r = JSON.parse(sessionStorage.getItem(RKEY)); if (gutR(r)) R = r } catch (e) { }
-const merke = () => { try { R ? sessionStorage.setItem(RKEY, JSON.stringify(R)) : sessionStorage.removeItem(RKEY) } catch (e) { } };
+const ladeR = () => { R = null; try { const r = JSON.parse(sessionStorage.getItem(RKEY)); if (gutR(r)) R = r } catch (e) { } }; ladeR();
+const merke = () => { if (NETZ) return; try { R ? sessionStorage.setItem(RKEY, JSON.stringify(R)) : sessionStorage.removeItem(RKEY) } catch (e) { } };
 const abzeichen = i => { S.etappen[i] = 1; sichern() };
 
 // ---------- Eine Runde vorbereiten
@@ -475,7 +886,7 @@ function ziehe(themen) {
   let frei = alle.filter(p => !S.dran.includes(id(p)));
   if (!frei.length) { const weg = alle.map(id), letzt = S.dran.filter(x => weg.includes(x)).pop(); S.dran = S.dran.filter(x => !weg.includes(x)); frei = alle.filter(p => id(p) !== letzt) }
   const p = frei[zufall(frei.length)], um = zufall(2); S.dran.push(id(p)); sichern();
-  return [p[um], p[1 - um], p[2], p[3] || WOERTER[t].name];
+  return [p[um], p[1 - um], p[2], p[3] || WOERTER[t].name, t, alle.indexOf(p), um];
 }
 function neueRunde(gleicheLeute) {
   const o = S.opt, alt = gleicheLeute && R;
@@ -490,7 +901,7 @@ const nameVon = i => MARKEN[R.marken[i]][0], namen = a => liste(a.map(nameVon));
 // ---------- Bildschirme
 const PAPIER = document.createElement('canvas').getContext('2d'); // misst, wie breit ein Wort in Lexend wirklich wird
 const breite = (wort, platz, gross) => { PAPIER.font = '750 100px Lexend,system-ui,sans-serif'; return Math.min(gross, Math.floor(platz * 97 / PAPIER.measureText(wort).width)) };
-const setze = (oben, unten) => { $('buehne').innerHTML = `<div class="oben">${oben}</div><div class="unten">${unten}</div>`; $('bStart').classList.toggle('hide', !R || start); passe() };
+const setze = (oben, unten) => { $('buehne').innerHTML = `<div class="oben">${oben}</div><div class="unten">${unten}</div>`; $('bStart').classList.toggle('hide', !NETZ && (!R || start)); passe() };
 // Kein Text ragt aus seinem Feld, auch nicht mit größerer Schrift am Handy: Zu breite Beschriftungen einer Reihe werden gemeinsam kleiner, ein zu hoher Inhalt insgesamt
 const RG = document.createRange(), textBreit = e => { RG.selectNodeContents(e); return RG.getBoundingClientRect().width };
 function schrumpfe(L, rand) { for (const e of L) e.style.fontSize = ''; for (let i = 0; i < 3; i++) { let f = 1; for (const e of L) { const t = [...e.childNodes].filter(n => n.nodeType === 3 && n.data.trim()); for (const n of t) { RG.selectNodeContents(n); const w = RG.getBoundingClientRect().width, p = e.clientWidth - rand; if (w > p && p > 0) f = Math.min(f, p / w) } } if (f === 1) return; for (const e of L) e.style.fontSize = Math.floor(parseFloat(getComputedStyle(e).fontSize) * f * 20) / 20 + 'px' } }
@@ -502,23 +913,32 @@ function passe() {
 const bei = (id, f) => { $(id).onclick = f };
 let start = true; // Startbild offen (auch über einer laufenden Runde)
 
-function zeigeStart() {
-  start = true; const o = S.opt, blase = (x, y, f, t, r) => `<g transform="translate(${x} ${y}) rotate(${r})"><path d="M-31-23h62a9 9 0 0 1 9 9v22a9 9 0 0 1-9 9H8L-2 28l-4-11h-25a9 9 0 0 1-9-9v-22a9 9 0 0 1 9-9z" fill="${f}"/>${t}</g>`;
-  const ich = (x, y, i) => `<g transform="translate(${x} ${y})"><ellipse cy="34" rx="29" ry="6" fill="#0004"/><circle r="31" fill="${MARKEN[i][1]}"/><circle r="28.5" fill="none" stroke="#fff4" stroke-width="4"/><g transform="translate(-18 -18) scale(1.125)">${MARKEN[i][2]}</g></g>`;
-  const sonne = `<g transform="translate(0 -3)"><circle r="7" fill="#e39a00"/><g stroke="#e39a00" stroke-width="3" stroke-linecap="round">${[0, 45, 90, 135, 180, 225, 270, 315].map(a => `<path transform="rotate(${a})" d="M0-11v-3"/>`).join('')}</g></g>`, frage = '<g transform="translate(0 -3)" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"><path d="M-6-7a6 6 0 1 1 9 5c-2 1.300-3 2.500-3 5"/><path d="M0 11v.1"/></g>';
-  const oben = `<svg id="bild" viewBox="0 0 470 184" role="img" aria-label="Fünf Marken reden über die Sonne, eine von ihnen hat nur ein Fragezeichen.">${[[52, 128, 1, '#faf6f1', -3], [143, 138, 2, '#faf6f1', 2], [235, 141, 5, '#d8431c', -2], [327, 138, 6, '#faf6f1', 3], [418, 128, 8, '#faf6f1', -2]].map(([x, y, i, f, r]) => blase(x, y - 69 - (i === 5 ? 14 : 0), f, i === 5 ? frage : sonne, r) + ich(x, y, i)).join('')}</svg><h2>Jemand blufft.</h2><p class="leise">Ein Gerät, 3 bis 10 Leute. Die meisten kennen das Wort. Wer es nicht kennt, darf nicht auffallen.</p>`;
+// Der Block mit den Einstellungen, am Startbild und im Raum mit mehreren Geräten (dort ergibt sich die Zahl der Leute von selbst)
+function einst(mitLeuten) {
+  const o = S.opt;
   const wahl = (feld, liste) => `<div class="schalter">${liste.map(([k, t]) => `<button data-f="${feld}" data-k="${k}" aria-pressed="${o[feld] === k}">${t}</button>`).join('')}</div>`;
-  setze(oben, `<div class="einst"><div class="zeile zwei"><div class="schalter"><button class="pm" id="minus" aria-label="Weniger Leute">−</button><b><span id="leute"></span><small>Leute</small></b><button class="pm" id="plus" aria-label="Mehr Leute">+</button></div><div class="schalter"><button class="pm" id="impMinus" aria-label="Weniger Imposter">−</button><b><span id="imposter"></span><small>Imposter</small></b><button class="pm" id="impPlus" aria-label="Mehr Imposter">+</button></div></div>
+  return `<div class="einst"><div class="zeile zwei">${mitLeuten ? `<div class="schalter"><button class="pm" id="minus" aria-label="Weniger Leute">−</button><b><span id="leute"></span><small>Leute</small></b><button class="pm" id="plus" aria-label="Mehr Leute">+</button></div>` : ''}<div class="schalter"><button class="pm" id="impMinus" aria-label="Weniger Imposter">−</button><b><span id="imposter"></span><small>Imposter</small></b><button class="pm" id="impPlus" aria-label="Mehr Imposter">+</button></div></div>
 <div class="zeile"><span>Imposter sieht</span>${wahl('variante', [['leer', 'Tipp'], ['ohne', 'nichts'], ['wort', 'anderes Wort']])}</div>
-<div class="themen" role="group" aria-label="Wörter aus diesen Themen">${Object.entries(WOERTER).map(([k, t]) => `<button data-t="${k}" title="${t.name}" aria-label="${t.name}">${t.kurz}</button>`).join('')}<button id="wunsch">Wunsch?</button></div></div>` + (R && R.wo !== 'ende' ? '<div class="reihe"><button id="los">Neu anfangen</button><button id="fort" class="haupt">Runde fortsetzen</button></div>' : '<button id="los" class="haupt">Los geht’s</button>'));
-  const neuN = d => { o.n = Math.max(MIN, Math.min(MAX, o.n + d)); sichern(); $('leute').textContent = o.n; $('minus').disabled = o.n === MIN; $('plus').disabled = o.n === MAX; neuK(0) };
-  const neuK = d => { o.k = Math.max(1, Math.min(maxImp(o.n), o.k + d)); sichern(); $('imposter').textContent = o.k; $('impMinus').disabled = o.k === 1; $('impPlus').disabled = o.k === maxImp(o.n) }; neuN(0);
-  bei('impMinus', () => neuK(-1)); bei('impPlus', () => neuK(1)); bei('minus', () => neuN(-1)); bei('plus', () => neuN(1));
+<div class="themen" role="group" aria-label="Wörter aus diesen Themen">${Object.entries(WOERTER).map(([k, t]) => `<button data-t="${k}" title="${t.name}" aria-label="${t.name}">${t.kurz}</button>`).join('')}<button id="wunsch">Wunsch?</button></div></div>`;
+}
+function einstAn(mitLeuten) {
+  const o = S.opt, hoechst = () => mitLeuten ? maxImp(o.n) : 3;
+  const neuN = d => { o.n = Math.max(MIN, Math.min(MAX, o.n + d)); sichern(); if (mitLeuten) { $('leute').textContent = o.n; $('minus').disabled = o.n === MIN; $('plus').disabled = o.n === MAX } neuK(0) };
+  const neuK = d => { o.k = Math.max(1, Math.min(hoechst(), o.k + d)); sichern(); $('imposter').textContent = o.k; $('impMinus').disabled = o.k === 1; $('impPlus').disabled = o.k === hoechst() }; neuN(0);
+  bei('impMinus', () => neuK(-1)); bei('impPlus', () => neuK(1)); if (mitLeuten) { bei('minus', () => neuN(-1)); bei('plus', () => neuN(1)) }
   for (const b of document.querySelectorAll('[data-f]')) b.onclick = () => { o[b.dataset.f] = b.dataset.k; sichern(); for (const c of document.querySelectorAll(`[data-f=${b.dataset.f}]`)) c.setAttribute('aria-pressed', c === b) };
   const T = document.querySelectorAll('[data-t]'), themen = () => { for (const b of T) b.setAttribute('aria-pressed', o.themen.includes(b.dataset.t)) }; themen();
   for (const b of T) b.onclick = () => { const k = b.dataset.t, an = o.themen.includes(k); if (an && o.themen.length === 1) return; o.themen = an ? o.themen.filter(x => x !== k) : [...o.themen, k]; sichern(); themen() }; // eins bleibt immer an
   bei('wunsch', wuensche);
-  bei('los', () => { start = false; neueRunde() }); if ($('fort')) bei('fort', () => { start = false; zeige() });
+}
+function zeigeStart() {
+  start = true; const blase = (x, y, f, t, r) => `<g transform="translate(${x} ${y}) rotate(${r})"><path d="M-31-23h62a9 9 0 0 1 9 9v22a9 9 0 0 1-9 9H8L-2 28l-4-11h-25a9 9 0 0 1-9-9v-22a9 9 0 0 1 9-9z" fill="${f}"/>${t}</g>`;
+  const ich = (x, y, i) => `<g transform="translate(${x} ${y})"><ellipse cy="34" rx="29" ry="6" fill="#0004"/><circle r="31" fill="${MARKEN[i][1]}"/><circle r="28.5" fill="none" stroke="#fff4" stroke-width="4"/><g transform="translate(-18 -18) scale(1.125)">${MARKEN[i][2]}</g></g>`;
+  const sonne = `<g transform="translate(0 -3)"><circle r="7" fill="#e39a00"/><g stroke="#e39a00" stroke-width="3" stroke-linecap="round">${[0, 45, 90, 135, 180, 225, 270, 315].map(a => `<path transform="rotate(${a})" d="M0-11v-3"/>`).join('')}</g></g>`, frage = '<g transform="translate(0 -3)" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"><path d="M-6-7a6 6 0 1 1 9 5c-2 1.300-3 2.500-3 5"/><path d="M0 11v.1"/></g>';
+  const oben = `<svg id="bild" viewBox="0 0 470 184" role="img" aria-label="Fünf Marken reden über die Sonne, eine von ihnen hat nur ein Fragezeichen.">${[[52, 128, 1, '#faf6f1', -3], [143, 138, 2, '#faf6f1', 2], [235, 141, 5, '#d8431c', -2], [327, 138, 6, '#faf6f1', 3], [418, 128, 8, '#faf6f1', -2]].map(([x, y, i, f, r]) => blase(x, y - 69 - (i === 5 ? 14 : 0), f, i === 5 ? frage : sonne, r) + ich(x, y, i)).join('')}</svg><h2>Jemand blufft.</h2><p class="leise">3 bis 10 Leute, ein Gerät oder mehrere. Die meisten kennen das Wort. Wer es nicht kennt, darf nicht auffallen.</p>`;
+  setze(oben, einst(true) + (R && R.wo !== 'ende' ? '<div class="reihe drei"><button id="netz">Mehrere Geräte</button><button id="los">Neu anfangen</button><button id="fort" class="haupt">Fortsetzen</button></div>' : '<div class="reihe"><button id="netz">Mehrere Geräte</button><button id="los" class="haupt">Los geht’s</button></div>'));
+  einstAn(true);
+  bei('netz', () => netzStart()); bei('los', () => { start = false; neueRunde() }); if ($('fort')) bei('fort', () => { start = false; zeige() });
 }
 
 function zeige() {
@@ -604,8 +1024,9 @@ function ende() {
   const F = R.fremd, G = gefasst(), weg = F.filter(i => !G.includes(i)), f = namen(F), kein = R.art !== 'wort', [a, b, satz] = R.paar;
   const titel = R.k === 1 ? (G.length ? (R.erraten.length ? `Erwischt und trotzdem gewonnen: ${f}` : 'Erwischt. Punkt für alle anderen.') : R.erwischt === null ? `Durchgerutscht: ${f} war es.` : `${namen(R.erwischt)} war es nicht. Es war ${f}.`)
     : !weg.length ? `Alle erwischt: ${f}.` : !G.length ? `Alle durchgerutscht: ${f}.` : `Erwischt: ${namen(G)}. Durchgerutscht: ${namen(weg)}.`;
-  setze(`<h2>${titel}</h2><div class="paar"><div>Alle anderen<b>${a}</b></div><div class="fremd">${R.k > 1 ? R.k + ' Imposter' : f}<b>${kein ? 'Kein Wort' : b}</b></div></div><p class="satz">${kein ? `Zum Vergleich, ${a} und ${b}: ` : ''}${satz}</p><div class="stand" aria-label="Punkte">${R.marken.map(m => `<span>${marke(m)}${R.punkte[m]}</span>`).join('')}</div>`, '<button id="noch" class="haupt">Noch eine Runde</button><button id="andere">Einstellungen ändern</button>');
+  setze(`<h2>${titel}</h2><div class="paar"><div>Alle anderen<b>${a}</b></div><div class="fremd">${R.k > 1 ? R.k + ' Imposter' : f}<b>${kein ? 'Kein Wort' : b}</b></div></div><p class="satz">${kein ? `Zum Vergleich, ${a} und ${b}: ` : ''}${satz}</p><div class="stand" aria-label="Punkte">${R.marken.map(m => `<span>${marke(m)}${R.punkte[m]}</span>`).join('')}</div>`, NETZ ? `<button id="noch" class="haupt" ${nChef() ? '' : 'disabled'}>${nChef() ? 'Noch eine Runde' : `${nMarke(Math.min(...nDa()))} startet die nächste`}</button><button id="andere">Raum und Leute</button>` : '<button id="noch" class="haupt">Noch eine Runde</button><button id="andere">Einstellungen ändern</button>');
   const P = document.querySelector('.paar'), w = P.firstChild.clientWidth - 16; P.style.setProperty('--w', Math.min(...[a, kein ? 'Kein Wort' : b].map(t => breite(t, w, 38))) + 'px'); passe();
+  if (NETZ) { bei('noch', () => { if (nHier().length < MIN) { NETZ.ort = 'raum'; netzZeige() } else netzRunde() }); return bei('andere', () => { NETZ.ort = 'raum'; netzZeige() }) }
   bei('noch', () => neueRunde(true)); bei('andere', () => { R = null; merke(); zeigeStart() });
 }
 
@@ -622,15 +1043,15 @@ function wuensche() {
 // ---------- Hilfe
 const zuDecke = () => { $('decke').classList.add('hide'); $('bHilfe').focus({ preventScroll: true }) };
 $('bHilfe').onclick = () => {
-  $('karte').innerHTML = `<h2 id="karteTitel">So geht’s</h2><ol><li>Das Gerät geht rum. Alle lesen heimlich ihr Wort.</li><li>Imposter haben kein Wort und bluffen. „Tipp“ zeigt ihnen das Thema. Bei „anderes Wort“ haben sie ein ähnliches und ahnen nichts.</li><li>Reihum ein kurzer Hinweis, zweimal rum. Das Wort selbst und Teile davon sind tabu.</li><li>Bei „Zeigen!“ zeigen alle gleichzeitig auf eine Person.</li><li>Erwischt? Dann darf man das Wort der anderen raten.</li></ol><p>Je erwischtem Imposter 1 Punkt für alle anderen. Entkommen oder erraten: 2 Punkte. Ab 5 Leuten gehen 2 Imposter, ab 7 auch 3.</p><p class="klein">Das Spiel fragt keine Namen ab. Punkte und Marken sind weg, sobald ihr das Fenster schließt.</p><div class="reihe"><button id="zuHilfe" class="haupt">Alles klar</button></div>`;
+  $('karte').innerHTML = `<h2 id="karteTitel">So geht’s</h2><ol><li>Das Gerät geht rum. Alle lesen heimlich ihr Wort.</li><li>Imposter haben kein Wort und bluffen. „Tipp“ zeigt ihnen das Thema. Bei „anderes Wort“ haben sie ein ähnliches und ahnen nichts.</li><li>Reihum ein kurzer Hinweis, zweimal rum. Das Wort selbst und Teile davon sind tabu.</li><li>Bei „Zeigen!“ zeigen alle gleichzeitig auf eine Person.</li><li>Erwischt? Dann darf man das Wort der anderen raten.</li></ol><p>Je erwischtem Imposter 1 Punkt für alle anderen. Entkommen oder erraten: 2 Punkte. Ab 5 Leuten gehen 2 Imposter, ab 7 auch 3.</p><p>Mehrere Geräte: Alle lesen und stimmen am eigenen Gerät ab, geredet wird am Tisch oder am Telefon.</p><p class="klein">Das Spiel fragt keine Namen ab. Punkte und Marken sind weg, sobald ihr das Fenster schließt.</p><div class="reihe"><button id="zuHilfe" class="haupt">Alles klar</button></div>`;
   $('decke').classList.remove('hide'); passe(); bei('zuHilfe', zuDecke); $('zuHilfe').focus({ preventScroll: true });
 };
 $('decke').onclick = e => { if (e.target === $('decke')) zuDecke() };
 addEventListener('keydown', e => { if (e.key === 'Escape' && !$('decke').classList.contains('hide')) zuDecke() });
-document.body.classList.toggle('drin', DRIN); $('bRaus').classList.toggle('hide', !DRIN); $('bRaus').onclick = () => melde('zurueck'); $('bStart').onclick = zeigeStart;
-addEventListener('resize', () => { if (R && !start && R.wo === 'ende') ende(); else passe() });
-const auf = () => { if (R) zeige(); else zeigeStart() }; auf();
-if (document.fonts) document.fonts.load('750 20px Lexend').then(() => { if (R && !start && R.wo === 'ende') ende(); else passe() }).catch(() => { });
+document.body.classList.toggle('drin', DRIN); $('bRaus').classList.toggle('hide', !DRIN); $('bRaus').onclick = () => melde('zurueck'); $('bStart').onclick = () => NETZ ? netzRaus() : zeigeStart();
+const endeZu = () => R && !start && R.wo === 'ende' && (!NETZ || NETZ.key.startsWith('["ende')); addEventListener('resize', () => { if (endeZu()) ende(); else passe() });
+{ const g = LIVE.gemerkt('fremdwort'), e = einladung(); if (g && (!e || e === g)) { zeigeStart(); netzRein(w => LIVE.zurueckkehren(w), true) } else if (e) netzStart(e); else if (R) zeige(); else zeigeStart() }
+if (document.fonts) document.fonts.load('750 20px Lexend').then(() => { if (endeZu()) ende(); else passe() }).catch(() => { });
 </script>
 <script>
 // ================= VOLLBILD 1.0 · ein Knopf, immer oben rechts, immer anklickbar =================
