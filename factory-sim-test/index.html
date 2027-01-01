@@ -47,7 +47,7 @@ html.bus body::after{content:'Haltestelle Hönne-Werk\A Du steigst aus …';posi
 <p class="ein" id="ein" hidden></p>
 <a class="b" id="pc" href="pc.html">💻 Am PC oder Laptop spielen<small>Maus und Tastatur, großer Bildschirm</small></a>
 <a class="b" id="ios" href="ios.html">📱 Am iPad oder Tablet ausprobieren (Test)<small>Kann ruckeln oder abbrechen</small></a>
-<p class="f">Dein Spielstand und dein Spielname bleiben in diesem Browser auf diesem Gerät. Ein Spitzname genügt. Das Spiel sendet nichts davon.<span id="ki" hidden> Fragst du einen KI-Tutor, öffnet sich fobizz. Schreib dort keine persönlichen Daten hinein.</span><br>Die Seite liegt bei GitHub Pages. GitHub sieht beim Aufruf die Internetadresse deines Anschlusses.<br><a href="lizenz/LICENSE-CONTENT.txt">Lizenzen</a> · <a href="lizenz/THIRD-PARTY-NOTICES.txt">Fremdkomponenten</a> · Version 2027-01-01zz107</p>
+<p class="f">Dein Spielstand und dein Spielname bleiben in diesem Browser auf diesem Gerät. Ein Spitzname genügt. Das Spiel sendet nichts davon.<span id="ki" hidden> Fragst du einen KI-Tutor, öffnet sich fobizz. Schreib dort keine persönlichen Daten hinein.</span><br>Die Seite liegt bei GitHub Pages. GitHub sieht beim Aufruf die Internetadresse deines Anschlusses.<br><a href="lizenz/LICENSE-CONTENT.txt">Lizenzen</a> · <a href="lizenz/THIRD-PARTY-NOTICES.txt">Fremdkomponenten</a> · Version 2027-01-01zz108</p>
 </main><script>
 (function () {
   // Erlaubte Zusätze der Adresse an das Spiel weiterreichen, alles andere fällt weg
@@ -55,6 +55,7 @@ html.bus body::after{content:'Haltestelle Hönne-Werk\A Du steigst aus …';posi
   function nimm(name, muster) { var m = new RegExp('[?&]' + name + '=(' + muster + ')(?=&|#|$)', 'i').exec(s); if (m) q.push(name + '=' + m[1]); return !!m }
   nimm('beruf', '[a-z]{2,5}(?:-pflicht|-basis)?(?:-j[1-4])?'); nimm('ziel', '[A-Za-z0-9.]{1,12}'); nimm('bedienung', 'rad|leiste');
   var auftrag = nimm('auftrag', '[A-Za-z0-9.]{1,12}'), bus = !auftrag && nimm('von', 'schule'); if (bus) nimm('figur', '[1-6]');
+  if (auftrag) nimm('ab', 'hoennelab'); // Spielcode der Lehrkraft: öffnet auch Aufträge mit Vorwissen
   if (auftrag || (bus && !tablet)) { location.replace((auftrag && tablet ? 'ios' : 'pc') + '.html?' + q.join('&')); return }
   if (q.length) ['pc', 'ios'].forEach(function (k) { document.getElementById(k).href = k + '.html?' + q.join('&') });
   var E = window.FSIM_EINLADUNG, ein = document.getElementById('ein'); document.getElementById('ki').hidden = !E.kaya;
