@@ -106,6 +106,10 @@ button.haupt,.unten>button.haupt{background:var(--haupt);color:var(--haupttinte)
 .unten>button.pulst:not(:disabled){animation:puls 1.5s ease-in-out infinite}@keyframes puls{50%{background:#fff;box-shadow:0 0 0 7px #ffe14d73}}
 @media (prefers-reduced-motion:reduce){.unten>button.pulst:not(:disabled){animation:none;background:#fff}}
 @media (max-width:392px) and (max-height:640px){#karte{font-size:14px;line-height:1.26;padding:10px 14px}#karte p{margin-top:5px}#karte li{margin-bottom:2px}#karte .reihe{margin-top:8px}#karte .reihe button{min-height:44px}}
+/* Fünfzehn Kategorien: quer breitere rechte Hälfte und mehr Spalten, auf kurzen Handys hochkant ohne Bild */
+@media (min-width:620px) and (max-height:480px){#buehne:has(.themen){grid-template-columns:minmax(0,1fr) minmax(0,1.7fr)}#buehne .themen{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media (min-width:780px) and (max-height:320px){#buehne .themen{grid-template-columns:repeat(8,minmax(0,1fr))}}
+@media (max-width:440px) and (max-height:600px){#bild{display:none}}
 </style></head><body>
 <header id="kopf"><button id="bRaus" class="hide">← Spielecke</button><h1>Imposter</h1><button id="bStart" class="hide">Anfang</button><button id="bHilfe" class="rund" title="So geht's" aria-label="So geht's">?</button></header>
 <div id="funk" class="hide" role="status">Verbindung weg. Ich versuche es weiter.</div>
@@ -430,6 +434,86 @@ Diagramm|Tabelle|Gleiche Zahlen, nur einmal zum Hinschauen und einmal zum Suchen
 Dreieck|Pyramide|Die Pyramide hat Dreiecke als Seiten. Das Dreieck hat nur Strecken.
 Minuszeichen|Bruchstrich|Sehen gleich aus. Das eine zieht ab, der andere teilt.
 Unendlich|Null|Durch das eine kann man nicht teilen, beim anderen kommt man nie an.`) },
+    ausreden: { kurz: 'Ausreden', name: 'Ausreden fürs Zuspätkommen', paare: paare(`
+Bus verpasst|Bahn verspätet|Der Bus war pünktlich. Genau das war das Problem.
+Wecker kaputt|Akku leer|Der Wecker kann selten etwas dafür. Der Akku auch nicht.
+Verschlafen|Verlaufen|Nur eins davon geht im eigenen Bett.
+Stau|Rote Ampel|Eine rote Ampel dauert eine Minute. In der Ausrede waren es zwölf.
+Platter Reifen|Kette abgesprungen|Beides klappt nur, wenn man ein Fahrrad hat.
+Arzttermin|Zahnschmerzen|Für den Termin gibt es einen Zettel, für die Schmerzen nur ein Gesicht.
+Schlüssel verloren|Ausgesperrt|Ohne Schlüssel bleibt man draußen. Ausgesperrt auch, nur mit Socken.
+Hund entlaufen|Katze im Baum|Die Katze kommt meistens allein wieder runter.
+Oma geholfen|Paket angenommen|Bei der Oma gab es wenigstens Kuchen.
+Glatteis|Schneesturm|Auf Glatteis geht es langsam, im Juni ist es unglaubwürdig.
+Falscher Raum|Falsches Gebäude|Nach drei Jahren an derselben Schule wirkt beides dünn.
+Zeitumstellung|Falscher Stundenplan|Die Zeitumstellung zählt zweimal im Jahr, nicht jeden Montag.
+Stromausfall|Internet weg|Ohne Strom ist auch das Internet weg. Umgekehrt bleibt wenigstens Licht.
+Aufzug stecken geblieben|Tür klemmt|Die Treppe wäre frei gewesen.
+Wasserrohrbruch|Waschmaschine ausgelaufen|Nass sind beide Male die Socken.
+Hausaufgabe vergessen|Hausaufgabe gefressen|Der Hund hat dazu nie etwas gesagt.
+Handy gesucht|Brille gesucht|Das Handy war in der Hand, die Brille auf der Nase.
+Lange Schlange|Langsame Kasse|Am Ende stand man für ein Brötchen an.`) },
+    feier: { kurz: 'Feier', name: 'Typisch Familienfeier', paare: paare(`
+Tischdecke|Serviette|Den Rotweinfleck bekommen beide ab.
+Gruppenfoto|Selfie|Beim Gruppenfoto hat immer jemand die Augen zu.
+Kartoffelsalat|Nudelsalat|Zu jeder Feier gibt es drei davon, und alle sind „ganz anders gewürzt“.
+Sahnetorte|Käsekuchen|Ein Stück geht noch. Das war vor drei Stücken.
+Kindertisch|Stehtisch|Am Kindertisch sitzt man auch mit 17 noch.
+Tischrede|Trinkspruch|Der Trinkspruch hat ein Ende, auf das alle hinarbeiten.
+Bierbank|Klappstuhl|Steht einer von der Bank auf, kippt der andere.
+Fotoalbum|Diashow|Das Album kann man zuklappen.
+Polonaise|Stuhltanz|Bei der Polonaise verliert man nur die Würde.
+Luftballon|Girlande|Der Ballon knallt, die Girlande fällt leise.
+Kaffeekanne|Thermoskanne|Aus der einen tropft es auf die Decke, aus der anderen kommt nichts.
+Geschirrtuch|Spülbürste|Wer das Tuch nimmt, steht wenigstens nicht im Wasser.
+Sektglas|Kaffeetasse|Mit dem Glas stößt man an, mit der Tasse wartet man.
+Anekdote|Witz|Die Anekdote kennt jeder schon. Der Witz ist auch nicht neu.
+Kinderfoto|Passbild|Das Kinderfoto hängt gerahmt im Flur, für alle sichtbar.
+Verdauungsspaziergang|Mittagsschlaf|Beides beginnt mit „nur ganz kurz“.
+Resteessen|Buffet|Das Buffet von heute ist das Resteessen bis Donnerstag.
+Einladungskarte|Gästeliste|Auf der einen steht wann, auf der anderen wer neben wem nicht sitzen darf.
+Gesellschaftsspiel|Kartenspiel|Ab der zweiten Runde diskutieren alle nur noch über Regeln.
+Abschied an der Tür|Abschied am Auto|Zusammen dauern sie länger als das Essen.`) },
+    geschenke: { kurz: 'Geschenke', name: 'Schlechte Geschenke', paare: paare(`
+Socken|Unterhosen|Mit 12 eine Enttäuschung, mit 30 ein Volltreffer.
+Duftkerze|Raumspray|Beide riechen nach „Karibik“, und keiner war da.
+Gutschein|Bargeld|Bargeld läuft nicht ab.
+Krawatte|Fliege|Beide hängen bis zur nächsten Hochzeit im Schrank.
+Duschgel|Deo|Da fragt man sich schon, ob es ein Hinweis ist.
+Kochbuch|Kochschürze|Die Schürze benutzt man wenigstens beim Grillen.
+Topflappen|Ofenhandschuh|Selbst gehäkelt sieht man durch die Löcher die Brandblase kommen.
+Kalender|Notizbuch|Ab Februar ist der eine reduziert und das andere noch leer.
+Tasse mit Spruch|T-Shirt mit Spruch|Die Tasse muss man wenigstens nicht anziehen.
+Kaktus im Topf|Plastikblume|Nur einer von beiden kann eingehen.
+Puzzle|Malbuch|Beim Puzzle fehlt ein Teil, beim Malbuch die Geduld.
+Staubsauger|Bügeleisen|Beides sagt: Ich habe dabei an deine Aufgaben gedacht.
+Badesalz|Seifenset|Steht seit Jahren im Bad und wird beim nächsten Geburtstag weitergeschenkt.
+Gartenzwerg|Porzellanfigur|Der Zwerg darf wenigstens draußen wohnen.
+Schlüsselanhänger|Kühlschrankmagnet|Beide kommen aus einem Urlaub, in dem man selbst nicht war.
+Blockflöte|Trommel|Ein Geschenk ans Kind und eine Strafe für die Eltern.
+Wollschal|Strickmütze|Kratzen beide, aber nur einer davon ruiniert die Frisur.
+Selbstgemaltes Bild|Gebasteltes Mobile|Das Bild braucht nur einen Magneten, das Mobile einen Dübel.
+Mathebuch|Wörterbuch|Packt man beides aus, lächelt man gleich höflich.
+Batterien|Verlängerungskabel|Langweilig, bis an Heiligabend genau das fehlt.`) },
+    peinlich: { kurz: 'Peinlich', name: 'Peinliche Momente', paare: paare(`
+Magenknurren|Schluckauf|Beides wartet, bis es ganz still ist.
+Offener Hosenstall|Pulli falsch herum|Vom Pulli erfährt man morgens, von der Hose erst am Abend.
+Spinat im Zahn|Milchbart|Alle sehen es, keiner sagt etwas.
+Handyklingeln|Weckerklingeln|Der Wecker klingelt auch im Flugmodus.
+Namen vergessen|Geburtstag vergessen|Beim Namen hilft ein fröhliches „Na, du!“.
+Mikro noch an|Kamera noch an|Beim Mikro hört man das Brötchen, bei der Kamera sieht man die Schlafanzughose.
+Falscher Chat|Falsche Nummer|Löschen kann man die Nachricht. Gelesen ist sie trotzdem.
+Gestolpert|Ausgerutscht|Danach läuft man weiter, als wäre es Absicht gewesen.
+Gegen die Glastür|Gegen die Laterne|Die Laterne war wenigstens zu sehen.
+Ziehen statt drücken|Falsche Toilette|An der Tür stand es in beiden Fällen dran.
+Falsch gewunken|Falsch gegrüßt|Der Gruß galt der Person dahinter.
+Karte abgelehnt|Kleingeld zählen|Die Schlange dahinter wird bei beidem sehr still.
+Toilettenpapier am Schuh|Preisschild am Pulli|Das Preisschild verrät wenigstens ein Schnäppchen.
+Singen mit Kopfhörern|Singen unter der Dusche|Nur eins davon passiert im Bus.
+Alte Profilbilder|Alte Kommentare|Das Internet vergisst nichts, schon gar nicht die Frisur.
+Lehrkraft Mama genannt|Lehrkraft geduzt|Beides wird in der Pause noch einmal nachgespielt.
+Zu früh geklatscht|Zu laut gelacht|Man merkt es daran, dass sonst niemand mitmacht.
+Im Unterricht geschnarcht|Im Unterricht gegähnt|Gähnen steckt an. Schnarchen weckt auf.`) },
   };
 })();
 if (typeof module === 'object') module.exports = WOERTER;
@@ -916,7 +1000,7 @@ function schrumpfe(L, rand) { for (const e of L) e.style.fontSize = ''; for (let
 function passe() {
   for (const g of document.querySelectorAll('.wahl,.themen,.schalter:not(.zwei *)')) schrumpfe([...g.querySelectorAll('button')], 9);
   schrumpfe([...document.querySelectorAll('.zwei small')], 0); for (const b of document.querySelectorAll('.unten>button,.reihe button')) schrumpfe([b], 12);
-  const O = document.querySelector('.oben'); if (!O) return; O.style.zoom = ''; for (let z = 1; z > .62; z -= .04) { const k = [...O.children], q = O.getBoundingClientRect(); if (!k.length || k.every(e => { const b = e.getBoundingClientRect(); return b.top >= q.top - 1 && b.bottom <= q.bottom + 1 })) break; O.style.zoom = z - .04 }
+  const O = document.querySelector('.oben'); if (!O) return; O.style.zoom = ''; for (let z = 1; z > .62; z -= .04) { const k = [...O.children].filter(e => e.getClientRects().length), q = O.getBoundingClientRect(); if (!k.length || k.every(e => { const b = e.getBoundingClientRect(); return b.top >= q.top - 1 && b.bottom <= q.bottom + 1 })) break; O.style.zoom = z - .04 }
 }
 const bei = (id, f) => { $(id).onclick = f };
 let start = true; // Startbild offen (auch über einer laufenden Runde)
