@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Spielcode erstellen · HönneLab</title>
+<meta name="description" content="Für Lehrkräfte: Welt und Themen wählen und einen Spielcode erhalten, der die Klasse in HönneLab direkt zu diesen Themen führt.">
+<link rel="icon" href="zeichen.svg" type="image/svg+xml">
+<meta name="theme-color" content="#ffffff">
+<link rel="stylesheet" href="stil.css">
+<style>
+.innen{max-width:1240px;margin:0 auto;padding:16px clamp(16px,3vw,32px) 40px;display:grid;grid-template:"kopf kopf" auto "filter tafel" auto "liste tafel" 1fr / minmax(0,1fr) 380px;gap:20px 40px}
+header{grid-area:kopf;display:grid;gap:10px}.marke{justify-self:start;min-height:44px}header p{max-width:62ch}
+#filter{grid-area:filter;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px 12px}#filter .such{grid-column:1/-1}
+#filter label{font-size:15px;display:grid;gap:4px}#filter label[hidden]{display:none}
+.welt{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr}.welt button{border-radius:0;min-height:54px;font-size:21px}.welt button:first-child{border-radius:8px 0 0 8px;border-right:0}.welt button:last-child{border-radius:0 8px 8px 0}
+.welt [data-w=S][aria-pressed=true]{background:var(--schule)}.welt [data-w=W][aria-pressed=true]{background:var(--werk);color:#fff}
+#liste{grid-area:liste}#liste h2{font-size:22px;margin:22px 0 4px}#liste h2:first-child{margin-top:0}
+.r{display:grid;grid-template-columns:28px 1fr auto;gap:2px 12px;align-items:center;padding:9px 0;border-top:1px solid var(--linie);cursor:pointer}
+.r:hover{background:#f3f6f8}.r.zu{cursor:default;background:none}.r.zu b{color:#6b7885}.r input{width:24px;height:24px;margin:0;accent-color:var(--tinte);grid-row:1/span 3}
+.r b{font:600 19px/1.2 var(--eng)}.r span{grid-column:2;font-size:15px;color:var(--leise);line-height:1.35}.r a{grid-area:1/3/span 3;padding:10px 4px;font-size:15px}
+#tafel{grid-area:tafel;align-self:start;position:sticky;top:16px;background:var(--tinte);color:#fff;border-radius:12px;padding:20px;display:grid;gap:14px;max-height:calc(100vh - 32px);overflow:auto}
+#tafel h2{font-size:20px}#zeigt{font:700 clamp(34px,4vw,46px)/1.1 var(--eng);letter-spacing:.03em;overflow-wrap:anywhere}
+#zeigt.leer{font-size:21px;letter-spacing:0;font-weight:600}
+#gewaehlt{margin:0;padding:0;list-style:none;counter-reset:n}#gewaehlt li{display:grid;grid-template-columns:22px 1fr auto;align-items:center;border-top:1px solid #4a5a68;counter-increment:n;line-height:1.25}#gewaehlt li::before{content:counter(n)}
+#gewaehlt button{min-height:44px;width:44px;padding:0;border:0;background:none;color:#fff;font-size:20px}#gewaehlt button:hover{background:#2a3b4b}
+.kn{display:grid;grid-template-columns:1fr 1fr;gap:8px}.kn .gr{grid-column:1/-1}.klein{font-size:15px;color:#cfd8df}
+dialog{border:0;padding:0;width:100%;height:100%;max-width:none;max-height:none;background:#fff;color:var(--tinte)}
+dialog[open]{display:grid;place-content:center;justify-items:center;gap:3vh;text-align:center;padding:24px}
+dialog p{font:600 clamp(22px,3.4vw,44px)/1.2 var(--eng);overflow-wrap:anywhere}dialog strong{font:700 clamp(54px,11vw,170px)/1 var(--eng);letter-spacing:.03em}
+@media (max-width:900px){.innen{grid-template:"kopf" auto "filter" auto "liste" auto / minmax(0,1fr);padding-bottom:230px}#filter{grid-template-columns:1fr 1fr}#lf{grid-column:1/-1}
+#tafel{position:fixed;inset:auto 0 0;top:auto;border-radius:14px 14px 0 0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));gap:8px;max-height:60vh;z-index:3}#tafel h2,#gewaehlt,.klein{display:none}#zeigt{font-size:30px}.kn{grid-template-columns:1fr 1fr 1fr}.kn .gr{grid-column:auto}.kn button{padding:0 6px;font-size:16px}}
+</style>
+</head>
+<body>
+<main class="innen">
+<header>
+<a class="marke" href="./"><img src="zeichen.svg" alt="" width="42" height="42">HönneLab</a>
+<h1>Spielcode erstellen</h1>
+<p>Wähl die Themen für deine Klasse. Der Code entsteht sofort. Wer ihn auf der Startseite eingibt, landet direkt bei diesen Themen, in deiner Reihenfolge.</p>
+</header>
+<form id="filter" role="search">
+<div class="welt" role="group" aria-label="Welt"><button type="button" data-w="S">Schule: Mathematik</button><button type="button" data-w="W">Werk: Automatisierung</button></div>
+<label class="such">Suche<input type="search" id="q" autocomplete="off" spellcheck="false" maxlength="60"></label>
+<label>Bereich<select id="g"></select></label>
+<label>Vorwissen<select id="h"></select></label>
+<label id="lf">Für wen<select id="f"><option value="">Alle</option><option value="gl">Grundlagen</option><option value="tm">Technische Mathematik</option><option value="os">Oberstufe, FHR</option></select></label>
+</form>
+<section id="liste" aria-label="Themen"></section>
+<aside id="tafel" aria-label="Dein Spielcode">
+<h2>Dein Spielcode</h2>
+<div id="zeigt" role="status"></div>
+<ol id="gewaehlt"></ol>
+<p class="klein" id="vorher" hidden></p>
+<div class="kn"><button type="button" class="gr s" id="gross">Groß zeigen</button><button type="button" id="kCode">Code kopieren</button><button type="button" id="kLink">Link kopieren</button></div>
+<p class="klein" id="hinweis"></p>
+</aside>
+</main>
+<dialog id="dlg" aria-label="Spielcode groß"><p id="dOrt"></p><strong id="dCode"></strong><button type="button" id="dZu">Schließen</button></dialog>
+<script src="katalog.js?v=2"></script>
+<script src="code.js?v=1"></script>
+<script src="../sek1/studio/suche.js"></script>
+<script>
+{
+  const $ = i => document.getElementById(i), P = SPIELCODE, wahl = { S: [], W: [] }, BEISPIEL = { S: 'zum Beispiel Pythagoras', W: 'zum Beispiel Zylinder' };
+  const ORT = new URL('./', location.href).href; let w = 'S', code = '';
+  for (const k of ['S', 'W']) for (const t of KATALOG[k].themen) { t.name = SUCHE.teile(t.t + ' ' + t.a + ' ' + t.i); t.alle = [...t.name, ...SUCHE.teile(t.s + ' ' + t.w)] }
+  // Vorwissen: welche Themen vorausgesetzt werden, als lesbare Namen
+  const STUFE = { S: ['Einstieg: ohne Vorwissen', 'Aufbau: auf Grundlagen', 'Fortgeschritten'], W: ['Einstieg: ohne Vorwissen', 'Aufbau: bis 9 Aufträge davor', 'Fortgeschritten: ab 10 davor'] };
+  const nachI = { S: new Map(KATALOG.S.themen.map(t => [t.i, t])), W: new Map(KATALOG.W.themen.map(t => [t.i, t])) }, heisst = i => { const t = nachI[w].get(i); return w === 'S' ? t.t : t.a + ' „' + t.t + '“' };
+  const vorher = t => t.v ? 'Vorwissen: ' + t.v.map(heisst).join(w === 'S' ? '; ' : ' und ') + (t.vn > t.v.length ? ', dazu alles davor' : '') : 'Ohne Vorwissen';
+  const neu = (n, t, k) => { const e = document.createElement(n); if (t) e.textContent = t; if (k) e.className = k; return e };
+  function liste() {
+    const q = SUCHE.worte($('q').value), g = $('g').value, f = w === 'S' ? $('f').value : '', h = $('h').value, basis = KATALOG[w].themen.filter(t => !t.weg && (!g || t.g.includes(g)) && (!f || t.f.includes(f)) && (!h || t.h === +h));
+    let l = basis.filter(t => SUCHE.alle(q, t.alle, false)); if (!l.length && q.length) l = basis.filter(t => SUCHE.alle(q, t.alle, true));
+    const gr = new Map(); for (const t of l) { const k = w === 'S' ? { Fachraum: 'Fachräume, Schritt für Schritt erklärt', Mission: 'Missionen', Spiel: 'Spiele', 'Übung': 'Kurze Übungen' }[t.a] : t.s; gr.has(k) ? gr.get(k).push(t) : gr.set(k, [t]) }
+    $('liste').replaceChildren(...[...gr].flatMap(([k, ts]) => [neu('h2', k), ...ts.map(t => {
+      const r = neu('label', '', 'r'), c = neu('input'), a = neu('a', 'Ansehen'); c.type = 'checkbox'; c.checked = wahl[w].includes(t.n); c.disabled = !!t.zu || !c.checked && wahl[w].length >= P.MAX; c.dataset.n = t.n; if (t.zu) { c.dataset.zu = 1; r.classList.add('zu') } c.onchange = () => { c.checked ? wahl[w].push(t.n) : wahl[w].splice(wahl[w].indexOf(t.n), 1); tafel() };
+      a.href = '../' + t.l + (w === 'W' ? '&ab=hoennelab' : ''); a.target = '_blank'; a.rel = 'noopener'; a.setAttribute('aria-label', t.t + ' ansehen, neuer Tab'); r.append(c, neu('b', t.t), a, neu('span', w === 'S' ? t.s + (t.d ? ' (' + t.d + ')' : '') : t.a + (t.zu ? ', noch nicht per Code' : '')), neu('span', vorher(t), 'v')); if (t.zu) a.remove(); return r })]));
+    if (!l.length) $('liste').append(neu('p', 'Dazu gibt es hier nichts. Versuch ein anderes Wort oder einen anderen Bereich.'));
+  }
+  function tafel() {
+    const n = wahl[w]; code = n.length ? P.mache(w, n) : ''; $('zeigt').textContent = code ? P.zeige(code) : 'Noch kein Thema gewählt'; $('zeigt').className = code ? '' : 'leer';
+    for (const k of ['gross', 'kCode', 'kLink']) $(k).disabled = !code;
+    $('gewaehlt').replaceChildren(...n.map((x, i) => { const t = KATALOG[w].themen.find(y => y.n === x), li = neu('li'), b = neu('button', '✕'); b.type = 'button'; b.setAttribute('aria-label', t.t + ' entfernen'); b.onclick = () => { n.splice(i, 1); tafel(); liste() }; li.append(neu('span', t.t), b); return li }));
+    const fehlt = [...new Set(n.flatMap(x => KATALOG[w].themen.find(y => y.n === x).v || []))].filter(i => !n.includes(nachI[w].get(i).n)); $('vorher').hidden = !fehlt.length; $('vorher').textContent = 'Das sollte die Klasse schon können: ' + fehlt.map(heisst).join('; ') + '.';
+    for (const c of $('liste').querySelectorAll('input')) c.disabled = !!c.dataset.zu || !c.checked && n.length >= P.MAX;
+    $('hinweis').textContent = (n.length >= P.MAX ? 'Mehr als acht Themen passen nicht in einen Code. ' : '') + 'Der Code führt nur zum Thema. Er bewertet nichts und sammelt keine Daten.' + (w === 'W' ? ' Im Werk startet jeder Auftrag einzeln, mit eigenem Spielstand.' : '');
+  }
+  function welt(x) { w = x; for (const b of document.querySelectorAll('.welt button')) b.setAttribute('aria-pressed', b.dataset.w === w); $('q').value = ''; $('q').placeholder = BEISPIEL[w]; $('lf').hidden = w === 'W'; $('h').replaceChildren(new Option('Alle', ''), ...STUFE[w].map((n, i) => new Option(n, i))); $('g').replaceChildren(new Option('Alle', ''), ...KATALOG[w].gruppen.map(([id, n]) => new Option(n, id))); liste(); tafel() }
+  for (const b of document.querySelectorAll('.welt button')) b.onclick = () => welt(b.dataset.w);
+  $('filter').oninput = liste; $('filter').onsubmit = e => e.preventDefault();
+  const kopiere = (b, t) => async () => { const alt = b.textContent; try { await navigator.clipboard.writeText(t()); b.textContent = 'Kopiert' } catch (e) { prompt('Zum Kopieren markieren:', t()) } setTimeout(() => { b.textContent = alt }, 1600) };
+  $('kCode').onclick = kopiere($('kCode'), () => P.zeige(code)); $('kLink').onclick = kopiere($('kLink'), () => ORT + '?code=' + code);
+  $('gross').onclick = () => { $('dOrt').textContent = ORT.replace(/^https?:\/\//, '').replace(/\/$/, ''); $('dCode').textContent = P.zeige(code); $('dlg').showModal() }; $('dZu').onclick = () => $('dlg').close();
+  welt(location.hash === '#werk' ? 'W' : 'S');
+}
+</script>
+</body>
+</html>
