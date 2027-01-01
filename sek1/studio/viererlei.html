@@ -205,11 +205,12 @@ if (typeof module !== 'undefined') module.exports = VORRAT;
 //   HOLZ3D.dreh(profil, { eckig: true })                            Figur aus einem Profil [[Radius, Höhe], …], rund gedrechselt oder mit eckigem Querschnitt
 //   stoff(…, { kern: [x, z], ringe: .3, rillen: true })        kern = Abstand der Stammachse von der Bauteilmitte (dann zeigt das Hirnholz oben Jahresringe), ringe = Kräftigkeit, rillen = dunkle Stellen aus dem Profil (dritter Wert, 1 = hell)
 //   scene.environment = HOLZ3D.raum(renderer)                       ruhige Spiegelung wie in einem Zimmer mit Fenster, ohne Bilddatei
+// Zufall hH: „Hash without Sine“, Copyright (c) 2014 David Hoskins, MIT-Lizenz (Text in sek1/LIZENZEN.txt)
 // Alle Stoffe teilen sich ein Shaderprogramm. Einheiten: gedacht für Figuren von rund 1 Höhe; mass vergrößert die Maserung.
 const HOLZ3D = (() => {
   const AHORN = { hell: '#eab974', dunkel: '#a8692f', ring: 11, glanz: .42 }, NUSS = { hell: '#5a2f1d', dunkel: '#210f09', ring: 9, glanz: .4 }, KIRSCHE = { hell: '#a3633a', dunkel: '#733d20', ring: 5, glanz: .5 }, EICHE = { hell: '#c79a62', dunkel: '#9a6b3a', ring: 6, glanz: .55 };
   const KOPF = `varying vec3 vHolz;`, RAUSCH = `uniform vec3 hHell, hDunkel, hVer; uniform float hRing, hKraft; uniform vec2 hKern;
-float hH(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+float hH(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}
 float hN(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(hH(i),hH(i+vec3(1,0,0)),f.x),mix(hH(i+vec3(0,1,0)),hH(i+vec3(1,1,0)),f.x),f.y),mix(mix(hH(i+vec3(0,0,1)),hH(i+vec3(1,0,1)),f.x),mix(hH(i+vec3(0,1,1)),hH(i+vec3(1,1,1)),f.x),f.y),f.z);}
 vec3 holz(vec3 p,out float rauh){vec3 q=p+hVer;vec2 a=p.xz+vec2(hN(q*vec3(1.1,.3,1.1)),hN(q*vec3(1.1,.3,1.1)+9.))*.3;float r=length(a+hKern)*hRing,w=fwidth(r);float f=fract(r),ring=smoothstep(.0,.75,f)*(1.-smoothstep(.86,1.,f));ring=mix(ring,.42,smoothstep(.35,1.1,w));
 float fein=hN(q*vec3(46.,2.4,46.)),fw=smoothstep(.25,.9,length(fwidth(q))*46.);fein=mix(fein,.5,fw);float pore=smoothstep(.72,.95,hN(q*vec3(70.,5.,70.)))*(1.-fw);float wolke=hN(q*vec3(2.1,.6,2.1));

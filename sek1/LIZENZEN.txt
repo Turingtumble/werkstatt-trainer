@@ -3,7 +3,7 @@ Weitere Hinweise: foto/LIZENZEN.txt und studio/Microsoft-Rocketbox-MIT.txt. Skif
 
 === Hash without Sine ===
 Kurze Zufallszahl-Funktionen in den Shadern (zum Teil abgewandelt): Schulgelände, Missionen, Schach,
-Grafikstudie und foto/welt2.js. Quelle: https://www.shadertoy.com/view/4djSRW
+Grafikstudie, foto/welt2.js und studio/viererlei.html. Quelle: https://www.shadertoy.com/view/4djSRW
 
 MIT License
 
