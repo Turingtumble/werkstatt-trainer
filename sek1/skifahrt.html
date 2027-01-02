@@ -479,8 +479,10 @@ body:not(.faehrt) #flaeche,body:not(.faehrt) #knoepfe{display:none!important}
 /* Siegerehrung: Überschrift oben, Posen und Knöpfe unten, dazwischen bleibt das Podest frei */
 #ehrung h2{position:fixed;z-index:5;left:50%;transform:translateX(-50%);top:max(1rem,env(safe-area-inset-top));max-width:calc(100vw - 18rem);padding:.3rem 1.1rem;font-size:1.5rem;line-height:1.2;text-align:center;background:rgba(236,243,250,.92);border-radius:4px}
 .hleiste{position:fixed;z-index:5;left:50%;transform:translateX(-50%);bottom:max(1rem,env(safe-area-inset-bottom));width:max-content;max-width:min(60rem,96vw);display:flex;flex-direction:column;gap:.5rem;padding:.7rem .9rem;background:rgba(236,243,250,.92);border-radius:6px}
-#hPosen{display:flex;gap:.4rem;justify-content:center}
-#hPosen button{padding:.35rem .8rem;background:#fff;line-height:1.15}
+#hPosen{display:flex;flex-wrap:wrap;gap:.4rem;justify-content:center}
+#hPosen .wechsel{background:none;border-style:dashed;border-color:#14324f;grid-column:1/-1}
+#hPosen button:nth-child(7):not([hidden])~.wechsel{grid-column:2/-1}
+#hPosen button{padding:.35rem .6rem;background:#fff;line-height:1.15}
 #hPosen button[aria-pressed=true]{border-color:#14324f;box-shadow:inset 0 0 0 2px #14324f;font-weight:600}
 .htun{display:flex;gap:.6rem;align-items:center;justify-content:center}
 .htun button{padding-top:.4rem;padding-bottom:.4rem;min-height:44px;font-size:1rem}
@@ -491,7 +493,7 @@ body:not(.faehrt) #flaeche,body:not(.faehrt) #knoepfe{display:none!important}
 @media (orientation:portrait) and (max-width:700px){#ehrung h2{top:4.3rem;max-width:94vw;width:max-content;font-size:1.25rem}.hleiste{width:96vw;padding:.55rem}#hPosen{display:grid;grid-template-columns:repeat(3,1fr)}#hPosen button{padding:.3rem .2rem;font-size:.92rem}.htun{flex-wrap:wrap}.htun button{flex:1;white-space:nowrap}#hText{flex-basis:100%;text-align:center}}
 /* Handy quer: Knöpfe rechts neben dem Podest */
 @media (max-height:460px) and (orientation:landscape){#ehrung{--hb:15.5rem}#ehrung h2{top:max(.4rem,env(safe-area-inset-top));left:calc((100vw - var(--hb))/2);max-width:calc(98vw - var(--hb));font-size:1.05rem;padding:.15rem .7rem}.hleiste{left:auto;transform:none;right:max(.4rem,env(safe-area-inset-right));bottom:max(.4rem,env(safe-area-inset-bottom));width:calc(var(--hb) - .4rem);padding:.45rem;gap:.35rem}#hPosen{display:grid;grid-template-columns:1fr 1fr;gap:.3rem}#hPosen button{min-height:38px;padding:.1rem .2rem;font-size:.86rem}.htun{gap:.3rem;flex-wrap:wrap}.htun button{flex:1;min-height:38px;padding:.1rem .2rem;font-size:.86rem;white-space:nowrap}#hText{flex-basis:100%;text-align:center;font-size:.82rem;line-height:1.2}.hand .rpose select{min-height:34px;font-size:.95rem}}
-@media (max-height:310px) and (orientation:landscape){#ehrung{--hb:16.5rem}#hPosen{grid-template-columns:repeat(3,1fr);gap:.22rem}#hPosen button{min-height:34px;font-size:.74rem;line-height:1.05}.htun button{min-height:32px;font-size:.8rem}#hText{font-size:.76rem}.hleiste{padding:.35rem;gap:.25rem}.hand .rpose select{min-height:28px;padding-top:0;padding-bottom:0}}
+@media (max-height:310px) and (orientation:landscape){#ehrung{--hb:16.5rem}#hPosen{grid-template-columns:repeat(3,1fr);gap:.22rem}#hPosen button{min-height:34px;font-size:.74rem;line-height:1.05}.htun button{min-height:32px;font-size:.8rem}#hText{flex:1 1 45%;font-size:.72rem;line-height:1.1}.hleiste{padding:.35rem;gap:.25rem}.hand .rpose select{min-height:28px;padding-top:0;padding-bottom:0}}
 /* Ergebnis mit vier Knöpfen und Raum mit Siegerpose auf kleinen Handys */
 @media (max-height:460px) and (orientation:landscape){.hand #rennziel>div:last-child{display:grid;grid-template-columns:1fr 1fr}.hand #rennziel>div:last-child p{grid-column:1/-1}.hand #rennziel>div:last-child button{padding-left:.3rem;padding-right:.3rem;font-size:.9rem;white-space:nowrap}}
 @media (orientation:portrait) and (max-width:700px) and (max-height:600px){.hand :is(#raum,#rennziel){padding:.7rem .9rem;gap:.35rem}.hand :is(#raum>div,#raum form,#rDrin>div,#rennziel>div){gap:.35rem}.hand :is(#raum,#rennziel) .gross{font-size:2rem}.hand :is(#raum,#rennziel) button,.hand #rWahl select,.hand .rpose select{min-height:38px;padding-top:.2rem;padding-bottom:.2rem}.hand :is(#rLeute,#eListe) li{padding-top:.16rem;padding-bottom:.16rem}}
@@ -3996,11 +3998,15 @@ const NEIGUNG = (() => {
 
 /* Ganze Haltung ohne Ski an den Füßen. Maße in Metern, Winkel im Bogenmaß.
    h: Sprunghöhe, H: Hüfthöhe, hz: Hüfte vor und zurück, bp: Becken, rp, ry, rr: Rumpf vor, drehen, seitlich, kp, ky: Kopf, br: Fußabstand, aus: Fußspitzen nach außen, fp: Zehen nach unten, fz: Füße vor und zurück,
+   hx, bz: Hüfte zur Seite schieben und kippen, xl, xr, fl, fr, hl, hr: linker und rechter Fuß einzeln nach außen, vorn, oben, dreh: ganze Figur um die eigene Achse,
    L, R: je Arm Handgelenk im Rumpf, wohin der Ellbogen zeigt, wohin der Daumen zeigt (x immer nach außen), ski: Ski in der rechten Hand */
 const POSEN = (() => {
-  const RUHE = { h: 0, H: .985, hz: -.02, bp: .04, rp: .05, ry: 0, rr: 0, kp: .04, ky: 0, br: .14, aus: .16, fp: 0, fz: 0, ski: 0 }, S = Math.sin;
+  const RUHE = { h: 0, H: .985, hz: -.02, bp: .04, rp: .05, ry: 0, rr: 0, kp: .04, ky: 0, br: .14, aus: .16, fp: 0, fz: 0, ski: 0, hx: 0, bz: 0, xl: 0, xr: 0, fl: 0, fr: 0, hl: 0, hr: 0, dreh: 0 }, S = Math.sin, TAKT = 2 * Math.PI / 1.08;
   const arm = (x, y, z, ex, ey, ez, dx, dy, dz) => [x, y, z, ex, ey, ez, dx, dy, dz], hoch = d => arm(.40, .86 - d, .04, 1, -.1, -.35, -.5, 0, -.85), haengt = arm(.27, -.09, .07, .35, 0, -1, 0, 0, 1);
   const misch9 = (a, b, u) => a.map((x, i) => misch(x, b[i], u)), mit = (o, L, R) => ({ ...RUHE, ...o, L, R });
+  const welle = x => { const s = Math.max(0, S(x)); return s * s * (3 - 2 * s); };   // hebt an und setzt weich ab, dazwischen Ruhe
+  /* Roboter: feste Stellungen, dazwischen ein kurzer Ruck. Je Stellung linker Arm, rechter Arm, Rumpf drehen, Kopf drehen, Rumpf zur Seite */
+  const AUF = arm(.47, .64, .05, .8, -.6, -.35, 0, 0, 1), AB = arm(.47, .18, .05, .8, .6, -.35, 0, 0, 1), VORN = arm(.24, .13, .24, .5, -.3, -1, 0, 1, 0), RUCK = [[AUF, AB, 0, .5, 0], [AB, AUF, 0, -.5, 0], [VORN, VORN, .32, .3, 0], [VORN, VORN, -.32, -.3, 0], [AUF, AUF, 0, 0, .13], [AUF, VORN, .2, .45, -.13], [AB, AB, 0, 0, .06], [VORN, AUF, -.2, -.45, -.06]];
   const l = [
     ['Arme hoch', t => { const d = .035 + .035 * S(t * 5.2); return mit({ H: .972 + .010 * S(t * 5.2), rp: -.06, kp: -.12, ky: .22 * S(t * .9), br: .17 }, hoch(d), hoch(.07 - d)); }],
     ['Jubelsprung', t => {
@@ -4011,9 +4017,20 @@ const POSEN = (() => {
     ['Muskeln', t => { const w = S(t * 1.5), a = .5 + .5 * w, b = 1 - a; return mit({ rp: -.05, ry: .16 * w, kp: .05, ky: .55 * w, br: .19, H: .972 }, arm(.43 - .05 * a, .63 + .035 * a, .07, 1, -.18, 0, .5, 0, -.85), arm(.43 - .05 * b, .63 + .035 * b, .07, 1, -.18, 0, .5, 0, -.85)); }],
     ['Arme verschränkt', t => { const n = stufe(.55, 1, S(t * 1.1)); return mit({ rp: -.05, rr: .03 * S(t * .55), kp: .02 + .16 * n, ky: .24 * S(t * .37), br: .20, aus: .26, H: .968 }, arm(-.075, .305, .24, .9, -1, .1, 0, 1, .1), arm(-.075, .165, .255, .9, -1, .1, 0, 1, .1)); }],
     ['Verbeugung', t => { const q = t % 5.2, b = stufe(.5, 1.5, q) * (1 - stufe(2.7, 3.8, q)), a = stufe(.1, .9, q) * (1 - stufe(3.7, 4.6, q)); return mit({ H: .985 - .03 * b, hz: -.02 - .15 * b, bp: .04 + .36 * b, rp: .05 + .98 * b, kp: .04 + .86 * b, br: .12 }, misch9(haengt, arm(.50, .22, -.10, .6, -.5, -1, 0, .9, .4), a), misch9(haengt, arm(.02, .10, .245, 1, -.5, .2, 0, 1, .1), a)); }],
-    ['Klatschen', t => { const o = .5 + .5 * S(t * 17), g = .015 * S(t * 2.1); return mit({ H: .976 + g * .4, kp: -.04, ky: .2 * S(t * .7), rp: .02 }, ...[0, 1].map(() => arm(.100 + .075 * o, .30 + g, .30, .9, -1, 0, 0, 1, -.35))); }]
+    ['Klatschen', t => { const o = .5 + .5 * S(t * 17), g = .015 * S(t * 2.1); return mit({ H: .976 + g * .4, kp: -.04, ky: .2 * S(t * .7), rp: .02 }, ...[0, 1].map(() => arm(.100 + .075 * o, .30 + g, .30, .9, -1, 0, 0, 1, -.35))); }],
+    /* Tanzschleifen: eigene Bewegungen, keine nachgestellte Choreografie */
+    ['Hüftschwung', t => { const a = S(t * TAKT), o = stufe(-.35, .35, S(t * TAKT / 4 - .4)), y = misch(.08, .35, o); return mit({ H: .945 + .018 * Math.cos(t * TAKT * 2), hx: .085 * a, bz: .11 * a, rr: -.05 * a, ry: -.12 * a, ky: .12 * a, rp: .03, kp: .02, br: .20, aus: .24, hl: .04 * welle(-t * TAKT), hr: .04 * welle(t * TAKT) }, arm(.20 - .15 * a, y, .295, .7, -.7, -.6, 0, 1, .2), arm(.20 + .15 * a, y, .295, .7, -.7, -.6, 0, 1, .2)); }],
+    ['Schulterwippen', t => { const a = S(t * TAKT), b = S(t * TAKT * 2); return mit({ H: .935 + .022 * b, hx: -.055 * a, bz: -.05 * a, rr: .13 * a, ry: .20 * a, rp: .10, kp: .06 + .06 * b, ky: -.10 * a, br: .17, xl: .07 * welle(t * TAKT), xr: .07 * welle(-t * TAKT), hl: .07 * welle(t * TAKT), hr: .07 * welle(-t * TAKT) }, arm(.27, .24 + .07 * a, .25, 1, -.5, -.5, 0, 1, 0), arm(.27, .24 - .07 * a, .25, 1, -.5, -.5, 0, 1, 0)); }],
+    ['Roboter', t => { const D = .54, i = Math.floor(t / D), u = stufe(0, .2, t - i * D), n = RUCK.length, a = RUCK[(i + n - 1) % n], b = RUCK[i % n], z = k => misch(a[k], b[k], u), f = .10 * S(Math.PI * u), bogen = (p, q) => { const r = misch9(p, q, u); r[2] += f; return r; }; return mit({ H: .965 - .015 * S(Math.PI * u), rp: .02, ry: z(2), ky: z(3), rr: z(4), hx: .25 * z(4), br: .15, aus: .10 }, bogen(a[0], b[0]), bogen(a[1], b[1])); }],
+    ['Luftgitarre', t => { const a = S(t * TAKT), s = S(t * TAKT * 2), g = S(t * TAKT / 4); return mit({ H: .900 + .026 * s, hz: .03, rp: -.13 + .07 * g, rr: .06 + .06 * a, ry: -.16, kp: .14 + .13 * s, ky: .22, br: .25, aus: .30, hl: .05 * welle(t * TAKT) }, arm(.425 - .05 * g, .31 + .04 * g, .25, .3, -1, -.1, -.2, .5, -1), arm(.05 + .04 * s, .09 + .09 * s, .295, 1, -.1, -.5, 0, 1, .2)); }],
+    ['Drehung', t => {
+      const q = t % 3.8, eng = stufe(.1, .5, q) * (1 - stufe(1.20, 1.5, q)), d = stufe(.55, 1.32, q), weit = stufe(1.22, 1.52, q) * (1 - stufe(3.3, 3.75, q)), oben = stufe(2.2, 2.5, q), tief = stufe(.1, .45, q) * (1 - stufe(.55, .75, q)), w = d * 2 * Math.PI, luft = .07 * S(Math.PI * klemm((q - .6) / .66, 0, 1));
+      const ruhe = arm(.27, .08, .17, .6, 0, -1, 0, .5, 1), nah = arm(.13, .26, .245, 1, -.7, -.2, 0, 1, 0), hufte = arm(.235, .00, .09, 1, .1, -.6, .2, .3, 1), zeig = misch9(arm(.17, .46, .50, .6, -1, 0, 0, 1, 0), arm(.44, .78, .17, .5, -1, -.3, -.5, .3, 0), oben);
+      return mit({ h: luft, dreh: w > Math.PI ? w - 2 * Math.PI : w, H: .978 - .09 * tief - .02 * weit, hz: -.02 - .04 * tief, rp: .05 + .10 * tief - .07 * weit, rr: -.09 * weit * oben, ry: .12 * weit, kp: .04 - .10 * weit * oben, ky: -.10 * weit - .22 * weit * oben, hx: .05 * weit, br: .14 + .05 * weit, aus: .20, fp: 4 * luft }, misch9(misch9(ruhe, nah, eng), hufte, weit), misch9(misch9(ruhe, nah, eng), zeig, weit));
+    }],
+    ['Knie hoch', t => { const x = t * TAKT, a = welle(x), b = welle(-x), c = S(x); return mit({ H: .962 + .016 * Math.cos(2 * x), hx: -.07 * c, bz: .05 * c, rp: .09, ry: -.16 * c, rr: -.03 * c, ky: .16 * c, br: .12, aus: .08, hl: .25 * a, hr: .25 * b, fl: .15 * a, fr: .15 * b }, arm(.25, .22 - .17 * c, .16 - .09 * c, .4, -.2, -1, 0, .6, 1), arm(.25, .22 + .17 * c, .16 + .09 * c, .4, -.2, -1, 0, .6, 1)); }]
   ];
-  const ZAHLEN = ['h', 'H', 'hz', 'bp', 'rp', 'ry', 'rr', 'kp', 'ky', 'br', 'aus', 'fp', 'fz', 'ski'];
+  const ZAHLEN = ['h', 'H', 'hz', 'bp', 'rp', 'ry', 'rr', 'kp', 'ky', 'br', 'aus', 'fp', 'fz', 'ski', 'hx', 'bz', 'xl', 'xr', 'fl', 'fr', 'hl', 'hr', 'dreh'];
   return { namen: l.map(x => x[0]), KLATSCHEN: 6, ZAHLEN, liste: (n, t) => { const o = l[n][1](t); return [...ZAHLEN.map(k => o[k]), ...o.L, ...o.R]; } };
 })();
 
@@ -4021,8 +4038,8 @@ const POSEN = (() => {
 Figur.prototype.jubeln = function (q, ort, blick, st) {
   const P = {}, Z = POSEN.ZAHLEN, t = this.t, gl = this.gl, e = this.e, m = this.m1; Z.forEach((k, i) => { P[k] = q[i]; }); this.un.uOhne.value = 1; this.achse = null;
   this.R.makeRotationY(blick).setPosition(ort);
-  for (const s of [0, 1]) { const v = s ? -1 : 1; gl[15 + s].makeRotationFromEuler(e.set(P.fp, v * P.aus, 0, 'YXZ')).setPosition(v * P.br, P.h - .030, P.fz); }
-  gl[0].makeRotationFromEuler(e.set(P.bp, P.ry * .3, 0, 'YXZ')).setPosition(0, P.H + P.h, P.hz);
+  for (const s of [0, 1]) { const v = s ? -1 : 1, hebt = s ? P.hr : P.hl; gl[15 + s].makeRotationFromEuler(e.set(P.fp + hebt * 1.3, v * P.aus, 0, 'YXZ')).setPosition(v * (P.br + (s ? P.xr : P.xl)), P.h + hebt - .030 + .16 * Math.max(0, P.fp + hebt * 1.3), P.fz + (s ? P.fr : P.fl)); }
+  gl[0].makeRotationFromEuler(e.set(P.bp, P.ry * .3, P.bz, 'YXZ')).setPosition(P.hx, P.H + P.h, P.hz);
   for (const s of [0, 1]) {
     const v = s ? -1 : 1, h = t[5].set(v * .098, -.03, 0).applyMatrix4(gl[0]), k = t[6].set(0, .115, -.035).applyMatrix4(gl[15 + s]), vorn = t[7].set(0, .12, 1).transformDirection(gl[15 + s]), knie = this.gelenk(h, k, .455, .435, vorn, t[8]);
     this.glied(3 + s, h, knie, vorn); this.glied(5 + s, knie, k, vorn);
@@ -4046,6 +4063,8 @@ Figur.prototype.jubeln = function (q, ort, blick, st) {
     }
     M.compose(qa[2], qa[0], qa[3]);
   }
+  /* Bei einer Drehung bleiben die Ski im Schnee stehen */
+  if (P.dreh) { m.makeRotationY(P.dreh); for (let k = 0; k < 17; k++) if (k < 7 || k > 8 || P.ski > 0) gl[k].premultiply(m); this.auge.applyMatrix4(m); }
   for (let k = 0; k < 17; k++) gl[k].premultiply(this.R);
   this.mitte.set(0, .9 + P.h, 0).applyMatrix4(this.R); this.auge.applyMatrix4(this.R); for (const s of [0, 1]) this.kante[s].setFromMatrixPosition(gl[15 + s]);
 };
@@ -4161,8 +4180,11 @@ const ZUSAMMEN = (() => {
   const FELDER = { s: [-300, 2800], d: [-600, 600], h: [-20, 120], w: [-9, 9, 'winkel'], lage: [-4, 4], tief: [-2, 3], hocke: [-1, 2], quer: [-7, 7], pflug: [-1, 2], schub: [-1, 2], luft: [-1, 2], dx: [-60, 60, 'winkel'], dy: [-60, 60, 'winkel'], eng: [-1, 2], stock: [-2, 2], sturz: [0, 1, 'stufe'] };
   const WEIT = { s: 1, d: 1, h: 1 }, voraus = (l, j, dt) => { const o = {}; for (const n in FELDER) o[n] = l[n] + j[n] * (WEIT[n] ? dt : Math.min(dt, .08)); if (l.luft > .5) o.h -= ERD * .4 * dt * dt; o.h = Math.max(0, o.h); o.d = klemm(o.d, l.d - 6, l.d + 6); return o; };
   const PISTEN = Object.keys(G.PISTEN), ARTEN = Object.keys(WETTER.ARTEN), FW = ['locker', 'real'], FWN = ['Locker', 'Realistisch'];
-  /* Siegerpose je Platz: 0 bis 5 vorher gewählt, ab 10 auf dem Podest gewählt. Wer neben dem Podest steht, klatscht, bis er selbst etwas wählt. */
-  const POSE = {}, poseVon = (p, oben) => { const v = POSE[p] || 0, n = v % 10; return v < 10 && !oben ? POSEN.KLATSCHEN : n < POSEN.namen.length ? n : 0; };
+  /* Siegerpose je Platz als Zahl, wie sie übertragen wird: bis 6 vorher gewählt, plus 10 auf dem Podest gewählt. Die Tänze ab 7 stehen bei 20 und 40, das überliest Fassung 2.6 und zeigt dort die Pose davor.
+     Wer neben dem Podest steht, klatscht, bis er selbst etwas wählt. */
+  const POSE = {}, poseZahl = (n, oben) => n + (n > POSEN.KLATSCHEN ? oben ? 40 : 20 : oben ? 10 : 0), poseNr = v => v >= 40 ? v - 40 : v >= 20 ? v - 20 : v % 10, poseDort = v => v >= 40 || v >= 10 && v < 20, poseGilt = v => Number.isInteger(v) && v >= 0 && poseNr(v) < POSEN.namen.length && poseZahl(poseNr(v), poseDort(v)) === v;
+  const poseVon = (p, oben) => { const v = POSE[p] || 0; return !poseDort(v) && !oben ? POSEN.KLATSCHEN : poseNr(v); };
+  let tanz = false;
   let bald = false, poseUhr = 0;
   let NAMEN = {};   // Platz → Spielername, nur von direkt verbundenen Mitfahrern und der eigene
   let H = null, direkt = null, gang = 0, soll = null, laedt = false, wartet = null, erg = null, meine = null, satz = '', schluss = '', seitWahl = 0, wahlUhr = 0, zahlAlt = 9, vorhin = '';
@@ -4202,16 +4224,17 @@ const ZUSAMMEN = (() => {
   }
 
   /* ---------- Siegerehrung ---------- */
-  const posenMalen = () => { const l = EHRUNG.leute.find(l => l.ich), n = l ? l.pose() : 0; [...$('hPosen').children].forEach((b, i) => { b.setAttribute('aria-pressed', i === n); b.hidden = i === POSEN.KLATSCHEN && !!l && l.oben; }); };
+  /* Sechs Posen oder sechs Tänze, der letzte Knopf wechselt zwischen beiden */
+  const posenMalen = () => { const l = EHRUNG.leute.find(l => l.ich), n = l ? l.pose() : 0, K = POSEN.KLATSCHEN; [...$('hPosen').children].forEach((b, i) => { if (i === POSEN.namen.length) { b.textContent = tanz ? 'Zu den Posen' : 'Zu den Tänzen'; return; } b.setAttribute('aria-pressed', i === n); b.hidden = i === K ? tanz || !!l && l.oben : i > K !== tanz; }); };
   /* Die Nummer geht an alle im Raum. Schnelles Durchtippen wird zusammengefasst, es zählt die letzte. */
   const poseSenden = (ms = 0) => { clearTimeout(poseUhr); poseUhr = setTimeout(() => { const R = Z.raum; if (R) R.ereignis('pose', POSE[R.platz] || 0); }, ms); };
-  const poseWaehlen = n => { const l = EHRUNG.leute.find(l => l.ich); if (!l) return; POSE[l.platz] = 10 + n; if (n !== POSEN.KLATSCHEN) { H.pose(n); $('rPose').value = n; } posenMalen(); poseSenden(350); };
+  const poseWaehlen = n => { const l = EHRUNG.leute.find(l => l.ich); if (!l) return; POSE[l.platz] = poseZahl(n, true); if (n !== POSEN.KLATSCHEN) { H.pose(n); $('rPose').value = n; } posenMalen(); poseSenden(350); };
   function ehren() {
     bald = false; const l = ((Z.raum ? Z.raum.ergebnis : erg) || []).filter(e => e.ich || e.rang || e.stand !== 'weg'), eins = l.filter(e => e.rang === 1); if (!eins.length) return;   // niemand im Ziel: nur die Liste
     let i = 0; Z.gegner.forEach(g => g.weg());
     const leute = l.slice(0, 6).map(e => { const m = e.ich ? null : Z.gegner[i++], f = m ? m.f : H.fig(), n = e.ich ? H.name() || 'Du' : name(e.platz); if (m) { f.kleiden(tracht(e.platz)); m.name = NAMEN[e.platz] || ''; f.beschriften(m.name); } const q = { fig: f, m, ich: e.ich, platz: e.platz, rang: e.rang, name: n, farbe: RENNEN.FARBEN[e.platz], pose: () => poseVon(e.platz, q.oben) }; return q; });
     EHRUNG.auf(H.szene, leute); const wer = eins.map(e => e.ich ? 'Du' : name(e.platz)); $('ehTitel').textContent = (wer.length > 1 ? wer.join(' und ') + ' gewinnen' : wer[0] + (eins[0].ich ? ' gewinnst' : ' gewinnt')) + ' in ' + zwei(eins[0].ms);
-    $('rennziel').hidden = true; $('ehrung').hidden = false; posenMalen(); poseSenden(); H.schnitt(); EHRUNG.klang(); malen(); if (!HAND) $('hErg').focus();
+    $('rennziel').hidden = true; $('ehrung').hidden = false; tanz = leute.some(l => l.ich && l.pose() > POSEN.KLATSCHEN); posenMalen(); poseSenden(); H.schnitt(); EHRUNG.klang(); malen(); if (!HAND) $('hErg').focus();
   }
   Z.ehren = ehren; Z.POSE = POSE;
   const ehrungZu = () => { $('ehrung').hidden = true; $('rennziel').hidden = false; malen(); if (!HAND) $('eEhr').focus(); };
@@ -4224,14 +4247,14 @@ const ZUSAMMEN = (() => {
   function wahl() {
     const nr = ++gang, meins = f => (...a) => { if (nr === gang) f(...a); };
     return { spiel: 'ski', fassung: Z.FASSUNG, personen: 6, direkt: direkt === true, vorlauf: 6000, nachlauf: 120000, maxDauer: 600000, sprung: 40, ereignisse: ['pose'], felder: FELDER, voraus, wahl: { piste: [0, PISTEN.length - 1], wetter: [0, ARTEN.length - 1], weise: [0, 1] },
-      name: H.name(), aufName: meins((p, t) => { NAMEN[p] = nameSauber(t); if (!t && !EHRUNG.an) delete POSE[p]; malen(); }), aufEreignis: meins((p, art, v) => { if (art === 'pose' && Number.isInteger(v) && v >= 0 && v < 20) POSE[p] = v; }), aufRaum: meins(malen), aufWahl: meins(w => { seitWahl = performance.now(); soll = w; if (Z.raum) laden(); }), aufStart: meins(starten), aufEnde: meins(ende), aufSchluss: meins(aus), ...(Z.probe || {}) };
+      name: H.name(), aufName: meins((p, t) => { NAMEN[p] = nameSauber(t); if (!t && !EHRUNG.an) delete POSE[p]; malen(); }), aufEreignis: meins((p, art, v) => { if (art === 'pose' && poseGilt(v)) POSE[p] = v; }), aufRaum: meins(malen), aufWahl: meins(w => { seitWahl = performance.now(); soll = w; if (Z.raum) laden(); }), aufStart: meins(starten), aufEnde: meins(ende), aufSchluss: meins(aus), ...(Z.probe || {}) };
   }
   async function rein(tun) {
     if (Z.raum) return; meldung(''); const kn = $('raum').querySelectorAll('button,input'); kn.forEach(b => { b.disabled = true; }); let r = null;
     NAMEN = {}; try { r = await tun(); if (!r) meldung('Diesen Raum gibt es nicht mehr.'); } catch (e) { meldung(e.code ? e.message + (e.warte ? ' In ' + e.warte + ' Sekunden noch einmal versuchen.' : '') : 'Die Verbindung hat nicht geklappt.'); if (!e.code) console.warn(e); }
     kn.forEach(b => { b.disabled = false; }); if (!r) { gang++; soll = wartet = null; stufeZeigen(); return; }
     if (!Z.offen) { r.verlasse(); return; }
-    Z.raum = r; NAMEN[r.platz] = H.name(); for (const p in POSE) delete POSE[p]; POSE[r.platz] = H.pose(); vorhin = ''; schluss = ''; while (Z.gegner.length < 5) Z.gegner.push(new Mitspieler(H.szene)); H.fig().kleiden(tracht(r.platz));
+    Z.raum = r; NAMEN[r.platz] = H.name(); for (const p in POSE) delete POSE[p]; POSE[r.platz] = poseZahl(H.pose()); vorhin = ''; schluss = ''; while (Z.gegner.length < 5) Z.gegner.push(new Mitspieler(H.szene)); H.fig().kleiden(tracht(r.platz));
     if (r.wahl) soll = r.wahl; stufeZeigen(); if (soll) laden();
   }
   function waehlen(w) { seitWahl = performance.now(); Z.raum.waehle(w); }
@@ -4245,7 +4268,7 @@ const ZUSAMMEN = (() => {
   function starten(s) {
     if (!Z.raum || laedt) { wartet = s; if (Z.raum) return; setTimeout(() => { if (wartet === s && Z.raum && !laedt) { wartet = null; starten(s); } }, 50); return; }
     const R = Z.raum; if (!R.dabei) return; if (R.zeit() > 3000) { R.aufgeben(); malen(); return; }   // zu spät fertig geladen: beim nächsten Rennen dabei
-    const n = s.dabei.length, i = s.dabei.indexOf(R.platz); Z.rennt = true; Z.los = false; Z.bahn = (i - (n - 1) / 2) * 2.2; Z.zahl = n; erg = meine = null; satz = ''; zahlAlt = 9; Z.gegner.forEach(g => g.weg()); bald = false; for (const p in POSE) if (POSE[p] >= 10) POSE[p] = POSE[p] % 10 % POSEN.KLATSCHEN; POSE[R.platz] = H.pose(); poseSenden(2000);
+    const n = s.dabei.length, i = s.dabei.indexOf(R.platz); Z.rennt = true; Z.los = false; Z.bahn = (i - (n - 1) / 2) * 2.2; Z.zahl = n; erg = meine = null; satz = ''; zahlAlt = 9; Z.gegner.forEach(g => g.weg()); bald = false; for (const p in POSE) if (poseDort(POSE[p])) { const n = poseNr(POSE[p]); POSE[p] = poseZahl(n === POSEN.KLATSCHEN ? 0 : n); } POSE[R.platz] = poseZahl(H.pose()); poseSenden(2000);
     H.start(Z.bahn); H.hinweis(n + ' am Start. Ohne Pause, ohne Zeitlupe, niemand rempelt.', 2.6);
   }
   /* Wer als Letzter ankommt, rollt noch aus. Seine Siegerehrung beginnt, sobald er steht. */
@@ -4308,8 +4331,8 @@ const ZUSAMMEN = (() => {
     $('rAuf').onclick = () => mit(() => rein(() => RENNEN.oeffnen(wahl()))); $('rZurueck').onclick = () => mit(() => rein(() => RENNEN.zurueckkehren(wahl())));
     $('rForm').onsubmit = ev => { ev.preventDefault(); const k = $('rEin').value; $('rEin').blur(); if (!RENNEN.lies(k)) { meldung('Eine Kennung sieht so aus: KRAN-38.'); return; } mit(() => rein(() => RENNEN.beitreten({ ...wahl(), kennung: k }))); };
     for (const k of ['piste', 'weise', 'wetter']) $('r_' + k).onchange = () => { clearTimeout(wahlUhr); wahlUhr = setTimeout(() => { wahlUhr = 0; if (Z.raum && Z.raum.istGastgeber) waehlen({ piste: +$('r_piste').value, wetter: +$('r_wetter').value, weise: +$('r_weise').value }); }, 900); };   // drei Änderungen nacheinander laden die Piste nur einmal
-    fuell('rPose', POSEN.namen.slice(0, POSEN.KLATSCHEN)); $('rPose').value = H.pose(); $('rPose').onchange = () => { H.pose(+$('rPose').value); if (Z.raum) POSE[Z.raum.platz] = H.pose(); };
-    $('hPosen').replaceChildren(...POSEN.namen.map((t, i) => { const b = el('button', '', t); b.onclick = () => poseWaehlen(i); return b; })); $('hErg').onclick = ehrungZu; $('eEhr').onclick = () => { $('rennziel').hidden = true; $('ehrung').hidden = false; malen(); if (!HAND) $('hErg').focus(); };
+    $('rPose').replaceChildren(...[['Posen', 0, POSEN.KLATSCHEN], ['Tänze', POSEN.KLATSCHEN + 1, POSEN.namen.length]].map(([t, a, b]) => { const g = el('optgroup'); g.label = t; g.append(...POSEN.namen.slice(a, b).map((x, i) => { const o = el('option', '', x); o.value = a + i; return o; })); return g; })); $('rPose').value = H.pose(); $('rPose').onchange = () => { H.pose(+$('rPose').value); if (Z.raum) POSE[Z.raum.platz] = poseZahl(H.pose()); };
+    $('hPosen').replaceChildren(...POSEN.namen.map((t, i) => { const b = el('button', '', t); b.onclick = () => poseWaehlen(i); return b; }), (() => { const b = el('button', 'wechsel'); b.onclick = () => { tanz = !tanz; posenMalen(); }; return b; })()); $('hErg').onclick = ehrungZu; $('eEhr').onclick = () => { $('rennziel').hidden = true; $('ehrung').hidden = false; malen(); if (!HAND) $('hErg').focus(); };
     addEventListener('keydown', ev => { if (ev.code === 'Escape' && !$('ehrung').hidden) ehrungZu(); });
     $('rStart').onclick = $('eNoch').onclick = $('hNoch').onclick = () => { TON.start(); if (Z.raum && !wahlUhr) Z.raum.starte(); };
     $('rWeg').onclick = $('rRaus').onclick = $('eWeg').onclick = $('mWeg').onclick = verlassen; $('eRaum').onclick = () => { if (!Z.raum) Z.offen = false; H.zumStart(); };
@@ -4433,7 +4456,7 @@ const GEBIET = { art: '', gesagt: {} };
 <script>
 'use strict';
 /* Ablauf: Laden, Startbild, Fahrt, Pause, Ziel */
-const SKI = { zustand: 'laden', fassung: '2.6' };
+const SKI = { zustand: 'laden', fassung: '2.7' };
 window.SKI = SKI;
 (() => {
   const $ = id => document.getElementById(id), frage = new URLSearchParams(location.search), AUTO = frage.has('auto');
@@ -4441,7 +4464,7 @@ window.SKI = SKI;
   /* Bestwerte und Ton liegen in einem eigenen Speicherplatz. Fremde oder kaputte Einträge stören nicht. */
   const PLATZ = 'sek1-skifahrt-v1', merk = { v: 1, best: {}, ton: 1, kennt: 0, geist: 1, weise: 'locker', wetter: 'sonne', neigen: 0, gefragt: 0, zufall: 1 };
   try { const q = JSON.parse(localStorage.getItem(PLATZ)), z = (x, a, b) => typeof x === 'number' && x >= a && x <= b ? x : 0;
-    if (q && typeof q === 'object') { if (q.ton === 0) merk.ton = TON.an = 0; if (q.kennt === 1) merk.kennt = 1; if (q.geist === 0) merk.geist = 0; if ((q.neigen === 1 || q.neigen === 2) && HAND) merk.neigen = q.neigen; if (q.gefragt === 2) merk.gefragt = 2; if (q.kippda === 1) merk.kippda = 1; if (Number.isInteger(q.pose) && q.pose >= 0 && q.pose < POSEN.KLATSCHEN) merk.pose = q.pose; if (Array.isArray(q.kipp) && q.kipp.length === 2 && q.kipp.every(w => z(w, 6, 30))) merk.kipp = q.kipp.map(Math.round); if (q.weise === 'real') merk.weise = 'real'; if (typeof q.wetter === 'string' && WETTER.ARTEN.hasOwnProperty(q.wetter)) merk.wetter = q.wetter; if (q.zufall === 0) merk.zufall = 0; ZEITEN.lesen(q); KANTEN.lesen(q.kanten, q.bahn === ZEITEN.BAHN); for (const p in G.PISTEN) { const w = q.best && q.best[p]; if (w && z(w.zeit, 20, 3600)) merk.best[p] = { zeit: w.zeit, tore: Math.round(z(w.tore, 0, 60)), sprung: z(w.sprung, 0, 200) }; } } } catch (x) { /* kein Speicher: ohne Bestwerte */ }
+    if (q && typeof q === 'object') { if (q.ton === 0) merk.ton = TON.an = 0; if (q.kennt === 1) merk.kennt = 1; if (q.geist === 0) merk.geist = 0; if ((q.neigen === 1 || q.neigen === 2) && HAND) merk.neigen = q.neigen; if (q.gefragt === 2) merk.gefragt = 2; if (q.kippda === 1) merk.kippda = 1; if (Number.isInteger(q.pose) && q.pose >= 0 && q.pose < POSEN.namen.length && q.pose !== POSEN.KLATSCHEN) merk.pose = q.pose; if (Array.isArray(q.kipp) && q.kipp.length === 2 && q.kipp.every(w => z(w, 6, 30))) merk.kipp = q.kipp.map(Math.round); if (q.weise === 'real') merk.weise = 'real'; if (typeof q.wetter === 'string' && WETTER.ARTEN.hasOwnProperty(q.wetter)) merk.wetter = q.wetter; if (q.zufall === 0) merk.zufall = 0; ZEITEN.lesen(q); KANTEN.lesen(q.kanten, q.bahn === ZEITEN.BAHN); for (const p in G.PISTEN) { const w = q.best && q.best[p]; if (w && z(w.zeit, 20, 3600)) merk.best[p] = { zeit: w.zeit, tore: Math.round(z(w.tore, 0, 60)), sprung: z(w.sprung, 0, 200) }; } } } catch (x) { /* kein Speicher: ohne Bestwerte */ }
   if (WEISEN[frage.get('weise')]) merk.weise = frage.get('weise'); FAHR = WEISEN[merk.weise]; /* Wetter: ohne eigene Wahl wird gezogen, und zwar nie zweimal hintereinander dasselbe. Ein Wetter in der Adresse gilt für diesen Besuch. */
   let zufall = merk.zufall === 1; if (WETTER.ARTEN[frage.get('wetter')]) { merk.wetter = frage.get('wetter'); zufall = false; }
   const ziehen = nicht => { const l = Object.keys(WETTER.ARTEN).filter(a => a !== nicht); return l[Math.floor(Math.random() * l.length)]; };
