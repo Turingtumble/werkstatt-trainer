@@ -11,7 +11,7 @@ window.STAND = {
  "studio/schach.html": "1db10233aa",
  "studio/go.html": "9523360c6e",
  "studio/viererlei.html": "187144a74d",
- "studio/fremdwort.html": "057046093b",
+ "studio/fremdwort.html": "92086d1b94",
  "studio/g2048.html": "924a6f7864",
  "studio/nonogramm.html": "591ebdf7fa",
  "studio/tagesraetsel.html": "857644dcfd",

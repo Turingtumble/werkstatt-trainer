@@ -110,6 +110,7 @@ button.haupt,.unten>button.haupt{background:var(--haupt);color:var(--haupttinte)
 @media (min-width:620px) and (max-height:480px){#buehne:has(.themen){grid-template-columns:minmax(0,1fr) minmax(0,1.7fr)}#buehne .themen{grid-template-columns:repeat(6,minmax(0,1fr))}}
 @media (min-width:780px) and (max-height:320px){#buehne .themen{grid-template-columns:repeat(8,minmax(0,1fr))}}
 @media (max-width:440px) and (max-height:600px){#bild{display:none}}
+.reihe.eins{grid-template-columns:1fr}
 </style></head><body>
 <header id="kopf"><button id="bRaus" class="hide">← Spielecke</button><h1>Imposter</h1><button id="bStart" class="hide">Anfang</button><button id="bHilfe" class="rund" title="So geht's" aria-label="So geht's">?</button></header>
 <div id="funk" class="hide" role="status">Verbindung weg. Ich versuche es weiter.</div>
@@ -780,59 +781,66 @@ if (typeof module === 'object') module.exports = WOERTER;
 // Baustein LIVE (sek1-live) über den Schulserver. Übertragen werden nur Marken, Nummern und Spielzüge, nie Namen oder Wörter.
 // NETZ.N ist der gemeinsame Zustand. Ihn ändert NUR tu(), auf allen Geräten in derselben Reihenfolge. Alles andere zeichnet ihm hinterher.
 // N: nr Runde, wo, wer[10] Platz des Geräts je Marke (-1 frei), m Marken der Runde, k, a Art, t Thema, p Paar, u vertauscht, f Marken der Imposter, s wer anfängt (Stelle in m),
-//    z gesprochene Hinweise, stich, da Geräte, die gelesen haben, st[10] Stimmen je Marke oder 0, erw Beschuldigte oder null, auf, err erraten, pkt[10]
+//    z gesprochene Hinweise, stich Abstimmungen ohne Mehrheit, km gerade eben keine Mehrheit, mut Marke, die von sich aus rät, oder -1, da Geräte, die gelesen haben, st[10] Stimmen je Marke oder 0, erw Beschuldigte oder null, auf, err erraten, pkt[10]
 let NETZ = null; // { r, N, key, ort, wahl, ich Marke, bei der das Gerät gerade ist }
-const N0 = () => ({ nr: 0, wo: 'raum', wer: Array(10).fill(-1), m: [], k: 1, a: 'leer', t: 'schule', p: 0, u: 0, f: [], s: 0, z: 0, stich: 0, da: [], st: Array(10).fill(0), erw: null, auf: 0, err: [], pkt: Array(10).fill(0) });
+const N0 = () => ({ nr: 0, wo: 'raum', wer: Array(10).fill(-1), m: [], k: 1, a: 'leer', t: 'schule', p: 0, u: 0, f: [], s: 0, z: 0, stich: 0, da: [], st: Array(10).fill(0), erw: null, auf: 0, err: [], mut: -1, km: 0, pkt: Array(10).fill(0) });
 const zahl = (x, a, b) => Number.isInteger(x) && x >= a && x <= b, marken = (l, max) => Array.isArray(l) && l.length <= max && l.every(x => zahl(x, 0, 9)) && new Set(l).size === l.length;
 const rundeGut = d => typeof d.t === 'string' && Object.hasOwn(WOERTER, d.t) && zahl(d.p, 0, WOERTER[d.t].paare.length - 1) && zahl(d.u, 0, 1) && ['leer', 'ohne', 'wort'].includes(d.a) && marken(d.m, 10) && d.m.length >= MIN && marken(d.f, 3) && d.f.length > 0 && d.f.length <= maxImp(d.m.length) && d.f.every(x => d.m.includes(x)) && zahl(d.s, 0, d.m.length - 1);
 const N_REGELN = {
   marke: { m: d => zahl(d, 0, 9), an: Boolean },
   runde: d => !!d && typeof d === 'object' && Object.keys(d).sort().join() === 'a,f,m,n,p,s,t,u' && zahl(d.n, 1, 999) && rundeGut(d),
-  gelesen: { n: [1, 999] }, dran: { n: [1, 999], z: [0, 40] }, stimme: { n: [1, 999], x: [0, 1], v: d => zahl(d, 0, 9), w: d => marken(d, 3) && d.length > 0 },
-  zu: { n: [1, 999], x: [0, 1] }, auf: { n: [1, 999] }, raten: { n: [1, 999], e: d => marken(d, 3) },
-  stand: d => !!d && typeof d === 'object' && Object.keys(d).sort().join() === Object.keys(N0()).sort().join() && zahl(d.nr, 1, 999) && ['hinweise', 'wahl', 'raten', 'ende'].includes(d.wo) && Array.isArray(d.wer) && d.wer.length === 10 && d.wer.every(x => zahl(x, -1, 11)) && rundeGut(d) && d.k === d.f.length && zahl(d.z, 0, 40) && zahl(d.stich, 0, 1) && Array.isArray(d.da) && d.da.length <= 12 && d.da.every(x => zahl(x, 0, 11)) && Array.isArray(d.st) && d.st.length === 10 && d.st.every(x => x === 0 || marken(x, 3)) && (d.erw === null || marken(d.erw, 3)) && zahl(d.auf, 0, 1) && marken(d.err, 3) && Array.isArray(d.pkt) && d.pkt.length === 10 && d.pkt.every(x => zahl(x, 0, 99999)),
+  gelesen: { n: [1, 999] }, dran: { n: [1, 999], z: [0, 9999] }, veto: { n: [1, 999], x: [0, 999] }, mut: { n: [1, 999], v: d => zahl(d, 0, 9) }, stimme: { n: [1, 999], x: [0, 999], v: d => zahl(d, 0, 9), w: d => marken(d, 3) },
+  zu: { n: [1, 999], x: [0, 999] }, auf: { n: [1, 999] }, raten: { n: [1, 999], e: d => marken(d, 3) },
+  stand: d => !!d && typeof d === 'object' && Object.keys(d).sort().join() === Object.keys(N0()).sort().join() && zahl(d.nr, 1, 999) && ['hinweise', 'wahl', 'raten', 'ende'].includes(d.wo) && Array.isArray(d.wer) && d.wer.length === 10 && d.wer.every(x => zahl(x, -1, 11)) && rundeGut(d) && d.k === d.f.length && zahl(d.z, 0, 9999) && zahl(d.stich, 0, 999) && zahl(d.mut, -1, 9) && zahl(d.km, 0, 1) && Array.isArray(d.da) && d.da.length <= 12 && d.da.every(x => zahl(x, 0, 11)) && Array.isArray(d.st) && d.st.length === 10 && d.st.every(x => x === 0 || marken(x, 3)) && (d.erw === null || marken(d.erw, 3)) && zahl(d.auf, 0, 1) && marken(d.err, 3) && Array.isArray(d.pkt) && d.pkt.length === 10 && d.pkt.every(x => zahl(x, 0, 99999)),
 };
 // Ändert sich die Wortliste, passen Paarnummern nicht mehr zusammen: Die Fassung folgt deshalb aus den Wörtern. Bei anderen Regeln NETZREGEL erhöhen
-const NETZREGEL = 2, NFASSUNG = (() => { let h = NETZREGEL; for (const t in WOERTER) for (const c of t + WOERTER[t].paare.map(p => p[0] + p[1]).join()) h = (h * 31 + c.charCodeAt(0)) % 999983; return h + 1 })();
+const NETZREGEL = 3, NFASSUNG = (() => { let h = NETZREGEL; for (const t in WOERTER) for (const c of t + WOERTER[t].paare.map(p => p[0] + p[1]).join()) h = (h * 31 + c.charCodeAt(0)) % 999983; return h + 1 })();
 
 const nGefasst = N => N.f.filter(x => (N.erw || []).includes(x));
-// Geraten wird nach jeder Abstimmung (Vorgabe 1.1.2027), nicht nur, wenn jemand erwischt ist. Erwischt: 0, mit richtigem Wort 2. Durchgerutscht: 2, mit richtigem Wort 3
-const punkteImp = (erwischt, erraten) => erwischt ? (erraten ? 2 : 0) : (erraten ? 3 : 2);
+// Keine feste Rundenzahl (Vorgabe 2.1.2027): Jederzeit darf jemand abstimmen lassen, und Imposter dürfen jederzeit raten. Beides beendet die Runde, nur eine Abstimmung ohne Mehrheit nicht.
+// Nach einer Abstimmung raten die Imposter noch. Erwischt: 0, mit richtigem Wort 2. Durchgerutscht: 2, mit richtigem Wort 3. Alle anderen: 1 je Imposter, der erwischt ist und daneben rät
+// Wer von sich aus rät (mut), entscheidet für die ganze Seite: richtig 3 für jeden Imposter, daneben 1 für alle anderen
+const punkteFuer = (imp, erwischt, erraten, raus, mut) => mut ? (mut > 1 ? (imp ? 0 : 1) : imp ? 3 : 0) : !imp ? raus : erwischt ? (erraten ? 2 : 0) : erraten ? 3 : 2;
+const mutText = (a, n) => `${a} ist Imposter und rät: laut sagen, welches Wort die anderen haben. Stimmt es, ${n > 1 ? 'gewinnen die Imposter' : 'gewinnt der Imposter'}. Sonst gewinnen alle anderen.`;
+const NURIMP = ['Das geht nur als Imposter', 'Die Runde läuft einfach weiter.'];
 const rateKopf = (G, W) => !W.length ? 'Erwischt.' : !G.length ? 'Durchgerutscht.' : `Erwischt: ${liste(G)}. Durchgerutscht: ${liste(W)}.`;
 const rateText = (A, art, weg) => `${liste(A)} ${A.length > 1 ? 'hatten' : 'hatte'} ${art === 'wort' ? 'ein anderes Wort' : 'kein Wort'}. ${A.length > 1 ? 'Jetzt dürft ihr raten: Zählt bis drei und sagt gleichzeitig, welches Wort die anderen haben.' : `Jetzt darfst du raten: Sag laut, welches Wort die anderen haben. ${weg ? 'Stimmt es, gibt es einen Punkt extra.' : 'Stimmt es, gewinnst du trotzdem.'}`}`;
-function nSchluss(N) { const G = nGefasst(N), raus = G.filter(x => !N.err.includes(x)).length; N.wo = 'ende'; for (const x of N.m) N.pkt[x] += !N.f.includes(x) ? raus : punkteImp(G.includes(x), N.err.includes(x)) }
-function nZaehle(N) { // die k mit den meisten Stimmen. Liegt an der Grenze jemand gleichauf, gibt es einmal einen Stich, danach sind alle durch
+function nSchluss(N) { const G = nGefasst(N), raus = G.filter(x => !N.err.includes(x)).length; N.wo = 'ende'; for (const x of N.m) N.pkt[x] += punkteFuer(N.f.includes(x), G.includes(x), N.err.includes(x), raus, N.mut < 0 ? 0 : N.err.length ? 1 : 2) }
+function nZaehle(N) { // verdächtig sind k Marken, auf die je mehr als die Hälfte zeigt. Gibt es die nicht eindeutig, geht die Runde weiter
   const z = Array(10).fill(0); for (const s of N.st) if (s) for (const x of s) z[x]++;
-  const L = [...N.m].sort((a, b) => z[b] - z[a] || a - b);
-  if (z[L[N.k - 1]] === z[L[N.k]]) { if (N.stich) { N.erw = null; N.wo = 'raten'; return } N.stich = 1; N.z = 0; N.st = Array(10).fill(0); N.wo = 'hinweise'; return }
+  const L = [...N.m].sort((a, b) => z[b] - z[a] || a - b), da = N.st.filter(Boolean).length;
+  if (z[L[N.k - 1]] * 2 <= da || z[L[N.k - 1]] === z[L[N.k]]) { N.stich++; N.km = 1; N.st = Array(10).fill(0); N.wo = 'hinweise'; return }
   N.erw = L.slice(0, N.k).sort((a, b) => a - b); N.wo = 'raten';
 }
 function tu(N, platz, typ, d) {
   const jetzt = d.n === N.nr;
   if (typ === 'marke') { if (N.wer[d.m] >= 0 && N.wer[d.m] !== platz || !d.an && N.m.includes(d.m) && !['raum', 'ende'].includes(N.wo)) return; N.wer[d.m] = d.an ? platz : -1 }
-  else if (typ === 'runde') { if (d.n !== N.nr + 1 || !['raum', 'ende'].includes(N.wo) || d.m.some(x => N.wer[x] < 0)) return; const { n, ...rest } = d; Object.assign(N, rest, { nr: n, wo: 'hinweise', k: d.f.length, z: 0, stich: 0, da: [], st: Array(10).fill(0), erw: null, auf: 0, err: [] }) }
+  else if (typ === 'runde') { if (d.n !== N.nr + 1 || !['raum', 'ende'].includes(N.wo) || d.m.some(x => N.wer[x] < 0)) return; const { n, ...rest } = d; Object.assign(N, rest, { nr: n, wo: 'hinweise', k: d.f.length, z: 0, stich: 0, da: [], st: Array(10).fill(0), erw: null, auf: 0, err: [], mut: -1, km: 0 }) }
   else if (!jetzt) return;
   else if (typ === 'gelesen') { if (!N.da.includes(platz)) N.da.push(platz) }
-  else if (typ === 'dran') { if (N.wo === 'hinweise' && d.z === N.z && ++N.z >= N.m.length * (N.stich ? 1 : 2)) N.wo = 'wahl' }
-  else if (typ === 'stimme') { if (N.wo !== 'wahl' || d.x !== N.stich || !N.m.includes(d.v) || N.wer[d.v] !== platz || d.w.length !== N.k || d.w.some(x => x === d.v || !N.m.includes(x))) return; N.st[d.v] = d.w; if (N.m.every(x => N.st[x])) nZaehle(N) }
+  else if (typ === 'dran') { if (N.wo === 'hinweise' && d.z === N.z) { N.z++; N.km = 0 } }
+  else if (typ === 'veto') { if (N.wo === 'hinweise' && d.x === N.stich) { N.wo = 'wahl'; N.km = 0 } }
+  else if (typ === 'mut') { if (N.wo === 'hinweise' && N.a !== 'wort' && N.f.includes(d.v) && N.wer[d.v] === platz) { N.mut = d.v; N.wo = 'raten' } }
+  else if (typ === 'stimme') { if (N.wo !== 'wahl' || d.x !== N.stich || !N.m.includes(d.v) || N.wer[d.v] !== platz || d.w.length && d.w.length !== N.k || d.w.some(x => x === d.v || !N.m.includes(x))) return; N.st[d.v] = d.w; if (N.m.every(x => N.st[x])) nZaehle(N) }
   else if (typ === 'zu') { if (N.wo === 'wahl' && d.x === N.stich) nZaehle(N) }
   else if (typ === 'auf') { if (N.wo === 'raten') N.auf = 1 }
-  else if (typ === 'raten') { if (N.wo !== 'raten' || !N.auf) return; N.err = d.e.filter(x => N.f.includes(x)); nSchluss(N) }
+  else if (typ === 'raten') { if (N.wo !== 'raten' || !N.auf) return; N.err = d.e.filter(x => N.mut < 0 ? N.f.includes(x) : x === N.mut); nSchluss(N) }
 }
 
 // ---------- Raum
 const nDa = () => [NETZ.r.platz, ...NETZ.r.da], nChef = () => Math.min(...nDa()) === NETZ.r.platz; // genau ein Gerät startet Runden
 const nMein = () => NETZ.N.wer.flatMap((p, m) => p === NETZ.r.platz ? [m] : []), nHier = () => NETZ.N.wer.flatMap((p, m) => nDa().includes(p) ? [m] : []);
 const nWahl = l => ({ spiel: 'fremdwort', fassung: NFASSUNG, regeln: N_REGELN,
-  aufNachricht: m => { const vor = l.N.wo; tu(l.N, m.platz, m.typ, m.daten); if (l.N.wo === 'ende' && vor !== 'ende') nGezaehlt(l); bald(l) },
+  aufNachricht: m => { const vor = l.N.wo; tu(l.N, m.platz, m.typ, m.daten); if (l.N.wo === 'ende' && vor !== 'ende') nGezaehlt(l); if (m.typ === 'dran' && l.N.z % 40 === 0) nKuerze(l); bald(l) },
   aufStand: d => { l.N = d; if (d.wo === 'ende') nGezaehlt(l); bald(l) },
   aufStatus: s => { if (l !== NETZ) return; if (s.status === 'ende') { netzAus(); if (s.grund !== 'verlassen') karteZeigen('Der Raum ist zu', LIVE.TEXT[s.grund] || 'Die Verbindung wurde beendet.') } else bald(l) } });
 const bald = l => { if (!l.bald) l.bald = setTimeout(() => { l.bald = 0; if (l === NETZ) netzZeige() }, 0) };
 function nGezaehlt(l) { // Abzeichen und Zähler nur einmal je Runde, auch wenn nach dem Neuladen alles noch einmal ankommt
   const N = l.N, [k, n] = (() => { try { return (sessionStorage.getItem(KEY + '-gez') || '').split('/') } catch (e) { return [] } })();
   if (!(k === l.r.kennung && +n >= N.nr) && N.m.some(x => N.wer[x] === l.r.platz)) { try { sessionStorage.setItem(KEY + '-gez', l.r.kennung + '/' + N.nr) } catch (e) { } S.runden++; const p = WOERTER[N.t].paare[N.p], id = p[0] + '/' + p[1]; if (!S.dran.includes(id)) S.dran.push(id); abzeichen(0); if (nGefasst(N).length) abzeichen(1); if (N.err.length) abzeichen(2) }
-  setTimeout(() => { if (l === NETZ && l.N.wo === 'ende' && nChef()) l.r.merke(l.N) }, 300); // kürzt den Verlauf, damit der Raum nicht vollläuft
+  nKuerze(l);
 }
+const nKuerze = l => setTimeout(() => { if (l === NETZ && nChef()) l.r.merke(l.N) }, 300); // kürzt den Verlauf, damit der Raum nicht vollläuft
 function karteZeigen(titel, text, knoepfe = '<button id="kZu" class="haupt">Alles klar</button>') { $('karte').innerHTML = `<h2 id="karteTitel">${titel}</h2><p>${text}</p><div class="reihe">${knoepfe}</div>`; $('decke').classList.remove('hide'); passe(); bei('kZu', zuDecke) }
 const nKopf = () => { document.querySelector('#kopf h1').textContent = NETZ ? NETZ.r.kennung : 'Imposter'; $('bStart').textContent = NETZ ? 'Verlassen' : 'Anfang'; document.body.classList.toggle('netz', !!NETZ); $('funk').classList.toggle('hide', !NETZ || NETZ.r.status !== 'getrennt') };
 function netzAus() { NETZ = null; ladeR(); nKopf(); zeigeStart() }
@@ -859,7 +867,7 @@ const nSende = (typ, d) => { for (const b of document.querySelectorAll('.unten b
 function netzZeige() {
   const l = NETZ, N = l.N, r = l.r, mein = nMein(), spiel = N.m.filter(m => N.wer[m] === r.platz), da = nDa(), weg = m => !da.includes(N.wer[m]), chef = nChef(), viele = spiel.length > 1; nKopf();
   if (l.nr !== N.nr) { l.nr = N.nr; l.ort = ''; l.gelesen = 0; l.offen = 0; if (!$('decke').classList.contains('hide') && $('kRaus') === null) zuDecke() }
-  if (N.nr) { const ix = L => L.map(x => N.m.indexOf(x)), q = WOERTER[N.t].paare[N.p]; R = { wo: N.wo, n: N.m.length, k: N.k, art: N.a, themen: [N.t], marken: N.m, i: 0, fremd: ix(N.f), paar: [q[N.u], q[1 - N.u], q[2], q[3] || WOERTER[N.t].name], start: N.s, punkte: N.pkt, erste: false, stich: N.stich, erwischt: N.erw && ix(N.erw), erraten: ix(N.err) } } else R = null;
+  if (N.nr) { const ix = L => L.map(x => N.m.indexOf(x)), q = WOERTER[N.t].paare[N.p]; R = { wo: N.wo, n: N.m.length, k: N.k, art: N.a, themen: [N.t], marken: N.m, i: 0, fremd: ix(N.f), paar: [q[N.u], q[1 - N.u], q[2], q[3] || WOERTER[N.t].name], start: N.s, punkte: N.pkt, erste: false, stich: N.stich, erwischt: N.erw && ix(N.erw), erraten: ix(N.err), mut: N.mut < 0 ? -1 : N.m.indexOf(N.mut) } } else R = null;
   $('bStart').classList.remove('hide');
   if (l.ort === 'einst') return bild(['einst'], nEinst);
   if (!mein.length || l.ort === 'leute') return bild(['leute', N.wer, N.wo], nLeute);
@@ -873,9 +881,11 @@ function netzZeige() {
   if (l.ort === 'nach') return bild(['nach'], () => { const z = m => { nZettel(m, 'Fertig', 'zurueck'); halten(N.m.indexOf(m)); bei('zurueck', () => { l.ort = ''; netzZeige() }) }; if (!viele) return z(spiel[0]); setze(`<h2>Wer bist du?</h2><p class="leise">Die anderen gucken kurz weg.</p>${nGitter(spiel)}`, '<button id="zurueck">Zurück</button>'); bei('zurueck', () => { l.ort = ''; netzZeige() }); for (const b of document.querySelectorAll('[data-p]')) b.onclick = () => z(+b.dataset.p) });
   if (N.wo === 'hinweise') {
     const m = N.m[(N.s + N.z) % N.m.length], meins = spiel.includes(m), fehlt = weg(m), folge = N.m.map((_, i) => N.m[(N.s + i) % N.m.length]), liest = N.m.filter(x => !N.da.includes(N.wer[x]) && !weg(x));
-    return bild(['hin', N.stich, N.z, liest, N.m.filter(weg), chef], () => {
-      setze(`<h2>${meins ? (viele ? `${nName(m)}, du bist dran.` : 'Du bist dran.') : `${nName(m)} ist dran.`}</h2><p>${N.stich ? 'Gleichstand. Noch ein Hinweis von allen.' : `Runde ${Math.floor(N.z / N.m.length) + 1} von 2.`} ${meins ? 'Sag laut einen kurzen Hinweis zu deinem Wort. Zu genau verrät es, zu vage macht verdächtig.' : 'Hör gut zu.'}</p>${nRunde(folge, m, x => weg(x) ? '<em>weg</em>' : liest.includes(x) ? '<em>liest</em>' : '')}`,
-        (meins ? '<button id="gesagt" class="haupt">Gesagt, weiter</button>' : fehlt && chef ? `<button id="gesagt">${nName(m)} überspringen</button>` : `<button disabled>${nName(m)} redet</button>`) + '<button id="nochmal">Wort vergessen?</button>');
+    if (l.ort === 'mut') return bild(['mut', N.z], () => { const z = m => { l.ort = ''; if (N.f.includes(m)) return nSende('mut', { v: m }); karteZeigen(...NURIMP); netzZeige() }; mutFrage(spiel, z, () => { l.ort = ''; netzZeige() }) });
+    return bild(['hin', N.stich, N.z, N.km, liest, N.m.filter(weg), chef], () => {
+      setze(`<h2>${meins ? (viele ? `${nName(m)}, du bist dran.` : 'Du bist dran.') : `${nName(m)} ist dran.`}</h2><p>${N.km ? 'Keine Mehrheit, es geht weiter.' : `Runde ${Math.floor(N.z / N.m.length) + 1}.`} ${meins ? 'Sag laut einen kurzen Hinweis zu deinem Wort. Zu genau verrät es, zu vage macht verdächtig.' : 'Hör gut zu.'}</p>${nRunde(folge, m, x => weg(x) ? '<em>weg</em>' : liest.includes(x) ? '<em>liest</em>' : '')}`,
+        (meins ? '<button id="gesagt" class="haupt">Gesagt, weiter</button>' : fehlt && chef ? `<button id="gesagt">${nName(m)} überspringen</button>` : `<button disabled>${nName(m)} redet</button>`) + `<div class="reihe${N.a === 'wort' ? ' eins' : ''}"><button id="ab">Abstimmen</button>${N.a === 'wort' ? '' : '<button id="mut">Wort raten</button>'}</div><button id="nochmal">Wort vergessen?</button>`);
+      bei('ab', () => nSende('veto', { x: N.stich })); if ($('mut')) bei('mut', () => { l.ort = 'mut'; netzZeige() });
       if ($('gesagt')) bei('gesagt', () => nSende('dran', { z: N.z })); if (meins) { // Wer dran ist und das Antippen vergisst (Vorgabe 1.1.2027): nach 5 Sekunden pulsiert der Knopf, bei allen gleich, egal ob Imposter
         const t = [N.nr, N.stich, N.z].join(); if (l.dranZug !== t) { l.dranZug = t; l.dranSeit = Date.now() } const k = $('gesagt'); setTimeout(() => k.classList.add('pulst'), Math.max(0, l.dranSeit + 5000 - Date.now())) } bei('nochmal', () => { l.ort = 'nach'; netzZeige() });
     });
@@ -885,19 +895,24 @@ function netzZeige() {
     if (m === undefined) return bild(['warte', offen, offen.filter(weg), chef], () => { const alle = offen.every(weg); setze(`<h2>${offen.length === 1 ? 'Eine Stimme fehlt noch.' : `Noch ${offen.length} Stimmen.`}</h2><p class="leise">Aufgedeckt wird erst, wenn alle abgestimmt haben.</p>${nRunde(offen, -1, x => weg(x) ? '<em>weg</em>' : '')}`, alle && chef ? '<button id="zu" class="haupt">Ohne sie auszählen</button>' : ''); if ($('zu')) bei('zu', () => nSende('zu', { x: N.stich })) });
     if (viele && l.offen !== -m - 1) return bild(['gibw', m, N.stich], () => { nGib(m); bei('da', () => { l.offen = -m - 1; netzZeige() }) });
     return bild(['stimme', m, N.stich], () => {
-      const w = [], k = N.k; setze(`<h2>${k > 1 ? `Welche ${k} bluffen?` : 'Wer blufft?'}</h2><p class="leise">${viele ? nName(m) + ', n' : 'N'}iemand sieht deine Stimme, bis alle abgestimmt haben.</p>${nGitter(N.m, m)}`, '<button id="fest" class="haupt" disabled></button>');
+      const w = [], k = N.k; setze(`<h2>${k > 1 ? `Welche ${k} bluffen?` : 'Wer blufft?'}</h2><p class="leise">${viele ? nName(m) + ', n' : 'N'}iemand sieht deine Stimme, bis alle abgestimmt haben.</p>${nGitter(N.m, m)}`, '<button id="fest" class="haupt" disabled></button><button id="unsicher">Noch unsicher, weiterspielen</button>');
       const B = document.querySelectorAll('[data-p]'), neu = () => { for (const c of B) c.setAttribute('aria-pressed', w.includes(+c.dataset.p)); $('fest').disabled = w.length < k; $('fest').textContent = w.length < k ? (k > 1 ? `Noch ${k - w.length} antippen` : 'Marke antippen') : k > 1 ? 'Stimmen abgeben' : `Stimme für ${nName(w[0])}`; schrumpfe([$('fest')], 12) }; neu();
       for (const b of B) b.onclick = () => { const i = +b.dataset.p, d = w.indexOf(i); if (d >= 0) w.splice(d, 1); else { if (w.length === k) w.shift(); w.push(i) } neu() };
-      bei('fest', () => nSende('stimme', { x: N.stich, v: m, w }));
+      bei('fest', () => nSende('stimme', { x: N.stich, v: m, w })); bei('unsicher', () => nSende('stimme', { x: N.stich, v: m, w: [] }));
     });
   }
   // Raten: Aufdecken am Gerät der Imposter, entscheiden an einem anderen, sofern jemand da ist
-  const G = N.f, E = nGefasst(N), brav = N.m.filter(x => !G.includes(x) && !weg(x)).map(x => N.wer[x]), richter = brav.length ? Math.min(...brav) : Math.min(...da), ich = richter === r.platz, zeigt = G.some(x => spiel.includes(x)) || G.every(weg) && ich, X = nMarke(richter);
-  if (!N.auf) return bild(['raten', zeigt], () => { setze(`<div class="gross${G.length > 1 ? ' viele' : ''}">${G.map(marke).join('')}</div><h2>${rateKopf(E.map(nName), G.filter(x => !E.includes(x)).map(nName))}</h2><p>${rateText(G.map(nName), N.a, !E.length)}</p>`, zeigt ? '<button id="auf" class="haupt">Gesagt. Wort zeigen</button>' : ''); if (zeigt) bei('auf', () => nSende('auf', {})) });
+  const mut = N.mut >= 0, G = mut ? [N.mut] : N.f, E = nGefasst(N), brav = N.m.filter(x => !N.f.includes(x) && !weg(x)).map(x => N.wer[x]), richter = brav.length ? Math.min(...brav) : Math.min(...da), ich = richter === r.platz, zeigt = G.some(x => spiel.includes(x)) || G.every(weg) && ich, X = nMarke(richter);
+  if (!N.auf) return bild(['raten', zeigt], () => { setze(`<div class="gross${G.length > 1 ? ' viele' : ''}">${G.map(marke).join('')}</div><h2>${mut ? nName(N.mut) + ' will es wissen.' : rateKopf(E.map(nName), G.filter(x => !E.includes(x)).map(nName))}</h2><p>${mut ? mutText(nName(N.mut), N.k) : rateText(G.map(nName), N.a, !E.length)}</p>`, zeigt ? '<button id="auf" class="haupt">Gesagt. Wort zeigen</button>' : ''); if (zeigt) bei('auf', () => nSende('auf', {})) });
   bild(['urteil', ich, X], () => {
     const w = new Set(); setze(`<h2>Es war: ${R.paar[0]}</h2><p>${ich ? 'Wurde das gesagt? Tipp an, wer es erraten hat. Knapp daneben entscheidet ihr zusammen.' : `Wurde das gesagt? ${X} tippt ein, worauf ihr euch einigt.`}</p>${ich ? nGitter(G) : nRunde(G, -1)}`, ich ? '<button id="nein" class="haupt">Daneben</button>' : ''); if (!ich) return;
     for (const b of document.querySelectorAll('[data-p]')) b.onclick = () => { const i = +b.dataset.p; w.has(i) ? w.delete(i) : w.add(i); b.setAttribute('aria-pressed', w.has(i)); $('nein').textContent = w.size ? 'Erraten' : 'Daneben' }; bei('nein', () => nSende('raten', { e: [...w] }));
   });
+}
+// Gleich für alle, verrät also nichts. Erst der zweite Tipp gilt, ein Versehen kostet nichts
+function mutFrage(L, dann, zurueck) {
+  const eins = NETZ && L.length === 1; setze(`<h2>Jetzt schon raten?</h2><p>Nur für Imposter. Wer rät, gibt sich zu erkennen: Richtig gewinnt, falsch verliert.${eins ? '' : ' Wer will raten?'}</p>${eins ? '' : nGitter(L)}`, (eins ? '<button id="sicher" class="haupt">Ja, ich rate</button>' : '') + '<button id="zurueck">Doch nicht</button>');
+  if (eins) bei('sicher', () => dann(L[0])); for (const b of document.querySelectorAll('[data-p]')) b.onclick = () => dann(+b.dataset.p); bei('zurueck', zurueck);
 }
 const nMarke = p => { const m = NETZ.N.wer.indexOf(p); return m < 0 ? 'Ein anderes Gerät' : nName(m) };
 const nGitter = (L, selbst = -1) => `<div class="wahl"${L.length < 5 ? ` style="grid-template-columns:repeat(${L.length},84px);justify-content:center"` : ''}>${L.map(m => `<button data-p="${m}" aria-pressed="false"${m === selbst ? ' disabled' : ''}>${marke(m)}${nName(m)}</button>`).join('')}</div>`;
@@ -982,7 +997,7 @@ function ziehe(themen) {
 }
 function neueRunde(gleicheLeute) {
   const o = S.opt, alt = gleicheLeute && R;
-  R = { wo: 'weiter', n: alt ? alt.n : o.n, k: alt ? alt.k : Math.min(o.k, maxImp(o.n)), art: alt ? alt.art : o.variante, themen: alt ? alt.themen : [...o.themen], marken: alt ? alt.marken : [], punkte: alt ? alt.punkte : Array(MARKEN.length).fill(0), erste: !alt, i: 0, stich: 0, erwischt: null, erraten: [] };
+  R = { wo: 'weiter', n: alt ? alt.n : o.n, k: alt ? alt.k : Math.min(o.k, maxImp(o.n)), art: alt ? alt.art : o.variante, themen: alt ? alt.themen : [...o.themen], marken: alt ? alt.marken : [], punkte: alt ? alt.punkte : Array(MARKEN.length).fill(0), erste: !alt, i: 0, stich: 0, erwischt: null, erraten: [], mut: -1 };
   R.fremd = []; while (R.fremd.length < R.k) { const x = zufall(R.n); if (!R.fremd.includes(x)) R.fremd.push(x) } R.fremd.sort((a, b) => a - b); R.paar = ziehe(R.themen); R.start = zufall(R.n);
   if (R.art !== 'wort' && R.fremd.includes(R.start)) R.start = zufall(R.n); // Ohne Wort anzufangen ist hart. Es kommt vor, aber seltener.
   zeige();
@@ -1068,8 +1083,8 @@ function geheim() {
   bei('fertig', () => { if (letzte) R.wo = 'hinweise'; else { R.i++; R.wo = 'weiter' } zeige() });
 }
 function hinweise() {
-  setze(`<h2>${R.stich ? 'Gleichstand. Noch ein Hinweis von allen.' : `${MARKEN[reihe()[0]][0]} fängt an.`}</h2><p>${R.stich ? 'Dann stimmt ihr noch einmal ab.' : 'Jede Person sagt reihum einen kurzen Hinweis zu ihrem Wort, zweimal rum.'} Zu genau verrät das Wort, zu vage macht verdächtig.</p><div class="runde">${reihe().map(mitName).join('')}</div>`, `<button id="ab" class="haupt">Abstimmen</button><button id="nochmal">Wort vergessen?</button>`);
-  bei('ab', zaehlen); bei('nochmal', nachsehen);
+  setze(`<h2>${R.stich ? 'Keine Mehrheit. Macht reihum weiter.' : `${MARKEN[reihe()[0]][0]} fängt an.`}</h2><p>Sagt reihum je einen kurzen Hinweis, so viele Runden ihr wollt. Abstimmen${R.art === 'wort' ? ' dürft ihr' : ' oder als Imposter raten geht'} jederzeit.</p><div class="runde">${reihe().map(mitName).join('')}</div>`, `<button id="ab" class="haupt">Abstimmen</button><div class="reihe${R.art === 'wort' ? ' eins' : ''}">${R.art === 'wort' ? '' : '<button id="mut">Wort raten</button>'}<button id="nochmal">Wort vergessen?</button></div>`);
+  bei('ab', zaehlen); if ($('mut')) bei('mut', () => mutFrage(R.marken, m => { const i = R.marken.indexOf(m); if (R.fremd.includes(i)) { R.mut = i; R.wo = 'raten' } else karteZeigen(...NURIMP); zeige() }, zeige)); bei('nochmal', nachsehen);
 }
 function nachsehen() {
   setze(`<h2>Wer bist du?</h2><p class="leise">Die anderen gucken kurz weg.</p><div class="wahl">${R.marken.map((m, i) => `<button data-p="${i}">${marke(m)}${MARKEN[m][0]}</button>`).join('')}</div>`, '<button id="zurueck">Zurück</button>');
@@ -1085,17 +1100,17 @@ function zaehlen() {
 }
 function wahl() {
   const k = R.k, w = []; // Antippen wählt nur aus, erst der gelbe Knopf gilt. Bei mehreren Impostern werden so viele Marken gewählt, wie es Imposter gibt
-  setze(`<h2>${k > 1 ? `Auf welche ${k} zeigen die meisten?` : 'Auf wen zeigen die meisten?'}</h2><div class="wahl">${R.marken.map((m, i) => `<button data-p="${i}">${marke(m)}${MARKEN[m][0]}</button>`).join('')}</div>`, `<button id="fest" class="haupt" disabled></button><button id="gleich">${R.stich ? 'Wieder Gleichstand' : 'Gleichstand'}</button>`);
+  setze(`<h2>${k > 1 ? `Auf welche ${k} zeigt mehr als die Hälfte?` : 'Auf wen zeigt mehr als die Hälfte?'}</h2><div class="wahl">${R.marken.map((m, i) => `<button data-p="${i}">${marke(m)}${MARKEN[m][0]}</button>`).join('')}</div>`, `<button id="fest" class="haupt" disabled></button><button id="gleich">Keine Mehrheit, weiter</button>`);
   const B = document.querySelectorAll('[data-p]'), neu = () => { for (const c of B) c.setAttribute('aria-pressed', w.includes(+c.dataset.p)); $('fest').disabled = w.length < k; $('fest').textContent = w.length < k ? (k > 1 ? `Noch ${k - w.length} antippen` : 'Marke antippen') : k > 1 ? 'Die sind verdächtig' : `${nameVon(w[0])} ist verdächtig`; schrumpfe([$('fest')], 12) }; neu();
   for (const b of B) b.onclick = () => { const i = +b.dataset.p, da = w.indexOf(i); if (da >= 0) w.splice(da, 1); else { if (w.length === k) w.shift(); w.push(i) } neu() };
   bei('fest', () => { R.erwischt = [...w].sort((a, b) => a - b); R.wo = 'raten'; zeige() });
-  bei('gleich', () => { if (R.stich) { R.erwischt = null; R.wo = 'raten'; zeige() } else { R.stich = 1; R.wo = 'hinweise'; zeige() } });
+  bei('gleich', () => { R.stich = 1; R.wo = 'hinweise'; zeige() });
 }
 const gefasst = () => R.fremd.filter(i => (R.erwischt || []).includes(i));
 function raten() {
-  const G = R.fremd, E = gefasst(), viele = G.length > 1;
+  const mut = R.mut >= 0, G = mut ? [R.mut] : R.fremd, E = gefasst(), viele = G.length > 1;
   if (!R.auf) {
-    setze(`<div class="gross${viele ? ' viele' : ''}">${G.map(i => marke(R.marken[i])).join('')}</div><h2>${rateKopf(E.map(nameVon), G.filter(i => !E.includes(i)).map(nameVon))}</h2><p>${rateText(G.map(nameVon), R.art, !E.length)}</p>`, '<button id="auf" class="haupt">Gesagt. Wort zeigen</button>');
+    setze(`<div class="gross${viele ? ' viele' : ''}">${G.map(i => marke(R.marken[i])).join('')}</div><h2>${mut ? nameVon(R.mut) + ' will es wissen.' : rateKopf(E.map(nameVon), G.filter(i => !E.includes(i)).map(nameVon))}</h2><p>${mut ? mutText(nameVon(R.mut), R.k) : rateText(G.map(nameVon), R.art, !E.length)}</p>`, '<button id="auf" class="haupt">Gesagt. Wort zeigen</button>');
     bei('auf', () => { R.auf = 1; zeige() });
   } else if (viele) {
     setze(`<h2>Es war: ${R.paar[0]}</h2><p>Wer hat das gesagt? Ob knapp daneben zählt, entscheidet der Tisch.</p><div class="wahl" style="grid-template-columns:repeat(${G.length},84px);justify-content:center">${G.map(i => `<button data-p="${i}" aria-pressed="false">${marke(R.marken[i])}${nameVon(i)}</button>`).join('')}</div>`, '<button id="nein" class="haupt">Alle daneben</button>');
@@ -1106,15 +1121,15 @@ function raten() {
     bei('nein', () => schluss()); bei('ja', () => { R.erraten = G; schluss() });
   }
 }
-// Je Imposter: erwischt und daneben gibt allen ohne Imposter-Rolle 1 Punkt, sonst punkteImp für ihn selbst
+// Je Imposter: erwischt und daneben gibt allen ohne Imposter-Rolle 1 Punkt, siehe punkteFuer
 function schluss() {
   const G = gefasst(), raus = G.filter(i => !R.erraten.includes(i)).length;
-  R.wo = 'ende'; R.marken.forEach((m, i) => { R.punkte[m] += !R.fremd.includes(i) ? raus : punkteImp(G.includes(i), R.erraten.includes(i)) });
+  R.wo = 'ende'; R.marken.forEach((m, i) => { R.punkte[m] += punkteFuer(R.fremd.includes(i), G.includes(i), R.erraten.includes(i), raus, R.mut >= 0 ? (R.erraten.length ? 1 : 2) : 0) });
   S.runden++; abzeichen(0); if (G.length) abzeichen(1); if (R.erraten.length) abzeichen(2); zeige();
 }
 function ende() {
   const F = R.fremd, G = gefasst(), weg = F.filter(i => !G.includes(i)), f = namen(F), kein = R.art !== 'wort', [a, b, satz] = R.paar;
-  const titel = R.k === 1 ? (G.length ? (R.erraten.length ? `Erwischt und trotzdem gewonnen: ${f}` : 'Erwischt. Punkt für alle anderen.') : R.erraten.length ? `Durchgerutscht und das Wort erraten: ${f}.` : R.erwischt === null ? `Durchgerutscht: ${f} war es.` : `${namen(R.erwischt)} war es nicht. Es war ${f}.`)
+  const titel = R.mut >= 0 ? (R.erraten.length ? `Erraten. ${f} ${R.k > 1 ? 'gewinnen' : 'gewinnt'}.` : `Daneben. ${f} ${R.k > 1 ? 'verlieren' : 'verliert'}.`) : R.k === 1 ? (G.length ? (R.erraten.length ? `Erwischt und trotzdem gewonnen: ${f}` : 'Erwischt. Punkt für alle anderen.') : R.erraten.length ? `Durchgerutscht und das Wort erraten: ${f}.` : R.erwischt === null ? `Durchgerutscht: ${f} war es.` : `${namen(R.erwischt)} war es nicht. Es war ${f}.`)
     : !weg.length ? `Alle erwischt: ${f}.` : !G.length ? `Alle durchgerutscht: ${f}.` : `Erwischt: ${namen(G)}. Durchgerutscht: ${namen(weg)}.`;
   setze(`<h2>${titel}</h2><div class="paar"><div>Alle anderen<b>${a}</b></div><div class="fremd">${R.k > 1 ? R.k + ' Imposter' : f}<b>${kein ? 'Kein Wort' : b}</b></div></div><p class="satz">${kein ? `Zum Vergleich, ${a} und ${b}: ` : ''}${satz}</p><div class="stand" aria-label="Punkte">${R.marken.map(m => `<span>${marke(m)}${R.punkte[m]}</span>`).join('')}</div>`, NETZ ? `<button id="noch" class="haupt" ${nChef() ? '' : 'disabled'}>${nChef() ? 'Noch eine Runde' : `${nMarke(Math.min(...nDa()))} startet die nächste`}</button><button id="andere">Raum und Leute</button>` : '<button id="noch" class="haupt">Noch eine Runde</button><button id="andere">Einstellungen ändern</button>');
   const P = document.querySelector('.paar'), w = P.firstChild.clientWidth - 16; P.style.setProperty('--w', Math.min(...[a, kein ? 'Kein Wort' : b].map(t => breite(t, w, 38))) + 'px'); passe();
@@ -1135,7 +1150,7 @@ function wuensche() {
 // ---------- Hilfe
 const zuDecke = () => { $('decke').classList.add('hide'); $('bHilfe').focus({ preventScroll: true }) };
 $('bHilfe').onclick = () => {
-  $('karte').innerHTML = `<h2 id="karteTitel">So geht’s</h2><ol><li>Das Gerät geht rum. Alle lesen heimlich ihr Wort.</li><li>Imposter haben kein Wort und bluffen. „Tipp“ zeigt ihnen das Thema. Bei „anderes Wort“ haben sie ein ähnliches und ahnen nichts.</li><li>Reihum ein kurzer Hinweis, zweimal rum. Das Wort selbst und Teile davon sind tabu.</li><li>Bei „Zeigen!“ zeigen alle gleichzeitig auf eine Person.</li><li>Danach dürfen Imposter immer das Wort raten.</li></ol><p>Erwischt: 1 Punkt für alle anderen. Erwischt, aber erraten: 2 für den Imposter. Entkommen: 2, mit erratenem Wort 3. Ab 5 Leuten gehen 2 Imposter, ab 7 auch 3.</p><p class="klein">Das Spiel fragt keine Namen ab. Punkte und Marken sind weg, sobald ihr das Fenster schließt.</p><div class="reihe"><button id="zuHilfe" class="haupt">Alles klar</button></div>`;
+  $('karte').innerHTML = `<h2 id="karteTitel">So geht’s</h2><ol><li>Das Gerät geht rum. Alle lesen heimlich ihr Wort.</li><li>Imposter haben kein Wort und bluffen. „Tipp“ zeigt ihnen das Thema. Bei „anderes Wort“ haben sie ein ähnliches und ahnen nichts.</li><li>Reihum ein kurzer Hinweis, so lange ihr wollt. Das Wort und Teile davon sind tabu.</li><li>Jederzeit dürft ihr abstimmen. Ohne Mehrheit geht es weiter, sonst raten die Imposter zum Schluss noch das Wort.</li><li>Imposter dürfen auch jederzeit raten: Richtig gewinnt, falsch verliert.</li></ol><p>Erwischt oder falsch geraten: 1 Punkt für alle anderen. Entkommen oder nach dem Erwischen erraten: 2. Sonst erraten: 3. Ab 5 Leuten gehen 2 Imposter, ab 7 auch 3.</p><p class="klein">Das Spiel fragt keine Namen ab. Punkte und Marken sind weg, sobald ihr das Fenster schließt.</p><div class="reihe"><button id="zuHilfe" class="haupt">Alles klar</button></div>`;
   $('decke').classList.remove('hide'); passe(); bei('zuHilfe', zuDecke); $('zuHilfe').focus({ preventScroll: true });
 };
 $('decke').onclick = e => { if (e.target === $('decke')) zuDecke() };
