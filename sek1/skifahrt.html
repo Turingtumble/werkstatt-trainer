@@ -3603,7 +3603,7 @@ const NEIGUNG = (() => {
     }
     const pause = ms => new Promise(r => { const u = setTimeout(r, ms); wecken = () => { clearTimeout(u); r() } });
     const los = () => wecken();
-    const abstand = () => Math.min(8000, 500 * 2 ** Math.min(fehlversuche, 5)) * (.8 + Math.random() * .4);
+    const abstand = () => Math.min(4000, 500 * 2 ** Math.min(fehlversuche, 5)) * (.8 + Math.random() * .4);
 
     async function hoeren() {
       while (status !== 'ende') {
@@ -3676,7 +3676,7 @@ const NEIGUNG = (() => {
   const lies = t => { const m = String(t || '').toUpperCase().replace(/[^A-Z0-9]/g, '').match(/^([A-Z]+)(\d\d)$/), k = m && m[1] + '-' + m[2]; return k && KENNUNG.test(k) ? k : null };
 
   window.LIVE = {
-    fassung: '1.1', KENNUNG, TEXT, lies, frage,
+    fassung: '1.1', KENNUNG, TEXT, lies, frage, passt: erlaubt,
     erreichbar: () => frage({ was: 'hallo' }, 4000).then(() => true, () => false),
     async oeffnen(o) {
       const q = { was: 'oeffnen', ...grund(o) };
@@ -3699,7 +3699,7 @@ const NEIGUNG = (() => {
     }
   };
 })();
-// ================= RENNEN 1.0 · zwei bis sechs Rechner fahren gegeneinander =================
+// ================= RENNEN 1.1 · zwei bis sechs Rechner fahren gegeneinander =================
 // Braucht LIVE 1.1 (live.js). Direkte Verbindung zwischen den Rechnern, wo sie zustande kommt, sonst über den Schulserver.
 // Jeder rechnet seine eigene Fahrt, die anderen werden nur angezeigt. Anleitung: /mnt/project-files/sek1-rennen-online/LIESMICH.md
 (() => {
@@ -3821,17 +3821,17 @@ const NEIGUNG = (() => {
     };
   }
   async function baue(o, hole) {
-    o = { personen: 2, takt: 30, vorlauf: 5000, maxDauer: 600000, nachlauf: 90000, vorausMax: 250, sprung: 12, ereignisse: [], felder: {}, direkt: false, ...o };
+    o = { personen: 2, takt: 30, vorlauf: 5000, maxDauer: 600000, nachlauf: 90000, vorausMax: 250, sprung: 12, spaet: 3000, ereignisse: [], felder: {}, direkt: false, ...o };
     const namen = Object.keys(o.felder), L = namen.length, ruf = (f, ...a) => { try { return f && f(...a) } catch (e) { console.error('RENNEN:', e) } };
     if (!L || L > 28) throw new Error('RENNEN: felder fehlen oder sind zu viele');
     const kannDirekt = !!window.RTCPeerConnection && !!o.direkt && !(o.test && o.test.sperre === 'alles');
-    let st = { n: 0, t0: 0, saat: 0, dabei: [], erg: {}, wahl: null, bereit: {}, ja: {} }, da = [], raum, holtNach = true, phase = 'raum', gestartet = 0, faehrt = -1, uhrBasis = 0, zu = false;
+    let st = { n: 0, t0: 0, saat: 0, dabei: [], erg: {}, wahl: null, bereit: {}, ja: {} }, da = [], raum, holtNach = true, phase = 'raum', gestartet = 0, faehrt = -1, uhrBasis = 0, zu = false, vorab = 0, getrennt = false, wiederDa = -1e9;
     const P = {}, weg = {}, wer = p => P[p] || (P[p] = { bew: bewegung(namen, o.felder, o), l: null, versuche: 0, plan: 0, ping: [], pong: 0, nr: 0, empf: [], seh: 0, netz: '', seit: performance.now() });
 
     raum = await hole({
       spiel: o.spiel, fassung: o.fassung || 1, personen: o.personen, direkt: true, kennung: o.kennung, regeln: regeln(o),
-      aufStatus(s) { if (s.status === 'ende') return ende(s.grund); da = s.da; if (!holtNach) abgleich(); melde() },
-      aufStand(d) { st = { ...st, ...d }; phaseNeu() },
+      aufStatus(s) { if (s.status === 'ende') return ende(s.grund); if (s.status !== 'verbunden') getrennt = true; else if (getrennt) { getrennt = false; wiederDa = performance.now() } da = s.da; if (!holtNach) abgleich(); melde() },
+      aufStand(d) { if (d.n < vorab) return; vorab = 0; st = { ...st, ...d }; phaseNeu() },
       aufNachricht: nachricht,
       aufLage: (d, p) => empfangen(p, d.l, false),
       aufBrief(d, von) { if (!kannDirekt || !st.ja[von]) return; if (d.art === 'frage') { neueLeitung(von); wer(von).l.nimm(d) } else if (wer(von).l) wer(von).l.nimm(d) }
@@ -3846,20 +3846,24 @@ const NEIGUNG = (() => {
 
     function nachricht(m) {
       const d = m.daten, p = m.platz;
+      if (vorab && (m.typ === 'bereit' || m.typ === 'wahl')) return; // älter als der Start, der schon direkt ankam
       if (m.typ === 'hallo') { if (!m.ich) ruf(o.aufName, p, ''); st.ja[p] = d.d; delete st.bereit[p]; if (!m.ich && !holtNach) { wer(p).versuche = 0; wer(p).seit = performance.now(); plane(p, 100) } }
       else if (m.typ === 'bereit') st.bereit[p] = d.b;
       else if (m.typ === 'wahl') { st.wahl = d; ruf(o.aufWahl, d, m.ich) }
       else if (m.typ === 'ziel') { if (d.n === st.n && st.dabei.includes(p) && st.erg[p] === undefined) st.erg[p] = d.z }
       else if (m.typ === 'ereignis') return m.ich || ereignisDa(p, d);
       else if (m.typ === 'start') {
+        if (d.n === vorab) { vorab = 0; return }
         if (d.n !== st.n + 1) return; // zwei gleichzeitige Starts: der erste gilt
-        st = { ...st, n: d.n, t0: d.t0, saat: d.saat, dabei: [0, 1, 2, 3, 4, 5].filter(i => d.m >> i & 1), erg: {}, bereit: {} };
-        for (const i in P) P[i].bew.leer();
+        gestartetWird(d);
+        // Der Server hat den Start angenommen: auch direkt weitersagen, falls jemand den Server gerade nicht erreicht. Ältere Fassungen überlesen es.
+        if (m.ich && !holtNach) for (const i in P) if (P[i].l) P[i].l.sicher(JSON.stringify({ s: d, w: st.wahl }));
       }
       phaseNeu();
       if (!holtNach && gastgeber() === ich && (m.typ === 'start' || m.nr % 40 === 0)) raum.merke(st);
       melde();
     }
+    function gestartetWird(d) { st = { ...st, n: d.n, t0: d.t0, saat: d.saat, dabei: [0, 1, 2, 3, 4, 5].filter(i => d.m >> i & 1), erg: {}, bereit: {} }; for (const i in P) P[i].bew.leer() }
     const anwesend = p => p === ich || da.includes(p) || lebt(p), lebt = p => !!(P[p] && P[p].l && P[p].l.offen && performance.now() - P[p].pong < 3000);
     const gastgeber = () => Math.min(ich, ...da);
     function fertig(t) { // alle im Ziel, ausgestiegen oder länger als 20 s weg; sonst Nachlauf nach dem Ersten oder Höchstdauer
@@ -3875,7 +3879,7 @@ const NEIGUNG = (() => {
       if (st.n > 0) { if (beendet === st.n || fertig(t)) { beendet = st.n; neu = 'ergebnis' } else neu = t < st.t0 ? 'start' : 'rennen' }
       if (!holtNach && st.dabei.includes(ich) && gestartet !== st.n && neu !== 'ergebnis') {
         gestartet = st.n;
-        if (t < st.t0 + 3000 && !altesRennen) { phase = neu; faehrt = st.n; ruf(o.aufStart, { nr: st.n, t0: st.t0, saat: st.saat, dabei: st.dabei.slice(), wahl: st.wahl }) }
+        if (t < st.t0 + o.spaet && !altesRennen) { phase = neu; faehrt = st.n; ruf(o.aufStart, { nr: st.n, t0: st.t0, saat: st.saat, dabei: st.dabei.slice(), wahl: st.wahl }) }
         else if (st.erg[ich] === undefined) raum.sende('ziel', { n: st.n, z: -1 }); // nach dem Neuladen ist die eigene Fahrt verloren
       }
       if (neu !== phase) { phase = neu; if (neu === 'ergebnis' && !holtNach && !altesRennen) { uhrStellen(3); ruf(o.aufEnde, ergebnis()) } melde() }
@@ -3906,6 +3910,10 @@ const NEIGUNG = (() => {
       const d = lies(s); if (!d || typeof d !== 'object') return;
       if (typeof d.nm === 'string' && d.nm.length <= 40) ruf(o.aufName, p, d.nm); // Spielername: nur über die direkte Leitung, nie über den Server. Ältere Fassungen überlesen ihn.
       if (d.e && [d.e.n, d.e.a, d.e.v, d.e.i].every(Number.isFinite)) ereignisDa(p, d.e);
+      if (d.s && !holtNach && LIVE.passt(d.s, regeln(o).start) && d.s.n === st.n + 1) {
+        vorab = d.s.n; if (d.w && LIVE.passt(d.w, o.wahl) && Object.keys(d.w).some(k => !st.wahl || st.wahl[k] !== d.w[k])) { st.wahl = d.w; ruf(o.aufWahl, d.w, false) }
+        gestartetWird(d.s); phaseNeu(); melde();
+      }
       if (Array.isArray(d.z) && d.z[0] === st.n && st.dabei.includes(p) && st.erg[p] === undefined && d.z[1] >= -1 && d.z[1] <= o.maxDauer) { st.erg[p] = d.z[1]; phaseNeu(); melde() }
     }
     function schnell(p, d) {
@@ -3970,10 +3978,11 @@ const NEIGUNG = (() => {
     const R = {
       kennung: raum.kennung, platz: ich, personen: raum.personen,
       get phase() { return phase }, get leute() { return leute() }, get wahl() { return st.wahl }, get istGastgeber() { return gastgeber() === ich }, get verbunden() { return raum.status === 'verbunden' },
+      get frisch() { return performance.now() - wiederDa < 5500 }, // gerade erst wieder verbunden: die anderen melden sich in diesen Sekunden zurück
       get alleBereit() { return [ich, ...da].every(p => st.bereit[p]) }, get dabei() { return faehrt === st.n && (phase === 'start' || phase === 'rennen') }, get ergebnis() { return ergebnis() },
       jetzt, zeit: () => jetzt() - st.t0,
       waehle: w => raum.sende('wahl', w), bereit: (b = true) => raum.sende('bereit', { b: !!b }),
-      starte() { if (!da.length || gastgeber() !== ich || phase === 'start' || phase === 'rennen' || holtNach || raum.status !== 'verbunden') return false; return raum.sende('start', { n: st.n + 1, t0: Math.round(jetzt() + o.vorlauf), saat: Math.floor(Math.random() * 2147483647), m: [ich, ...da].reduce((m, p) => m | 1 << p, 0) }) },
+      starte() { if (!da.length || gastgeber() !== ich || phase === 'start' || phase === 'rennen' || holtNach || raum.status !== 'verbunden') return false; return raum.sende('start', { n: st.n + 1, t0: Math.round(jetzt() + o.vorlauf), saat: Math.floor(Math.random() * 2147483647), m: [...new Set([ich, ...da, ...Object.keys(P).map(Number).filter(lebt)])].reduce((m, p) => m | 1 << p, 0) }) },
       lage, ereignis, ziel, aufgeben: () => ziel(-1),
       andere: () => { const t = jetzt(), h = performance.now(), l = []; for (const p of phase === 'start' || phase === 'rennen' ? st.dabei : da) { const x = P[p]; if (p === ich || !x || h - x.seh > 4000) continue; const w = x.bew.zeige(t); if (w) l.push({ platz: p, farbe: FARBEN[p], lage: w, ziel: st.erg[p] !== undefined, verzug: Math.round(x.bew.verzug) }) } return l },
       async verlasse() { if (zu) return; if (R.dabei && st.erg[ich] === undefined) ziel(-1); for (let i = 0; i < 20 && raum.offen; i++) await warte(100); raum.verlasse() }
@@ -3984,7 +3993,7 @@ const NEIGUNG = (() => {
     return R;
   }
   window.RENNEN = {
-    fassung: '1.0', HINWEIS, FARBEN, lies: t => LIVE.lies(t), erreichbar: () => LIVE.erreichbar(), gemerkt: s => LIVE.gemerkt(s), bewegung,
+    fassung: '1.1', HINWEIS, FARBEN, lies: t => LIVE.lies(t), erreichbar: () => LIVE.erreichbar(), gemerkt: s => LIVE.gemerkt(s), bewegung,
     oeffnen: o => baue(o, LIVE.oeffnen), beitreten: o => baue(o, LIVE.beitreten),
     zurueckkehren: async o => LIVE.gemerkt(o.spiel) ? baue(o, async w => { const r = await LIVE.zurueckkehren(w); if (!r) throw Object.assign(new Error(LIVE.TEXT.unbekannt), { code: 'unbekannt' }); return r }).catch(e => { if (e.code === 'unbekannt') return null; throw e }) : null
   };
@@ -4197,10 +4206,11 @@ const ZUSAMMEN = (() => {
      Wer neben dem Podest steht, klatscht, bis er selbst etwas wählt. */
   const POSE = {}, poseZahl = (n, oben) => n + (n > POSEN.KLATSCHEN ? oben ? 40 : 20 : oben ? 10 : 0), poseNr = v => v >= 40 ? v - 40 : v >= 20 ? v - 20 : v % 10, poseDort = v => v >= 40 || v >= 10 && v < 20, poseGilt = v => Number.isInteger(v) && v >= 0 && poseNr(v) < POSEN.namen.length && poseZahl(poseNr(v), poseDort(v)) === v;
   const poseVon = (p, oben) => { const v = POSE[p] || 0; return !poseDort(v) && !oben ? POSEN.KLATSCHEN : poseNr(v); };
+  const SPAET = 45000;   // so lange nach dem Start darf noch jemand dazukommen, in Millisekunden
   let tanz = false;
   let bald = false, poseUhr = 0;
   let NAMEN = {};   // Platz → Spielername, nur von direkt verbundenen Mitfahrern und der eigene
-  let H = null, direkt = null, gang = 0, soll = null, laedt = false, wartet = null, erg = null, meine = null, satz = '', schluss = '', seitWahl = 0, wahlUhr = 0, zahlAlt = 9, vorhin = '';
+  let H = null, direkt = null, gang = 0, soll = null, laedt = false, wartet = null, erg = null, meine = null, satz = '', schluss = '', seitWahl = 0, wahlUhr = 0, zahlAlt = 9, vorhin = '', nach = 0;   // nach: so viele Millisekunden nach den anderen startet der eigene Fahrer
   const zwei = ms => { const t = Math.round(ms / 10), m = Math.floor(t / 6000), s = (t % 6000) / 100; return m + ':' + (s < 10 ? '0' : '') + s.toFixed(2).replace('.', ','); };
   const name = p => NAMEN[p] || 'Rechner ' + (p + 1), el = (t, k, x) => { const e = document.createElement(t); if (k) e.className = k; if (x !== undefined) e.textContent = x; return e; }, punkt = p => { const e = el('i', 'punkt'); e.style.background = RENNEN.FARBEN[p]; return e; };
   const tracht = p => ({ j: parseInt(RENNEN.FARBEN[p].slice(1), 16), h: 0x23272d, helm: 0xe6e8ea, a: 0x23272d });
@@ -4215,7 +4225,7 @@ const ZUSAMMEN = (() => {
     const R = Z.raum, E = !$('rennziel').hidden || !$('ehrung').hidden; if (!R) { if (E) ergebnis(); return; }
     const l = R.leute, andere = l.filter(p => !p.ich), ph = R.phase, laeuft = ph === 'start' || ph === 'rennen', chef = R.istGastgeber, erster = l.find(p => p.gastgeber) || l[0];
     /* Nach einer Änderung kommt „bereit“ der anderen erst nach kurzer Zeit zurück. Wer gar nicht fertig wird, hält die anderen nicht ewig auf. */
-    const seit = performance.now() - seitWahl, fertig = l.filter(p => p.bereit).length, geht = chef && andere.length > 0 && !laeuft && !laedt && R.verbunden && seit > 1500 && (R.alleBereit || (fertig > 1 && seit > 25000));
+    const seit = performance.now() - seitWahl, fertig = l.filter(p => p.bereit).length, geht = chef && andere.length > 0 && !laeuft && !laedt && R.verbunden && !R.frisch && seit > 1500 && (R.alleBereit || (fertig > 1 && seit > 25000));
     if (chef && !R.wahl && !wahlUhr && !laeuft) { const { piste, wetter, weise } = H.stand(); waehlen({ piste, wetter, weise }); }
     if (!$('raum').hidden) {
       $('rCode').textContent = R.kennung; const w = R.wahl, bild = JSON.stringify([l.map(p => [p.platz, p.ich, p.bereit, p.weg, name(p.platz)]), laeuft]);
@@ -4259,7 +4269,7 @@ const ZUSAMMEN = (() => {
   /* ---------- Raum ---------- */
   function wahl() {
     const nr = ++gang, meins = f => (...a) => { if (nr === gang) f(...a); };
-    return { spiel: 'ski', fassung: Z.FASSUNG, personen: 6, direkt: direkt === true, vorlauf: 6000, nachlauf: 120000, maxDauer: 600000, sprung: 40, ereignisse: ['pose'], felder: FELDER, voraus, wahl: { piste: [0, PISTEN.length - 1], wetter: [0, ARTEN.length - 1], weise: [0, 1] },
+    return { spiel: 'ski', fassung: Z.FASSUNG, personen: 6, direkt: direkt === true, vorlauf: 6000, spaet: SPAET, nachlauf: 120000, maxDauer: 600000, sprung: 40, ereignisse: ['pose'], felder: FELDER, voraus, wahl: { piste: [0, PISTEN.length - 1], wetter: [0, ARTEN.length - 1], weise: [0, 1] },
       name: H.name(), aufName: meins((p, t) => { NAMEN[p] = nameSauber(t); if (!t && !EHRUNG.an) delete POSE[p]; malen(); }), aufEreignis: meins((p, art, v) => { if (art === 'pose' && poseGilt(v)) POSE[p] = v; }), aufRaum: meins(malen), aufWahl: meins(w => { seitWahl = performance.now(); soll = w; if (Z.raum) laden(); }), aufStart: meins(starten), aufEnde: meins(ende), aufSchluss: meins(aus), ...(Z.probe || {}) };
   }
   async function rein(tun) {
@@ -4280,9 +4290,10 @@ const ZUSAMMEN = (() => {
   }
   function starten(s) {
     if (!Z.raum || laedt) { wartet = s; if (Z.raum) return; setTimeout(() => { if (wartet === s && Z.raum && !laedt) { wartet = null; starten(s); } }, 50); return; }
-    const R = Z.raum; if (!R.dabei) return; if (R.zeit() > 3000) { R.aufgeben(); malen(); return; }   // zu spät fertig geladen: beim nächsten Rennen dabei
+    const R = Z.raum; if (!R.dabei) return; if (R.zeit() > SPAET) { R.aufgeben(); malen(); return; }   // viel zu spät: beim nächsten Rennen dabei
+    nach = R.zeit() > 0 ? R.zeit() + 5200 : 0;   // Startsignal verpasst oder zu langsam geladen: eigener Countdown, eigene Zeit wie beim Einzelstart
     const n = s.dabei.length, i = s.dabei.indexOf(R.platz); Z.rennt = true; Z.los = false; Z.bahn = (i - (n - 1) / 2) * 2.2; Z.zahl = n; erg = meine = null; satz = ''; zahlAlt = 9; Z.gegner.forEach(g => g.weg()); bald = false; for (const p in POSE) if (poseDort(POSE[p])) { const n = poseNr(POSE[p]); POSE[p] = poseZahl(n === POSEN.KLATSCHEN ? 0 : n); } POSE[R.platz] = poseZahl(H.pose()); poseSenden(2000);
-    H.start(Z.bahn); H.hinweis(n + ' am Start. Ohne Pause, ohne Zeitlupe, niemand rempelt.', 2.6);
+    H.start(Z.bahn); H.hinweis(nach ? 'Du startest später. Deine Zeit läuft erst ab deinem Los.' : n + ' am Start. Ohne Pause, ohne Zeitlupe, niemand rempelt.', 2.6);
   }
   /* Wer als Letzter ankommt, rollt noch aus. Seine Siegerehrung beginnt, sobald er steht. */
   function ende(l) { erg = l; if (Z.raum) Z.raum.bereit(true); bald = Z.rennt; if (Z.rennt && meine === null) H.abbruch(); malen(); if (bald && SKI.zustand === 'ziel') ehren(); }
@@ -4295,7 +4306,7 @@ const ZUSAMMEN = (() => {
   function verlassen() { const r = Z.raum; Z.raum = null; gang++; soll = wartet = null; clearTimeout(wahlUhr); wahlUhr = 0; if (r) r.verlasse(); H.fig().kleiden(0); Z.offen = false; H.zumStart(); }
 
   /* ---------- Aufrufe aus dem Spiel ---------- */
-  Z.zeit = () => Z.raum ? Z.raum.zeit() : 0;
+  Z.zeit = () => Z.raum ? Z.raum.zeit() - nach : 0;
   /* Vor dem Start: liefert true, solange gewartet wird */
   Z.warten = () => {
     if (Z.los) return false; const t = Z.zeit(); if (t >= 0) { Z.los = true; H.los(Z.bahn); H.hinweis('Los!', 1, true); TON.tor(1); return false; }
@@ -4469,7 +4480,7 @@ const GEBIET = { art: '', gesagt: {} };
 <script>
 'use strict';
 /* Ablauf: Laden, Startbild, Fahrt, Pause, Ziel */
-const SKI = { zustand: 'laden', fassung: '2.8' };
+const SKI = { zustand: 'laden', fassung: '2.9' };
 window.SKI = SKI;
 (() => {
   const $ = id => document.getElementById(id), frage = new URLSearchParams(location.search), AUTO = frage.has('auto');
