@@ -87,7 +87,7 @@ h2{font-size:1.7rem;font-weight:600}
 .rufname:focus-visible{outline:3px solid #d8622b;outline-offset:1px}
 .rufname::placeholder{color:#55687a;opacity:1}
 #schilder{position:fixed;inset:0;z-index:1;pointer-events:none;overflow:hidden}
-#schilder b{position:absolute;left:0;top:0;transform-origin:50% 100%;white-space:nowrap;font-weight:600;font-size:15px;line-height:1.2;color:#fff;background:rgba(16,32,47,.66);border-bottom:3px solid;border-radius:3px;padding:.08rem .45rem}
+#schilder b{position:absolute;left:0;top:0;transform-origin:50% 100%;white-space:nowrap;font-weight:600;font-size:15px;line-height:1.2;color:#fff;background:rgba(16,32,47,.66);border-bottom:3px solid;border-radius:3px;padding:.08rem .45rem;overflow:hidden;text-overflow:ellipsis}
 #mitteneu{display:none}
 .kippt.faehrt #mitteneu{display:block}
 #lenkwahl :is(#wKippen,#wNeigen,#wDaumen){background:#fff;border:2px solid #14324f;min-height:64px;line-height:1.3}
@@ -476,6 +476,28 @@ body:not(.faehrt) #flaeche,body:not(.faehrt) #knoepfe{display:none!important}
 @media (orientation:portrait) and (max-width:700px){.hand.kippt #aDiff{left:0;top:4.7rem}}
 @media (orientation:portrait) and (max-width:350px){.hand #lenkwahl h2{font-size:1.25rem}}
 @media (max-height:460px) and (orientation:landscape){.hand #lenkwahl{gap:.4rem .8rem}}
+/* Siegerehrung: Überschrift oben, Posen und Knöpfe unten, dazwischen bleibt das Podest frei */
+#ehrung h2{position:fixed;z-index:5;left:50%;transform:translateX(-50%);top:max(1rem,env(safe-area-inset-top));max-width:calc(100vw - 18rem);padding:.3rem 1.1rem;font-size:1.5rem;line-height:1.2;text-align:center;background:rgba(236,243,250,.92);border-radius:4px}
+.hleiste{position:fixed;z-index:5;left:50%;transform:translateX(-50%);bottom:max(1rem,env(safe-area-inset-bottom));width:max-content;max-width:min(60rem,96vw);display:flex;flex-direction:column;gap:.5rem;padding:.7rem .9rem;background:rgba(236,243,250,.92);border-radius:6px}
+#hPosen{display:flex;gap:.4rem;justify-content:center}
+#hPosen button{padding:.35rem .8rem;background:#fff;line-height:1.15}
+#hPosen button[aria-pressed=true]{border-color:#14324f;box-shadow:inset 0 0 0 2px #14324f;font-weight:600}
+.htun{display:flex;gap:.6rem;align-items:center;justify-content:center}
+.htun button{padding-top:.4rem;padding-bottom:.4rem;min-height:44px;font-size:1rem}
+.htun button:disabled{opacity:.5;cursor:default}
+#hText{color:#3d5164;line-height:1.3}
+.rpose{display:flex;align-items:center;gap:.6rem;white-space:nowrap}
+.rpose select{font:inherit;flex:1;min-width:0;min-height:40px;padding:.2rem .5rem;border:1px solid rgba(16,32,47,.28);border-radius:4px;background:#fff;color:inherit}
+@media (orientation:portrait) and (max-width:700px){#ehrung h2{top:4.3rem;max-width:94vw;width:max-content;font-size:1.25rem}.hleiste{width:96vw;padding:.55rem}#hPosen{display:grid;grid-template-columns:repeat(3,1fr)}#hPosen button{padding:.3rem .2rem;font-size:.92rem}.htun{flex-wrap:wrap}.htun button{flex:1;white-space:nowrap}#hText{flex-basis:100%;text-align:center}}
+/* Handy quer: Knöpfe rechts neben dem Podest */
+@media (max-height:460px) and (orientation:landscape){#ehrung{--hb:15.5rem}#ehrung h2{top:max(.4rem,env(safe-area-inset-top));left:calc((100vw - var(--hb))/2);max-width:calc(98vw - var(--hb));font-size:1.05rem;padding:.15rem .7rem}.hleiste{left:auto;transform:none;right:max(.4rem,env(safe-area-inset-right));bottom:max(.4rem,env(safe-area-inset-bottom));width:calc(var(--hb) - .4rem);padding:.45rem;gap:.35rem}#hPosen{display:grid;grid-template-columns:1fr 1fr;gap:.3rem}#hPosen button{min-height:38px;padding:.1rem .2rem;font-size:.86rem}.htun{gap:.3rem;flex-wrap:wrap}.htun button{flex:1;min-height:38px;padding:.1rem .2rem;font-size:.86rem;white-space:nowrap}#hText{flex-basis:100%;text-align:center;font-size:.82rem;line-height:1.2}.hand .rpose select{min-height:34px;font-size:.95rem}}
+@media (max-height:310px) and (orientation:landscape){#ehrung{--hb:16.5rem}#hPosen{grid-template-columns:repeat(3,1fr);gap:.22rem}#hPosen button{min-height:34px;font-size:.74rem;line-height:1.05}.htun button{min-height:32px;font-size:.8rem}#hText{font-size:.76rem}.hleiste{padding:.35rem;gap:.25rem}.hand .rpose select{min-height:28px;padding-top:0;padding-bottom:0}}
+/* Ergebnis mit vier Knöpfen und Raum mit Siegerpose auf kleinen Handys */
+@media (max-height:460px) and (orientation:landscape){.hand #rennziel>div:last-child{display:grid;grid-template-columns:1fr 1fr}.hand #rennziel>div:last-child p{grid-column:1/-1}.hand #rennziel>div:last-child button{padding-left:.3rem;padding-right:.3rem;font-size:.9rem;white-space:nowrap}}
+@media (orientation:portrait) and (max-width:700px) and (max-height:600px){.hand :is(#raum,#rennziel){padding:.7rem .9rem;gap:.35rem}.hand :is(#raum>div,#raum form,#rDrin>div,#rennziel>div){gap:.35rem}.hand :is(#raum,#rennziel) .gross{font-size:2rem}.hand :is(#raum,#rennziel) button,.hand #rWahl select,.hand .rpose select{min-height:38px;padding-top:.2rem;padding-bottom:.2rem}.hand :is(#rLeute,#eListe) li{padding-top:.16rem;padding-bottom:.16rem}}
+@media (orientation:portrait) and (max-width:374px){#hPosen button{font-size:.82rem}.htun button{font-size:.88rem;padding-left:.3rem;padding-right:.3rem}}
+@media (max-height:310px) and (orientation:landscape),(orientation:portrait) and (max-width:374px){.hand #eListe{min-width:0}.hand #eListe li{gap:.35rem}.hand #eListe .nr{width:1rem}.hand #eListe .zt{min-width:3.3rem}.hand #eListe small{font-size:.78rem}.hand #eListe b{overflow:hidden;text-overflow:ellipsis}}
+@media (max-height:310px) and (orientation:landscape){.hand #rennziel{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr)}.hand #rennziel>div:last-child button{font-size:.8rem;padding-left:.1rem;padding-right:.1rem}}
 </style>
 <script>
 /* >>> LEHRERCODE 1.0 (31.12.2026): ein Code für alle Spiele. Öffnet Runden, die sonst Rechenaufgaben verlangen, zum Testen und Vorführen.
@@ -701,7 +723,8 @@ window.LEHRERCODE = window.LEHRERCODE || (() => {
   </div>
   <div id="rDrin" hidden>
     <div><p class="gross" id="rCode"></p>
-    <ul id="rLeute"></ul></div>
+    <ul id="rLeute"></ul>
+    <label class="rpose">Siegerpose <select id="rPose"></select></label></div>
     <div>
     <div id="rWahl"><select id="r_piste" aria-label="Piste"></select><select id="r_weise" aria-label="Fahrweise"></select><select id="r_wetter" aria-label="Wetter und Schnee"></select></div>
     <p id="rText2" hidden></p>
@@ -729,9 +752,18 @@ window.LEHRERCODE = window.LEHRERCODE || (() => {
   <ol id="eListe"></ol>
   <div><p id="eStand" role="status"></p>
   <button id="eNoch" class="haupt">Nächstes Rennen</button>
+  <button id="eEhr" hidden>Zur Siegerehrung</button>
   <button id="eRaum">Zum Raum</button>
   <button id="eWeg">Raum verlassen</button>
   <button class="heim" hidden></button></div>
+</section>
+
+<section id="ehrung" aria-labelledby="ehTitel" hidden>
+  <h2 id="ehTitel"></h2>
+  <div class="hleiste">
+    <div id="hPosen" role="group" aria-label="Deine Siegerpose"></div>
+    <div class="htun"><p id="hText" role="status"></p><button id="hNoch" class="haupt">Nächstes Rennen</button><button id="hErg">Zum Ergebnis</button></div>
+  </div>
 </section>
 
 <section id="verloren" class="tafel mitte" hidden><h2>Die Grafik wurde unterbrochen</h2><button class="haupt" onclick="location.reload()">Neu laden</button></section>
@@ -1959,10 +1991,10 @@ const figurNetz = (() => {
 })();
 
 const FIG_VS = `
-attribute vec2 aG; uniform mat4 uGl[${NGL}]; varying vec3 vP, vN, vL; varying float vF;
+attribute vec2 aG; uniform float uOhne; uniform mat4 uGl[${NGL}]; varying vec3 vP, vN, vL; varying float vF;
 void main(){
-  mat4 m = uGl[int(aG.x + .5)];
-  vP = (m * vec4(position, 1.)).xyz; vN = mat3(m) * normal; vL = position + aG.x * 3.1; vF = aG.y;
+  mat4 m = uGl[int(aG.x + .5)]; vec3 o = uOhne > .5 && aG.x > 12.5 && aG.x < 14.5 && abs(aG.y - 5.) > .5 ? vec3(0.) : position;   // ohne Stöcke: nur die Fäuste bleiben
+  vP = (m * vec4(o, 1.)).xyz; vN = mat3(m) * normal; vL = position + aG.x * 3.1; vF = aG.y;
   gl_Position = projectionMatrix * viewMatrix * vec4(vP, 1.);
 }`;
 const FIG_FS = KOPF + `
@@ -2004,7 +2036,7 @@ class Figur {
     const t = TRACHT[tracht % TRACHT.length], fa = h => { const c = new THREE.Color(h); return new THREE.Vector3(c.r * c.r, c.g * c.g, c.b * c.b); };
     this.gl = Array.from({ length: NGL }, () => new THREE.Matrix4());
     this.uLicht = { value: 1 };
-    const u = { uGl: { value: this.gl }, uLicht: this.uLicht, uA: { value: 1 }, uName: { value: 0 }, tName: { value: null }, uFa: { value: [fa(t.j), fa(t.h), fa(t.helm), fa(0x6b3f22), fa(0xd9a889), fa(0x24272b), fa(0x2d3138), fa(0x2a3036), fa(0xaab0b6), fa(t.a)] } };
+    const u = { uGl: { value: this.gl }, uLicht: this.uLicht, uA: { value: 1 }, uOhne: { value: 0 }, uName: { value: 0 }, tName: { value: null }, uFa: { value: [fa(t.j), fa(t.h), fa(t.helm), fa(0x6b3f22), fa(0xd9a889), fa(0x24272b), fa(0x2d3138), fa(0x2a3036), fa(0xaab0b6), fa(t.a)] } };
     this.fa = u.uFa.value; this.un = u;
     this.netz = new THREE.Mesh(figurNetz(), werkstoff(FIG_VS, FIG_FS, u, { side: THREE.DoubleSide }));
     this.netz.frustumCulled = false; this.netz.renderOrder = 0; szene.add(this.netz);
@@ -2654,6 +2686,9 @@ const NETZ_FS = KOPF + `varying vec3 vP; varying vec2 vU; void main(){
   gl_FragColor = vec4(bild(dunst(vec3(.72, .13, .05) * 1.25 * uRef, vP)), a * .92); }`;
 
 const ORT = { schatten: [], sperren: [] };
+/* Tafel mit Schrift aus einem Bild */
+ORT.tafelStoff = t => werkstoff(`varying vec2 vU; varying vec3 vP; void main(){ vU = uv; vec4 p = modelMatrix * vec4(position, 1.); vP = p.xyz; gl_Position = projectionMatrix * viewMatrix * p; }`,
+  KOPF + `uniform sampler2D tT; varying vec2 vU; varying vec3 vP; void main(){ vec3 c = texture2D(tT, vU).rgb; gl_FragColor = vec4(bild(dunst(c * c * .85 * uRef, vP)), 1.); }`, { tT: { value: t } });
 ORT.frei = (x, z) => { for (const s of ORT.sperren) if (Math.hypot(x - s[0], z - s[1]) < s[2]) return false; return true; };
 /* Lage der Gebäude steht vor dem Wald fest, damit dort kein Baum wächst */
 ORT.planen = () => {
@@ -2793,8 +2828,7 @@ ORT.bauen = szene => {
   /* Zieltafel */
   { const c = document.createElement('canvas'); c.width = 1024; c.height = 64; const q = c.getContext('2d'); q.fillStyle = '#1d3f63'; q.fillRect(0, 0, 1024, 64); q.fillStyle = '#f4f6f8'; q.font = '700 46px "Segoe UI",Arial,sans-serif'; q.textAlign = 'center'; q.textBaseline = 'middle'; for (const x of [170, 512, 854]) q.fillText('Z I E L', x, 34);
     const t = new THREE.CanvasTexture(c); t.anisotropy = 8;
-    const g = new THREE.PlaneGeometry(24, 1.4), f = new THREE.Mesh(g, werkstoff(`varying vec2 vU; varying vec3 vP; void main(){ vU = uv; vec4 p = modelMatrix * vec4(position, 1.); vP = p.xyz; gl_Position = projectionMatrix * viewMatrix * p; }`,
-      KOPF + `uniform sampler2D tT; varying vec2 vU; varying vec3 vP; void main(){ vec3 c = texture2D(tT, vU).rgb; gl_FragColor = vec4(bild(dunst(c * c * .85 * uRef, vP)), 1.); }`, { tT: { value: t } }));
+    const g = new THREE.PlaneGeometry(24, 1.4), f = new THREE.Mesh(g, ORT.tafelStoff(t));
     f.position.set(G.punkt(G.ZIEL).x, ORT.zielY + .2, G.ZIEL - .27); f.rotation.y = Math.PI; szene.add(f); }
 
 };
@@ -3957,6 +3991,135 @@ const NEIGUNG = (() => {
 </script>
 <script>
 'use strict';
+/* Siegerehrung nach einem gemeinsamen Rennen: Podest im Zielraum, die ersten drei stehen oben, die Übrigen daneben.
+   Jeder Rechner stellt sie aus der Ergebnisliste selbst auf, übertragen wird nur die Nummer der Siegerpose. */
+
+/* Ganze Haltung ohne Ski an den Füßen. Maße in Metern, Winkel im Bogenmaß.
+   h: Sprunghöhe, H: Hüfthöhe, hz: Hüfte vor und zurück, bp: Becken, rp, ry, rr: Rumpf vor, drehen, seitlich, kp, ky: Kopf, br: Fußabstand, aus: Fußspitzen nach außen, fp: Zehen nach unten, fz: Füße vor und zurück,
+   L, R: je Arm Handgelenk im Rumpf, wohin der Ellbogen zeigt, wohin der Daumen zeigt (x immer nach außen), ski: Ski in der rechten Hand */
+const POSEN = (() => {
+  const RUHE = { h: 0, H: .985, hz: -.02, bp: .04, rp: .05, ry: 0, rr: 0, kp: .04, ky: 0, br: .14, aus: .16, fp: 0, fz: 0, ski: 0 }, S = Math.sin;
+  const arm = (x, y, z, ex, ey, ez, dx, dy, dz) => [x, y, z, ex, ey, ez, dx, dy, dz], hoch = d => arm(.40, .86 - d, .04, 1, -.1, -.35, -.5, 0, -.85), haengt = arm(.27, -.09, .07, .35, 0, -1, 0, 0, 1);
+  const misch9 = (a, b, u) => a.map((x, i) => misch(x, b[i], u)), mit = (o, L, R) => ({ ...RUHE, ...o, L, R });
+  const l = [
+    ['Arme hoch', t => { const d = .035 + .035 * S(t * 5.2); return mit({ H: .972 + .010 * S(t * 5.2), rp: -.06, kp: -.12, ky: .22 * S(t * .9), br: .17 }, hoch(d), hoch(.07 - d)); }],
+    ['Jubelsprung', t => {
+      const q = t % 1.75, v = 2.3, ab = .52, luft = 2 * v / 9.81, an = ab + luft, u = q - ab, flug = u > 0 && u < luft, hocke = q < ab ? stufe(0, .34, q) * (1 - stufe(.38, ab, q)) : q > an ? stufe(an, an + .13, q) * (1 - stufe(an + .16, an + .5, q)) * .7 : 0, auf = stufe(.24, ab + .14, q) * (1 - stufe(an + .18, an + .62, q)), bein = flug ? S(Math.PI * u / luft) : 0;
+      return mit({ h: flug ? v * u - 4.905 * u * u : 0, H: .985 - .21 * hocke - .07 * bein, hz: -.02 - .10 * hocke, bp: .04 + .22 * hocke, rp: .05 + .34 * hocke - .10 * auf, kp: .04 - .16 * auf, br: .16 + .05 * bein, fp: .55 * bein, fz: -.10 * bein }, ...[0, 1].map(() => misch9(arm(.30, -.02 + .12 * (1 - hocke), .10 - .16 * hocke, .5, 0, -1, 0, .3, 1), hoch(.01), auf)));
+    }],
+    ['Ski zeigen', t => { const u = .5 - .5 * Math.cos(t * 1.9), d = .03 + .03 * S(t * 3.8); return mit({ rp: -.02, rr: .05 - .05 * u, kp: -.05, ky: -.30 + .25 * S(t * .8), br: .17, ski: 1 }, hoch(d), arm(.37, .17 + .20 * u, .27, .7, -1, -.3, .07, 1, -.04)); }],
+    ['Muskeln', t => { const w = S(t * 1.5), a = .5 + .5 * w, b = 1 - a; return mit({ rp: -.05, ry: .16 * w, kp: .05, ky: .55 * w, br: .19, H: .972 }, arm(.43 - .05 * a, .63 + .035 * a, .07, 1, -.18, 0, .5, 0, -.85), arm(.43 - .05 * b, .63 + .035 * b, .07, 1, -.18, 0, .5, 0, -.85)); }],
+    ['Arme verschränkt', t => { const n = stufe(.55, 1, S(t * 1.1)); return mit({ rp: -.05, rr: .03 * S(t * .55), kp: .02 + .16 * n, ky: .24 * S(t * .37), br: .20, aus: .26, H: .968 }, arm(-.075, .305, .24, .9, -1, .1, 0, 1, .1), arm(-.075, .165, .255, .9, -1, .1, 0, 1, .1)); }],
+    ['Verbeugung', t => { const q = t % 5.2, b = stufe(.5, 1.5, q) * (1 - stufe(2.7, 3.8, q)), a = stufe(.1, .9, q) * (1 - stufe(3.7, 4.6, q)); return mit({ H: .985 - .03 * b, hz: -.02 - .15 * b, bp: .04 + .36 * b, rp: .05 + .98 * b, kp: .04 + .86 * b, br: .12 }, misch9(haengt, arm(.50, .22, -.10, .6, -.5, -1, 0, .9, .4), a), misch9(haengt, arm(.02, .10, .245, 1, -.5, .2, 0, 1, .1), a)); }],
+    ['Klatschen', t => { const o = .5 + .5 * S(t * 17), g = .015 * S(t * 2.1); return mit({ H: .976 + g * .4, kp: -.04, ky: .2 * S(t * .7), rp: .02 }, ...[0, 1].map(() => arm(.100 + .075 * o, .30 + g, .30, .9, -1, 0, 0, 1, -.35))); }]
+  ];
+  const ZAHLEN = ['h', 'H', 'hz', 'bp', 'rp', 'ry', 'rr', 'kp', 'ky', 'br', 'aus', 'fp', 'fz', 'ski'];
+  return { namen: l.map(x => x[0]), KLATSCHEN: 6, ZAHLEN, liste: (n, t) => { const o = l[n][1](t); return [...ZAHLEN.map(k => o[k]), ...o.L, ...o.R]; } };
+})();
+
+/* q: Zahlen aus POSEN.liste, ort: Punkt zwischen den Füßen, blick: Drehung um die Senkrechte, st: wo die Ski im Schnee stecken [x, y, z] im Rahmen der Figur */
+Figur.prototype.jubeln = function (q, ort, blick, st) {
+  const P = {}, Z = POSEN.ZAHLEN, t = this.t, gl = this.gl, e = this.e, m = this.m1; Z.forEach((k, i) => { P[k] = q[i]; }); this.un.uOhne.value = 1; this.achse = null;
+  this.R.makeRotationY(blick).setPosition(ort);
+  for (const s of [0, 1]) { const v = s ? -1 : 1; gl[15 + s].makeRotationFromEuler(e.set(P.fp, v * P.aus, 0, 'YXZ')).setPosition(v * P.br, P.h - .030, P.fz); }
+  gl[0].makeRotationFromEuler(e.set(P.bp, P.ry * .3, 0, 'YXZ')).setPosition(0, P.H + P.h, P.hz);
+  for (const s of [0, 1]) {
+    const v = s ? -1 : 1, h = t[5].set(v * .098, -.03, 0).applyMatrix4(gl[0]), k = t[6].set(0, .115, -.035).applyMatrix4(gl[15 + s]), vorn = t[7].set(0, .12, 1).transformDirection(gl[15 + s]), knie = this.gelenk(h, k, .455, .435, vorn, t[8]);
+    this.glied(3 + s, h, knie, vorn); this.glied(5 + s, knie, k, vorn);
+  }
+  const ru = gl[1]; ru.makeRotationFromEuler(e.set(P.rp, P.ry, -P.rr, 'YXZ')).setPosition(t[9].set(0, .10, .01).applyMatrix4(gl[0]));
+  const hals = t[10].set(0, .545, .012).applyMatrix4(ru); m.makeRotationFromEuler(e.set(P.kp, P.ry * .5 + P.ky, 0, 'YXZ')); const ko = t[11].set(0, .125, .035).applyMatrix4(m).add(hals); gl[2].copy(m).setPosition(ko); this.auge.copy(ko);
+  for (const s of [0, 1]) {
+    const v = s ? -1 : 1, a = Z.length + s * 9, sch = t[12].set(v * .188, .415, 0).applyMatrix4(ru), hand = t[13].set(v * q[a], q[a + 1], q[a + 2]).applyMatrix4(ru), hin = t[15].set(v * q[a + 3], q[a + 4], q[a + 5]).transformDirection(ru), eb = this.gelenk(sch, hand, .295, .245, hin, t[16]);
+    this.glied(9 + s, sch, eb, hin); this.glied(11 + s, eb, hand, hin);
+    const z = t[23].subVectors(hand, eb).normalize(), y = t[17].set(v * q[a + 6], q[a + 7], q[a + 8]).transformDirection(ru);
+    if (s && P.ski > 0) { const w = .5 * P.ski; z.addScaledVector(y, -z.dot(y) * w); z.normalize(); }   // mit Ski in der Hand knickt das Handgelenk etwas mit
+    y.addScaledVector(z, -y.dot(z)).normalize(); const x = t[14].crossVectors(y, z); gl[13 + s].makeBasis(x, y, z).setPosition(hand.addScaledVector(z, .066));
+  }
+  /* Ski: stecken im Schnee oder stehen Belag an Belag in der rechten Faust */
+  const qa = this.qa || (this.qa = [new THREE.Quaternion(), new THREE.Quaternion(), new THREE.Vector3(), new THREE.Vector3(1, 1, 1)]), faust = gl[14];
+  for (const s of [0, 1]) {
+    const v = s ? -1 : 1, M = gl[7 + s]; M.makeBasis(t[14].set(-1, 0, 0), t[15].set(0, v * .07, 1).normalize(), t[16].set(0, 1, -v * .07).normalize()); qa[0].setFromRotationMatrix(M); qa[2].set(st[0] + v * .012, st[1] + .66, st[2] + v * .05);
+    if (P.ski > 0) {
+      const z = t[16].setFromMatrixColumn(faust, 1), y = t[15].set(0, 0, v); y.addScaledVector(z, -y.dot(z)).normalize(); const x = t[14].crossVectors(y, z); M.makeBasis(x, y, z); qa[1].setFromRotationMatrix(M); t[17].setFromMatrixPosition(faust).addScaledVector(z, -.30).addScaledVector(y, .008);
+      qa[0].slerp(qa[1], P.ski); qa[2].lerp(t[17], P.ski);
+    }
+    M.compose(qa[2], qa[0], qa[3]);
+  }
+  for (let k = 0; k < 17; k++) gl[k].premultiply(this.R);
+  this.mitte.set(0, .9 + P.h, 0).applyMatrix4(this.R); this.auge.applyMatrix4(this.R); for (const s of [0, 1]) this.kante[s].setFromMatrixPosition(gl[15 + s]);
+};
+
+const EHRUNG = (() => {
+  const E = { an: false, leute: [], zeit: 0, platz: 24 }, B = 1.15, T = 1.05, HOCH = [0, .78, .56, .40], BLICK = 2.48, ort = new THREE.Vector3(), X = new THREE.Vector3(), V = new THREE.Vector3(), hilf = new THREE.Vector3(), ziel = new THREE.Vector3(); let teile = [], szene = null, halb = 2, weitE = 0;
+  const am = (x, z, aus) => { aus.copy(ort).addScaledVector(X, x).addScaledVector(V, z); aus.y = G.sichtHoehe(aus.x, aus.z); return aus; };
+  function podest(stufen) {
+    const b = new Bau(), pkt = [], s = U.uSonne.value, p = new THREE.Vector3(); let boden = -1e9; for (const S of stufen) for (const u of [-.5, .5]) for (const w of [-.5, .5]) boden = Math.max(boden, am(S.x + u * B, w * T, p).y); ort.y = boden; b.ort(ort.x, boden, ort.z, BLICK);
+    for (const S of stufen) {
+      const h = S.h; b.k(0x1d3f63, S.x, h / 2 - .35, 0, B - .01, h + .7 - .06, T); b.k(0xe9edf1, S.x, h - .03, 0, B - .01, .06, T + .03);
+      const c = document.createElement('canvas'); const vh = h - .06 + .12; c.width = 512; c.height = Math.round(512 * vh / (B - .01)); const g = c.getContext('2d'), gr = Math.min(h - .06, .62) * .78 * 512 / B; g.fillStyle = '#1d3f63'; g.fillRect(0, 0, 512, c.height); g.fillStyle = '#f4f6f8'; g.font = `700 ${Math.round(gr * 1.3)}px Bahnschrift,"DIN Alternate","Segoe UI",Arial,sans-serif`; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillText(String(S.rang), 256, (h - .06) / 2 * 512 / B + gr * .47);
+      const t = new THREE.CanvasTexture(c); t.anisotropy = 8; const f = new THREE.Mesh(new THREE.PlaneGeometry(B - .01, vh), ORT.tafelStoff(t)); f.position.copy(ort).addScaledVector(X, S.x).addScaledVector(V, T / 2 + .012); f.position.y = boden + h - .06 - vh / 2; f.rotation.y = BLICK; f.frustumCulled = false; szene.add(f); teile.push(f);
+      for (const u of [-.5, .5]) for (const w of [-.5, .5]) for (const y of [0, h]) { const k = Math.min(y / Math.max(s.y, .2), 3.2); p.copy(ort).addScaledVector(X, S.x + u * B).addScaledVector(V, w * T); pkt.push([p.x - s.x * k, p.z - s.z * k]); }
+    }
+    const n = new THREE.Mesh(b.geo(), werkstoff(BAU_VS, BAU_FS, {}, { side: THREE.DoubleSide })); n.frustumCulled = false; szene.add(n); teile.push(n);
+    /* Schatten des Podests: Umriss aller Kanten, längs der Sonne auf den Schnee gelegt */
+    pkt.sort((a, c) => a[0] - c[0] || a[1] - c[1]); const kreuz = (o, a, c) => (a[0] - o[0]) * (c[1] - o[1]) - (a[1] - o[1]) * (c[0] - o[0]), kette = l => { const r = []; for (const q of l) { while (r.length > 1 && kreuz(r[r.length - 2], r[r.length - 1], q) <= 0) r.pop(); r.push(q); } r.pop(); return r; }, rand = [...kette(pkt), ...kette(pkt.slice().reverse())];
+    const mx = rand.reduce((a, q) => a + q[0], 0) / rand.length, mz = rand.reduce((a, q) => a + q[1], 0) / rand.length, pos = [], ix = [], N = 5; const voll = []; rand.forEach((q, i) => { const r = rand[(i + 1) % rand.length]; for (let k = 0; k < 6; k++) voll.push([misch(q[0], r[0], k / 6), misch(q[1], r[1], k / 6)]); });
+    for (let r = 0; r <= N; r++) for (const q of voll) { const x = misch(mx, q[0], r / N), z = misch(mz, q[1], r / N); pos.push(x, G.sichtHoehe(x, z) + .035, z); } const M = voll.length; for (let r = 0; r < N; r++) for (let i = 0; i < M; i++) { const a = r * M + i, c = r * M + (i + 1) % M; ix.push(a, c, a + M, c, c + M, a + M); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(ix);
+    const d = new THREE.Mesh(g, werkstoff('varying vec3 vP; void main(){ vP = position; gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.); gl_Position.z -= .0002 * gl_Position.w; }', KOPF + 'varying vec3 vP; void main(){ gl_FragColor = vec4(bild(dunst(vec3(.25, .34, .56) * uRef, vP)), .56 * mix(.35, 1., uSchatten)); }', {}, { transparent: true, depthWrite: false, side: THREE.DoubleSide })); d.frustumCulled = false; d.renderOrder = 5; szene.add(d); teile.push(d);
+  }
+  /* leute: [{ fig, m, rang, name, farbe, pose() }] in der Reihenfolge des Ergebnisses. m ist der Mitspieler, beim eigenen Fahrer null. */
+  E.auf = (sz, leute) => {
+    E.weg(); szene = sz; E.an = true; E.zeit = 0; weitE = 0; const q = G.punkt(2436); ort.set(q.x, 0, q.z); V.set(Math.sin(BLICK), 0, Math.cos(BLICK)); X.set(Math.cos(BLICK), 0, -Math.sin(BLICK));
+    const oben = leute.filter(l => l.rang).slice(0, 3), neben = leute.filter(l => !oben.includes(l)), x = oben.length === 2 ? [B / 2, -B / 2] : [0, -B, B], stufen = oben.map((l, i) => ({ x: x[i], h: HOCH[Math.min(l.rang, 3)], rang: l.rang })); podest(stufen);
+    oben.forEach((l, i) => { const S = stufen[i]; l.oben = true; l.p = ort.clone().addScaledVector(X, S.x); l.p.y += S.h; l.blick = BLICK; l.hoehe = S.h; l.ski = [x[i] > 0 ? .30 : -.30, -S.h, -T / 2 - .28]; });
+    const r = oben.length === 3 ? 1.5 * B : oben.length === 2 ? B : B / 2; neben.forEach((l, i) => { const v = i % 2 ? 1 : -1, k = i >> 1, a = v * (r + .62 + .80 * k); l.oben = false; l.aussen = k % 2 === 1; l.p = am(a, .18 + .22 * k, new THREE.Vector3()); l.blick = BLICK - v * .42; l.hoehe = 0; l.ski = [v * .36, 0, -.42]; });
+    halb = Math.max(r, neben.length ? r + .62 + .80 * ((neben.length - 1) >> 1) + .42 : 0) + .12;
+    leute.forEach((l, i) => { l.nr = -1; l.t = i * .63; l.q = null; const m = l.m; if (m) { m.puppe = null; m.da = false; m.uA.value = 1; m.f.netz.material.transparent = false; m.f.netz.renderOrder = 0; m.f.netz.visible = true; m.f.uLicht.value = 1; m.v.set(0, 0, 0); G.normale(l.p.x, l.p.z, m.n); const k = Math.min(l.hoehe / Math.max(U.uSonne.value.y, .2), 3.2); m.p.copy(l.p).addScaledVector(U.uSonne.value, -k); m.p.y = G.sichtHoehe(m.p.x, m.p.z); } });
+    E.leute = leute; E.schritt(0);
+  };
+  E.weg = () => { if (!E.an) return; E.an = false; for (const o of teile) { szene.remove(o); o.geometry.dispose(); const t = o.material.uniforms.tT; if (t && t.value) t.value.dispose(); o.material.dispose(); } teile = []; for (const l of E.leute) { l.fig.un.uOhne.value = 0; if (l.m) l.m.weg(); } E.leute = []; };
+  E.schritt = dt => {
+    E.zeit += dt;
+    for (const l of E.leute) {
+      const n = l.pose(); l.t += dt; if (n !== l.nr) { l.alt = l.q; l.nr = n; l.t = l.q ? 0 : l.t; l.seit = 0; } l.seit += dt; const s = POSEN.liste(n, l.t), u = l.alt ? stufe(0, .5, l.seit) : 1;
+      if (u >= 1) { l.alt = null; l.q = s; } else l.q = s.map((x, i) => misch(l.alt[i], x, u)); l.fig.jubeln(l.q, l.p, l.blick, l.ski);
+    }
+  };
+  /* Zu: welcher Teil des Bildes oben, unten und rechts von Schrift und Knöpfen belegt ist. Das Podest steht in der Mitte des Rests. */
+  E.kamera = (kam, dt, obenZu, untenZu, rechtsZu) => {
+    kam.fov = kam.aspect < 1 ? 50 : 38; const th = Math.tan(kam.fov * Math.PI / 360), frei = Math.max(.3, 1 - obenZu - untenZu), d = Math.max(halb / (th * kam.aspect * (1 - rechtsZu)), 1.56 / (th * frei)) + .9; weitE = weitE ? daempf(weitE, d, 4, dt) : d;
+    const a = BLICK + .20 * Math.sin(E.zeit * .22), w = weitE * (1 + .30 * (1 - stufe(0, 2.6, E.zeit))); ziel.copy(ort); ziel.y += 1.28; kam.position.set(ort.x + Math.sin(a) * w, ort.y + 1.75, ort.z + Math.cos(a) * w); kam.position.y = Math.max(kam.position.y, G.hoehe(kam.position.x, kam.position.z) + .8);
+    kam.up.set(0, 1, 0); kam.lookAt(ziel); kam.updateProjectionMatrix(); kam.projectionMatrix.elements[9] -= untenZu - obenZu; kam.projectionMatrix.elements[8] += rechtsZu; kam.projectionMatrixInverse.copy(kam.projectionMatrix).invert();
+  };
+  /* Namen: auf dem Podest darunter, daneben über dem Kopf. Passen sie nicht nebeneinander, rückt der Sieger eine Zeile tiefer und die Äußeren eine Zeile höher. Was dann noch zu lang ist, endet mit drei Punkten. */
+  E.schilder = (kam, K) => {
+    kam.updateMatrixWorld(); const L = [];
+    for (let i = 0; i < K.children.length; i++) {
+      const e = K.children[i], l = E.leute[i]; e.style.visibility = l ? 'visible' : 'hidden'; if (!l) { e.textContent = ''; continue; } if (e.textContent !== l.name || !e.breit) { e.textContent = l.name; e.style.maxWidth = ''; e.breit = e.offsetWidth; e.hochs = e.offsetHeight; } e.style.borderColor = l.farbe; e.style.opacity = 1;
+      if (l.oben) { hilf.copy(l.p).addScaledVector(V, T / 2 + .05); hilf.y = ort.y - .02; } else { hilf.copy(l.p); hilf.y += 1.98; } const px = innerHeight / (2 * Math.tan(kam.fov * Math.PI / 360) * hilf.distanceTo(kam.position)); hilf.project(kam);
+      L.push({ e, l, px: px * (l.oben ? B : .80) - 5, x: (hilf.x * .5 + .5) * innerWidth, y: (.5 - hilf.y * .5) * innerHeight, rang: E.leute.filter(x => x.oben).indexOf(l) });
+    }
+    const tief = L.some(q => q.l.oben && q.e.breit * .85 > q.px) && L.filter(q => q.l.oben).length > 1; let unten = 0; E.platz = 4; for (const q of L) if (q.l.oben) unten = Math.max(unten, q.y);
+    for (const q of L) {
+      const e = q.e, neben = q.l.aussen, platz = Math.min(q.l.oben ? q.px * (tief ? 1.75 : 1) : q.px * 1.9, innerWidth * .5), m = klemm(platz / e.breit, .72, tief ? .9 : 1), w = platz / m; e.style.maxWidth = e.breit > w ? w.toFixed(0) + 'px' : ''; const b = Math.min(e.breit, w) * m / 2, h = e.hochs * m, x = klemm(q.x, b + 4, innerWidth - b - 4);
+      const z = e.hochs * (tief ? .9 : 1) + 2, y = q.l.oben ? (tief ? unten : q.y) + z * (tief && q.rang === 0 ? 2 : 1) : q.y - (neben ? e.hochs + 2 : 0); if (q.l.oben) E.platz = Math.max(E.platz, (tief ? 2 : 1) * z + 4);
+      e.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-100%) scale(${m.toFixed(3)})`;
+    }
+  };
+  /* Drei ruhige Töne und etwas Beifall */
+  E.klang = () => {
+    if (!TON.k) return; const k = TON.k, t0 = k.currentTime + .15;
+    [[0, 262, .3], [.26, 330, .3], [.52, 392, 1.1]].forEach(([t, f, d]) => { for (const x of [1, 1.5]) { const o = k.createOscillator(), g = k.createGain(); o.type = 'triangle'; o.frequency.value = f * x; g.gain.setValueAtTime(.0001, t0 + t); g.gain.linearRampToValueAtTime(x > 1 ? .05 : .13, t0 + t + .03); g.gain.exponentialRampToValueAtTime(.001, t0 + t + d); o.connect(g); g.connect(TON.haupt); o.start(t0 + t); o.stop(t0 + t + d + .05); } });
+    for (let i = 0; i < 110; i++) { const t = t0 + .5 + 3.6 * Math.pow(Math.random(), 1.3), s = k.createBufferSource(), fi = k.createBiquadFilter(), g = k.createGain(); s.buffer = TON.b; fi.type = 'bandpass'; fi.frequency.value = 900 + 1300 * Math.random(); fi.Q.value = 1.1; g.gain.setValueAtTime(.05 + .10 * Math.random(), t); g.gain.exponentialRampToValueAtTime(.001, t + .05); s.connect(fi); fi.connect(g); g.connect(TON.haupt); s.start(t, Math.random() * 2.8); s.stop(t + .06); }
+  };
+  return E;
+})();
+
+</script>
+<script>
+'use strict';
 /* Zusammen fahren: zwei bis sechs Rechner starten gemeinsam auf derselben Piste. Raum, Uhr und Leitungen kommen aus 18_rennen.js (RENNEN).
    Jeder rechnet nur seine eigene Fahrt und zeigt die anderen an. Niemand rempelt, es gibt weder Pause noch Zeitlupe, weil die Uhr für alle läuft.
    Netzverkehr gibt es erst, wenn jemand einen Raum öffnet oder betritt. */
@@ -3998,6 +4161,9 @@ const ZUSAMMEN = (() => {
   const FELDER = { s: [-300, 2800], d: [-600, 600], h: [-20, 120], w: [-9, 9, 'winkel'], lage: [-4, 4], tief: [-2, 3], hocke: [-1, 2], quer: [-7, 7], pflug: [-1, 2], schub: [-1, 2], luft: [-1, 2], dx: [-60, 60, 'winkel'], dy: [-60, 60, 'winkel'], eng: [-1, 2], stock: [-2, 2], sturz: [0, 1, 'stufe'] };
   const WEIT = { s: 1, d: 1, h: 1 }, voraus = (l, j, dt) => { const o = {}; for (const n in FELDER) o[n] = l[n] + j[n] * (WEIT[n] ? dt : Math.min(dt, .08)); if (l.luft > .5) o.h -= ERD * .4 * dt * dt; o.h = Math.max(0, o.h); o.d = klemm(o.d, l.d - 6, l.d + 6); return o; };
   const PISTEN = Object.keys(G.PISTEN), ARTEN = Object.keys(WETTER.ARTEN), FW = ['locker', 'real'], FWN = ['Locker', 'Realistisch'];
+  /* Siegerpose je Platz: 0 bis 5 vorher gewählt, ab 10 auf dem Podest gewählt. Wer neben dem Podest steht, klatscht, bis er selbst etwas wählt. */
+  const POSE = {}, poseVon = (p, oben) => { const v = POSE[p] || 0, n = v % 10; return v < 10 && !oben ? POSEN.KLATSCHEN : n < POSEN.namen.length ? n : 0; };
+  let bald = false, poseUhr = 0;
   let NAMEN = {};   // Platz → Spielername, nur von direkt verbundenen Mitfahrern und der eigene
   let H = null, direkt = null, gang = 0, soll = null, laedt = false, wartet = null, erg = null, meine = null, satz = '', schluss = '', seitWahl = 0, wahlUhr = 0, zahlAlt = 9, vorhin = '';
   const zwei = ms => { const t = Math.round(ms / 10), m = Math.floor(t / 6000), s = (t % 6000) / 100; return m + ':' + (s < 10 ? '0' : '') + s.toFixed(2).replace('.', ','); };
@@ -4007,11 +4173,11 @@ const ZUSAMMEN = (() => {
   /* ---------- Fenster ---------- */
   const meldung = t => { $('rMeldung').textContent = t; $('rMeldung').hidden = !t; };
   const stufeZeigen = () => { const s = Z.raum ? 'rDrin' : direkt === null ? 'rFrage' : 'rTuer'; for (const i of ['rFrage', 'rTuer', 'rDrin']) $(i).hidden = i !== s; $('rTitel').textContent = s === 'rFrage' ? RENNEN.HINWEIS.titel : 'Zusammen fahren'; $('rWeg').hidden = !!Z.raum; $('raum').classList.toggle('drin', !!Z.raum); const k = RENNEN.gemerkt('ski'); $('rZurueck').hidden = !k; $('rZurueck').textContent = k ? 'Zurück in ' + k : ''; malen(); };
-  Z.zeigen = z => { $('raum').hidden = !(Z.offen && z === 'start'); $('rennziel').hidden = !(Z.rennt && z === 'ziel'); $('rennmenu').hidden = true; document.body.classList.toggle('rennen', Z.rennt); if (Z.offen && z === 'start') stufeZeigen(); else malen(); };
+  Z.zeigen = z => { $('raum').hidden = !(Z.offen && z === 'start'); $('rennziel').hidden = !(Z.rennt && z === 'ziel'); $('rennmenu').hidden = true; $('ehrung').hidden = true; if (z !== 'ziel') { bald = false; if (EHRUNG.an) { EHRUNG.weg(); if (!Z.raum) H.fig().kleiden(0); } } document.body.classList.toggle('rennen', Z.rennt); if (Z.offen && z === 'start') stufeZeigen(); else malen(); if (bald && z === 'ziel' && Z.rennt) ehren(); };
   Z.menu = () => { const m = $('rennmenu'); m.hidden = !m.hidden; H.loslassen(); if (!m.hidden && !HAND) $('mWeiter').focus(); };
   Z.menuZu = () => { $('rennmenu').hidden = true; if (document.activeElement) document.activeElement.blur(); };
   function malen() {
-    const R = Z.raum; if (!R) { if (!$('rennziel').hidden) ergebnis(); return; }
+    const R = Z.raum, E = !$('rennziel').hidden || !$('ehrung').hidden; if (!R) { if (E) ergebnis(); return; }
     const l = R.leute, andere = l.filter(p => !p.ich), ph = R.phase, laeuft = ph === 'start' || ph === 'rennen', chef = R.istGastgeber, erster = l.find(p => p.gastgeber) || l[0];
     /* Nach einer Änderung kommt „bereit“ der anderen erst nach kurzer Zeit zurück. Wer gar nicht fertig wird, hält die anderen nicht ewig auf. */
     const seit = performance.now() - seitWahl, fertig = l.filter(p => p.bereit).length, geht = chef && andere.length > 0 && !laeuft && !laedt && R.verbunden && seit > 1500 && (R.alleBereit || (fertig > 1 && seit > 25000));
@@ -4023,7 +4189,7 @@ const ZUSAMMEN = (() => {
       $('rStart').hidden = !chef; $('rStart').disabled = !geht;
       $('rStand').textContent = !R.verbunden ? 'Verbindung unterbrochen, ich versuche es weiter.' : laeuft ? 'Ein Rennen läuft. Beim nächsten bist du dabei.' : !andere.length ? 'Die anderen wählen „Zusammen fahren“ und tippen diese Kennung ein.' : !R.alleBereit ? 'Noch haben nicht alle die Piste geladen.' : chef ? 'Alle sind bereit.' : name(erster.platz) + ' wählt die Piste und startet.';
     }
-    if (!$('rennziel').hidden) { erg = R.ergebnis; ergebnis(chef, geht, laeuft, erster); }
+    if (E) { erg = R.ergebnis; ergebnis(chef, geht, laeuft, erster); }
   }
   function ergebnis(chef, geht, laeuft, erster) {
     const l = erg || [], ich = l.find(e => e.ich), platz = ich && ich.rang; let t = '';
@@ -4031,21 +4197,41 @@ const ZUSAMMEN = (() => {
     const eins = l.length && l[0].ms, wort = { raus: 'ausgestiegen', weg: 'nicht mehr da', unterwegs: 'unterwegs', ohne: 'nicht im Ziel' };
     $('eListe').replaceChildren(...l.map(e => { const li = el('li', e.ich ? 'ich' : ''); li.append(el('span', 'nr', e.rang ? e.rang + '.' : ''), punkt(e.platz), el('b', '', name(e.platz) + (e.ich ? ', du' : '')), el('small', '', e.ms === null ? wort[e.stand] : e.rang > 1 ? '+' + ((e.ms - eins) / 1000).toFixed(2).replace('.', ',') : ''), el('span', 'zt', e.ms === null ? '' : zwei(e.ms))); return li; }));
     if (!Z.raum) t = schluss; else if (laeuft) t = 'Gewertet wird, wenn alle im Ziel sind, spätestens zwei Minuten nach dem Ersten.'; else if (!Z.raum.verbunden) t = 'Verbindung unterbrochen, ich versuche es weiter.'; else if (!chef) t = name(erster.platz) + ' startet das nächste Rennen.'; else if (!geht) t = 'Noch sind nicht alle bereit.';
-    $('eStand').textContent = t; $('eStand').hidden = !t; $('eNoch').hidden = !chef || !Z.raum || laeuft; $('eNoch').disabled = !geht; $('eRaum').textContent = Z.raum ? 'Zum Raum' : 'Zum Startbild';
+    $('eStand').textContent = t; $('eStand').hidden = !t; $('eNoch').hidden = !chef || !Z.raum || laeuft; $('eNoch').disabled = !geht; $('eRaum').textContent = Z.raum ? 'Zum Raum' : 'Zum Startbild'; $('eEhr').hidden = !EHRUNG.an;
+    $('hText').textContent = t; $('hText').hidden = !t; $('hNoch').hidden = $('eNoch').hidden; $('hNoch').disabled = $('eNoch').disabled;
   }
+
+  /* ---------- Siegerehrung ---------- */
+  const posenMalen = () => { const l = EHRUNG.leute.find(l => l.ich), n = l ? l.pose() : 0; [...$('hPosen').children].forEach((b, i) => { b.setAttribute('aria-pressed', i === n); b.hidden = i === POSEN.KLATSCHEN && !!l && l.oben; }); };
+  /* Die Nummer geht an alle im Raum. Schnelles Durchtippen wird zusammengefasst, es zählt die letzte. */
+  const poseSenden = (ms = 0) => { clearTimeout(poseUhr); poseUhr = setTimeout(() => { const R = Z.raum; if (R) R.ereignis('pose', POSE[R.platz] || 0); }, ms); };
+  const poseWaehlen = n => { const l = EHRUNG.leute.find(l => l.ich); if (!l) return; POSE[l.platz] = 10 + n; if (n !== POSEN.KLATSCHEN) { H.pose(n); $('rPose').value = n; } posenMalen(); poseSenden(350); };
+  function ehren() {
+    bald = false; const l = ((Z.raum ? Z.raum.ergebnis : erg) || []).filter(e => e.ich || e.rang || e.stand !== 'weg'), eins = l.filter(e => e.rang === 1); if (!eins.length) return;   // niemand im Ziel: nur die Liste
+    let i = 0; Z.gegner.forEach(g => g.weg());
+    const leute = l.slice(0, 6).map(e => { const m = e.ich ? null : Z.gegner[i++], f = m ? m.f : H.fig(), n = e.ich ? H.name() || 'Du' : name(e.platz); if (m) { f.kleiden(tracht(e.platz)); m.name = NAMEN[e.platz] || ''; f.beschriften(m.name); } const q = { fig: f, m, ich: e.ich, platz: e.platz, rang: e.rang, name: n, farbe: RENNEN.FARBEN[e.platz], pose: () => poseVon(e.platz, q.oben) }; return q; });
+    EHRUNG.auf(H.szene, leute); const wer = eins.map(e => e.ich ? 'Du' : name(e.platz)); $('ehTitel').textContent = (wer.length > 1 ? wer.join(' und ') + ' gewinnen' : wer[0] + (eins[0].ich ? ' gewinnst' : ' gewinnt')) + ' in ' + zwei(eins[0].ms);
+    $('rennziel').hidden = true; $('ehrung').hidden = false; posenMalen(); poseSenden(); H.schnitt(); EHRUNG.klang(); malen(); if (!HAND) $('hErg').focus();
+  }
+  Z.ehren = ehren; Z.POSE = POSE;
+  const ehrungZu = () => { $('ehrung').hidden = true; $('rennziel').hidden = false; malen(); if (!HAND) $('eEhr').focus(); };
+  /* Anteil des Bildes, den Überschrift und Knöpfe belegen */
+  Z.belegt = () => { if ($('ehrung').hidden) return [0, 0, 0]; const a = $('ehTitel').getBoundingClientRect(), b = $('ehrung').querySelector('.hleiste').getBoundingClientRect(); const neben = b.left > innerWidth * .4, o = klemm((a.bottom + 4) / innerHeight, 0, .4);   // Handy quer: Knöpfe rechts neben dem Podest
+    return neben ? [o, klemm((EHRUNG.platz + 4) / innerHeight, 0, .4), 1 - b.left / innerWidth] : [o, klemm(1 - (b.top - EHRUNG.platz) / innerHeight, 0, .68), 0]; };
+
 
   /* ---------- Raum ---------- */
   function wahl() {
     const nr = ++gang, meins = f => (...a) => { if (nr === gang) f(...a); };
-    return { spiel: 'ski', fassung: Z.FASSUNG, personen: 6, direkt: direkt === true, vorlauf: 6000, nachlauf: 120000, maxDauer: 600000, sprung: 40, felder: FELDER, voraus, wahl: { piste: [0, PISTEN.length - 1], wetter: [0, ARTEN.length - 1], weise: [0, 1] },
-      name: H.name(), aufName: meins((p, t) => { NAMEN[p] = nameSauber(t); malen(); }), aufRaum: meins(malen), aufWahl: meins(w => { seitWahl = performance.now(); soll = w; if (Z.raum) laden(); }), aufStart: meins(starten), aufEnde: meins(ende), aufSchluss: meins(aus), ...(Z.probe || {}) };
+    return { spiel: 'ski', fassung: Z.FASSUNG, personen: 6, direkt: direkt === true, vorlauf: 6000, nachlauf: 120000, maxDauer: 600000, sprung: 40, ereignisse: ['pose'], felder: FELDER, voraus, wahl: { piste: [0, PISTEN.length - 1], wetter: [0, ARTEN.length - 1], weise: [0, 1] },
+      name: H.name(), aufName: meins((p, t) => { NAMEN[p] = nameSauber(t); if (!t && !EHRUNG.an) delete POSE[p]; malen(); }), aufEreignis: meins((p, art, v) => { if (art === 'pose' && Number.isInteger(v) && v >= 0 && v < 20) POSE[p] = v; }), aufRaum: meins(malen), aufWahl: meins(w => { seitWahl = performance.now(); soll = w; if (Z.raum) laden(); }), aufStart: meins(starten), aufEnde: meins(ende), aufSchluss: meins(aus), ...(Z.probe || {}) };
   }
   async function rein(tun) {
     if (Z.raum) return; meldung(''); const kn = $('raum').querySelectorAll('button,input'); kn.forEach(b => { b.disabled = true; }); let r = null;
     NAMEN = {}; try { r = await tun(); if (!r) meldung('Diesen Raum gibt es nicht mehr.'); } catch (e) { meldung(e.code ? e.message + (e.warte ? ' In ' + e.warte + ' Sekunden noch einmal versuchen.' : '') : 'Die Verbindung hat nicht geklappt.'); if (!e.code) console.warn(e); }
     kn.forEach(b => { b.disabled = false; }); if (!r) { gang++; soll = wartet = null; stufeZeigen(); return; }
     if (!Z.offen) { r.verlasse(); return; }
-    Z.raum = r; NAMEN[r.platz] = H.name(); vorhin = ''; schluss = ''; while (Z.gegner.length < 5) Z.gegner.push(new Mitspieler(H.szene)); H.fig().kleiden(tracht(r.platz));
+    Z.raum = r; NAMEN[r.platz] = H.name(); for (const p in POSE) delete POSE[p]; POSE[r.platz] = H.pose(); vorhin = ''; schluss = ''; while (Z.gegner.length < 5) Z.gegner.push(new Mitspieler(H.szene)); H.fig().kleiden(tracht(r.platz));
     if (r.wahl) soll = r.wahl; stufeZeigen(); if (soll) laden();
   }
   function waehlen(w) { seitWahl = performance.now(); Z.raum.waehle(w); }
@@ -4059,12 +4245,13 @@ const ZUSAMMEN = (() => {
   function starten(s) {
     if (!Z.raum || laedt) { wartet = s; if (Z.raum) return; setTimeout(() => { if (wartet === s && Z.raum && !laedt) { wartet = null; starten(s); } }, 50); return; }
     const R = Z.raum; if (!R.dabei) return; if (R.zeit() > 3000) { R.aufgeben(); malen(); return; }   // zu spät fertig geladen: beim nächsten Rennen dabei
-    const n = s.dabei.length, i = s.dabei.indexOf(R.platz); Z.rennt = true; Z.los = false; Z.bahn = (i - (n - 1) / 2) * 2.2; Z.zahl = n; erg = meine = null; satz = ''; zahlAlt = 9; Z.gegner.forEach(g => g.weg());
+    const n = s.dabei.length, i = s.dabei.indexOf(R.platz); Z.rennt = true; Z.los = false; Z.bahn = (i - (n - 1) / 2) * 2.2; Z.zahl = n; erg = meine = null; satz = ''; zahlAlt = 9; Z.gegner.forEach(g => g.weg()); bald = false; for (const p in POSE) if (POSE[p] >= 10) POSE[p] = POSE[p] % 10 % POSEN.KLATSCHEN; POSE[R.platz] = H.pose(); poseSenden(2000);
     H.start(Z.bahn); H.hinweis(n + ' am Start. Ohne Pause, ohne Zeitlupe, niemand rempelt.', 2.6);
   }
-  function ende(l) { erg = l; if (Z.raum) Z.raum.bereit(true); if (Z.rennt && meine === null) H.abbruch(); malen(); }
+  /* Wer als Letzter ankommt, rollt noch aus. Seine Siegerehrung beginnt, sobald er steht. */
+  function ende(l) { erg = l; if (Z.raum) Z.raum.bereit(true); bald = Z.rennt; if (Z.rennt && meine === null) H.abbruch(); malen(); if (bald && SKI.zustand === 'ziel') ehren(); }
   function aus(grund, text) {
-    Z.raum = null; gang++; soll = wartet = null; schluss = text; H.fig().kleiden(0);
+    Z.raum = null; gang++; soll = wartet = null; schluss = text; if (!EHRUNG.an) H.fig().kleiden(0);
     if (Z.rennt && SKI.zustand === 'fahrt' && meine === null && Z.los) { Z.rennt = false; Z.zeigen('fahrt'); Z.gegner.forEach(g => g.weg()); H.allein(); H.hinweis(text + ' Du fährst allein weiter.', 4); Z.offen = false; }
     else if (Z.rennt && SKI.zustand === 'ziel' || meine !== null) malen();
     else { Z.rennt = false; if (SKI.zustand === 'fahrt') H.zumStart(); meldung(text); if (Z.offen) stufeZeigen(); }
@@ -4078,11 +4265,12 @@ const ZUSAMMEN = (() => {
     if (Z.los) return false; const t = Z.zeit(); if (t >= 0) { Z.los = true; H.los(Z.bahn); H.hinweis('Los!', 1, true); TON.tor(1); return false; }
     const n = Math.ceil(-t / 1000); if (n !== zahlAlt) { zahlAlt = n; if (n <= 3) { H.hinweis(String(n), 1.2, true); TON.tor(.1); } } return true;
   };
-  Z.fertig = ms => { meine = Math.round(ms); if (Z.raum) Z.raum.ziel(meine); };
+  Z.fertig = ms => { meine = Math.round(ms); if (Z.raum) { poseSenden(); Z.raum.ziel(meine); } };
   Z.imZiel = t => { satz = t; malen(); };
   Z.melden = (f, o, h) => { if (Z.raum && Z.raum.dabei) Z.raum.lage({ s: f.s, d: f.d, h, w: winkel(f.richtung), lage: o.lage, tief: o.tief, hocke: o.hocke, quer: o.quer, pflug: o.pflug, schub: o.schub, luft: o.luft, dx: o.dx || 0, dy: o.dy || 0, eng: o.eng || 0, stock: o.stock, sturz: f.sturz ? 1 : 0 }); };
   /* Je Bild einmal: die anderen stellen. Platz unter allen: wer langsamer gemeldet wird, war inzwischen schon weiter. */
   Z.schritt = (dt, ich, kam, s) => {
+    if (EHRUNG.an) return;
     const da = Z.raum ? Z.raum.andere() : []; let vorn = 0; const punkte = $('aAndere').children;
     for (const g of Z.gegner) if (g.platz >= 0 && !da.some(a => a.platz === g.platz)) g.weg();
     for (let p = 0; p < 6; p++) punkte[p].hidden = true;
@@ -4097,7 +4285,7 @@ const ZUSAMMEN = (() => {
   /* Kleines Schild über jedem Mitfahrer mit Namen. Wer hinter einer Kuppe ist, hat keins, dicht beieinander rücken sie übereinander. */
   const so = new THREE.Vector3(), sp = new THREE.Vector3();
   Z.schilder = kam => {
-    const K = $('schilder'); K.hidden = !(Z.rennt && SKI.zustand === 'fahrt'); if (K.hidden) return; kam.updateMatrixWorld(); const gelegt = [];
+    const K = $('schilder'); if (EHRUNG.an) { K.hidden = $('ehrung').hidden; if (!K.hidden) EHRUNG.schilder(kam, K); return; } K.children[5].style.visibility = 'hidden'; K.hidden = !(Z.rennt && SKI.zustand === 'fahrt'); if (K.hidden) return; kam.updateMatrixWorld(); const gelegt = [];
     const l = Z.gegner.map((g, i) => ({ g, e: K.children[i], t: g.platz >= 0 && g.da && g.f.netz.visible ? g.name : '', w: g.p.distanceTo(kam.position) })).sort((a, b) => a.w - b.w);
     for (const { g, e, t, w } of l) {
       let da = !!t && w < 450; if (da) { so.copy(g.p); so.y += g.puppe ? 1.3 : 2.15; sp.copy(so).project(kam); da = sp.z > -1 && sp.z < 1 && Math.abs(sp.x) < 1.05 && Math.abs(sp.y) < 1.05; }
@@ -4110,7 +4298,7 @@ const ZUSAMMEN = (() => {
     }
   };
   Z.anbinden = h => {
-    H = h; $('schilder').replaceChildren(...[0, 1, 2, 3, 4].map(() => el('b'))); if (!window.RENNEN) { $('zusammen').hidden = true; return; }
+    H = h; $('schilder').replaceChildren(...[0, 1, 2, 3, 4, 5].map(() => el('b'))); if (!window.RENNEN) { $('zusammen').hidden = true; return; }
     const N = RENNEN.HINWEIS; $('rText').textContent = N.text; $('rJa').textContent = N.ja; $('rNein').textContent = N.nein; $('aAndere').replaceChildren(...RENNEN.FARBEN.map(() => el('i'))); for (const e of $('aAndere').children) e.hidden = true;
     const fuell = (id, l) => $(id).replaceChildren(...l.map((t, i) => { const o = el('option', '', t); o.value = i; return o; })); fuell('r_piste', PISTEN.map(p => G.PISTEN[p].name)); fuell('r_weise', FWN); fuell('r_wetter', ARTEN.map(a => WETTER.ARTEN[a].name + ', ' + WETTER.ARTEN[a].kurz));
     $('zusammen').onclick = () => { if (SKI.zustand !== 'start') return; Z.offen = true; direkt = null; meldung(''); H.zeigen('start'); if (!HAND) $('rJa').focus(); };
@@ -4120,7 +4308,10 @@ const ZUSAMMEN = (() => {
     $('rAuf').onclick = () => mit(() => rein(() => RENNEN.oeffnen(wahl()))); $('rZurueck').onclick = () => mit(() => rein(() => RENNEN.zurueckkehren(wahl())));
     $('rForm').onsubmit = ev => { ev.preventDefault(); const k = $('rEin').value; $('rEin').blur(); if (!RENNEN.lies(k)) { meldung('Eine Kennung sieht so aus: KRAN-38.'); return; } mit(() => rein(() => RENNEN.beitreten({ ...wahl(), kennung: k }))); };
     for (const k of ['piste', 'weise', 'wetter']) $('r_' + k).onchange = () => { clearTimeout(wahlUhr); wahlUhr = setTimeout(() => { wahlUhr = 0; if (Z.raum && Z.raum.istGastgeber) waehlen({ piste: +$('r_piste').value, wetter: +$('r_wetter').value, weise: +$('r_weise').value }); }, 900); };   // drei Änderungen nacheinander laden die Piste nur einmal
-    $('rStart').onclick = $('eNoch').onclick = () => { TON.start(); if (Z.raum && !wahlUhr) Z.raum.starte(); };
+    fuell('rPose', POSEN.namen.slice(0, POSEN.KLATSCHEN)); $('rPose').value = H.pose(); $('rPose').onchange = () => { H.pose(+$('rPose').value); if (Z.raum) POSE[Z.raum.platz] = H.pose(); };
+    $('hPosen').replaceChildren(...POSEN.namen.map((t, i) => { const b = el('button', '', t); b.onclick = () => poseWaehlen(i); return b; })); $('hErg').onclick = ehrungZu; $('eEhr').onclick = () => { $('rennziel').hidden = true; $('ehrung').hidden = false; malen(); if (!HAND) $('hErg').focus(); };
+    addEventListener('keydown', ev => { if (ev.code === 'Escape' && !$('ehrung').hidden) ehrungZu(); });
+    $('rStart').onclick = $('eNoch').onclick = $('hNoch').onclick = () => { TON.start(); if (Z.raum && !wahlUhr) Z.raum.starte(); };
     $('rWeg').onclick = $('rRaus').onclick = $('eWeg').onclick = $('mWeg').onclick = verlassen; $('eRaum').onclick = () => { if (!Z.raum) Z.offen = false; H.zumStart(); };
     $('mWeiter').onclick = Z.menuZu; $('mAuf').onclick = () => { Z.menuZu(); if (Z.raum) Z.raum.aufgeben(); if (Z.rennt && meine === null) H.abbruch(); };
     setInterval(malen, 700);
@@ -4242,7 +4433,7 @@ const GEBIET = { art: '', gesagt: {} };
 <script>
 'use strict';
 /* Ablauf: Laden, Startbild, Fahrt, Pause, Ziel */
-const SKI = { zustand: 'laden', fassung: '2.5' };
+const SKI = { zustand: 'laden', fassung: '2.6' };
 window.SKI = SKI;
 (() => {
   const $ = id => document.getElementById(id), frage = new URLSearchParams(location.search), AUTO = frage.has('auto');
@@ -4250,7 +4441,7 @@ window.SKI = SKI;
   /* Bestwerte und Ton liegen in einem eigenen Speicherplatz. Fremde oder kaputte Einträge stören nicht. */
   const PLATZ = 'sek1-skifahrt-v1', merk = { v: 1, best: {}, ton: 1, kennt: 0, geist: 1, weise: 'locker', wetter: 'sonne', neigen: 0, gefragt: 0, zufall: 1 };
   try { const q = JSON.parse(localStorage.getItem(PLATZ)), z = (x, a, b) => typeof x === 'number' && x >= a && x <= b ? x : 0;
-    if (q && typeof q === 'object') { if (q.ton === 0) merk.ton = TON.an = 0; if (q.kennt === 1) merk.kennt = 1; if (q.geist === 0) merk.geist = 0; if ((q.neigen === 1 || q.neigen === 2) && HAND) merk.neigen = q.neigen; if (q.gefragt === 2) merk.gefragt = 2; if (q.kippda === 1) merk.kippda = 1; if (Array.isArray(q.kipp) && q.kipp.length === 2 && q.kipp.every(w => z(w, 6, 30))) merk.kipp = q.kipp.map(Math.round); if (q.weise === 'real') merk.weise = 'real'; if (typeof q.wetter === 'string' && WETTER.ARTEN.hasOwnProperty(q.wetter)) merk.wetter = q.wetter; if (q.zufall === 0) merk.zufall = 0; ZEITEN.lesen(q); KANTEN.lesen(q.kanten, q.bahn === ZEITEN.BAHN); for (const p in G.PISTEN) { const w = q.best && q.best[p]; if (w && z(w.zeit, 20, 3600)) merk.best[p] = { zeit: w.zeit, tore: Math.round(z(w.tore, 0, 60)), sprung: z(w.sprung, 0, 200) }; } } } catch (x) { /* kein Speicher: ohne Bestwerte */ }
+    if (q && typeof q === 'object') { if (q.ton === 0) merk.ton = TON.an = 0; if (q.kennt === 1) merk.kennt = 1; if (q.geist === 0) merk.geist = 0; if ((q.neigen === 1 || q.neigen === 2) && HAND) merk.neigen = q.neigen; if (q.gefragt === 2) merk.gefragt = 2; if (q.kippda === 1) merk.kippda = 1; if (Number.isInteger(q.pose) && q.pose >= 0 && q.pose < POSEN.KLATSCHEN) merk.pose = q.pose; if (Array.isArray(q.kipp) && q.kipp.length === 2 && q.kipp.every(w => z(w, 6, 30))) merk.kipp = q.kipp.map(Math.round); if (q.weise === 'real') merk.weise = 'real'; if (typeof q.wetter === 'string' && WETTER.ARTEN.hasOwnProperty(q.wetter)) merk.wetter = q.wetter; if (q.zufall === 0) merk.zufall = 0; ZEITEN.lesen(q); KANTEN.lesen(q.kanten, q.bahn === ZEITEN.BAHN); for (const p in G.PISTEN) { const w = q.best && q.best[p]; if (w && z(w.zeit, 20, 3600)) merk.best[p] = { zeit: w.zeit, tore: Math.round(z(w.tore, 0, 60)), sprung: z(w.sprung, 0, 200) }; } } } catch (x) { /* kein Speicher: ohne Bestwerte */ }
   if (WEISEN[frage.get('weise')]) merk.weise = frage.get('weise'); FAHR = WEISEN[merk.weise]; /* Wetter: ohne eigene Wahl wird gezogen, und zwar nie zweimal hintereinander dasselbe. Ein Wetter in der Adresse gilt für diesen Besuch. */
   let zufall = merk.zufall === 1; if (WETTER.ARTEN[frage.get('wetter')]) { merk.wetter = frage.get('wetter'); zufall = false; }
   const ziehen = nicht => { const l = Object.keys(WETTER.ARTEN).filter(a => a !== nicht); return l[Math.floor(Math.random() * l.length)]; };
@@ -4621,6 +4812,7 @@ window.SKI = SKI;
     kr += winkel(vr - kr) * (1 - Math.exp(-4.2 * dt)); kRoll = daempf(kRoll, f.luft ? 0 : f.lage, 4, dt);
     kF = daempf(kF, 60 + 25 * stufe(5, 38, tempo) + 4 * f.hocke - 14 * (1 - zf), zf < .95 ? 9 : 3, dt);
     const st = tempo * .00012 * (f.luft ? .15 : 1) * (1 + 2 * f.neben), w1 = Math.sin(U.uZeit.value * 17) * st, w2 = Math.sin(U.uZeit.value * 23 + 1) * st;
+    if (EHRUNG.an) { EHRUNG.kamera(kam, dt, ...ZUSAMMEN.belegt()); return; }
     if (SKI.zustand === 'lift') { GEBIET.kamera(kam, dt, maus.x / breit * 2 - 1, weit); return; }
     /* Höhe des Fahrers ohne die kleinen Knicke im Gelände, sonst zittert der Blick */
     const sp = misch(f.sA, f.s, u), gr = G.profil(sp), roh = pos.y - gr, bn = G.bahn(sp).nr; if (bn !== kBahn) { hRuh += kGr - gr; kBahn = bn; } kGr = gr; hRuh = Math.abs(hRuh - roh) > 6 ? roh : daempf(hRuh, roh, f.luft ? 12 : 7, dt); const py = gr + hRuh;
@@ -4660,7 +4852,8 @@ window.SKI = SKI;
     phase += dt * 5.2; o.lage = f.lage; o.tief = f.tief; o.hocke = f.hocke; o.quer = f.quer; o.pflug = f.pflug; o.schub = f.schub; o.phase = phase; o.luft = daempf(o.luft || 0, f.luft && f.luftZeit > .12 ? 1 : 0, 8, dt); o.stock = f.stock; o.dx = f.dx; o.dy = f.dy; o.eng = daempf(o.eng || 0, f.luft ? klemm((Math.abs(f.wx) - 1.5) / 4, 0, 1) : 0, f.luft ? 13 : 18, dt); o.land = f.nach; o.nachX = f.luft ? 0 : klemm(f.restX - f.dx, -.9, .9); o.nachY = f.luft ? 0 : klemm(f.restY - f.dy, -.8, .8); o.zeit = U.uZeit.value; o.ich = sicht === 1 && SKI.zustand !== 'start' ? 1 : 0;
     if (f.wank > 0) { const w = f.wank * f.wank; o.lage += f.wankS * Math.sin(f.wank * 11) * .34 * w; o.luft = Math.max(o.luft, .9 * w); o.hub = [Math.max(0, f.wankS * Math.sin(f.wank * 9)) * .22 * w, Math.max(0, -f.wankS * Math.sin(f.wank * 9)) * .22 * w]; } else o.hub = hub;
     if (f.zittern > .02 && !f.luft) { const w = f.zittern, z = o.zeit; o.tief = klemm(o.tief + w * (.030 * Math.sin(z * 43) + .018 * Math.sin(z * 61 + 1)), 0, 1); o.lage += w * .012 * Math.sin(z * 37); }
-    if (SKI.zustand === 'lift') { LIFT.bewegen(U.uZeit.value); GEBIET.sitzen(fig, U.uZeit.value); pos.copy(fig.mitte); }
+    if (EHRUNG.an) { EHRUNG.schritt(dt); pos.copy(fig.mitte); }
+    else if (SKI.zustand === 'lift') { LIFT.bewegen(U.uZeit.value); GEBIET.sitzen(fig, U.uZeit.value); pos.copy(fig.mitte); }
     else if (f.sturz && f.sturz.puppe) { fig.haenge(f.sturz.puppe.p, f.sturz.puppe.dran); if (SKI.zustand === 'fahrt' && f.tempo > 3) rutschschnee(f.sturz.puppe, dt); } else fig.stelle(o); fig.netz.visible = true;
     geist.zeigen(zeit, !!merk.geist && !ZUSAMMEN.rennt && !G.gebiet && (SKI.zustand === 'fahrt' || SKI.zustand === 'pause') && zeit > 0, SKI.zustand === 'pause' ? 0 : dt, pos, kam.position);
     const li = f.luft ? 1 : LAND.lichtAn(pos.x, pos.z); fig.uLicht.value = daempf(fig.uLicht.value, li, 14, dt); staub.uL.value = .25 + .75 * fig.uLicht.value;
@@ -4692,7 +4885,7 @@ window.SKI = SKI;
     flug.m.visible = !!WETTER.jetzt().flocken; if (flug.m.visible) { flug.u.uRel.value.copy(SKI.zustand === 'fahrt' ? f.v : t1.set(0, 0, 0)); flug.u.uFeld.value.set(renderer.domElement.width / 2, renderer.domElement.height / 2); }
     renderer.setRenderTarget(maskeRT); renderer.setClearColor(0x000000, 0); renderer.clear(); if (SKI.zustand !== 'lift') renderer.render(maske, maskeKam); renderer.setRenderTarget(null);
     /* Ich-Ansicht: Arme, Stöcke, Beine und Ski kommen in einem zweiten Durchgang mit kurzer Naheinstellung dazu, sonst schneidet die Kamera die Arme ab */
-    const ich = sicht === 1 && SKI.zustand !== 'start' && SKI.zustand !== 'lift' && !f.sturz && !(f.luft && Math.abs(f.dx) + Math.abs(f.dy) > .02);
+    const ich = sicht === 1 && !EHRUNG.an && SKI.zustand !== 'start' && SKI.zustand !== 'lift' && !f.sturz && !(f.luft && Math.abs(f.dx) + Math.abs(f.dy) > .02);
     fig.netz.visible = !ich; ZUSAMMEN.schilder(kam); renderer.render(szene, kam); void puffer;
     if (ich) { for (const k of [0, 1, 2]) fig.gl[k].makeScale(0, 0, 0); renderer.autoClear = false; renderer.clearDepth(); const { near, far } = kam; const fo = kam.fov, qa = t2.set(0, 0, -1).transformDirection(kam.matrixWorld), rel = Math.atan2(-qa.y, Math.hypot(qa.x, qa.z)) - Math.atan(G.gefaelle(f.s)) * Math.max(0, Math.cos(kr - G.richt(f.s))); kam.near = .05; kam.far = 40; kam.fov = Math.min(104, Math.max(fo, 88)); kam.updateProjectionMatrix(); const hin = Math.max(0, .46 - rel); kam.rotateX(-hin); kam.updateMatrixWorld(); renderer.render(nah, kam); kam.rotateX(hin); kam.near = near; kam.far = far; kam.fov = fo; kam.updateProjectionMatrix(); kam.updateMatrixWorld(); renderer.autoClear = true; }
   }
@@ -4745,7 +4938,7 @@ window.SKI = SKI;
   /* Zusammen fahren: was der Raum am Spiel stellen darf */
   const stelleAuf = (d, tempo) => { f.neu(G.START, tempo); f.stelle(G.START, d); pos.copy(f.p); };
   ZUSAMMEN.anbinden({
-    szene, fig: () => fig, name: () => rufname, zeigen, hinweis, loslassen, zumStart, mitNeigung,
+    szene, fig: () => fig, name: () => rufname, pose: n => { if (n !== undefined) { merk.pose = n; merke(); } return merk.pose || 0; }, schnitt: () => { blende = 1; }, zeigen, hinweis, loslassen, zumStart, mitNeigung,
     stand: () => ({ piste: Object.keys(G.PISTEN).indexOf(G.piste), wetter: Object.keys(WETTER.ARTEN).indexOf(WETTER.art), weise: merk.weise === 'real' ? 1 : 0, gebiet: G.gebiet }),
     async setzen(piste, wetter, weise) {
       while (SKI.zustand !== 'start') { if (SKI.zustand === 'ziel') zumStart(); else await new Promise(r => setTimeout(r, 100)); }
